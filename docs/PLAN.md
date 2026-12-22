@@ -112,6 +112,7 @@ Choix : CSS sur mesure en couches (`@layer reset, tokens, base, layout, componen
   - pagination numérotée (deux pages de chaque côté, début et fin) ;
   - barre d'enregistrement en haut des formulaires, collante.
 - [x] 4.10 Permissions éditées dans l'écran de chaque rôle (cartes par resource, pastilles), y compris pour les rôles déclarés en configuration ; la matrice est supprimée. Les applications déclarent leurs propres permissions avec `#[AsPermission('report.export', label:, group:, roles:)]`, vérifiées par `PermissionVoter` (refus par défaut).
+- [x] 4.11 Champs de formulaire : option `width` sur tout champ (`full`, `two_thirds`, `half`, `third`, `quarter`) sur une grille de 12 colonnes, une seule colonne sur mobile ; le maker met les champs courts en `half`. Style commun à tous les champs (texte, select, textarea, date, nombre, fichier, cases et radios), case à cocher seule rendue en interrupteur (`role="switch"`).
 - [ ] 4.8 Documentation de l'API dans le back-office, rendue côté serveur depuis l'OpenAPI filtré par droits (Swagger UI injecte des styles inline, incompatibles avec la CSP stricte).
 
 ## Dépôt, CI et langues
