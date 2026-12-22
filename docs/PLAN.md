@@ -93,15 +93,17 @@ Choix : une commande à nous plutôt que symfony/maker-bundle (son API se prête
 - [x] Garde-fous : `ROLE_SUPER_ADMIN` garde tous les droits et ne peut pas être modifié ni supprimé ; impossible de retirer la dernière personne capable de gérer les droits ; un changement de rôles déconnecte l'utilisateur concerné. Chaque garde-fou a son test.
 
 ### Étape 4 : interface et composants
-Choix : CSS sur mesure en couches (`@layer reset, tokens, base, components, utilities`), servi par AssetMapper sans étape de build. Aucun framework JS : quelques modules ES natifs (thème, menu mobile), chargés avec le nonce de la CSP. Aucun attribut `style` ni script inline.
+Choix : CSS sur mesure en couches (`@layer reset, tokens, base, layout, components, utilities`), découpé en un fichier par couche et par composant (`assets/styles/`, `components/*.css`), servi par AssetMapper sans étape de build. Aucun JavaScript : le menu mobile est un tiroir piloté par une case à cocher en CSS, le thème est un formulaire POST (CSRF) qui pose un cookie. La couleur de marque passe par un `<style>` avec le nonce de la CSP. Aucun attribut `style` ni script inline (vérifié par un test sur toutes les pages).
 
-- [ ] 4.1 Socle : AssetMapper (chemin `assets/` du bundle), design tokens (couleurs, espacements, rayons, typographie), thèmes clair et sombre (préférence du système, puis choix mémorisé), layout responsive mobile d'abord : barre latérale repliable en tiroir sur mobile, barre du haut, zone de contenu.
-- [ ] 4.2 Composants Twig anonymes (`<twig:TlenobleCore:Button>`, `Card`, `Badge`, `PageHeader`, `Flash`, `EmptyState`, `Pagination`, `DataTable`) et thème de formulaire. Chacun se surcharge dans `templates/bundles/TlenobleCoreBundle/components/`. Les tableaux deviennent des cartes empilées sur mobile.
-- [ ] 4.3 Menu d'administration : chaque resource y figure d'office (groupe, ordre, icône via `->menu()` dans la définition) ; `#[AsMenuItem]` sur une action de contrôleur routée y ajoute une entrée ; `MenuProviderInterface` pour les cas dynamiques. Menu compilé dans le conteneur, filtré par les voters à l'affichage, template surchargeable.
-- [ ] 4.4 Emplacements de templates : `core_slot('crud.index.toolbar', context)` rend les contenus déclarés par `#[AsSlotContent(slot, template, priority)]` (un projet ou un bundle s'y branche sans surcharger le template), plus des blocs Twig dans chaque template.
-- [ ] 4.5 Accueil en bento : cartes par groupe du menu, accès rapides.
-- [ ] 4.6 Page « Mon compte » : langue, mot de passe (mot de passe actuel demandé, sessions fermées), lien vers la 2FA.
+- [x] 4.1 Socle : AssetMapper (chemin `assets/` du bundle), design tokens (couleurs, espacements, rayons, typographie), thèmes clair et sombre (préférence du système, puis choix mémorisé), layout responsive mobile d'abord : barre latérale repliable en tiroir sur mobile, barre du haut, zone de contenu.
+- [x] 4.2 Composants Twig anonymes (`<twig:TlenobleCore:Button>`, `Card`, `Badge`, `PageHeader`, `Flash`, `EmptyState`, `Pagination`, `DataTable`) et thème de formulaire. Chacun se surcharge dans `templates/bundles/TlenobleCoreBundle/components/`. Les tableaux deviennent des cartes empilées sur mobile.
+- [x] 4.3 Menu d'administration : chaque resource y figure d'office (groupe, ordre, icône via `->menu()` dans la définition) ; `#[AsMenuItem]` sur une action de contrôleur routée y ajoute une entrée ; `MenuProviderInterface` pour les cas dynamiques. Menu compilé dans le conteneur, filtré par les voters à l'affichage, template surchargeable.
+- [x] 4.4 Emplacements de templates : `core_slot('crud.index.toolbar', context)` rend les contenus déclarés par `#[AsSlotContent(slot, template, priority)]` (un projet ou un bundle s'y branche sans surcharger le template), plus des blocs Twig dans chaque template.
+- [x] 4.5 Accueil en bento : cartes par groupe du menu, accès rapides.
+- [x] 4.6 Page « Mon compte » : langue, mot de passe (mot de passe actuel demandé, sessions fermées), lien vers la 2FA.
 - [ ] 4.7 Marque : `tlenoble_core.brand` (nom, logo, couleur principale) utilisée par l'interface et par un gabarit d'e-mail commun aux couleurs de l'interface (CSS inliné), appliqué à l'e-mail de réinitialisation.
+  - Fait : la config `brand` (couleur validée en `#rrggbb`, logo en chemin d'asset simple) et son usage dans l'interface.
+  - Reste à faire : ajouter `twig/cssinliner-extra`, écrire `email/layout.html.twig` (tableaux et CSS inliné, logo, couleur) et y passer l'e-mail de réinitialisation.
 - [ ] 4.8 Documentation de l'API dans le back-office, rendue côté serveur depuis l'OpenAPI filtré par droits (Swagger UI injecte des styles inline, incompatibles avec la CSP stricte).
 
 ## Dépôt, CI et langues
