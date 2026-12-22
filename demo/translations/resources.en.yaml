@@ -21,3 +21,7 @@ resource:
             email: Email
             birthDate: 'Birth date'
             newsletter: Newsletter
+menu:
+    group:
+        catalog: Catalog
+        sales: Sales

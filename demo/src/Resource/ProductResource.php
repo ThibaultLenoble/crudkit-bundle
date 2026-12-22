@@ -29,6 +29,6 @@ final class ProductResource implements ResourceInterface
             ->search('name')
             ->sortBy('name')
             ->api()
-        ;
+            ->menu('catalog', order: 10, icon: 'box');
     }
 }

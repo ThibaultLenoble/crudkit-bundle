@@ -27,6 +27,6 @@ final class CustomerResource implements ResourceInterface
             ->showField('newsletter')
             ->search('firstName', 'lastName', 'email')
             ->sortBy('lastName')
-        ;
+            ->menu('sales', order: 10, icon: 'users');
     }
 }
