@@ -39,11 +39,20 @@ final class RoleType extends AbstractType
                 'expanded' => true,
                 'required' => false,
             ]);
+
+        // Permissions of the role, ticked in the same screen (unmapped: saved by the security manager)
+        /** @var array<string, mixed> $permissionOptions checked by configureOptions() */
+        $permissionOptions = \is_array($options['permission_options'] ?? null) ? $options['permission_options'] : [];
+        if ([] !== $permissionOptions) {
+            $builder->add('permissions', ChoiceType::class, [...$permissionOptions, 'data' => $options['granted'] ?? []]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => Role::class, 'is_new' => true, 'translation_domain' => 'TlenobleCore']);
+        $resolver->setDefaults(['data_class' => Role::class, 'is_new' => true, 'translation_domain' => 'TlenobleCore', 'permission_options' => [], 'granted' => []]);
+        $resolver->setAllowedTypes('permission_options', 'array');
+        $resolver->setAllowedTypes('granted', 'string[]');
         $resolver->setRequired('roles');
         $resolver->setAllowedTypes('is_new', 'bool');
         $resolver->setAllowedTypes('roles', 'string[]');

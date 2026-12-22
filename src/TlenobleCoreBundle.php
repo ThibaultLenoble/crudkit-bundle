@@ -13,6 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
 use Tlenoble\CoreBundle\DependencyInjection\MenuPass;
+use Tlenoble\CoreBundle\DependencyInjection\PermissionPass;
 use Tlenoble\CoreBundle\DependencyInjection\ResourcePass;
 use Tlenoble\CoreBundle\DependencyInjection\RoleHierarchyPass;
 use Tlenoble\CoreBundle\DependencyInjection\SlotPass;
@@ -21,6 +22,7 @@ use Tlenoble\CoreBundle\Menu\AsMenuItem;
 use Tlenoble\CoreBundle\Resource\ResourceInterface;
 use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
 use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
+use Tlenoble\CoreBundle\Security\Permission\AsPermission;
 use Tlenoble\CoreBundle\Security\Permission\SecurityModel;
 use Tlenoble\CoreBundle\Slot\AsSlotContent;
 
@@ -35,6 +37,7 @@ final class TlenobleCoreBundle extends AbstractBundle
         $container->addCompilerPass(new RoleHierarchyPass());
         $container->addCompilerPass(new MenuPass());
         $container->addCompilerPass(new SlotPass());
+        $container->addCompilerPass(new PermissionPass());
     }
 
     public function configure(DefinitionConfigurator $definition): void
@@ -134,6 +137,7 @@ final class TlenobleCoreBundle extends AbstractBundle
         }
         $builder->registerForAutoconfiguration(ResourceInterface::class)->addTag(ResourcePass::TAG);
         $builder->registerAttributeForAutoconfiguration(AsMenuItem::class, self::menuItem(...));
+        $builder->registerAttributeForAutoconfiguration(AsPermission::class, self::permission(...));
         $builder->registerAttributeForAutoconfiguration(AsSlotContent::class, static function (ChildDefinition $definition, AsSlotContent $content): void {
             $definition->addTag(SlotPass::TAG, ['slot' => $content->slot, 'template' => $content->template, 'priority' => $content->priority]);
         });
@@ -221,6 +225,24 @@ final class TlenobleCoreBundle extends AbstractBundle
             'icon' => $item->icon,
             'permission' => $item->permission,
             'translationDomain' => $item->translationDomain,
+            // "app_report_" on the class: every action of the controller keeps the entry active
+            'activeRoutePrefix' => $item->activeRoutePrefix ?? ('' !== $prefix ? $prefix : null),
+        ]);
+    }
+
+    /**
+     * #[AsPermission] on a class or on a method: declared once, wherever it sits.
+     *
+     * @param \ReflectionClass<object>|\ReflectionMethod $reflector
+     */
+    private static function permission(ChildDefinition $definition, AsPermission $permission, \ReflectionClass|\ReflectionMethod $reflector): void
+    {
+        $definition->addTag(PermissionPass::TAG, [
+            'name' => $permission->name,
+            'label' => $permission->label,
+            'group' => $permission->group,
+            'roles' => $permission->roles,
+            'translationDomain' => $permission->translationDomain,
         ]);
     }
 }

@@ -32,13 +32,14 @@ final readonly class SecurityManager
         private RoleHierarchy $hierarchy,
         private ResourceRegistry $registry,
         private AccessDecisionManagerInterface $accessDecisionManager,
+        private PermissionRegistry $permissions,
         #[Autowire(param: 'tlenoble_core.user_class')]
         private string $userClass,
     ) {
     }
 
     /**
-     * Permissions shown in the matrix: every resource action, then the management of security.
+     * Every permission: each resource action, then the management of security.
      *
      * @return array<string, list<string>> permission => roles granted now (back-office or code)
      */
@@ -51,6 +52,9 @@ final readonly class SecurityManager
                 $permission = ResourceVoter::permission($definition, $action);
                 $matrix[$permission] = $this->model->rolesFor($permission) ?? [$definition->getRole($action)];
             }
+        }
+        foreach ($this->permissions->all() as $permission => $declaration) {
+            $matrix[$permission] = $this->model->rolesFor($permission) ?? $declaration['roles'];
         }
         $matrix[SecurityModel::MANAGE] = $this->model->rolesFor(SecurityModel::MANAGE) ?? [];
 
@@ -104,31 +108,46 @@ final readonly class SecurityManager
     }
 
     /**
-     * @param array<string, list<string>> $grants permission => roles, for every permission of the matrix
+     * Permissions granted to the role itself (not through the roles it includes).
+     *
+     * @return list<string>
      */
-    public function savePermissions(array $grants, TokenInterface $actor): void
+    public function permissionsOf(string $code): array
+    {
+        return array_keys(array_filter($this->matrix(), static fn (array $roles): bool => \in_array($code, $roles, true)));
+    }
+
+    /**
+     * Grants exactly these permissions to the role, and leaves the other roles as they are.
+     * Only a super admin changes who manages security: for anyone else that permission is kept.
+     *
+     * @param list<string> $permissions
+     */
+    public function saveRolePermissions(string $code, array $permissions, TokenInterface $actor): void
     {
         $matrix = $this->matrix();
-        $allowed = $this->assignableRoles();
-        foreach ($grants as $permission => $roles) {
-            if (!\array_key_exists($permission, $matrix) || [] !== array_diff($roles, $allowed)) {
-                throw new SecurityChangeException('core.security.invalid');
-            }
+        if (!\in_array($code, $this->assignableRoles(), true) || [] !== array_diff($permissions, array_keys($matrix))) {
+            throw new SecurityChangeException('core.security.invalid');
         }
 
-        $this->commit(function () use ($grants, $matrix, $actor): void {
-            $repository = $this->entityManager->getRepository(Permission::class);
-            foreach ($matrix as $permission => $current) {
-                $roles = $grants[$permission] ?? [];
+        $superAdmin = $this->isSuperAdmin($actor);
+        $changes = [];
+        foreach ($matrix as $permission => $roles) {
+            $has = \in_array($code, $roles, true);
+            $wanted = SecurityModel::MANAGE === $permission && !$superAdmin ? $has : \in_array($permission, $permissions, true);
+            if ($has !== $wanted) {
+                $roles = $wanted ? [...$roles, $code] : array_values(array_diff($roles, [$code]));
                 sort($roles);
-                sort($current);
-                if ($roles === $current) {
-                    continue;
-                }
-                if (SecurityModel::MANAGE === $permission && !$this->isSuperAdmin($actor)) {
-                    throw new SecurityChangeException('core.security.super_admin_only');
-                }
+                $changes[$permission] = $roles;
+            }
+        }
+        if ([] === $changes) {
+            return;
+        }
 
+        $this->commit(function () use ($changes): void {
+            $repository = $this->entityManager->getRepository(Permission::class);
+            foreach ($changes as $permission => $roles) {
                 $row = $repository->findOneBy(['attribute' => $permission]) ?? new Permission($permission);
                 $this->entityManager->persist($row->setRoles($roles));
             }

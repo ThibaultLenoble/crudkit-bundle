@@ -21,7 +21,7 @@ use Tlenoble\CoreBundle\Tests\App\Entity\User;
 
 final class SecurityAdminTest extends WebTestCase
 {
-    private const array PAGES = ['/admin/security/roles', '/admin/security/roles/new', '/admin/security/permissions', '/admin/security/users'];
+    private const array PAGES = ['/admin/security/roles', '/admin/security/roles/new', '/admin/security/roles/config/ROLE_ADMIN', '/admin/security/users'];
 
     private KernelBrowser $client;
 
@@ -146,17 +146,14 @@ final class SecurityAdminTest extends WebTestCase
         $this->findRole('ROLE_KEPT');
     }
 
-    public function testMatrixReplacesTheRoleOfTheCode(): void
+    public function testRolePermissionsReplaceTheRoleOfTheCode(): void
     {
         $this->logIn(['ROLE_SUPER_ADMIN']);
-        $grants = $this->manager()->matrix();
-        $grants['product.index'] = [];
-        $grants['product.delete'] = ['ROLE_ADMIN'];
+        $permissions = array_values(array_diff($this->manager()->permissionsOf('ROLE_ADMIN'), ['product.index']));
+        $permissions[] = 'product.delete';
 
-        $crawler = $this->client->request('GET', '/admin/security/permissions');
-        $token = (string) $crawler->filter('input[name="_token"]')->attr('value');
-        $this->client->request('POST', '/admin/security/permissions', ['grant' => $grants, '_token' => $token]);
-        self::assertResponseRedirects('/admin/security/permissions', 303);
+        $this->submitPermissions('ROLE_ADMIN', $permissions);
+        self::assertResponseRedirects('/admin/security/roles', 303);
 
         $this->logIn(['ROLE_ADMIN']);
         $this->client->request('GET', '/admin/product');
@@ -174,70 +171,112 @@ final class SecurityAdminTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
-    /**
-     * @return iterable<string, array{array<string, mixed>}>
-     */
-    public static function badGrants(): iterable
+    public function testOtherRolesKeepTheirPermissions(): void
     {
-        yield 'unknown permission' => [['foo.bar' => ['ROLE_ADMIN']]];
-        yield 'unknown role' => [['product.index' => ['ROLE_HACKER']]];
-        yield 'super admin is not granted' => [['product.index' => ['ROLE_SUPER_ADMIN']]];
+        $this->role('ROLE_WRITER', []);
+        $this->grant('category.index', ['ROLE_EDITOR']);
+        $this->logIn(['ROLE_SUPER_ADMIN']);
+
+        $this->submitRole('/admin/security/roles/' . $this->findRole('ROLE_WRITER')->getId(), [
+            'label' => 'Writer',
+            'permissions' => ['category.index', 'product.show'],
+        ]);
+        self::assertResponseRedirects('/admin/security/roles', 303);
+
+        self::assertSame(['category.index', 'product.show'], $this->manager()->permissionsOf('ROLE_WRITER'));
+        self::assertSame(['ROLE_EDITOR', 'ROLE_WRITER'], $this->manager()->matrix()['category.index'] ?? null);
     }
 
-    /**
-     * @param array<string, mixed> $grants
-     */
-    #[DataProvider('badGrants')]
-    public function testUnknownPermissionOrRoleIsRefused(array $grants): void
+    public function testRoleScreenTicksTheGrantedPermissions(): void
+    {
+        $this->role('ROLE_WRITER', []);
+        $this->grant('product.show', ['ROLE_WRITER']);
+        $this->logIn(['ROLE_SUPER_ADMIN']);
+
+        $crawler = $this->client->request('GET', '/admin/security/roles/' . $this->findRole('ROLE_WRITER')->getId());
+
+        self::assertSame('checked', $crawler->filter('input[value="product.show"]')->attr('checked'));
+        self::assertNull($crawler->filter('input[value="product.index"]')->attr('checked'));
+        // Declared by #[AsPermission] in the application
+        self::assertCount(1, $crawler->filter('input[value="report.export"]'));
+    }
+
+    public function testConfigRoleScreenTicksItsPermissions(): void
     {
         $this->logIn(['ROLE_SUPER_ADMIN']);
-        $crawler = $this->client->request('GET', '/admin/security/permissions');
-        $token = (string) $crawler->filter('input[name="_token"]')->attr('value');
 
-        $this->client->request('POST', '/admin/security/permissions', ['grant' => $grants, '_token' => $token]);
+        $crawler = $this->client->request('GET', '/admin/security/roles/config/ROLE_ADMIN');
+
+        // Saving the screen untouched must keep every permission of the role
+        self::assertNotSame([], $this->manager()->permissionsOf('ROLE_ADMIN'));
+        foreach ($this->manager()->permissionsOf('ROLE_ADMIN') as $permission) {
+            self::assertSame('checked', $crawler->filter('input[value="' . $permission . '"]')->attr('checked'), $permission);
+        }
+        self::assertNull($crawler->filter('input[value="product.delete"]')->attr('checked'));
+    }
+
+    public function testUnknownPermissionIsRefused(): void
+    {
+        $this->logIn(['ROLE_SUPER_ADMIN']);
+
+        $this->submitPermissions('ROLE_ADMIN', ['foo.bar']);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame(0, $this->entityManager()->getRepository(Permission::class)->count([]));
     }
 
-    public function testMalformedMatrixIsABadRequest(): void
+    public function testUnknownOrDatabaseRoleHasNoConfigScreen(): void
     {
+        $this->role('ROLE_WRITER', []);
         $this->logIn(['ROLE_SUPER_ADMIN']);
-        $crawler = $this->client->request('GET', '/admin/security/permissions');
-        $token = (string) $crawler->filter('input[name="_token"]')->attr('value');
 
-        $this->client->request('POST', '/admin/security/permissions', ['grant' => ['product.index' => [['nested']]], '_token' => $token]);
-
-        self::assertResponseStatusCodeSame(400);
+        $this->client->request('GET', '/admin/security/roles/config/ROLE_HACKER');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/admin/security/roles/config/ROLE_WRITER');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/admin/security/roles/config/ROLE_SUPER_ADMIN');
+        self::assertResponseStatusCodeSame(404);
     }
 
-    public function testMatrixNeedsTheCsrfToken(): void
+    public function testRolePermissionsNeedTheCsrfToken(): void
     {
         $this->logIn(['ROLE_SUPER_ADMIN']);
 
-        $this->client->request('POST', '/admin/security/permissions', ['grant' => ['product.index' => []], '_token' => 'forged']);
+        $this->client->request('POST', '/admin/security/roles/config/ROLE_ADMIN', ['form' => ['permissions' => ['product.index'], '_token' => 'forged']]);
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(422);
         self::assertSame(0, $this->entityManager()->getRepository(Permission::class)->count([]));
     }
 
     public function testOnlyASuperAdminChangesWhoManagesSecurity(): void
     {
-        $this->manager();
         $this->role('ROLE_SECURITY', ['ROLE_ADMIN']);
         $this->grant(SecurityModel::MANAGE, ['ROLE_SECURITY']);
         $this->logIn(['ROLE_SECURITY']);
-        $grants = $this->manager()->matrix();
-        $grants[SecurityModel::MANAGE] = ['ROLE_ADMIN', 'ROLE_SECURITY'];
 
-        $crawler = $this->client->request('GET', '/admin/security/permissions');
-        $token = (string) $crawler->filter('input[name="_token"]')->attr('value');
-        $this->client->request('POST', '/admin/security/permissions', ['grant' => $grants, '_token' => $token]);
+        // The box is disabled, and a forged value is ignored
+        $crawler = $this->client->request('GET', '/admin/security/roles/config/ROLE_ADMIN');
+        self::assertSame('disabled', $crawler->filter('input[value="core.security.manage"]')->attr('disabled'));
+        $this->submitPermissions('ROLE_ADMIN', [...$this->manager()->permissionsOf('ROLE_ADMIN'), SecurityModel::MANAGE]);
 
-        self::assertResponseStatusCodeSame(422);
         $this->logIn(['ROLE_ADMIN']);
         $this->client->request('GET', '/admin/security/roles');
         self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testDeclaredPermissionIsDeniedUntilGiven(): void
+    {
+        $this->logIn(['ROLE_ADMIN']);
+        $this->client->request('GET', '/admin/reports/export');
+        self::assertResponseStatusCodeSame(403);
+
+        $this->logIn(['ROLE_SUPER_ADMIN']);
+        $this->submitPermissions('ROLE_ADMIN', [...$this->manager()->permissionsOf('ROLE_ADMIN'), 'report.export']);
+        self::assertResponseRedirects('/admin/security/roles', 303);
+
+        $this->logIn(['ROLE_ADMIN']);
+        $this->client->request('GET', '/admin/reports/export');
+        self::assertResponseIsSuccessful();
     }
 
     public function testOnlyASuperAdminGrantsOrRemovesSuperAdmin(): void
@@ -348,6 +387,18 @@ final class SecurityAdminTest extends WebTestCase
         $token = (string) $crawler->filter('input[name="role[_token]"]')->attr('value');
 
         $this->client->request('POST', $url, ['role' => [...$data, '_token' => $token]]);
+    }
+
+    /**
+     * @param list<string> $permissions
+     */
+    private function submitPermissions(string $code, array $permissions): void
+    {
+        $url = '/admin/security/roles/config/' . $code;
+        $crawler = $this->client->request('GET', $url);
+        $token = (string) $crawler->filter('input[name="form[_token]"]')->attr('value');
+
+        $this->client->request('POST', $url, ['form' => ['permissions' => $permissions, '_token' => $token]]);
     }
 
     /**

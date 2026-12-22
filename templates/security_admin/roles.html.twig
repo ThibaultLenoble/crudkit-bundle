@@ -38,6 +38,16 @@
                     </td>
                 </tr>
             {% endfor %}
+            {% for code in config_roles %}
+                <tr data-role="{{ code }}">
+                    <td data-label="{{ 'core.security.role.code'|trans({}, 'TlenobleCore') }}"><code>{{ code }}</code></td>
+                    <td data-label="{{ 'core.security.role.label'|trans({}, 'TlenobleCore') }}"><twig:TlenobleCore:Badge>{{ 'core.security.role.from_config'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Badge></td>
+                    <td data-label="{{ 'core.security.role.parents'|trans({}, 'TlenobleCore') }}"></td>
+                    <td class="c-table__actions">
+                        <twig:TlenobleCore:Button size="small" icon="key" href="{{ path('core_security_role_config', {code: code}) }}">{{ 'core.security.permissions'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+                    </td>
+                </tr>
+            {% endfor %}
         </tbody>
     </table>
     </div></div>

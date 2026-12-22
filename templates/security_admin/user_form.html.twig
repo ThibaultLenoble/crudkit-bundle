@@ -9,11 +9,8 @@
 
     <div class="c-card">
         {{ form_start(form) }}
+            {{ include('@TlenobleCore/form/_actions.html.twig', {back: path('core_security_users'), title: user.email}) }}
             {{ form_widget(form) }}
-            <div class="c-form__actions">
-                <twig:TlenobleCore:Button variant="primary" icon="check">{{ 'core.crud.save'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
-                <twig:TlenobleCore:Button variant="ghost" href="{{ path('core_security_users') }}">{{ 'core.crud.back'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
-            </div>
         {{ form_end(form) }}
     </div>
 {% endblock %}

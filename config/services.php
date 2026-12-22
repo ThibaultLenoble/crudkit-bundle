@@ -22,6 +22,7 @@ return static function (ContainerConfigurator $container): void {
             '../src/Security/Permission/SecurityChangeException.php',
             '../src/Menu/{AsMenuItem,MenuItem,MenuGroup}.php',
             '../src/Slot/AsSlotContent.php',
+            '../src/Security/Permission/AsPermission.php',
             '../src/DependencyInjection/',
             // Debug only: see config/maker.php
             '../src/Maker/',
