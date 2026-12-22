@@ -113,6 +113,9 @@ final class TlenobleCoreBundle extends AbstractBundle
             ->set('tlenoble_core.password_reset.from_name', $reset['from_name'] ?? '')
             ->set('tlenoble_core.password_reset.lifetime', $reset['lifetime'] ?? 3600);
 
+        $api = self::array($config, 'api');
+        $container->parameters()->set('tlenoble_core.api.role', \is_string($api['role'] ?? null) ? $api['role'] : 'ROLE_API');
+
         $twoFactor = self::array($config, 'two_factor');
         $container->parameters()
             ->set('tlenoble_core.two_factor.enabled', true === ($twoFactor['enabled'] ?? null))

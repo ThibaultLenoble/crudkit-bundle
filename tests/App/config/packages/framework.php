@@ -104,6 +104,7 @@ return static function (ContainerConfigurator $container): void {
             ['path' => '^/admin/(login$|password/)', 'roles' => 'PUBLIC_ACCESS'],
             // Between the password and the code: only the two-factor form
             ['path' => '^/admin/2fa', 'roles' => 'IS_AUTHENTICATED_2FA_IN_PROGRESS'],
+            ['path' => '^/admin/api/', 'roles' => 'ROLE_API'],
             ['path' => '^/admin', 'roles' => 'ROLE_ADMIN'],
         ],
     ]);

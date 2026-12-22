@@ -40,7 +40,7 @@ final class ResourceVoter extends Voter
         }
 
         // An item action without its item (or the reverse) is a programming error: refuse it
-        if ($action->needsSubject() !== (null !== $subject->item)) {
+        if ($action->needsSubject() !== $subject->hasItem()) {
             return false;
         }
 

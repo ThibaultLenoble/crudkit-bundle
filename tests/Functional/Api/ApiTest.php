@@ -42,7 +42,7 @@ final class ApiTest extends WebTestCase
 
     public function testExpiredTokenIsUnauthorized(): void
     {
-        $token = $this->token(['ROLE_ADMIN'], new \DateTimeImmutable('-1 minute'));
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API'], new \DateTimeImmutable('-1 minute'));
 
         $this->call('GET', '/admin/api/product', token: $token);
 
@@ -51,7 +51,7 @@ final class ApiTest extends WebTestCase
 
     public function testTokenOfADisabledUserIsUnauthorized(): void
     {
-        $token = $this->token(['ROLE_ADMIN'], disabled: true);
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API'], disabled: true);
 
         $this->call('GET', '/admin/api/product', token: $token);
 
@@ -73,10 +73,80 @@ final class ApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(401);
     }
 
+    public function testTokenWithoutTheApiRoleIsForbidden(): void
+    {
+        $token = $this->token(['ROLE_ADMIN']);
+
+        $this->call('GET', '/admin/api/product', token: $token);
+        self::assertResponseStatusCodeSame(403);
+
+        $this->call('GET', '/admin/api/openapi.json', token: $token);
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testOpenApiNeedsAToken(): void
+    {
+        $this->call('GET', '/admin/api/openapi.json');
+
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    public function testOpenApiShowsOnlyWhatTheCallerMayDo(): void
+    {
+        $admin = $this->call('GET', '/admin/api/openapi.json', token: $this->token(['ROLE_ADMIN', 'ROLE_API']));
+        self::assertResponseIsSuccessful();
+        self::assertSame('3.1.0', $this->field($admin, 'openapi'));
+        $paths = $this->field($admin, 'paths');
+        self::assertIsArray($paths);
+        self::assertSame(['/admin/api/product', '/admin/api/product/{id}'], array_keys($paths));
+        $item = $this->field($paths, '/admin/api/product/{id}');
+        self::assertIsArray($item);
+        // Deleting a product needs ROLE_SUPER_ADMIN: not described to an admin
+        self::assertSame(['get', 'patch'], array_keys($item));
+        // Category has no API: never described
+        self::assertStringNotContainsString('category', strtolower((string) json_encode(array_keys($paths))));
+
+        $superAdmin = $this->call('GET', '/admin/api/openapi.json', token: $this->token(['ROLE_SUPER_ADMIN', 'ROLE_API']));
+        $paths = $this->field($superAdmin, 'paths');
+        self::assertIsArray($paths);
+        $item = $this->field($paths, '/admin/api/product/{id}');
+        self::assertIsArray($item);
+        self::assertSame(['get', 'patch', 'delete'], array_keys($item));
+    }
+
+    public function testOpenApiOfACallerWithoutResourceRightsIsEmpty(): void
+    {
+        $data = $this->call('GET', '/admin/api/openapi.json', token: $this->token(['ROLE_EDITOR', 'ROLE_API']));
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([], $this->field($data, 'paths'));
+        $components = $this->field($data, 'components');
+        self::assertIsArray($components);
+        $schemas = $this->field($components, 'schemas');
+        self::assertIsArray($schemas);
+        self::assertSame(['Problem'], array_keys($schemas));
+    }
+
+    public function testInputSchemaListsOnlyTheFormFields(): void
+    {
+        $data = $this->call('GET', '/admin/api/openapi.json', token: $this->token(['ROLE_ADMIN', 'ROLE_API']));
+        $components = $this->field($data, 'components');
+        self::assertIsArray($components);
+        $schemas = $this->field($components, 'schemas');
+        self::assertIsArray($schemas);
+        $input = $this->field($schemas, 'ProductInput');
+        self::assertIsArray($input);
+        $properties = $this->field($input, 'properties');
+        self::assertIsArray($properties);
+
+        self::assertArrayNotHasKey('featured', $properties);
+        self::assertFalse($this->field($input, 'additionalProperties'));
+    }
+
     public function testListReturnsOnlyTheListedFields(): void
     {
         $this->product('Lamp', 100);
-        $token = $this->token(['ROLE_ADMIN']);
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);
 
         $data = $this->call('GET', '/admin/api/product', token: $token);
 
@@ -93,7 +163,7 @@ final class ApiTest extends WebTestCase
 
     public function testItemIsCreatedWithValidation(): void
     {
-        $token = $this->token(['ROLE_ADMIN']);
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);
 
         $created = $this->call('POST', '/admin/api/product', ['name' => 'Desk', 'price' => 300, 'active' => true], $token);
 
@@ -107,7 +177,7 @@ final class ApiTest extends WebTestCase
 
     public function testInvalidPayloadGetsTheViolations(): void
     {
-        $token = $this->token(['ROLE_ADMIN']);
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);
 
         $problem = $this->call('POST', '/admin/api/product', ['name' => '', 'price' => -1], $token);
 
@@ -120,7 +190,7 @@ final class ApiTest extends WebTestCase
 
     public function testFieldOutsideTheFormIsRefused(): void
     {
-        $token = $this->token(['ROLE_ADMIN']);
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);
 
         $this->call('POST', '/admin/api/product', ['name' => 'Desk', 'price' => 1, 'featured' => true], $token);
 
@@ -131,7 +201,7 @@ final class ApiTest extends WebTestCase
     public function testPatchKeepsTheMissingFields(): void
     {
         $id = (string) $this->product('Lamp', 100)->getId();
-        $token = $this->token(['ROLE_ADMIN']);
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);
 
         $data = $this->call('PATCH', '/admin/api/product/' . $id, ['price' => 150], $token);
 
@@ -143,24 +213,24 @@ final class ApiTest extends WebTestCase
     {
         $id = (string) $this->product('Lamp')->getId();
 
-        $problem = $this->call('DELETE', '/admin/api/product/' . $id, token: $this->token(['ROLE_ADMIN']));
+        $problem = $this->call('DELETE', '/admin/api/product/' . $id, token: $this->token(['ROLE_ADMIN', 'ROLE_API']));
         self::assertResponseStatusCodeSame(403);
         self::assertSame(403, $this->field($problem, 'status'));
 
-        $this->call('DELETE', '/admin/api/product/' . $id, token: $this->token(['ROLE_SUPER_ADMIN']));
+        $this->call('DELETE', '/admin/api/product/' . $id, token: $this->token(['ROLE_SUPER_ADMIN', 'ROLE_API']));
         self::assertResponseStatusCodeSame(204);
     }
 
     public function testResourceWithoutApiHasNoRoute(): void
     {
-        $this->call('GET', '/admin/api/category', token: $this->token(['ROLE_ADMIN']));
+        $this->call('GET', '/admin/api/category', token: $this->token(['ROLE_ADMIN', 'ROLE_API']));
 
         self::assertResponseStatusCodeSame(404);
     }
 
     public function testWrongContentTypeIsRefused(): void
     {
-        $token = $this->token(['ROLE_ADMIN']);
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);
 
         $this->client->request('POST', '/admin/api/product', ['name' => 'Desk'], server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
 
@@ -180,7 +250,7 @@ final class ApiTest extends WebTestCase
     #[DataProvider('badBodies')]
     public function testBadJsonIsRefused(string $body): void
     {
-        $token = $this->token(['ROLE_ADMIN']);
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);
 
         $this->client->request('POST', '/admin/api/product', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token, 'CONTENT_TYPE' => 'application/json'], content: $body);
 
@@ -190,7 +260,7 @@ final class ApiTest extends WebTestCase
     public function testRequestsAreRateLimitedPerUser(): void
     {
         $this->client->disableReboot();
-        $token = $this->token(['ROLE_ADMIN']);
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);
 
         $statuses = [];
         for ($i = 0; $i < 31; ++$i) {

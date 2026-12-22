@@ -26,7 +26,7 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
     public function onException(ExceptionEvent $event): void
     {
         $request = $event->getRequest();
-        if (!$request->attributes->has('_core_resource') || 'json' !== $request->attributes->get('_format')) {
+        if (!$request->attributes->has('_core_api') || 'json' !== $request->attributes->get('_format')) {
             return;
         }
 

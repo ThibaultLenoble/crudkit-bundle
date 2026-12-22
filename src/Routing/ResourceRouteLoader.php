@@ -57,6 +57,7 @@ final class ResourceRouteLoader extends Loader
     public function load(mixed $resource, ?string $type = null): RouteCollection
     {
         $routes = new RouteCollection();
+        $hasApi = false;
         foreach ($this->registry->files() as $file) {
             $routes->addResource(new FileResource($file));
         }
@@ -82,6 +83,7 @@ final class ResourceRouteLoader extends Loader
             if (!$definition->hasApi()) {
                 continue;
             }
+            $hasApi = true;
 
             foreach (self::API_PATHS as $action => [$suffix, $method]) {
                 $action = Action::from($action);
@@ -91,12 +93,20 @@ final class ResourceRouteLoader extends Loader
 
                 $route = new Route(
                     '/api/' . $name . $suffix,
-                    ['_controller' => ApiController::class . '::' . $action->value, '_core_resource' => $name, '_format' => 'json'],
+                    ['_controller' => ApiController::class . '::' . $action->value, '_core_api' => $name, '_format' => 'json'],
                     '' === $suffix ? [] : ['id' => self::ID_REQUIREMENT],
                     methods: [$method],
                 );
                 $routes->add($definition->apiRouteName($action), $route);
             }
+        }
+
+        if ($hasApi) {
+            $routes->add('core_api_openapi', new Route(
+                '/api/openapi.json',
+                ['_controller' => ApiController::class . '::openapi', '_core_api' => '', '_format' => 'json'],
+                methods: ['GET'],
+            ));
         }
 
         return $routes;

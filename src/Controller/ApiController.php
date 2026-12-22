@@ -8,6 +8,7 @@ use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -23,6 +24,7 @@ use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Tlenoble\CoreBundle\Api\ApiExceptionSubscriber;
 use Tlenoble\CoreBundle\Api\ApiNormalizer;
+use Tlenoble\CoreBundle\Api\OpenApiFactory;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\ListQuery;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
@@ -45,7 +47,20 @@ final class ApiController extends AbstractController
         private readonly ManagerRegistry $doctrine,
         #[Target('tlenoble_core_api.limiter')]
         private readonly RateLimiterFactoryInterface $limiter,
+        private readonly OpenApiFactory $openApi,
+        #[Autowire(param: 'tlenoble_core.api.role')]
+        private readonly string $apiRole,
     ) {
+    }
+
+    /**
+     * OpenAPI document of what the caller may do, and nothing else.
+     */
+    public function openapi(): JsonResponse
+    {
+        $this->guard();
+
+        return $this->json($this->openApi->create());
     }
 
     public function index(Request $request): JsonResponse
@@ -132,9 +147,9 @@ final class ApiController extends AbstractController
 
     private function definition(Request $request): ResourceDefinition
     {
-        $this->throttle();
+        $this->guard();
 
-        $name = $request->attributes->get('_core_resource');
+        $name = $request->attributes->get('_core_api');
         if (!\is_string($name)) {
             throw new NotFoundHttpException();
         }
@@ -145,6 +160,17 @@ final class ApiController extends AbstractController
         }
 
         return $definition;
+    }
+
+    /**
+     * Rate limit first (refusals count too), then the API role, before anything about resources.
+     */
+    private function guard(): void
+    {
+        $this->throttle();
+        if (!$this->isGranted($this->apiRole)) {
+            throw $this->createAccessDeniedException();
+        }
     }
 
     private function throttle(): void
