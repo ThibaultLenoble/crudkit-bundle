@@ -26,12 +26,12 @@ final class ProductType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('name', TextType::class, ['empty_data' => ''])
+            ->add('name', TextType::class, ['empty_data' => '', 'width' => 'two_thirds'])
+            ->add('category', EntityType::class, ['class' => Category::class, 'choice_label' => 'name', 'width' => 'third'])
             ->add('description', TextareaType::class, ['required' => false])
-            ->add('price', NumberType::class, ['input' => 'string', 'scale' => 2])
-            ->add('stock', IntegerType::class)
-            ->add('active', CheckboxType::class, ['required' => false])
-            ->add('category', EntityType::class, ['class' => Category::class, 'choice_label' => 'name'])
+            ->add('price', NumberType::class, ['input' => 'string', 'scale' => 2, 'width' => 'third'])
+            ->add('stock', IntegerType::class, ['width' => 'third'])
+            ->add('active', CheckboxType::class, ['required' => false, 'width' => 'third'])
         ;
     }
 

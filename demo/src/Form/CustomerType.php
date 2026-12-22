@@ -23,11 +23,11 @@ final class CustomerType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('firstName', TextType::class, ['empty_data' => ''])
-            ->add('lastName', TextType::class, ['empty_data' => ''])
-            ->add('email', EmailType::class, ['empty_data' => ''])
-            ->add('birthDate', DateType::class, ['widget' => 'single_text', 'input' => 'datetime_immutable', 'required' => false])
-            ->add('newsletter', CheckboxType::class, ['required' => false])
+            ->add('firstName', TextType::class, ['empty_data' => '', 'width' => 'half'])
+            ->add('lastName', TextType::class, ['empty_data' => '', 'width' => 'half'])
+            ->add('email', EmailType::class, ['empty_data' => '', 'width' => 'half'])
+            ->add('birthDate', DateType::class, ['widget' => 'single_text', 'input' => 'datetime_immutable', 'required' => false, 'width' => 'quarter'])
+            ->add('newsletter', CheckboxType::class, ['required' => false, 'width' => 'quarter'])
         ;
     }
 
