@@ -54,6 +54,9 @@ final class ResourceDefinition
 
     private bool $api = false;
 
+    /** @var array{group: string, order: int, icon: ?string, visible: bool} */
+    private array $menu = ['group' => 'content', 'order' => 0, 'icon' => null, 'visible' => true];
+
     /**
      * @param class-string $entityClass
      */
@@ -202,6 +205,33 @@ final class ResourceDefinition
         return $clone;
     }
 
+    /**
+     * Place of the resource in the admin menu: group (translated as "menu.group.<group>" in the
+     * "resources" domain), order inside the group, icon of the sprite. visible: false leaves it out.
+     */
+    public function menu(string $group = 'content', int $order = 0, ?string $icon = null, bool $visible = true): self
+    {
+        if (1 !== preg_match('/^[a-z][a-z0-9_]{0,49}$/', $group)) {
+            throw new \InvalidArgumentException(\sprintf('Invalid menu group "%s": lowercase letters, digits and _.', $group));
+        }
+        if (null !== $icon && 1 !== preg_match('/^[a-z][a-z0-9-]{0,49}$/', $icon)) {
+            throw new \InvalidArgumentException(\sprintf('Invalid icon "%s".', $icon));
+        }
+
+        $clone = clone $this;
+        $clone->menu = ['group' => $group, 'order' => $order, 'icon' => $icon, 'visible' => $visible];
+
+        return $clone;
+    }
+
+    /**
+     * @return array{group: string, order: int, icon: ?string, visible: bool}
+     */
+    public function getMenu(): array
+    {
+        return $this->menu;
+    }
+
     public function hasApi(): bool
     {
         return $this->api;
@@ -341,6 +371,7 @@ final class ResourceDefinition
             'controller' => $this->controller,
             'templates' => $this->templates,
             'api' => $this->api,
+            'menu' => $this->menu,
         ];
     }
 
@@ -349,7 +380,7 @@ final class ResourceDefinition
      */
     public static function fromArray(array $data): self
     {
-        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: list<string>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool} $data */
+        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: list<string>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, menu: array{group: string, order: int, icon: ?string, visible: bool}} $data */
         $definition = new self($data['name'], $data['entityClass'], $data['defaultRole']);
         $definition->formType = $data['formType'];
         $definition->listFields = array_map(Field::fromArray(...), $data['listFields']);
@@ -363,6 +394,7 @@ final class ResourceDefinition
         $definition->controller = $data['controller'];
         $definition->templates = $data['templates'];
         $definition->api = $data['api'];
+        $definition->menu = $data['menu'];
 
         return $definition;
     }

@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tlenoble\CoreBundle\Tests\App\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Tlenoble\CoreBundle\Menu\AsMenuItem;
+
+#[Route('/admin/reports', name: 'test_reports_')]
+final class ReportController extends AbstractController
+{
+    #[Route('', name: 'index', methods: ['GET'])]
+    #[AsMenuItem(label: 'Sales reports', group: 'analytics', icon: 'list', permission: 'ROLE_SUPER_ADMIN')]
+    #[IsGranted('ROLE_SUPER_ADMIN')]
+    public function index(): Response
+    {
+        return new Response('reports');
+    }
+}

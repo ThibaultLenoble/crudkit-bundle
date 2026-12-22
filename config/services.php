@@ -20,6 +20,8 @@ return static function (ContainerConfigurator $container): void {
             '../src/Entity/',
             '../src/User/InvalidUserException.php',
             '../src/Security/Permission/SecurityChangeException.php',
+            '../src/Menu/{AsMenuItem,MenuItem,MenuGroup}.php',
+            '../src/Slot/AsSlotContent.php',
             '../src/DependencyInjection/',
             // Debug only: see config/maker.php
             '../src/Maker/',

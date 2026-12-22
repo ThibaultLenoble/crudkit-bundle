@@ -14,6 +14,7 @@ use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\UX\TwigComponent\TwigComponentBundle;
 use Tlenoble\CoreBundle\TlenobleCoreBundle;
 
 /**
@@ -31,6 +32,7 @@ final class Kernel extends BaseKernel
         yield new DoctrineBundle();
         yield new DAMADoctrineTestBundle();
         yield new SchebTwoFactorBundle();
+        yield new TwigComponentBundle();
         yield new TlenobleCoreBundle();
     }
 
@@ -53,7 +55,7 @@ final class Kernel extends BaseKernel
     {
         $container->import(__DIR__ . '/config/packages/*.php');
         $services = $container->services()->defaults()->autowire()->autoconfigure();
-        foreach (['Controller', 'Doctrine', 'Form', 'Resource'] as $namespace) {
+        foreach (['Controller', 'Doctrine', 'Form', 'Menu', 'Resource', 'Slot'] as $namespace) {
             $services->load('Tlenoble\\CoreBundle\\Tests\\App\\' . $namespace . '\\', __DIR__ . '/' . $namespace . '/');
         }
     }

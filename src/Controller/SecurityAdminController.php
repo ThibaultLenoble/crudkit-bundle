@@ -20,6 +20,7 @@ use Tlenoble\CoreBundle\Entity\AbstractUser;
 use Tlenoble\CoreBundle\Entity\Role;
 use Tlenoble\CoreBundle\Form\RoleType;
 use Tlenoble\CoreBundle\Form\UserAccessType;
+use Tlenoble\CoreBundle\Menu\AsMenuItem;
 use Tlenoble\CoreBundle\Resource\ListQuery;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceLister;
@@ -51,6 +52,7 @@ final class SecurityAdminController extends AbstractController
     }
 
     #[Route('/roles', name: 'roles', methods: ['GET'])]
+    #[AsMenuItem(label: 'core.security.roles', group: 'administration', order: 900, icon: 'shield', permission: SecurityModel::MANAGE, translationDomain: 'TlenobleCore')]
     public function roles(): Response
     {
         $roles = $this->entityManager->getRepository(Role::class)->findBy([], ['code' => 'ASC']);
@@ -89,6 +91,7 @@ final class SecurityAdminController extends AbstractController
     }
 
     #[Route('/permissions', name: 'permissions', methods: ['GET', 'POST'])]
+    #[AsMenuItem(label: 'core.security.permissions', group: 'administration', order: 910, icon: 'key', permission: SecurityModel::MANAGE, translationDomain: 'TlenobleCore')]
     public function permissions(Request $request): Response
     {
         if ($request->isMethod('POST')) {
@@ -125,6 +128,7 @@ final class SecurityAdminController extends AbstractController
     }
 
     #[Route('/users', name: 'users', methods: ['GET'])]
+    #[AsMenuItem(label: 'core.security.users', group: 'administration', order: 920, icon: 'users', permission: SecurityModel::MANAGE, translationDomain: 'TlenobleCore')]
     public function users(Request $request): Response
     {
         $definition = ResourceDefinition::create('user', $this->userClass)
