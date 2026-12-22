@@ -11,10 +11,12 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
 use Tlenoble\CoreBundle\DependencyInjection\ResourcePass;
+use Tlenoble\CoreBundle\DependencyInjection\RoleHierarchyPass;
 use Tlenoble\CoreBundle\Entity\AbstractUser;
 use Tlenoble\CoreBundle\Resource\ResourceInterface;
 use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
 use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
+use Tlenoble\CoreBundle\Security\Permission\SecurityModel;
 
 final class TlenobleCoreBundle extends AbstractBundle
 {
@@ -24,6 +26,7 @@ final class TlenobleCoreBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new ResourcePass());
+        $container->addCompilerPass(new RoleHierarchyPass());
     }
 
     public function configure(DefinitionConfigurator $definition): void
@@ -66,6 +69,8 @@ final class TlenobleCoreBundle extends AbstractBundle
         }
 
         $builder->prependExtensionConfig('framework', [
+            // Roles and permissions of the back-office, read on every request
+            'cache' => ['pools' => [SecurityModel::CACHE_POOL => ['adapter' => 'cache.app']]],
             'rate_limiter' => [
                 'tlenoble_core_api' => ['policy' => 'sliding_window', 'limit' => $apiRateLimit, 'interval' => '1 minute'],
                 'tlenoble_core_two_factor' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes'],
@@ -82,6 +87,8 @@ final class TlenobleCoreBundle extends AbstractBundle
 
         // Password reset requests: per address (no mail bombing of one inbox) and per client IP
         $builder->prependExtensionConfig('framework', [
+            // Roles and permissions of the back-office, read on every request
+            'cache' => ['pools' => [SecurityModel::CACHE_POOL => ['adapter' => 'cache.app']]],
             'rate_limiter' => [
                 'tlenoble_core_password_reset_email' => ['policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'],
                 'tlenoble_core_password_reset_ip' => ['policy' => 'sliding_window', 'limit' => 20, 'interval' => '1 hour'],

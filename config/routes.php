@@ -59,5 +59,8 @@ return static function (RoutingConfigurator $root): void {
         ->controller([TwoFactorController::class, 'disable'])
         ->methods(['POST']);
 
+    // Controllers routed by #[Route]
+    $root->import('../src/Controller/SecurityAdminController.php', 'attribute')->prefix('%tlenoble_core.route_prefix%');
+
     $root->import('.', ResourceRouteLoader::TYPE)->prefix('%tlenoble_core.route_prefix%');
 };

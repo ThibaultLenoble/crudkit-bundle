@@ -1,0 +1,18 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block title %}{{ (is_new ? 'core.security.role.new' : 'core.security.role.edit')|trans({}, 'TlenobleCore') }}{% endblock %}
+
+{% block body %}
+<main>
+    <h1>{{ (is_new ? 'core.security.role.new' : 'core.security.role.edit')|trans({}, 'TlenobleCore') }}</h1>
+    {{ include('@TlenobleCore/security_admin/_nav.html.twig') }}
+    {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit">{{ 'core.crud.save'|trans({}, 'TlenobleCore') }}</button>
+    {{ form_end(form) }}
+
+    <a href="{{ path('core_security_roles') }}">{{ 'core.crud.back'|trans({}, 'TlenobleCore') }}</a>
+</main>
+{% endblock %}

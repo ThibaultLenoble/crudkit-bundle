@@ -1,0 +1,48 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block title %}{{ 'core.security.permissions'|trans({}, 'TlenobleCore') }}{% endblock %}
+
+{% block body %}
+<main>
+    <h1>{{ 'core.security.permissions'|trans({}, 'TlenobleCore') }}</h1>
+    {{ include('@TlenobleCore/security_admin/_nav.html.twig') }}
+    {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
+    <p>{{ 'core.security.permissions_help'|trans({}, 'TlenobleCore') }}</p>
+
+    <form method="post">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'core.security.permission'|trans({}, 'TlenobleCore') }}</th>
+                    <th scope="col"><code>ROLE_SUPER_ADMIN</code></th>
+                    {% for role in roles %}<th scope="col"><code>{{ role }}</code></th>{% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    {% set locked = row.permission == 'core.security.manage' and not is_super_admin %}
+                    <tr data-permission="{{ row.permission }}">
+                        <th scope="row">
+                            {% if row.definition %}{{ core_resource_label(row.definition) }} · {% endif %}{{ ('core.security.action.' ~ row.action)|trans({}, 'TlenobleCore') }}
+                        </th>
+                        <td><input type="checkbox" checked disabled aria-label="ROLE_SUPER_ADMIN"></td>
+                        {% for role in roles %}
+                            <td>
+                                {% if locked %}
+                                    {# Only a super admin decides who manages security: the current value is kept #}
+                                    {% if role in row.roles %}<input type="hidden" name="grant[{{ row.permission }}][]" value="{{ role }}">{% endif %}
+                                    <input type="checkbox" {{ role in row.roles ? 'checked' }} disabled aria-label="{{ role }}">
+                                {% else %}
+                                    <input type="checkbox" name="grant[{{ row.permission }}][]" value="{{ role }}" {{ role in row.roles ? 'checked' }} aria-label="{{ role }}">
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <input type="hidden" name="_token" value="{{ csrf_token('core-security-permissions') }}">
+        <button type="submit">{{ 'core.crud.save'|trans({}, 'TlenobleCore') }}</button>
+    </form>
+</main>
+{% endblock %}

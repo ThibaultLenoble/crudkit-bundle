@@ -1,0 +1,259 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tlenoble\CoreBundle\Security\Permission;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
+use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Entity\Permission;
+use Tlenoble\CoreBundle\Entity\Role;
+use Tlenoble\CoreBundle\Resource\ResourceRegistry;
+use Tlenoble\CoreBundle\Security\Voter\ResourceVoter;
+
+/**
+ * Every change of roles, permissions and user roles goes through here, with its safeguards:
+ * - only a super admin grants ROLE_SUPER_ADMIN, changes who manages security, or edits a super admin;
+ * - a role cannot inherit from itself, even through others;
+ * - at least one enabled user can still manage security after the change (checked against the
+ *   database inside the transaction, rolled back otherwise).
+ */
+final readonly class SecurityManager
+{
+    /**
+     * @param class-string<AbstractUser> $userClass
+     */
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private SecurityModel $model,
+        private RoleHierarchy $hierarchy,
+        private ResourceRegistry $registry,
+        private AccessDecisionManagerInterface $accessDecisionManager,
+        #[Autowire(param: 'tlenoble_core.user_class')]
+        private string $userClass,
+    ) {
+    }
+
+    /**
+     * Permissions shown in the matrix: every resource action, then the management of security.
+     *
+     * @return array<string, list<string>> permission => roles granted now (back-office or code)
+     */
+    public function matrix(): array
+    {
+        $matrix = [];
+        foreach ($this->registry->names() as $name) {
+            $definition = $this->registry->get($name);
+            foreach ($definition->getActions() as $action) {
+                $permission = ResourceVoter::permission($definition, $action);
+                $matrix[$permission] = $this->model->rolesFor($permission) ?? [$definition->getRole($action)];
+            }
+        }
+        $matrix[SecurityModel::MANAGE] = $this->model->rolesFor(SecurityModel::MANAGE) ?? [];
+
+        return $matrix;
+    }
+
+    /**
+     * Roles that can be granted or assigned (ROLE_SUPER_ADMIN apart: it always has everything).
+     *
+     * @return list<string>
+     */
+    public function assignableRoles(): array
+    {
+        $roles = array_values(array_filter($this->hierarchy->knownRoles(), static fn (string $role): bool => SecurityModel::SUPER_ADMIN !== $role));
+        sort($roles);
+
+        return $roles;
+    }
+
+    public function saveRole(Role $role): void
+    {
+        if (\in_array($role->getCode(), Role::RESERVED, true)) {
+            throw new SecurityChangeException('core.security.role.code_reserved');
+        }
+        if ([] !== array_diff($role->getParents(), $this->assignableRoles())) {
+            throw new SecurityChangeException('core.security.invalid');
+        }
+        if ($this->inheritsFrom($role)) {
+            throw new SecurityChangeException('core.security.role.cycle');
+        }
+
+        $this->commit(function () use ($role): void {
+            $this->entityManager->persist($role);
+        });
+    }
+
+    public function deleteRole(Role $role): void
+    {
+        $this->commit(function () use ($role): void {
+            $code = $role->getCode();
+
+            // No dangling grant that a new role of the same code would silently get back
+            foreach ($this->entityManager->getRepository(Permission::class)->findAll() as $permission) {
+                $permission->setRoles(array_values(array_diff($permission->getRoles(), [$code])));
+            }
+            foreach ($this->usersWithRole($code) as $user) {
+                $user->setRoles(array_values(array_diff($user->getRoles(), [$code, 'ROLE_USER'])));
+            }
+            $this->entityManager->remove($role);
+        });
+    }
+
+    /**
+     * @param array<string, list<string>> $grants permission => roles, for every permission of the matrix
+     */
+    public function savePermissions(array $grants, TokenInterface $actor): void
+    {
+        $matrix = $this->matrix();
+        $allowed = $this->assignableRoles();
+        foreach ($grants as $permission => $roles) {
+            if (!\array_key_exists($permission, $matrix) || [] !== array_diff($roles, $allowed)) {
+                throw new SecurityChangeException('core.security.invalid');
+            }
+        }
+
+        $this->commit(function () use ($grants, $matrix, $actor): void {
+            $repository = $this->entityManager->getRepository(Permission::class);
+            foreach ($matrix as $permission => $current) {
+                $roles = $grants[$permission] ?? [];
+                sort($roles);
+                sort($current);
+                if ($roles === $current) {
+                    continue;
+                }
+                if (SecurityModel::MANAGE === $permission && !$this->isSuperAdmin($actor)) {
+                    throw new SecurityChangeException('core.security.super_admin_only');
+                }
+
+                $row = $repository->findOneBy(['attribute' => $permission]) ?? new Permission($permission);
+                $this->entityManager->persist($row->setRoles($roles));
+            }
+        });
+    }
+
+    /**
+     * @param list<string> $roles
+     */
+    public function saveUser(AbstractUser $user, array $roles, bool $enabled, TokenInterface $actor): void
+    {
+        $roles = array_values(array_unique(array_diff($roles, ['ROLE_USER'])));
+        $allowed = [...$this->assignableRoles(), SecurityModel::SUPER_ADMIN];
+        if ([] !== array_diff($roles, $allowed)) {
+            throw new SecurityChangeException('core.security.invalid');
+        }
+
+        $wasSuperAdmin = \in_array(SecurityModel::SUPER_ADMIN, $user->getRoles(), true);
+        $becomesSuperAdmin = \in_array(SecurityModel::SUPER_ADMIN, $roles, true);
+        if (($wasSuperAdmin || $becomesSuperAdmin) && !$this->isSuperAdmin($actor)) {
+            throw new SecurityChangeException('core.security.super_admin_only');
+        }
+
+        $this->commit(static function () use ($user, $roles, $enabled): void {
+            // Roles are part of the session check: the user is logged out on the next request
+            $user->setRoles($roles)->setEnabled($enabled);
+        });
+    }
+
+    /**
+     * Applies the change in a transaction, checks the result against the database, then commits
+     * or rolls back. Not wrapInTransaction(): it closes the entity manager on a refusal.
+     *
+     * @param callable(): void $change
+     */
+    private function commit(callable $change): void
+    {
+        $connection = $this->entityManager->getConnection();
+        $connection->beginTransaction();
+        try {
+            $change();
+            $this->entityManager->flush();
+
+            $this->model->reloadFromDatabase();
+            if (!$this->someoneCanManage()) {
+                throw new SecurityChangeException('core.security.last_manager');
+            }
+            $connection->commit();
+        } catch (\Throwable $exception) {
+            $connection->rollBack();
+            $this->model->reset();
+
+            throw $exception;
+        }
+        $this->model->invalidate();
+    }
+
+    private function someoneCanManage(): bool
+    {
+        $rows = $this->entityManager->createQueryBuilder()
+            ->select('u.roles AS roles')
+            ->from($this->userClass, 'u')
+            ->where('u.enabled = true')
+            ->getQuery()
+            ->toIterable();
+
+        foreach ($rows as $row) {
+            $roles = \is_array($row) && \is_array($row['roles'] ?? null) ? array_filter($row['roles'], \is_string(...)) : [];
+            if (array_any($roles, $this->managesSecurity(...))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether holding this role opens the management of security.
+     */
+    private function managesSecurity(string $role): bool
+    {
+        $reached = $this->hierarchy->getReachableRoleNames([$role]);
+
+        return \in_array(SecurityModel::SUPER_ADMIN, $reached, true)
+            || [] !== array_intersect($reached, $this->model->rolesFor(SecurityModel::MANAGE) ?? []);
+    }
+
+    private function isSuperAdmin(TokenInterface $actor): bool
+    {
+        return $this->accessDecisionManager->decide($actor, [SecurityModel::SUPER_ADMIN]);
+    }
+
+    /**
+     * Whether the role would include itself through the roles it includes.
+     */
+    private function inheritsFrom(Role $role): bool
+    {
+        $parents = [...$this->model->parents(), $role->getCode() => $role->getParents()];
+        $seen = [];
+        $queue = $role->getParents();
+        while ([] !== $queue) {
+            $code = array_shift($queue);
+            if ($code === $role->getCode()) {
+                return true;
+            }
+            if (!isset($seen[$code])) {
+                $seen[$code] = true;
+                array_push($queue, ...$parents[$code] ?? []);
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Loads every user: fine for a rare change made by hand, never on the request path.
+     *
+     * @return iterable<AbstractUser>
+     */
+    private function usersWithRole(string $code): iterable
+    {
+        foreach ($this->entityManager->getRepository($this->userClass)->findAll() as $user) {
+            if (\in_array($code, $user->getRoles(), true)) {
+                yield $user;
+            }
+        }
+    }
+}

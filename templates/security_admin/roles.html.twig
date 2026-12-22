@@ -1,0 +1,46 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block title %}{{ 'core.security.roles'|trans({}, 'TlenobleCore') }}{% endblock %}
+
+{% block body %}
+<main>
+    <h1>{{ 'core.security.roles'|trans({}, 'TlenobleCore') }}</h1>
+    {{ include('@TlenobleCore/security_admin/_nav.html.twig') }}
+    {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
+
+    <a href="{{ path('core_security_role_new') }}">{{ 'core.security.role.new'|trans({}, 'TlenobleCore') }}</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">{{ 'core.security.role.code'|trans({}, 'TlenobleCore') }}</th>
+                <th scope="col">{{ 'core.security.role.label'|trans({}, 'TlenobleCore') }}</th>
+                <th scope="col">{{ 'core.security.role.parents'|trans({}, 'TlenobleCore') }}</th>
+                <th scope="col"><span class="visually-hidden">{{ 'core.crud.actions'|trans({}, 'TlenobleCore') }}</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>ROLE_SUPER_ADMIN</code></td>
+                <td>{{ 'core.security.role.super_admin'|trans({}, 'TlenobleCore') }}</td>
+                <td>{{ 'core.security.role.everything'|trans({}, 'TlenobleCore') }}</td>
+                <td>{{ 'core.security.role.locked'|trans({}, 'TlenobleCore') }}</td>
+            </tr>
+            {% for role in roles %}
+                <tr data-role="{{ role.code }}">
+                    <td><code>{{ role.code }}</code></td>
+                    <td>{{ role.label }}</td>
+                    <td>{{ role.parents|join(', ') }}</td>
+                    <td>
+                        <a href="{{ path('core_security_role_edit', {id: role.id}) }}">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</a>
+                        <form method="post" action="{{ path('core_security_role_delete', {id: role.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('core-security-role-delete-' ~ role.id) }}">
+                            <button type="submit">{{ 'core.crud.delete'|trans({}, 'TlenobleCore') }}</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</main>
+{% endblock %}

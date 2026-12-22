@@ -25,7 +25,7 @@ final class ResourcePass implements CompilerPassInterface
     /**
      * Names used by the core routes under the same prefix.
      */
-    private const array RESERVED_NAMES = ['login', 'logout', 'api', 'password', '2fa', 'account'];
+    private const array RESERVED_NAMES = ['login', 'logout', 'api', 'password', '2fa', 'account', 'security'];
 
     public function process(ContainerBuilder $container): void
     {

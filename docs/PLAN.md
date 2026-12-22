@@ -87,15 +87,16 @@ Choix : une commande à nous plutôt que symfony/maker-bundle (son API se prête
 - [x] 3.5 Démo : 3 resources générées (catégorie, produit avec `--api`, client), fixtures, phpunit dans la démo pour lancer les tests générés.
 
 ### Étape 3 bis : rôles et permissions gérés dans le back-office
-- [ ] Rôles en base (code `ROLE_X`, libellé, rôles hérités) : la hiérarchie vient de la base, mise en cache et invalidée à chaque modification (aucune requête SQL par page).
-- [ ] Matrice de permissions resource × action × rôle. Les rôles déclarés dans le code (`->role()`) servent de valeurs initiales, la base les remplace. Le voter lit la matrice en cache.
-- [ ] Écrans du back-office : rôles, matrice, utilisateurs (attribution des rôles). Accès par la permission `core.security.manage` : `ROLE_SUPER_ADMIN` l'a toujours, et tout rôle à qui on la donne.
-- [ ] Garde-fous : `ROLE_SUPER_ADMIN` garde tous les droits et ne peut pas être modifié ni supprimé ; impossible de retirer la dernière personne capable de gérer les droits ; un changement de rôles déconnecte l'utilisateur concerné. Chaque garde-fou a son test.
+- [x] Rôles en base (code `ROLE_X`, libellé, rôles hérités) : la hiérarchie vient de la base, mise en cache et invalidée à chaque modification (aucune requête SQL par page).
+- [x] Matrice de permissions resource × action × rôle. Les rôles déclarés dans le code (`->role()`) servent de valeurs initiales, la base les remplace. Le voter lit la matrice en cache.
+- [x] Écrans du back-office : rôles, matrice, utilisateurs (attribution des rôles). Accès par la permission `core.security.manage` : `ROLE_SUPER_ADMIN` l'a toujours, et tout rôle à qui on la donne.
+- [x] Garde-fous : `ROLE_SUPER_ADMIN` garde tous les droits et ne peut pas être modifié ni supprimé ; impossible de retirer la dernière personne capable de gérer les droits ; un changement de rôles déconnecte l'utilisateur concerné. Chaque garde-fou a son test.
 
 ### Étape 4 : interface et composants
 - [ ] À détailler au démarrage de l'étape
 - [ ] Découpage en composants : chaque élément (bouton, carte, tableau, champ, pagination, flash…) est un Twig Component réutilisable
 - [ ] Points d'extension : blocs Twig partout, plus des emplacements nommés (`core_slot('crud.index.toolbar')`…) où un projet ou un autre bundle injecte ses templates via des services tagués
+- [ ] Menu d'administration extensible : chaque resource y apparaît d'office (groupe, ordre, icône dans sa définition), et un projet ou un bundle ajoute ses entrées avec l'attribut `#[AsMenuItem]` ou un fournisseur tagué. Entrées filtrées par les voters (on ne voit que ce qu'on peut ouvrir). Template du menu surchargeable, menu compilé dans le conteneur.
 - [ ] Page « Mon compte » : changer sa langue et son mot de passe
 - [ ] E-mails aux couleurs de l'interface : gabarit commun `@TlenobleCore/email/base.html.twig` (nom, logo et couleurs repris des design tokens, CSS inline), utilisé par l'e-mail de réinitialisation
 

@@ -19,6 +19,7 @@ return static function (ContainerConfigurator $container): void {
             '../src/TlenobleCoreBundle.php',
             '../src/Entity/',
             '../src/User/InvalidUserException.php',
+            '../src/Security/Permission/SecurityChangeException.php',
             '../src/DependencyInjection/',
             // Debug only: see config/maker.php
             '../src/Maker/',

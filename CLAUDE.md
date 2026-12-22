@@ -59,5 +59,6 @@ Everything runs in Docker. Never run `php` or `composer` on the host (the host P
 - Overridable, but not a framework of its own. Extension points: inherit the generic controller, replace a single service (`#[AsAlias]`, decoration), override templates in `templates/bundles/TlenobleCoreBundle/`. No event soup, and no option without a real use case.
 - Keep the core generic. Nothing in it may be specific to one application.
 - Use Symfony features (attributes, autowiring, Form, Validator, Serializer, Security voters, RateLimiter) before writing infrastructure.
+- PHP attributes first. Wire services with Symfony's own (`#[AsCommand]`, `#[Route]`, `#[AsDecorator]`, `#[AsAlias]`, `#[Autowire]`, `#[Target]`, `#[AutoconfigureTag]`, `#[AsEventListener]`, `#[AsDoctrineListener]`, `#[AsTwigFunction]`…) rather than config files. The bundle's own extension points are declared with attributes too (`#[AsMenuItem]`…). They are read at compile time (autoconfiguration, compiler passes), never on the request path.
 - `readonly` is for DTOs and value objects, not for services that might become lazy.
 - Code, comments and translation keys are in English. The UI ships English (default) and French translations.

@@ -1,4 +1,38 @@
 core:
+    security:
+        title: Sécurité
+        roles: Rôles
+        permissions: Permissions
+        users: Utilisateurs
+        permission: Permission
+        permissions_help: 'Cochez les rôles autorisés pour chaque action. Sans choix fait ici, le rôle déclaré dans le code s''applique. ROLE_SUPER_ADMIN peut toujours tout faire.'
+        saved: Modifications enregistrées.
+        invalid: Modification invalide.
+        super_admin_only: Seul un super administrateur peut faire ce changement.
+        last_manager: 'Refusé : plus personne ne pourrait gérer la sécurité.'
+        action:
+            index: Liste
+            show: Détail
+            new: Création
+            edit: Modification
+            delete: Suppression
+            manage: Gérer les rôles, les permissions et les utilisateurs
+        role:
+            new: Nouveau rôle
+            edit: Modifier le rôle
+            code: Code
+            label: Libellé
+            parents: Inclut les rôles
+            super_admin: Super administrateur
+            everything: Tous les rôles et toutes les permissions
+            locked: Intégré
+            code_reserved: Ce rôle est intégré et ne peut pas être créé.
+            cycle: Un rôle ne peut pas s'inclure lui-même, même par d'autres rôles.
+        user:
+            email: E-mail
+            roles: Rôles
+            enabled: Actif
+            logout_notice: Un changement de rôles ou de statut déconnecte l'utilisateur.
     two_factor:
         title: Double authentification
         code: Code de votre application d'authentification

@@ -9,11 +9,15 @@ use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use Tlenoble\CoreBundle\Resource\Action;
+use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceSubject;
+use Tlenoble\CoreBundle\Security\Permission\SecurityModel;
 
 /**
- * Grants a resource action to users holding the role of the definition for that action (role
- * hierarchy included), when the action is enabled. Everything else is denied: no rule, no access.
+ * Grants a resource action to users holding one of its roles (role hierarchy included), when
+ * the action is enabled. The roles are those set in the back-office for "<resource>.<action>",
+ * or the role of the definition when none was set. ROLE_SUPER_ADMIN is always granted.
+ * Everything else is denied: no rule, no access.
  *
  * Finer rules (ownership, state of the item...) go in an application voter on the same
  * attributes, with the "unanimous" strategy or by decorating this voter.
@@ -24,6 +28,7 @@ final class ResourceVoter extends Voter
 {
     public function __construct(
         private readonly AccessDecisionManagerInterface $accessDecisionManager,
+        private readonly SecurityModel $model,
     ) {
     }
 
@@ -48,6 +53,21 @@ final class ResourceVoter extends Voter
             return false;
         }
 
-        return $this->accessDecisionManager->decide($token, [$subject->definition->getRole($action)]);
+        if ($this->accessDecisionManager->decide($token, [SecurityModel::SUPER_ADMIN])) {
+            return true;
+        }
+
+        $roles = $this->model->rolesFor(self::permission($subject->definition, $action)) ?? [$subject->definition->getRole($action)];
+
+        // Any of the roles: one decision per role, the affirmative strategy is not assumed
+        return array_any($roles, fn (string $role): bool => $this->accessDecisionManager->decide($token, [$role]));
+    }
+
+    /**
+     * Name of the permission set in the back-office for an action: "product.edit".
+     */
+    public static function permission(ResourceDefinition $definition, Action $action): string
+    {
+        return $definition->getName() . '.' . $action->value;
     }
 }

@@ -1,4 +1,38 @@
 core:
+    security:
+        title: Security
+        roles: Roles
+        permissions: Permissions
+        users: Users
+        permission: Permission
+        permissions_help: 'Tick the roles that may do each action. Without a choice made here, the role declared in the code applies. ROLE_SUPER_ADMIN can always do everything.'
+        saved: Changes saved.
+        invalid: Invalid change.
+        super_admin_only: Only a super admin can make this change.
+        last_manager: 'Refused: nobody could manage security any more.'
+        action:
+            index: List
+            show: Detail
+            new: Create
+            edit: Edit
+            delete: Delete
+            manage: Manage roles, permissions and users
+        role:
+            new: New role
+            edit: Edit the role
+            code: Code
+            label: Label
+            parents: Includes the roles
+            super_admin: Super administrator
+            everything: Every role and permission
+            locked: Built in
+            code_reserved: This role is built in and cannot be created.
+            cycle: A role cannot include itself, even through other roles.
+        user:
+            email: E-mail
+            roles: Roles
+            enabled: Enabled
+            logout_notice: A change of roles or status logs the user out.
     two_factor:
         title: Two-factor authentication
         code: Code from your authentication app
