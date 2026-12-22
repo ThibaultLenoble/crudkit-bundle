@@ -74,8 +74,8 @@ Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape te
 - [x] 2.8 Réinitialisation du mot de passe (jeton à usage unique haché, expiration, rate limiter, Mailpit en dev).
 - [x] 2.9 API JSON optionnelle par resource (jeton d'accès, groupes de sérialisation, mêmes voters).
 - [x] 2.10 2FA TOTP optionnelle (scheb/2fa-bundle) et codes de secours.
-- [ ] 2.11 Rôle global d'accès à l'API (`api.role`, `ROLE_API` par défaut), vérifié avant tout le reste.
-- [ ] 2.12 OpenAPI filtré par droits : `/admin/api/openapi.json` ne décrit que les routes et méthodes autorisées pour l'appelant. Interface Swagger hébergée dans le bundle (compatible CSP) à l'étape 4.
+- [x] 2.11 Rôle global d'accès à l'API (`api.role`, `ROLE_API` par défaut), vérifié avant tout le reste.
+- [x] 2.12 OpenAPI filtré par droits : `/admin/api/openapi.json` ne décrit que les routes et méthodes autorisées pour l'appelant. Interface Swagger hébergée dans le bundle (compatible CSP) à l'étape 4.
 
 ### Étape 3 : maker
 - [ ] À détailler au démarrage de l'étape
