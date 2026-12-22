@@ -78,19 +78,29 @@ final class MakeResourceCommandTest extends TestCase
         self::assertStringNotContainsString("'id'", $form);
     }
 
-    public function testDefinitionListsSortsSearchesAndExposesTheApi(): void
+    public function testSortAndSearchAreAttributesOfTheEntity(): void
+    {
+        $this->make(self::PRODUCT);
+        $entity = $this->read('src/Entity/Product.php');
+
+        self::assertMatchesRegularExpression("/#\\[Sortable\\(default: 'asc'\\)\\]\\s+#\\[Searchable\\]\\s+private string \\\$name/", $entity);
+        self::assertMatchesRegularExpression('/#\\[Sortable\\]\\s+private \\?string \\$price/', $entity);
+        self::assertStringContainsString('use Tlenoble\\CoreBundle\\Resource\\Attribute\\Sortable;', $entity);
+        self::assertStringContainsString("#[ORM\\Index(fields: ['price'])]", $entity);
+    }
+
+    public function testDefinitionListsTheFieldsAndExposesTheApi(): void
     {
         $this->make(self::PRODUCT);
         $definition = $this->read('src/Resource/ProductResource.php');
 
         self::assertStringContainsString("ResourceDefinition::create('product', Product::class)", $definition);
-        self::assertStringContainsString("->listField('name', sortable: true)", $definition);
+        self::assertStringContainsString("->listField('name')", $definition);
         self::assertStringContainsString("->listField('category.name')", $definition);
         // Long texts are left out of lists, kept in the detail
         self::assertStringNotContainsString("->listField('description')", $definition);
         self::assertStringContainsString("->showField('description')", $definition);
-        self::assertStringContainsString("->search('name')", $definition);
-        self::assertStringContainsString("->sortBy('name')", $definition);
+        self::assertStringNotContainsString('->search(', $definition);
         self::assertStringContainsString('->api()', $definition);
     }
 
