@@ -62,8 +62,17 @@ Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape te
 - [x] CLAUDE.md (règles sécurité, tests, qualité)
 - [x] CI GitLab (`make qa` dans le pipeline, vert sur la MR !1)
 
-### Étape 2 : CRUD générique et sécurité
-- [ ] À détailler au démarrage de l'étape
+### Étape 2 : CRUD générique et sécurité (branche `step-2-crud-security`, partie de `step-1-foundation`)
+- [ ] 2.1 En-têtes de sécurité : CSP avec nonce par requête, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP, nosniff. Tests.
+- [ ] 2.2 Utilisateurs : `AbstractUser` (MappedSuperclass) que l'app étend, option `user_class`, provider, hasher `auto`, rôles en JSON, commande `core:user:create`. Tests.
+- [ ] 2.3 Login : contrôleur et template de login/logout, CSRF, `login_throttling`, messages d'erreur génériques (pas d'énumération des comptes). Config sécurité de la démo et du kernel de test. Tests.
+- [ ] 2.4 Resources : `ResourceDefinition` (champs liste, tri et filtres en liste blanche, FormType, rôle requis), tag et registre compilé dans le container, routes générées sous `route_prefix`.
+- [ ] 2.5 `AbstractResourceRepository` : pagination en base, recherche et tri en liste blanche, sélection des seules colonnes listées. Tests unitaires et fonctionnels.
+- [ ] 2.6 `CrudController` générique (liste, détail, création, édition, suppression en POST + CSRF) et `ResourceVoter` (refus par défaut). Templates Twig sans style (le style arrive à l'étape 4). Tests fonctionnels de chaque action et de chaque refus, et compteur de requêtes SQL.
+- [ ] 2.7 Traductions EN/FR des écrans fournis.
+- [ ] 2.8 Réinitialisation du mot de passe (jeton à usage unique haché, expiration, rate limiter, Mailpit en dev).
+- [ ] 2.9 API JSON optionnelle par resource (jeton d'accès, groupes de sérialisation, mêmes voters).
+- [ ] 2.10 2FA TOTP optionnelle (scheb/2fa-bundle) et codes de secours.
 
 ### Étape 3 : maker
 - [ ] À détailler au démarrage de l'étape
