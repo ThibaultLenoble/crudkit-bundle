@@ -15,9 +15,9 @@ final class ProductResource implements ResourceInterface
     {
         return ResourceDefinition::create('product', Product::class)
             ->form(ProductType::class)
-            ->listField('name', sortable: true)
-            ->listField('price', sortable: true)
-            ->listField('stock', sortable: true)
+            ->listField('name')
+            ->listField('price')
+            ->listField('stock')
             ->listField('active')
             ->listField('category.name')
             ->showField('name')
@@ -26,8 +26,6 @@ final class ProductResource implements ResourceInterface
             ->showField('stock')
             ->showField('active')
             ->showField('category.name')
-            ->search('name')
-            ->sortBy('name')
             ->api()
             ->menu('catalog', order: 10, icon: 'box');
     }

@@ -9,6 +9,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
+use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
+use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
 
 #[ORM\Entity]
 #[ORM\Index(fields: ['name'])]
@@ -23,6 +25,8 @@ class Product
     #[ORM\Column(length: 120)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 120)]
+    #[Sortable(default: 'asc')]
+    #[Searchable]
     private string $name = '';
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -31,10 +35,12 @@ class Product
 
     #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2)]
     #[Assert\NotNull]
+    #[Sortable]
     private ?string $price = null;
 
     #[ORM\Column]
     #[Assert\NotNull]
+    #[Sortable]
     private ?int $stock = null;
 
     #[ORM\Column]
@@ -43,6 +49,8 @@ class Product
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull]
+    #[Sortable(path: 'name')]
+    #[Searchable(path: 'name')]
     private ?Category $category = null;
 
     public function __construct()

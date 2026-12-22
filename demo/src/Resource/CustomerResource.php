@@ -16,8 +16,8 @@ final class CustomerResource implements ResourceInterface
         return ResourceDefinition::create('customer', Customer::class)
             ->form(CustomerType::class)
             ->listField('firstName')
-            ->listField('lastName', sortable: true)
-            ->listField('email', sortable: true)
+            ->listField('lastName')
+            ->listField('email')
             ->listField('birthDate')
             ->listField('newsletter')
             ->showField('firstName')
@@ -25,8 +25,6 @@ final class CustomerResource implements ResourceInterface
             ->showField('email')
             ->showField('birthDate')
             ->showField('newsletter')
-            ->search('firstName', 'lastName', 'email')
-            ->sortBy('lastName')
             ->menu('sales', order: 10, icon: 'users');
     }
 }

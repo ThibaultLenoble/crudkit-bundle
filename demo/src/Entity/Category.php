@@ -9,6 +9,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
+use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
+use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
 
 #[ORM\Entity]
 #[ORM\Index(fields: ['name'])]
@@ -21,6 +23,8 @@ class Category
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 100)]
+    #[Sortable(default: 'asc')]
+    #[Searchable]
     private string $name = '';
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

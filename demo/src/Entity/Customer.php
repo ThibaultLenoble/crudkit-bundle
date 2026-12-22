@@ -9,6 +9,9 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
+use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
+use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
+use Tlenoble\CoreBundle\Resource\SearchMode;
 
 #[ORM\Entity]
 #[ORM\Index(fields: ['lastName'])]
@@ -23,17 +26,22 @@ class Customer
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 100)]
+    #[Searchable]
     private string $firstName = '';
 
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 100)]
+    #[Sortable(default: 'asc')]
+    #[Searchable]
     private string $lastName = '';
 
     #[ORM\Column(length: 180)]
     #[Assert\NotBlank]
     #[Assert\Email(mode: 'strict')]
     #[Assert\Length(max: 180)]
+    #[Sortable]
+    #[Searchable(mode: SearchMode::StartsWith)]
     private string $email = '';
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
