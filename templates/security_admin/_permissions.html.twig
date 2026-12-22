@@ -1,0 +1,32 @@
+{# Permissions of a role: a card per resource, its actions as toggle chips. field: the "permissions" form field #}
+<fieldset class="c-permissions">
+    <legend class="c-form-section__title">{{ 'core.security.permissions'|trans({}, 'TlenobleCore') }}</legend>
+    <p class="c-field__help">{{ 'core.security.permissions_help'|trans({}, 'TlenobleCore') }}</p>
+    <div class="c-permissions__grid c-bento">
+        {% for group in permission_groups %}
+            {% set group_key = group.label ? 'permission.group.' ~ group.label : '' %}
+            <div class="c-permissions__group">
+                <div class="c-permissions__head">
+                    <span class="c-tile-icon"><twig:TlenobleCore:Icon name="{{ group.resource ? (group.resource.menu.icon ?? 'list') : (group.label ? 'key' : 'shield') }}"/></span>
+                    <span class="c-permissions__title">
+                        {%- if group.resource -%}{{ core_resource_label(group.resource) }}
+                        {%- elseif group.label -%}{{ group_key|trans({}, 'resources') == group_key ? group.label|capitalize : group_key|trans({}, 'resources') }}
+                        {%- else -%}{{ 'core.security.title'|trans({}, 'TlenobleCore') }}{%- endif -%}
+                    </span>
+                </div>
+                <div class="c-permissions__chips">
+                    {% for permission in group.permissions %}
+                        {% set child = field[permission.name] %}
+                        <label class="c-chip" data-permission="{{ permission.permission }}">
+                            {{ form_widget(child) }}
+                            <span class="c-chip__mark" aria-hidden="true"><twig:TlenobleCore:Icon name="check"/></span>
+                            <span>{{ permission.action ? ('core.security.action.' ~ permission.action)|trans({}, 'TlenobleCore') : permission.label|trans({}, permission.domain) }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {{ form_errors(field) }}
+    {% do field.setRendered %}
+</fieldset>

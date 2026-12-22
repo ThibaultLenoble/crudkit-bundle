@@ -1,0 +1,28 @@
+/* Component: modal centred on the screen (native <dialog> opened with showModal) */
+@layer components {
+    .c-modal {
+        inline-size: min(100% - 2rem, 28rem);
+        max-block-size: calc(100dvh - 2rem);
+        margin: auto;
+        padding: 0;
+        border: 1px solid var(--core-border);
+        border-radius: var(--core-radius-lg);
+        background: var(--core-surface);
+        color: var(--core-text);
+        box-shadow: var(--core-shadow-lg);
+        overflow: auto;
+    }
+    .c-modal::backdrop { background: rgb(15 18 34 / .45); backdrop-filter: blur(3px); }
+    .c-modal[open] { animation: c-modal-in var(--core-speed) var(--core-ease); }
+    @keyframes c-modal-in { from { opacity: 0; translate: 0 .75rem; scale: .98; } }
+    @media (prefers-reduced-motion: reduce) { .c-modal[open] { animation: none; } }
+
+    .c-modal__panel { display: grid; justify-items: center; gap: var(--core-space-3); padding: var(--core-space-6) var(--core-space-5) var(--core-space-5); text-align: center; }
+    .c-modal__icon { display: inline-grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: 50%; background: var(--core-primary-soft); color: var(--core-primary); }
+    .c-modal__icon--danger { background: color-mix(in oklab, var(--core-danger) 12%, var(--core-surface)); color: var(--core-danger); }
+    .c-modal__icon .c-icon { inline-size: 1.35rem; block-size: 1.35rem; }
+    .c-modal__title { font-size: var(--core-text-lg); font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+    .c-modal__text { color: var(--core-text-muted); font-size: var(--core-text-sm); }
+    .c-modal__actions { display: flex; gap: var(--core-space-2); justify-content: center; inline-size: 100%; margin-block-start: var(--core-space-2); }
+    .c-modal__actions > * { flex: 1; justify-content: center; }
+}

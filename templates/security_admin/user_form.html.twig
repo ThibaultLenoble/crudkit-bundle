@@ -1,19 +1,14 @@
-{% extends '@TlenobleCore/base.html.twig' %}
+{% extends '@TlenobleCore/layout/admin.html.twig' %}
 
 {% block title %}{{ user.email }}{% endblock %}
 
-{% block body %}
-<main>
-    <h1>{{ user.email }}</h1>
+{% block content %}
+    <twig:TlenobleCore:PageHeader title="{{ user.email }}"/>
     {{ include('@TlenobleCore/security_admin/_nav.html.twig') }}
-    {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
-    <p>{{ 'core.security.user.logout_notice'|trans({}, 'TlenobleCore') }}</p>
+    <twig:TlenobleCore:Alert>{{ 'core.security.user.logout_notice'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Alert>
 
     {{ form_start(form) }}
-        {{ form_widget(form) }}
-        <button type="submit">{{ 'core.crud.save'|trans({}, 'TlenobleCore') }}</button>
+        {{ include('@TlenobleCore/form/_actions.html.twig', {back: path('core_security_users'), title: user.email}) }}
+        <div class="c-card">{{ form_widget(form) }}</div>
     {{ form_end(form) }}
-
-    <a href="{{ path('core_security_users') }}">{{ 'core.crud.back'|trans({}, 'TlenobleCore') }}</a>
-</main>
 {% endblock %}

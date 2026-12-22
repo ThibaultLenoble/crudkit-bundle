@@ -83,6 +83,10 @@ final readonly class FormGenerator implements ResourceFileGeneratorInterface
         if ($field->nullable || 'boolean' === $field->type) {
             $options[] = "'required' => false";
         }
+        // Short values share a line on wide screens
+        if (\in_array($field->type, ['email', 'integer', 'decimal', 'date', 'datetime', 'relation', 'boolean'], true)) {
+            $options[] = "'width' => 'half'";
+        }
 
         return $options;
     }

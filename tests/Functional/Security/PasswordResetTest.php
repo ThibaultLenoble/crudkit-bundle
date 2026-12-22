@@ -7,6 +7,7 @@ namespace Tlenoble\CoreBundle\Tests\Functional\Security;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Mime\Email;
 use Tlenoble\CoreBundle\Entity\AbstractUser;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
@@ -44,6 +45,29 @@ final class PasswordResetTest extends WebTestCase
         self::assertCount(0, $this->sent);
 
         self::assertSame($known, $unknown);
+    }
+
+    public function testEmailIsBrandedWithItsStylesInlined(): void
+    {
+        $this->user('brand@example.com', 'fr');
+        $this->requestLink('brand@example.com');
+
+        $email = end($this->sent);
+        self::assertInstanceOf(Email::class, $email);
+        $html = (string) $email->getHtmlBody();
+        $crawler = new Crawler($html);
+
+        // Mail clients drop <style>: the button carries its colours itself
+        $button = $crawler->filter('a.button');
+        self::assertCount(1, $button);
+        self::assertStringContainsString('background: #4f46e5', (string) $button->attr('style'));
+        self::assertMatchesRegularExpression('#^http://localhost/admin/password/reset/[A-Za-z0-9_-]{43}$#', (string) $button->attr('href'));
+        self::assertStringContainsString('border-radius: 16px', (string) $crawler->filter('td.card')->attr('style'));
+        // In the language of the user, layout included
+        self::assertSame('fr', $crawler->filter('html')->attr('lang'));
+        self::assertStringContainsString('Vous recevez cet e-mail de', $crawler->filter('td.footer')->text());
+        // The plain text part still holds the link
+        self::assertStringContainsString((string) $button->attr('href'), (string) $email->getTextBody());
     }
 
     public function testFullResetFlow(): void

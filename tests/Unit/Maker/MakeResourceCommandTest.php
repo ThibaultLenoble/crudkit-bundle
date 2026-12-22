@@ -73,7 +73,8 @@ final class MakeResourceCommandTest extends TestCase
         $form = $this->read('src/Form/ProductType.php');
 
         self::assertStringContainsString("->add('name', TextType::class, ['empty_data' => ''])", $form);
-        self::assertStringContainsString("->add('category', EntityType::class, ['class' => Category::class, 'choice_label' => 'name'])", $form);
+        // Short fields share a line on wide screens
+        self::assertStringContainsString("->add('category', EntityType::class, ['class' => Category::class, 'choice_label' => 'name', 'width' => 'half'])", $form);
         self::assertStringNotContainsString("'id'", $form);
     }
 
@@ -161,7 +162,7 @@ final class MakeResourceCommandTest extends TestCase
         $this->make(['class' => 'Customer', '--field' => ['email:email'], '--search' => 'email']);
 
         self::assertStringContainsString("#[Assert\\Email(mode: 'strict')]", $this->read('src/Entity/Customer.php'));
-        self::assertStringContainsString("->add('email', EmailType::class, ['empty_data' => ''])", $this->read('src/Form/CustomerType.php'));
+        self::assertStringContainsString("->add('email', EmailType::class, ['empty_data' => '', 'width' => 'half'])", $this->read('src/Form/CustomerType.php'));
         self::assertStringContainsString("'customer[email]' => 'sample@example.com'", $this->read('tests/Functional/CustomerResourceTest.php'));
     }
 

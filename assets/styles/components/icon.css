@@ -1,0 +1,5 @@
+/* Component: icon */
+@layer components {
+    /* Icon (SVG sprite) */
+    .c-icon { inline-size: 1.25em; block-size: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+}

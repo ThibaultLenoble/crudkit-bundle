@@ -5,18 +5,26 @@ declare(strict_types=1);
 namespace Tlenoble\CoreBundle;
 
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
+use Tlenoble\CoreBundle\DependencyInjection\MenuPass;
+use Tlenoble\CoreBundle\DependencyInjection\PermissionPass;
 use Tlenoble\CoreBundle\DependencyInjection\ResourcePass;
 use Tlenoble\CoreBundle\DependencyInjection\RoleHierarchyPass;
+use Tlenoble\CoreBundle\DependencyInjection\SlotPass;
 use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Menu\AsMenuItem;
 use Tlenoble\CoreBundle\Resource\ResourceInterface;
 use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
 use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
+use Tlenoble\CoreBundle\Security\Permission\AsPermission;
 use Tlenoble\CoreBundle\Security\Permission\SecurityModel;
+use Tlenoble\CoreBundle\Slot\AsSlotContent;
 
 final class TlenobleCoreBundle extends AbstractBundle
 {
@@ -27,6 +35,9 @@ final class TlenobleCoreBundle extends AbstractBundle
     {
         $container->addCompilerPass(new ResourcePass());
         $container->addCompilerPass(new RoleHierarchyPass());
+        $container->addCompilerPass(new MenuPass());
+        $container->addCompilerPass(new SlotPass());
+        $container->addCompilerPass(new PermissionPass());
     }
 
     public function configure(DefinitionConfigurator $definition): void
@@ -68,6 +79,21 @@ final class TlenobleCoreBundle extends AbstractBundle
             $builder->prependExtensionConfig('doctrine', ['orm' => ['resolve_target_entities' => [AbstractUser::class => $userClass]]]);
         }
 
+        $builder->prependExtensionConfig('twig', ['form_themes' => ['@TlenobleCore/form/layout.html.twig']]);
+
+        // Anonymous components of the bundle: <twig:TlenobleCore:Button>, from templates/components/
+        if ($builder->hasExtension('twig_component')) {
+            $builder->prependExtensionConfig('twig_component', [
+                'anonymous_template_directory' => 'components/',
+                'defaults' => ['Tlenoble\\CoreBundle\\Twig\\Component\\' => '@TlenobleCore/components/'],
+            ]);
+        }
+
+        // Stylesheets and icons of the bundle, served by AssetMapper (no build step)
+        $builder->prependExtensionConfig('framework', [
+            'asset_mapper' => ['paths' => [__DIR__ . '/../assets' => 'tlenoble_core']],
+        ]);
+
         $builder->prependExtensionConfig('framework', [
             // Roles and permissions of the back-office, read on every request
             'cache' => ['pools' => [SecurityModel::CACHE_POOL => ['adapter' => 'cache.app']]],
@@ -87,8 +113,6 @@ final class TlenobleCoreBundle extends AbstractBundle
 
         // Password reset requests: per address (no mail bombing of one inbox) and per client IP
         $builder->prependExtensionConfig('framework', [
-            // Roles and permissions of the back-office, read on every request
-            'cache' => ['pools' => [SecurityModel::CACHE_POOL => ['adapter' => 'cache.app']]],
             'rate_limiter' => [
                 'tlenoble_core_password_reset_email' => ['policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'],
                 'tlenoble_core_password_reset_ip' => ['policy' => 'sliding_window', 'limit' => 20, 'interval' => '1 hour'],
@@ -112,6 +136,11 @@ final class TlenobleCoreBundle extends AbstractBundle
             $container->import('../config/maker.php');
         }
         $builder->registerForAutoconfiguration(ResourceInterface::class)->addTag(ResourcePass::TAG);
+        $builder->registerAttributeForAutoconfiguration(AsMenuItem::class, self::menuItem(...));
+        $builder->registerAttributeForAutoconfiguration(AsPermission::class, self::permission(...));
+        $builder->registerAttributeForAutoconfiguration(AsSlotContent::class, static function (ChildDefinition $definition, AsSlotContent $content): void {
+            $definition->addTag(SlotPass::TAG, ['slot' => $content->slot, 'template' => $content->template, 'priority' => $content->priority]);
+        });
 
         $container->parameters()
             ->set('tlenoble_core.route_prefix', self::string($config, 'route_prefix'))
@@ -123,6 +152,13 @@ final class TlenobleCoreBundle extends AbstractBundle
             ->set('tlenoble_core.password_reset.from_email', \is_string($reset['from_email'] ?? null) ? $reset['from_email'] : '')
             ->set('tlenoble_core.password_reset.from_name', $reset['from_name'] ?? '')
             ->set('tlenoble_core.password_reset.lifetime', $reset['lifetime'] ?? 3600);
+
+        $brand = self::array($config, 'brand');
+        $container->parameters()->set('tlenoble_core.brand', [
+            'name' => \is_string($brand['name'] ?? null) ? $brand['name'] : 'Back-office',
+            'logo' => \is_string($brand['logo'] ?? null) ? $brand['logo'] : null,
+            'color' => \is_string($brand['color'] ?? null) ? strtolower($brand['color']) : '#4f46e5',
+        ]);
 
         $api = self::array($config, 'api');
         $container->parameters()->set('tlenoble_core.api.role', \is_string($api['role'] ?? null) ? $api['role'] : 'ROLE_API');
@@ -167,5 +203,46 @@ final class TlenobleCoreBundle extends AbstractBundle
         }
 
         return $value;
+    }
+
+    /**
+     * #[AsMenuItem] on a controller action: the entry points to the route of that action.
+     */
+    private static function menuItem(ChildDefinition $definition, AsMenuItem $item, \ReflectionMethod $method): void
+    {
+        $route = $method->getAttributes(Route::class)[0] ?? null;
+        $name = $route?->newInstance()->name;
+        if (null === $name) {
+            throw new \LogicException(\sprintf('#[AsMenuItem] on %s::%s() needs a #[Route] with a name on the same method.', $method->class, $method->name));
+        }
+        $prefix = ($method->getDeclaringClass()->getAttributes(Route::class)[0] ?? null)?->newInstance()->name ?? '';
+
+        $definition->addTag(MenuPass::TAG, [
+            'label' => $item->label,
+            'route' => $prefix . $name,
+            'group' => $item->group,
+            'order' => $item->order,
+            'icon' => $item->icon,
+            'permission' => $item->permission,
+            'translationDomain' => $item->translationDomain,
+            // "app_report_" on the class: every action of the controller keeps the entry active
+            'activeRoutePrefix' => $item->activeRoutePrefix ?? ('' !== $prefix ? $prefix : null),
+        ]);
+    }
+
+    /**
+     * #[AsPermission] on a class or on a method: declared once, wherever it sits.
+     *
+     * @param \ReflectionClass<object>|\ReflectionMethod $reflector
+     */
+    private static function permission(ChildDefinition $definition, AsPermission $permission, \ReflectionClass|\ReflectionMethod $reflector): void
+    {
+        $definition->addTag(PermissionPass::TAG, [
+            'name' => $permission->name,
+            'label' => $permission->label,
+            'group' => $permission->group,
+            'roles' => $permission->roles,
+            'translationDomain' => $permission->translationDomain,
+        ]);
     }
 }

@@ -1,14 +1,32 @@
-{% extends '@TlenobleCore/base.html.twig' %}
+{#
+ # Form of a resource. Blocks: page_header, form, form_actions. Fields grouped in
+ # SectionType cards are shown as such; other forms get a single card. Slot: crud.form.after (definition, form).
+ #}
+{% extends '@TlenobleCore/layout/admin.html.twig' %}
+
+{% set Action = enum('Tlenoble\\CoreBundle\\Resource\\Action') %}
 
 {% block title %}{{ core_resource_label(definition) }}{% endblock %}
 
-{% block body %}
-<main>
-    <h1>{{ core_resource_label(definition) }} — {{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</h1>
-    {{ form_start(form) }}
-        {{ form_widget(form) }}
-        <button type="submit">{{ 'core.crud.save'|trans({}, 'TlenobleCore') }}</button>
-    {{ form_end(form) }}
-    <a href="{{ path(definition.routeName(enum('Tlenoble\\CoreBundle\\Resource\\Action').Index)) }}">{{ 'core.crud.back'|trans({}, 'TlenobleCore') }}</a>
-</main>
+{% block content %}
+    {% block page_header %}
+        <twig:TlenobleCore:PageHeader title="{{ core_resource_label(definition) }} — {{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}" back="{{ core_list_url(definition) }}"/>
+    {% endblock %}
+
+    {% block form %}
+        {# Sections (SectionType) are cards of their own; a form without any gets one card #}
+        {% set sectioned = form.children|filter(child => 'core_section' in child.vars.block_prefixes)|length > 0 %}
+        {{ form_start(form) }}
+            {% block form_actions %}
+                {{ include('@TlenobleCore/form/_actions.html.twig', {back: core_list_url(definition), title: core_resource_label(definition) ~ ' — ' ~ 'core.crud.edit'|trans({}, 'TlenobleCore')}) }}
+            {% endblock %}
+            {% if sectioned %}
+                {{ form_widget(form) }}
+            {% else %}
+                <div class="c-card">{{ form_widget(form) }}</div>
+            {% endif %}
+        {{ form_end(form) }}
+    {% endblock %}
+
+    {{ core_slot('crud.form.after', {definition: definition, form: form}) }}
 {% endblock %}

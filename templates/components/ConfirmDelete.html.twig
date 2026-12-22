@@ -1,0 +1,31 @@
+{#
+ # Delete after a confirmation in a modal centred on the screen (native <dialog>, opened by
+ # an invoker button: command="show-modal"; display.js covers browsers without invokers).
+ # The modal holds the POST form and its CSRF token.
+ #   <twig:TlenobleCore:ConfirmDelete action="..." tokenId="..."/>               trash icon (lists)
+ #   <twig:TlenobleCore:ConfirmDelete action="..." tokenId="..." variant="button"/> labelled button
+ # Props: label (button text), message (question of the modal), size (of the labelled button).
+ #}
+{% props action, tokenId, label = null, message = null, variant = 'icon', size = null %}
+{% set label = label ?? 'core.crud.delete'|trans({}, 'TlenobleCore') %}
+{% set id = 'confirm-' ~ tokenId|replace({'.': '-', ':': '-', '/': '-'}) %}
+{% if variant == 'icon' %}
+    <button type="button" class="c-icon-button c-icon-button--danger" title="{{ label }}" command="show-modal" commandfor="{{ id }}">
+        <twig:TlenobleCore:Icon name="trash"/><span class="visually-hidden">{{ label }}</span>
+    </button>
+{% else %}
+    {# The same button as DeleteButton: it only opens the modal instead of posting #}
+    <twig:TlenobleCore:Button variant="danger" icon="trash" size="{{ size }}" type="button" command="show-modal" commandfor="{{ id }}">{{ label }}</twig:TlenobleCore:Button>
+{% endif %}
+<dialog {{ attributes.defaults({class: 'c-modal', id: id, closedby: 'any', 'aria-labelledby': id ~ '-title'}) }}>
+    <form method="post" action="{{ action }}" class="c-modal__panel">
+        <span class="c-modal__icon c-modal__icon--danger" aria-hidden="true"><twig:TlenobleCore:Icon name="trash"/></span>
+        <h2 class="c-modal__title" id="{{ id }}-title">{{ message ?? 'core.crud.delete_confirm'|trans({}, 'TlenobleCore') }}</h2>
+        <p class="c-modal__text">{{ 'core.crud.delete_warning'|trans({}, 'TlenobleCore') }}</p>
+        <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
+        <div class="c-modal__actions">
+            <button type="button" class="c-button c-button--ghost" command="close" commandfor="{{ id }}">{{ 'core.crud.cancel'|trans({}, 'TlenobleCore') }}</button>
+            <twig:TlenobleCore:Button variant="danger" icon="trash">{{ label }}</twig:TlenobleCore:Button>
+        </div>
+    </form>
+</dialog>

@@ -93,12 +93,32 @@ Choix : une commande à nous plutôt que symfony/maker-bundle (son API se prête
 - [x] Garde-fous : `ROLE_SUPER_ADMIN` garde tous les droits et ne peut pas être modifié ni supprimé ; impossible de retirer la dernière personne capable de gérer les droits ; un changement de rôles déconnecte l'utilisateur concerné. Chaque garde-fou a son test.
 
 ### Étape 4 : interface et composants
-- [ ] À détailler au démarrage de l'étape
-- [ ] Découpage en composants : chaque élément (bouton, carte, tableau, champ, pagination, flash…) est un Twig Component réutilisable
-- [ ] Points d'extension : blocs Twig partout, plus des emplacements nommés (`core_slot('crud.index.toolbar')`…) où un projet ou un autre bundle injecte ses templates via des services tagués
-- [ ] Menu d'administration extensible : chaque resource y apparaît d'office (groupe, ordre, icône dans sa définition), et un projet ou un bundle ajoute ses entrées avec l'attribut `#[AsMenuItem]` ou un fournisseur tagué. Entrées filtrées par les voters (on ne voit que ce qu'on peut ouvrir). Template du menu surchargeable, menu compilé dans le conteneur.
-- [ ] Page « Mon compte » : changer sa langue et son mot de passe
-- [ ] E-mails aux couleurs de l'interface : gabarit commun `@TlenobleCore/email/base.html.twig` (nom, logo et couleurs repris des design tokens, CSS inline), utilisé par l'e-mail de réinitialisation
+Choix : CSS sur mesure en couches (`@layer reset, tokens, base, layout, components, utilities`), découpé en un fichier par couche et par composant (`assets/styles/`, `components/*.css`), servi par AssetMapper sans étape de build. Aucun JavaScript : le menu mobile est un tiroir piloté par une case à cocher en CSS, le thème est un formulaire POST (CSRF) qui pose un cookie. La couleur de marque passe par un `<style>` avec le nonce de la CSP. Aucun attribut `style` ni script inline (vérifié par un test sur toutes les pages).
+
+- [x] 4.1 Socle : AssetMapper (chemin `assets/` du bundle), design tokens (couleurs, espacements, rayons, typographie), thèmes clair et sombre (préférence du système, puis choix mémorisé), layout responsive mobile d'abord : barre latérale repliable en tiroir sur mobile, barre du haut, zone de contenu.
+- [x] 4.2 Composants Twig anonymes (`<twig:TlenobleCore:Button>`, `Card`, `Badge`, `PageHeader`, `Flash`, `EmptyState`, `Pagination`, `DataTable`) et thème de formulaire. Chacun se surcharge dans `templates/bundles/TlenobleCoreBundle/components/`. Les tableaux deviennent des cartes empilées sur mobile.
+- [x] 4.3 Menu d'administration : chaque resource y figure d'office (groupe, ordre, icône via `->menu()` dans la définition) ; `#[AsMenuItem]` sur une action de contrôleur routée y ajoute une entrée ; `MenuProviderInterface` pour les cas dynamiques. Menu compilé dans le conteneur, filtré par les voters à l'affichage, template surchargeable.
+- [x] 4.4 Emplacements de templates : `core_slot('crud.index.toolbar', context)` rend les contenus déclarés par `#[AsSlotContent(slot, template, priority)]` (un projet ou un bundle s'y branche sans surcharger le template), plus des blocs Twig dans chaque template.
+- [x] 4.5 Accueil en bento : cartes par groupe du menu, accès rapides.
+- [x] 4.6 Page « Mon compte » : langue, mot de passe (mot de passe actuel demandé, sessions fermées), lien vers la 2FA.
+- [x] 4.7 Marque : `tlenoble_core.brand` (nom, logo, couleur principale) utilisée par l'interface et par un gabarit d'e-mail commun aux couleurs de l'interface (CSS inliné), appliqué à l'e-mail de réinitialisation.
+  - Fait : la config `brand` (couleur validée en `#rrggbb`, logo en chemin d'asset simple) et son usage dans l'interface.
+  - Fait : `twig/cssinliner-extra` (filtre `inline_css`), `email/layout.html.twig` (tableaux, CSS inliné, logo ou initiale, couleur, pied de page traduit) et `email/_button.html.twig` ; l'e-mail de réinitialisation l'utilise, dans la langue de l'utilisateur.
+- [x] 4.9 Retours sur l'interface :
+  - plus de barre du haut : marque, compte, thème et déconnexion dans la barre latérale (panneau arrondi, repliable en colonne d'icônes, choix en cookie) ;
+  - groupes du menu en accordéon exclusif (`<details name>`), entrée et groupe actifs mis en évidence, y compris sur les sous-pages (`activeRoutePrefix`) ;
+  - style plus fin : couleurs pastel, aucun dégradé ;
+  - listes : actions voir, modifier et supprimer selon les droits (`core_can_any`, une vérification par page), suppression confirmée en deux clics sans script ;
+  - pagination numérotée (deux pages de chaque côté, début et fin) ;
+  - barre d'enregistrement en haut des formulaires, collante.
+- [x] 4.10 Permissions éditées dans l'écran de chaque rôle (cartes par resource, pastilles), y compris pour les rôles déclarés en configuration ; la matrice est supprimée. Les applications déclarent leurs propres permissions avec `#[AsPermission('report.export', label:, group:, roles:)]`, vérifiées par `PermissionVoter` (refus par défaut).
+- [x] 4.11 Champs de formulaire : option `width` sur tout champ (`full`, `two_thirds`, `half`, `third`, `quarter`) sur une grille de 12 colonnes, une seule colonne sur mobile ; le maker met les champs courts en `half`. Style commun à tous les champs (texte, select, textarea, date, nombre, fichier, cases et radios), case à cocher seule rendue en interrupteur (`role="switch"`).
+- [x] 4.12 Retours suivants :
+  - menu replié réparé (ses styles passent dans la couche components) et replié sans rechargement : `assets/scripts/display.js` envoie les formulaires de repli et de thème en arrière-plan (réponse 204, jeton CSRF toujours vérifié), la page marche sans script ;
+  - `SectionType` (inherit_data) : une carte par section, avec sa grille, les sections côte à côte via `width` ; plus de fond autour du formulaire, un formulaire sans section garde une carte ;
+  - retour à la liste, Annuler et redirections après enregistrement ou suppression gardent page, tri et recherche (`ListState`, en session, revalidés par `ListQuery`) ;
+  - suppression confirmée dans une modale centrée (`<dialog>` ouvert par `command="show-modal"`, repli en script), partout : listes, fiche, rôles.
+- [x] 4.8 Documentation de l'API dans le back-office (`/api-docs`, entrée « API » du menu Administration), rendue côté serveur depuis l'OpenAPI filtré par droits (Swagger UI injecte des styles inline, incompatibles avec la CSP stricte). Voter `core.api.docs` : rôle API et au moins une resource avec API. Par resource, les opérations dépliables : paramètres, schéma JSON du corps et des réponses (références résolues, comme Swagger UI), format d'erreur, exemple curl ; OpenAPI téléchargeable avec la session. Les champs de l'API restent à plat quelles que soient les sections du formulaire (`FormSections`).
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.

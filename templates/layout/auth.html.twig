@@ -1,0 +1,16 @@
+{# Centred panel for the pages before login: login, password reset, two-factor code #}
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block body %}
+    <main class="l-auth">
+        <div class="l-auth__panel">
+            {{ include('@TlenobleCore/layout/_brand.html.twig') }}
+            {# Plain markup: a page block cannot sit inside a component #}
+            <section class="c-card">
+                <h1>{% block heading %}{{ block('title') }}{% endblock %}</h1>
+                <twig:TlenobleCore:Flashes/>
+                {% block content %}{% endblock %}
+            </section>
+        </div>
+    </main>
+{% endblock %}

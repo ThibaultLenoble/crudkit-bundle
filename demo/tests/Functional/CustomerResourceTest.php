@@ -64,10 +64,10 @@ final class CustomerResourceTest extends WebTestCase
         $this->client->request('GET', $this->url('new'));
 
         $this->client->submitForm('Save', [
-            'customer[firstName]' => 'Sample First name',
-            'customer[lastName]' => 'Sample Last name',
-            'customer[email]' => 'sample@example.com',
-            'customer[birthDate]' => '2026-01-15',
+            'customer[identity][firstName]' => 'Sample First name',
+            'customer[identity][lastName]' => 'Sample Last name',
+            'customer[identity][email]' => 'sample@example.com',
+            'customer[preferences][birthDate]' => '2026-01-15',
         ]);
 
         self::assertResponseStatusCodeSame(303);

@@ -1,7 +1,7 @@
-<nav aria-label="{{ 'core.security.title'|trans({}, 'TlenobleCore') }}">
-    <ul>
-        <li><a href="{{ path('core_security_roles') }}">{{ 'core.security.roles'|trans({}, 'TlenobleCore') }}</a></li>
-        <li><a href="{{ path('core_security_permissions') }}">{{ 'core.security.permissions'|trans({}, 'TlenobleCore') }}</a></li>
-        <li><a href="{{ path('core_security_users') }}">{{ 'core.security.users'|trans({}, 'TlenobleCore') }}</a></li>
-    </ul>
+{% set current = app.request.attributes.get('_route') %}
+<nav class="u-cluster" aria-label="{{ 'core.security.title'|trans({}, 'TlenobleCore') }}">
+    {% for route, label in {core_security_roles: 'core.security.roles', core_security_users: 'core.security.users'} %}
+        {% set active = current == route or (route == 'core_security_roles' and (current starts with 'core_security_role_' or current == 'core_security_role_config')) or (route == 'core_security_users' and current == 'core_security_user_edit') %}
+        <a class="c-button c-button--small{{ active ? '' : ' c-button--ghost' }}" href="{{ path(route) }}"{% if active %} aria-current="page"{% endif %}>{{ label|trans({}, 'TlenobleCore') }}</a>
+    {% endfor %}
 </nav>

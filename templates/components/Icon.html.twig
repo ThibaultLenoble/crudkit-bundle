@@ -1,0 +1,3 @@
+{# Icon of the bundle sprite. <twig:TlenobleCore:Icon name="box"/>, with label for an icon that carries meaning alone #}
+{% props name, label = null %}
+<svg {{ attributes.defaults({class: 'c-icon', 'aria-hidden': label ? 'false' : 'true', role: label ? 'img' : false, 'aria-label': label ?: false, focusable: 'false'}) }}><use href="{{ asset('tlenoble_core/icons/sprite.svg') }}#{{ name }}"></use></svg>

@@ -1,0 +1,6 @@
+/* Component: empty */
+@layer components {
+    /* Empty state */
+    .c-empty { padding: var(--core-space-7) var(--core-space-4); text-align: center; color: var(--core-text-muted); }
+    .c-empty .c-icon { margin-inline: auto; inline-size: 2.5rem; block-size: 2.5rem; margin-block-end: var(--core-space-3); }
+}

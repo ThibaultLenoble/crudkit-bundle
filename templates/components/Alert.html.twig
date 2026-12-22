@@ -1,0 +1,6 @@
+{# A message in the page: <twig:TlenobleCore:Alert type="error">...</twig:TlenobleCore:Alert> — type: info, success, warning, error #}
+{% props type = 'info' %}
+<p {{ attributes.defaults({class: 'c-flash c-flash--' ~ type, role: type == 'error' ? 'alert' : 'status'}) }}>
+    <twig:TlenobleCore:Icon name="{{ type == 'success' ? 'check' : (type in ['error', 'warning'] ? 'alert' : 'info') }}"/>
+    <span>{% block content %}{% endblock %}</span>
+</p>

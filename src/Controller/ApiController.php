@@ -25,6 +25,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Tlenoble\CoreBundle\Api\ApiExceptionSubscriber;
 use Tlenoble\CoreBundle\Api\ApiNormalizer;
 use Tlenoble\CoreBundle\Api\OpenApiFactory;
+use Tlenoble\CoreBundle\Form\FormSections;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\ListQuery;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
@@ -210,7 +211,8 @@ final class ApiController extends AbstractController
             throw new \LogicException('The form factory is missing.');
         }
         $form = $factory->createNamed('', $formType, $item, ['csrf_protection' => false]);
-        $form->submit(self::scalarsToStrings($data), $clearMissing);
+        // Fields are sent flat: sections of the form only lay it out
+        $form->submit(FormSections::nest($form, self::scalarsToStrings($data)), $clearMissing);
 
         return $form;
     }

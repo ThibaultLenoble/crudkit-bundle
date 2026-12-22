@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\ListQuery;
+use Tlenoble\CoreBundle\Resource\ListState;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceLister;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
@@ -34,6 +35,7 @@ class CrudController extends AbstractController
             ResourceRegistry::class,
             ResourceLister::class,
             'doctrine' => ManagerRegistry::class,
+            ListState::class,
         ];
     }
 
@@ -42,7 +44,9 @@ class CrudController extends AbstractController
         $definition = $this->definition($request);
         $this->denyAccessUnlessGranted(Action::Index->attribute(), new ResourceSubject($definition));
 
-        $page = $this->service(ResourceLister::class)->list($definition, ListQuery::fromRequest($request));
+        $query = ListQuery::fromRequest($request);
+        $page = $this->service(ResourceLister::class)->list($definition, $query);
+        $this->service(ListState::class)->remember($definition, $query);
 
         return $this->privateResponse($this->render($definition->getTemplate(Action::Index), [
             'definition' => $definition,
@@ -122,7 +126,7 @@ class CrudController extends AbstractController
         $this->remove($definition, $item);
         $this->addFlash('success', 'core.crud.flash.deleted');
 
-        return $this->redirectToRoute($definition->routeName(Action::Index), status: Response::HTTP_SEE_OTHER);
+        return $this->redirect($this->service(ListState::class)->url($definition), Response::HTTP_SEE_OTHER);
     }
 
     /**
@@ -184,7 +188,7 @@ class CrudController extends AbstractController
             }
         }
 
-        return $this->redirectToRoute($definition->routeName(Action::Index), status: Response::HTTP_SEE_OTHER);
+        return $this->redirect($this->service(ListState::class)->url($definition), Response::HTTP_SEE_OTHER);
     }
 
     protected function definition(Request $request): ResourceDefinition

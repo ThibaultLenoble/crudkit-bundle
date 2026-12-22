@@ -1,0 +1,9 @@
+/*
+ * Back-office stylesheets of tlenoble/core-bundle: one file per concern, no build step, no
+ * inline style. This one only fixes the order of the cascade layers; the layout links the others.
+ *
+ * Override in an application: a stylesheet added to the "stylesheets" block wins over every
+ * layer, or change only the tokens: :root { --core-brand: #0f766e; --core-radius: .25rem; }
+ * Classes: .c-* components, .l-* layout, .u-* utilities.
+ */
+@layer reset, tokens, base, layout, components, utilities;

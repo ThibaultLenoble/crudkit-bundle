@@ -1,0 +1,51 @@
+{#
+ # Pages of a ResourcePage, keeping sort and search: first, the 2 pages around the current one
+ # on each side, last. <twig:TlenobleCore:Pagination page="{{ page }}" route="core_product_index"/>
+ #}
+{% props page, route, params = {}, around = 2 %}
+<nav {{ attributes.defaults({class: 'c-pagination', 'aria-label': 'core.crud.pagination'|trans({}, 'TlenobleCore')}) }}>
+    <span class="c-pagination__total">{{ 'core.crud.total'|trans({'%count%': page.total}, 'TlenobleCore') }}</span>
+    {% if page.pageCount > 1 %}
+        {% set query = {sort: page.sort ?: null, direction: page.sort ? page.direction : null, q: page.search ?: null}|merge(params) %}
+        {% set last = page.pageCount %}
+        <ul class="c-pagination__pages">
+            <li>
+                {% if page.page > 1 %}
+                    <a class="c-pagination__link" href="{{ path(route, query|merge({page: 1})) }}" rel="first" title="{{ 'core.crud.first'|trans({}, 'TlenobleCore') }}"><twig:TlenobleCore:Icon name="chevrons-left"/><span class="visually-hidden">{{ 'core.crud.first'|trans({}, 'TlenobleCore') }}</span></a>
+                {% else %}
+                    <span class="c-pagination__link" aria-disabled="true"><twig:TlenobleCore:Icon name="chevrons-left"/></span>
+                {% endif %}
+            </li>
+            <li>
+                {% if page.hasPrevious %}
+                    <a class="c-pagination__link" href="{{ path(route, query|merge({page: page.page - 1})) }}" rel="prev" title="{{ 'core.crud.previous'|trans({}, 'TlenobleCore') }}"><twig:TlenobleCore:Icon name="chevron-left"/><span class="visually-hidden">{{ 'core.crud.previous'|trans({}, 'TlenobleCore') }}</span></a>
+                {% else %}
+                    <span class="c-pagination__link" aria-disabled="true"><twig:TlenobleCore:Icon name="chevron-left"/></span>
+                {% endif %}
+            </li>
+            {% for number in page.window(around) %}
+                <li>
+                    {% if number == page.page %}
+                        <span class="c-pagination__link is-active" aria-current="page">{{ number }}</span>
+                    {% else %}
+                        <a class="c-pagination__link" href="{{ path(route, query|merge({page: number})) }}" aria-label="{{ 'core.crud.page'|trans({'%page%': number}, 'TlenobleCore') }}">{{ number }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+            <li>
+                {% if page.hasNext %}
+                    <a class="c-pagination__link" href="{{ path(route, query|merge({page: page.page + 1})) }}" rel="next" title="{{ 'core.crud.next'|trans({}, 'TlenobleCore') }}"><twig:TlenobleCore:Icon name="chevron-right"/><span class="visually-hidden">{{ 'core.crud.next'|trans({}, 'TlenobleCore') }}</span></a>
+                {% else %}
+                    <span class="c-pagination__link" aria-disabled="true"><twig:TlenobleCore:Icon name="chevron-right"/></span>
+                {% endif %}
+            </li>
+            <li>
+                {% if page.page < last %}
+                    <a class="c-pagination__link" href="{{ path(route, query|merge({page: last})) }}" rel="last" title="{{ 'core.crud.last'|trans({}, 'TlenobleCore') }}"><twig:TlenobleCore:Icon name="chevrons-right"/><span class="visually-hidden">{{ 'core.crud.last'|trans({}, 'TlenobleCore') }}</span></a>
+                {% else %}
+                    <span class="c-pagination__link" aria-disabled="true"><twig:TlenobleCore:Icon name="chevrons-right"/></span>
+                {% endif %}
+            </li>
+        </ul>
+    {% endif %}
+</nav>

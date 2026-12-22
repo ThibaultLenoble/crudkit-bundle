@@ -34,4 +34,19 @@ final readonly class ResourcePage
     {
         return $this->page < $this->pageCount();
     }
+
+    /**
+     * Page numbers to link around the current one: $around before and after, within the pages.
+     *
+     * @return list<int>
+     */
+    public function window(int $around = 2): array
+    {
+        $count = $this->pageCount();
+        if ($count < 1) {
+            return [];
+        }
+
+        return range(max(1, $this->page - $around), min($count, $this->page + $around));
+    }
 }

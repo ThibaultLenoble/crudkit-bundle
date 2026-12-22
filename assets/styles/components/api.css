@@ -1,0 +1,68 @@
+/* Component: API documentation (back-office page built from the OpenAPI document) */
+@layer components {
+    .c-method { display: inline-grid; place-items: center; min-inline-size: 4rem; padding: .2rem .5rem; border-radius: .45rem; font-family: var(--core-font-mono); font-weight: 700; font-size: var(--core-text-xs); letter-spacing: .03em; background: var(--core-surface-2); color: var(--core-text-muted); }
+    .c-method--get { background: var(--core-pastel-2); color: var(--core-ink-2); }
+    .c-method--post { background: var(--core-pastel-4); color: var(--core-ink-4); }
+    .c-method--patch { background: var(--core-pastel-3); color: var(--core-ink-3); }
+    .c-method--delete { background: color-mix(in oklab, var(--core-danger) 12%, var(--core-surface)); color: var(--core-danger); }
+
+    .c-api__text { color: var(--core-text-muted); font-size: var(--core-text-sm); }
+    .c-api__type { font-family: var(--core-font-mono); font-size: var(--core-text-xs); color: var(--core-text-muted); }
+
+    .c-api-auth { display: grid; gap: var(--core-space-3); }
+    .c-api-auth__head { display: flex; align-items: center; gap: var(--core-space-3); }
+    .c-code {
+        margin: 0;
+        padding: var(--core-space-3) var(--core-space-4);
+        border-radius: var(--core-radius-sm);
+        background: var(--core-surface-2);
+        border: 1px solid var(--core-border);
+        font-family: var(--core-font-mono);
+        font-size: var(--core-text-xs);
+        line-height: 1.6;
+        overflow-x: auto;
+        white-space: pre;
+    }
+
+    .c-api-resource { display: grid; gap: var(--core-space-3); }
+    /* JSON schema: keys and their types, nested objects indented */
+    .c-schema { white-space: normal; }
+    .c-schema__props { display: block; padding-inline-start: 1.25rem; }
+    .c-schema__prop { display: block; }
+    .c-schema__key { color: var(--core-ink-1); font-weight: 600; }
+    .c-schema__type { color: var(--core-ink-4); }
+    .c-schema__punct { color: var(--core-text-muted); }
+    .c-api-responses li { display: grid; gap: var(--core-space-2); }
+
+    .c-api-operations { display: grid; gap: var(--core-space-2); }
+
+    .c-operation { padding: 0; overflow: hidden; }
+    .c-operation__summary {
+        display: flex;
+        align-items: center;
+        gap: var(--core-space-3);
+        padding: var(--core-space-3) var(--core-space-4);
+        cursor: pointer;
+        list-style: none;
+    }
+    .c-operation__summary::-webkit-details-marker { display: none; }
+    .c-operation__summary:hover { background: var(--core-surface-2); }
+    .c-operation__summary > .c-icon { margin-inline-start: auto; color: var(--core-text-muted); transition: rotate var(--core-speed); }
+    .c-operation[open] > .c-operation__summary > .c-icon { rotate: 180deg; }
+    .c-operation__path { font-family: var(--core-font-mono); font-size: var(--core-text-sm); font-weight: 600; overflow-wrap: anywhere; }
+    .c-operation__text { color: var(--core-text-muted); font-size: var(--core-text-sm); }
+    .c-operation__body { display: grid; gap: var(--core-space-2); padding: var(--core-space-2) var(--core-space-4) var(--core-space-4); border-block-start: 1px solid var(--core-border); }
+    .c-operation__title { margin-block-start: var(--core-space-2); font-size: var(--core-text-xs); font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--core-text-muted); }
+
+    .c-api-params, .c-api-responses { list-style: none; padding: 0; display: grid; gap: var(--core-space-2); font-size: var(--core-text-sm); }
+    .c-api-params li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--core-space-2); }
+    .c-status { display: inline-block; min-inline-size: 2.75rem; margin-inline-end: var(--core-space-2); font-family: var(--core-font-mono); font-weight: 700; }
+    .c-status--2xx { color: var(--core-success); }
+    .c-status--4xx { color: var(--core-warning); }
+    .c-status--5xx { color: var(--core-danger); }
+
+    @media (max-width: 47.99rem) {
+        .c-operation__summary { flex-wrap: wrap; }
+        .c-operation__text { flex-basis: 100%; }
+    }
+}

@@ -1,12 +1,33 @@
+{#
+ # Root of every page of the bundle. Override blocks rather than the file:
+ # title, head (meta, extra links), stylesheets, javascripts, body.
+ # Scripts only enhance: every page works without them.
+ #}
+{% set brand = core_brand() %}
+{% set theme = core_theme() %}
 <!DOCTYPE html>
-<html lang="{{ app.request.locale }}">
+<html lang="{{ app.request.locale }}"{% if theme != 'auto' %} data-theme="{{ theme }}"{% endif %}>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <title>{% block title %}{{ 'core.app_name'|trans({}, 'TlenobleCore') }}{% endblock %}</title>
-    {% block stylesheets %}{% endblock %}
-    {% block javascripts %}{% endblock %}
+    <meta name="color-scheme" content="{{ theme == 'auto' ? 'light dark' : theme }}">
+    <meta name="theme-color" content="{{ brand.color }}">
+    <title>{% block title %}{{ brand.name }}{% endblock %} · {{ brand.name }}</title>
+    {% block head %}{% endblock %}
+    {% block stylesheets %}
+        {% for stylesheet in core_stylesheets() %}
+            <link rel="stylesheet" href="{{ asset(stylesheet) }}">
+        {% endfor %}
+        {# Brand colour from the configuration (validated as #rrggbb), allowed by the CSP nonce #}
+        <style nonce="{{ core_csp_nonce() }}">:root{--core-brand:{{ brand.color }}}</style>
+    {% endblock %}
+    {% block javascripts %}
+        {% for script in core_scripts() %}
+            <script type="module" src="{{ asset(script) }}" nonce="{{ core_csp_nonce() }}"></script>
+        {% endfor %}
+    {% endblock %}
+    {{ core_slot('layout.head') }}
 </head>
 <body>
     {% block body %}{% endblock %}

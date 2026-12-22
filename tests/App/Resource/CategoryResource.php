@@ -19,6 +19,7 @@ final class CategoryResource implements ResourceInterface
         return ResourceDefinition::create('category', Category::class, 'ROLE_EDITOR')
             ->actions(Action::Index, Action::Show)
             ->listField('name', sortable: true)
-            ->sortBy('name');
+            ->sortBy('name')
+            ->menu('catalog', order: 10, icon: 'folder');
     }
 }

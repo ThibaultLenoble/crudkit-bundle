@@ -20,6 +20,6 @@ final class CategoryResource implements ResourceInterface
             ->showField('description')
             ->search('name')
             ->sortBy('name')
-        ;
+            ->menu('catalog', order: 20, icon: 'tag');
     }
 }

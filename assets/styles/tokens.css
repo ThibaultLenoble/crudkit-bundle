@@ -1,0 +1,125 @@
+/* Design tokens: override any of them in a later stylesheet, e.g. :root { --core-radius: .5rem; } */
+@layer tokens {
+    :root {
+        color-scheme: light;
+
+        /* Brand: --core-brand comes from tlenoble_core.brand.color */
+        --core-primary: var(--core-brand, #4f46e5);
+        --core-primary-strong: color-mix(in oklab, var(--core-primary) 82%, black);
+        --core-primary-light: color-mix(in oklab, var(--core-primary) 70%, white);
+        --core-primary-soft: color-mix(in oklab, var(--core-primary) 11%, var(--core-surface));
+        --core-primary-glow: color-mix(in oklab, var(--core-primary) 35%, transparent);
+        --core-on-primary: #fff;
+
+        --core-bg: #f6f6f9;
+        --core-surface: #fff;
+        --core-surface-2: #f3f4f8;
+        --core-surface-glass: rgb(255 255 255 / .72);
+        --core-border: rgb(17 24 39 / .08);
+        --core-border-strong: rgb(17 24 39 / .14);
+        --core-text: #0f1222;
+        --core-text-muted: #646a80;
+        --core-focus: color-mix(in oklab, var(--core-primary) 30%, transparent);
+
+        --core-success: #16a34a;
+        --core-warning: #d97706;
+        --core-danger: #dc2626;
+        --core-info: #2563eb;
+
+        /* Pastel accents of tiles, icons and avatars: a soft background (--core-pastel-*) and its ink (--core-ink-*) */
+        --core-pastel-1: #e8e6fd; --core-ink-1: #4f46c8;
+        --core-pastel-2: #dff1fb; --core-ink-2: #1d6f99;
+        --core-pastel-3: #fdf0d9; --core-ink-3: #9a5b0b;
+        --core-pastel-4: #dcf5ea; --core-ink-4: #187451;
+        --core-pastel-5: #fce4ef; --core-ink-5: #a3346a;
+        --core-pastel-6: #efe6fb; --core-ink-6: #6d3fb0;
+
+        --core-font: "Inter", "Inter var", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --core-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+        --core-text-xs: .75rem;
+        --core-text-sm: .875rem;
+        --core-text-md: .9375rem;
+        --core-text-lg: 1.125rem;
+        --core-text-xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+
+        --core-space-1: .25rem;
+        --core-space-2: .5rem;
+        --core-space-3: .75rem;
+        --core-space-4: 1rem;
+        --core-space-5: 1.5rem;
+        --core-space-6: 2rem;
+        --core-space-7: 3rem;
+
+        --core-radius-sm: .625rem;
+        --core-radius: 1rem;
+        --core-radius-lg: 1.5rem;
+        --core-shadow-sm: 0 1px 2px rgb(15 18 34 / .05);
+        --core-shadow: 0 1px 2px rgb(15 18 34 / .04), 0 4px 16px -4px rgb(15 18 34 / .08);
+        --core-shadow-lg: 0 2px 4px rgb(15 18 34 / .04), 0 18px 40px -12px rgb(15 18 34 / .22);
+        --core-shadow-primary: 0 1px 2px rgb(15 18 34 / .08);
+
+        --core-sidebar-width: 17rem;
+        --core-mobilebar-height: 3.5rem;
+        --core-tap: 2.75rem; /* minimum touch target */
+        --core-speed: .18s;
+        --core-ease: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+        --core-bg: #0b0d17;
+        --core-surface: #131626;
+        --core-surface-2: #1a1e31;
+        --core-surface-glass: rgb(19 22 38 / .72);
+        --core-border: rgb(255 255 255 / .07);
+        --core-border-strong: rgb(255 255 255 / .14);
+        --core-text: #eceefb;
+        --core-text-muted: #9aa0b8;
+        --core-primary: color-mix(in oklab, var(--core-brand, #4f46e5) 72%, white);
+        --core-on-primary: #0b0d17;
+        --core-success: #4ade80;
+        --core-warning: #fbbf24;
+        --core-danger: #f87171;
+        --core-info: #60a5fa;
+        --core-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px -8px rgb(0 0 0 / .5);
+        --core-shadow-lg: 0 24px 48px -12px rgb(0 0 0 / .6);
+        --core-pastel-1: #26244a; --core-ink-1: #b9b4ff;
+        --core-pastel-2: #17323f; --core-ink-2: #8fd3f4;
+        --core-pastel-3: #3a2d17; --core-ink-3: #f6c977;
+        --core-pastel-4: #163829; --core-ink-4: #86e0b6;
+        --core-pastel-5: #3b1d2c; --core-ink-5: #f4a3c7;
+        --core-pastel-6: #2d2142; --core-ink-6: #d2b6fa;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+            color-scheme: dark;
+            --core-bg: #0b0d17;
+                --core-surface: #131626;
+            --core-surface-2: #1a1e31;
+            --core-surface-glass: rgb(19 22 38 / .72);
+            --core-border: rgb(255 255 255 / .07);
+            --core-border-strong: rgb(255 255 255 / .14);
+            --core-text: #eceefb;
+            --core-text-muted: #9aa0b8;
+            --core-primary: color-mix(in oklab, var(--core-brand, #4f46e5) 72%, white);
+            --core-on-primary: #0b0d17;
+            --core-success: #4ade80;
+            --core-warning: #fbbf24;
+            --core-danger: #f87171;
+            --core-info: #60a5fa;
+            --core-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px -8px rgb(0 0 0 / .5);
+            --core-shadow-lg: 0 24px 48px -12px rgb(0 0 0 / .6);
+            --core-pastel-1: #26244a; --core-ink-1: #b9b4ff;
+            --core-pastel-2: #17323f; --core-ink-2: #8fd3f4;
+            --core-pastel-3: #3a2d17; --core-ink-3: #f6c977;
+            --core-pastel-4: #163829; --core-ink-4: #86e0b6;
+            --core-pastel-5: #3b1d2c; --core-ink-5: #f4a3c7;
+            --core-pastel-6: #2d2142; --core-ink-6: #d2b6fa;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :root { --core-speed: 0s; }
+    }
+}

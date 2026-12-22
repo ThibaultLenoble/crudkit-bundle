@@ -5,7 +5,7 @@ core:
         permissions: Permissions
         users: Users
         permission: Permission
-        permissions_help: 'Tick the roles that may do each action. Without a choice made here, the role declared in the code applies. ROLE_SUPER_ADMIN can always do everything.'
+        permissions_help: 'What this role may do, on top of the roles it includes. Until a permission is set here, the role declared in the code applies. ROLE_SUPER_ADMIN can always do everything.'
         saved: Changes saved.
         invalid: Invalid change.
         super_admin_only: Only a super admin can make this change.
@@ -19,6 +19,7 @@ core:
             manage: Manage roles, permissions and users
         role:
             new: New role
+            identity: Role
             edit: Edit the role
             code: Code
             label: Label
@@ -26,6 +27,7 @@ core:
             super_admin: Super administrator
             everything: Every role and permission
             locked: Built in
+            from_config: Declared in the configuration
             code_reserved: This role is built in and cannot be created.
             cycle: A role cannot include itself, even through other roles.
         user:
@@ -69,12 +71,33 @@ core:
             ignore: 'If you did not ask for it, ignore this e-mail: your password stays the same.'
     yes: Yes
     no: No
+    api:
+        title: API
+        intro: 'The JSON API of the resources you may use: only the operations open to you are listed.'
+        download: Download OpenAPI
+        auth_title: Authentication
+        auth_text: 'Every call carries a personal token in the Authorization header. A token acts as its user: the same roles and permissions apply.'
+        token_text: 'Create a token with the console (it is shown once):'
+        parameters: Parameters
+        required: required
+        body: JSON body
+        body_text: 'The writable fields only; any other field is refused. A PATCH keeps the missing fields.'
+        error_body: "Error body"
+        responses: Responses
+        example: Example
+        none: No API resource is open to you.
+    email:
+        footer: 'You receive this e-mail from %brand%.'
+        link_fallback: 'Button not working? Copy this link into your browser:'
     crud:
         new: New
         edit: Edit
         show: View
         delete: Delete
+        delete_confirm: 'Delete this item for good?'
+        delete_warning: 'It cannot be undone.'
         save: Save
+        cancel: Cancel
         back: Back to the list
         search: Search
         actions: Actions
@@ -83,6 +106,9 @@ core:
         pagination: Pages
         previous: Previous
         next: Next
+        first: First page
+        last: Last page
+        page: 'Page %page%'
         flash:
             created: Created.
             updated: Saved.
@@ -91,6 +117,7 @@ core:
     logout: Log out
     home:
         title: Back-office
+        welcome: Welcome back
         signed_in_as: 'Signed in as %email%'
     login:
         title: Log in
@@ -100,3 +127,32 @@ core:
         error:
             invalid: Invalid e-mail or password.
             throttled: Too many attempts. Try again in a few minutes.
+    layout:
+        menu: Menu
+        fold: Fold the menu
+        unfold: Unfold the menu
+        theme: Theme
+        theme_auto: System theme
+        theme_light: Light theme
+        theme_dark: Dark theme
+    account:
+        title: My account
+        subtitle: 'Signed in as %email%'
+        preferences: Preferences
+        language: Interface language
+        language_auto: Browser language
+        save: Save
+        saved: Preferences saved.
+        password: Password
+        current_password: Current password
+        change_password: Change the password
+        password_changed: Password changed.
+        two_factor: Two-factor authentication
+        two_factor_help: A code from an authenticator app is asked at each login.
+        two_factor_manage: Manage
+        two_factor_on: Enabled
+        two_factor_off: Disabled
+    dashboard:
+        resources: Resources
+        open: Open the list
+        administration: Administration

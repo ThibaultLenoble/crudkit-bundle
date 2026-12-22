@@ -1,0 +1,31 @@
+{#
+ # Admin menu: core_menu() gives the groups the user may see (resources, #[AsMenuItem] actions,
+ # menu providers). Each group folds; opening one closes the others (details sharing a name).
+ # Variable: folded (the menu shows its icons only).
+ # Override this file to change its markup only.
+ #}
+<nav class="c-menu" aria-label="{{ 'core.layout.menu'|trans({}, 'TlenobleCore') }}">
+    <ul class="c-menu__list">
+        <li>
+            {% set home = app.request.attributes.get('_route') == 'core_home' %}
+            <a class="c-menu__link{{ home ? ' is-active' }}" href="{{ path('core_home') }}"{% if home %} aria-current="page"{% endif %}>
+                <twig:TlenobleCore:Icon name="home"/><span class="c-menu__label">{{ 'core.home.title'|trans({}, 'TlenobleCore') }}</span>
+            </a>
+        </li>
+    </ul>
+    {% for group in core_menu() %}
+        {# Folded to icons: every group shown, nothing to open #}
+        <details class="c-menu__group{{ group.active ? ' is-active' }}"{% if not folded|default(false) %} name="core-menu"{% endif %} data-menu-group="{{ group.name }}"{% if group.active or folded|default(false) %} open{% endif %}>
+            <summary class="c-menu__group-title">{{ group.label }}<twig:TlenobleCore:Icon name="chevron-down"/></summary>
+            <ul class="c-menu__list">
+                {% for entry in group.entries %}
+                    <li>
+                        <a class="c-menu__link{{ entry.current ? ' is-active' }}" href="{{ entry.url }}" title="{{ folded|default(false) ? entry.label : '' }}"{% if entry.current %} aria-current="page"{% endif %}>
+                            <twig:TlenobleCore:Icon name="{{ entry.item.icon ?? 'list' }}"/><span class="c-menu__label">{{ entry.label }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endfor %}
+</nav>

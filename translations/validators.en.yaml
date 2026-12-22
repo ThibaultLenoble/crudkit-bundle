@@ -4,6 +4,8 @@ core:
             code_taken: This code is already used.
             code_invalid: 'The code looks like ROLE_EDITOR: ROLE_ then capitals, digits or _.'
             code_reserved: This role is built in and cannot be created.
+    account:
+        wrong_password: The current password is wrong.
     password:
         mismatch: The two passwords differ.
     user:

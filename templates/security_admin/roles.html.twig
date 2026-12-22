@@ -1,16 +1,17 @@
-{% extends '@TlenobleCore/base.html.twig' %}
+{% extends '@TlenobleCore/layout/admin.html.twig' %}
 
 {% block title %}{{ 'core.security.roles'|trans({}, 'TlenobleCore') }}{% endblock %}
 
-{% block body %}
-<main>
-    <h1>{{ 'core.security.roles'|trans({}, 'TlenobleCore') }}</h1>
+{% block content %}
+    <twig:TlenobleCore:PageHeader title="{{ 'core.security.roles'|trans({}, 'TlenobleCore') }}">
+        <twig:block name="actions">
+            <twig:TlenobleCore:Button variant="primary" icon="plus" href="{{ path('core_security_role_new') }}">{{ 'core.security.role.new'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+        </twig:block>
+    </twig:TlenobleCore:PageHeader>
     {{ include('@TlenobleCore/security_admin/_nav.html.twig') }}
-    {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
 
-    <a href="{{ path('core_security_role_new') }}">{{ 'core.security.role.new'|trans({}, 'TlenobleCore') }}</a>
-
-    <table>
+    <div class="c-card c-card--flush"><div class="c-table-wrap">
+    <table class="c-table">
         <thead>
             <tr>
                 <th scope="col">{{ 'core.security.role.code'|trans({}, 'TlenobleCore') }}</th>
@@ -21,26 +22,33 @@
         </thead>
         <tbody>
             <tr>
-                <td><code>ROLE_SUPER_ADMIN</code></td>
-                <td>{{ 'core.security.role.super_admin'|trans({}, 'TlenobleCore') }}</td>
-                <td>{{ 'core.security.role.everything'|trans({}, 'TlenobleCore') }}</td>
-                <td>{{ 'core.security.role.locked'|trans({}, 'TlenobleCore') }}</td>
+                <td data-label="{{ 'core.security.role.code'|trans({}, 'TlenobleCore') }}"><code>ROLE_SUPER_ADMIN</code></td>
+                <td data-label="{{ 'core.security.role.label'|trans({}, 'TlenobleCore') }}">{{ 'core.security.role.super_admin'|trans({}, 'TlenobleCore') }}</td>
+                <td data-label="{{ 'core.security.role.parents'|trans({}, 'TlenobleCore') }}">{{ 'core.security.role.everything'|trans({}, 'TlenobleCore') }}</td>
+                <td class="c-table__actions"><twig:TlenobleCore:Badge>{{ 'core.security.role.locked'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Badge></td>
             </tr>
             {% for role in roles %}
                 <tr data-role="{{ role.code }}">
-                    <td><code>{{ role.code }}</code></td>
-                    <td>{{ role.label }}</td>
-                    <td>{{ role.parents|join(', ') }}</td>
-                    <td>
-                        <a href="{{ path('core_security_role_edit', {id: role.id}) }}">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</a>
-                        <form method="post" action="{{ path('core_security_role_delete', {id: role.id}) }}">
-                            <input type="hidden" name="_token" value="{{ csrf_token('core-security-role-delete-' ~ role.id) }}">
-                            <button type="submit">{{ 'core.crud.delete'|trans({}, 'TlenobleCore') }}</button>
-                        </form>
+                    <td data-label="{{ 'core.security.role.code'|trans({}, 'TlenobleCore') }}"><code>{{ role.code }}</code></td>
+                    <td data-label="{{ 'core.security.role.label'|trans({}, 'TlenobleCore') }}">{{ role.label }}</td>
+                    <td data-label="{{ 'core.security.role.parents'|trans({}, 'TlenobleCore') }}">{% for parent in role.parents %}<twig:TlenobleCore:Badge variant="primary">{{ parent }}</twig:TlenobleCore:Badge> {% endfor %}</td>
+                    <td class="c-table__actions">
+                        <twig:TlenobleCore:Button size="small" icon="edit" href="{{ path('core_security_role_edit', {id: role.id}) }}">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+                        <twig:TlenobleCore:ConfirmDelete variant="button" size="small" action="{{ path('core_security_role_delete', {id: role.id}) }}" tokenId="core-security-role-delete-{{ role.id }}"/>
+                    </td>
+                </tr>
+            {% endfor %}
+            {% for code in config_roles %}
+                <tr data-role="{{ code }}">
+                    <td data-label="{{ 'core.security.role.code'|trans({}, 'TlenobleCore') }}"><code>{{ code }}</code></td>
+                    <td data-label="{{ 'core.security.role.label'|trans({}, 'TlenobleCore') }}"><twig:TlenobleCore:Badge>{{ 'core.security.role.from_config'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Badge></td>
+                    <td data-label="{{ 'core.security.role.parents'|trans({}, 'TlenobleCore') }}"></td>
+                    <td class="c-table__actions">
+                        <twig:TlenobleCore:Button size="small" icon="key" href="{{ path('core_security_role_config', {code: code}) }}">{{ 'core.security.permissions'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
                     </td>
                 </tr>
             {% endfor %}
         </tbody>
     </table>
-</main>
+    </div></div>
 {% endblock %}

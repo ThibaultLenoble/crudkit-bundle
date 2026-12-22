@@ -1,0 +1,109 @@
+/*
+ * Small enhancements, the pages working without them.
+ *
+ * Display preferences without a page reload: the theme and fold forms of the sidebar are sent
+ * in the background and the page is updated in place. Without this script the same forms post
+ * and redirect back. The server checks the CSRF token either way.
+ */
+// The body is read before the page changes: fold() changes the value of the button
+const send = async (form, body) => {
+    const response = await fetch(form.action, {
+        method: 'POST',
+        body,
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    });
+    if (!response.ok) {
+        throw new Error(`Display preference refused (${response.status})`);
+    }
+};
+
+const setIcon = (button, name) => {
+    const use = button.querySelector('use');
+    if (use) {
+        use.setAttribute('href', use.getAttribute('href').replace(/#.*$/, `#${name}`));
+    }
+};
+
+const fold = (shell, form, folded) => {
+    shell.classList.toggle('is-folded', folded);
+    const button = form.querySelector('button[name="menu"]');
+    const label = folded ? button.dataset.unfold : button.dataset.fold;
+    button.value = folded ? 'unfolded' : 'folded';
+    button.title = label;
+    button.setAttribute('aria-expanded', String(!folded));
+    button.querySelector('.visually-hidden').textContent = label;
+    setIcon(button, folded ? 'sidebar-open' : 'sidebar-close');
+
+    // Folded: every group open, no accordion; unfolded: the accordion again, the active group open
+    for (const group of shell.querySelectorAll('details.c-menu__group')) {
+        if (folded) {
+            group.removeAttribute('name');
+            group.open = true;
+        } else {
+            group.open = group.classList.contains('is-active');
+            group.name = 'core-menu';
+        }
+    }
+    for (const link of shell.querySelectorAll('.c-menu__link')) {
+        const text = link.querySelector('.c-menu__label')?.textContent ?? '';
+        link.title = folded ? text : '';
+    }
+};
+
+const theme = (form, value) => {
+    const root = document.documentElement;
+    if (value === 'auto') {
+        root.removeAttribute('data-theme');
+    } else {
+        root.dataset.theme = value;
+    }
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', value === 'auto' ? 'light dark' : value);
+    for (const button of form.querySelectorAll('button[name="theme"]')) {
+        button.setAttribute('aria-pressed', String(button.value === value));
+    }
+};
+
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    const submitter = event.submitter;
+    const shell = form.closest('.l-shell');
+
+    if (form.matches('.l-fold') && shell) {
+        event.preventDefault();
+        const body = new FormData(form, submitter);
+        const folded = submitter?.value === 'folded';
+        fold(shell, form, folded);
+        send(form, body).catch(() => fold(shell, form, !folded));
+    } else if (form.matches('.c-theme') && submitter?.name === 'theme') {
+        event.preventDefault();
+        const body = new FormData(form, submitter);
+        const previous = form.querySelector('button[aria-pressed="true"]')?.value ?? 'auto';
+        theme(form, submitter.value);
+        send(form, body).catch(() => theme(form, previous));
+    }
+});
+
+// Modals: invoker buttons (command / commandfor) for the browsers that lack them, and a click
+// on the backdrop closes (closedby="any" where unsupported)
+if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('button[commandfor]');
+        const dialog = button && document.getElementById(button.getAttribute('commandfor'));
+        if (!(dialog instanceof HTMLDialogElement)) {
+            return;
+        }
+        if (button.getAttribute('command') === 'show-modal') {
+            dialog.showModal();
+        } else if (button.getAttribute('command') === 'close') {
+            dialog.close();
+        }
+    });
+}
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+    document.addEventListener('click', (event) => {
+        if (event.target instanceof HTMLDialogElement && event.target.matches('.c-modal[closedby="any"]')) {
+            event.target.close();
+        }
+    });
+}

@@ -1,0 +1,12 @@
+{% extends '@TlenobleCore/layout/admin.html.twig' %}
+
+{% block title %}{{ code }}{% endblock %}
+
+{% block content %}
+    <twig:TlenobleCore:PageHeader title="{{ code }}" subtitle="{{ 'core.security.role.from_config'|trans({}, 'TlenobleCore') }}" back="{{ path('core_security_roles') }}"/>
+
+    {{ form_start(form) }}
+        {{ include('@TlenobleCore/form/_actions.html.twig', {back: path('core_security_roles'), title: code}) }}
+        {{ include('@TlenobleCore/security_admin/_permissions.html.twig', {field: form.permissions}) }}
+    {{ form_end(form) }}
+{% endblock %}

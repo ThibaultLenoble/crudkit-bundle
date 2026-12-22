@@ -83,8 +83,9 @@ final class CrudWriteTest extends CrudTestCase
         $id = (string) $this->product('Lamp')->getId();
         $this->logIn(['ROLE_SUPER_ADMIN']);
 
-        $this->client->request('GET', '/admin/product/' . $id);
-        $this->client->submitForm('Delete');
+        $crawler = $this->client->request('GET', '/admin/product/' . $id);
+        // The Delete button opens the confirmation modal holding the form
+        $this->client->submit($crawler->filter('dialog.c-modal form')->form());
 
         self::assertResponseRedirects('/admin/product', 303);
         $this->entityManager()->clear();

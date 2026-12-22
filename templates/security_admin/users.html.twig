@@ -1,47 +1,39 @@
-{% extends '@TlenobleCore/base.html.twig' %}
+{% extends '@TlenobleCore/layout/admin.html.twig' %}
 
 {% block title %}{{ 'core.security.users'|trans({}, 'TlenobleCore') }}{% endblock %}
 
-{% block body %}
-<main>
-    <h1>{{ 'core.security.users'|trans({}, 'TlenobleCore') }}</h1>
+{% block content %}
+    <twig:TlenobleCore:PageHeader title="{{ 'core.security.users'|trans({}, 'TlenobleCore') }}"/>
     {{ include('@TlenobleCore/security_admin/_nav.html.twig') }}
-    {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
 
-    <form method="get" role="search">
-        <label for="core-search">{{ 'core.crud.search'|trans({}, 'TlenobleCore') }}</label>
-        <input type="search" id="core-search" name="q" value="{{ page.search }}" maxlength="100">
-        <button type="submit">{{ 'core.crud.search'|trans({}, 'TlenobleCore') }}</button>
-    </form>
+    <div class="c-toolbar"><twig:TlenobleCore:SearchForm value="{{ page.search }}"/></div>
 
-    <table>
-        <thead>
-            <tr>
-                <th scope="col">{{ 'core.security.user.email'|trans({}, 'TlenobleCore') }}</th>
-                <th scope="col">{{ 'core.security.user.roles'|trans({}, 'TlenobleCore') }}</th>
-                <th scope="col">{{ 'core.security.user.enabled'|trans({}, 'TlenobleCore') }}</th>
-                <th scope="col"><span class="visually-hidden">{{ 'core.crud.actions'|trans({}, 'TlenobleCore') }}</span></th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in page.rows %}
-                <tr>
-                    <td>{{ row.email }}</td>
-                    <td>{{ row.roles is iterable ? row.roles|join(', ') : '' }}</td>
-                    <td>{{ row.enabled|core_format }}</td>
-                    <td><a href="{{ path('core_security_user_edit', {id: row.__id}) }}">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</a></td>
-                </tr>
-            {% else %}
-                <tr><td colspan="4">{{ 'core.crud.empty'|trans({}, 'TlenobleCore') }}</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="c-card c-card--flush">
+        <div class="c-table-wrap">
+            <table class="c-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'core.security.user.email'|trans({}, 'TlenobleCore') }}</th>
+                        <th scope="col">{{ 'core.security.user.roles'|trans({}, 'TlenobleCore') }}</th>
+                        <th scope="col">{{ 'core.security.user.enabled'|trans({}, 'TlenobleCore') }}</th>
+                        <th scope="col" class="c-table__actions"><span class="visually-hidden">{{ 'core.crud.actions'|trans({}, 'TlenobleCore') }}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in page.rows %}
+                        <tr>
+                            <td data-label="{{ 'core.security.user.email'|trans({}, 'TlenobleCore') }}">{{ row.email }}</td>
+                            <td data-label="{{ 'core.security.user.roles'|trans({}, 'TlenobleCore') }}">{% if row.roles is iterable %}{% for role in row.roles %}<twig:TlenobleCore:Badge variant="primary">{{ role }}</twig:TlenobleCore:Badge> {% endfor %}{% endif %}</td>
+                            <td data-label="{{ 'core.security.user.enabled'|trans({}, 'TlenobleCore') }}">{{ row.enabled|core_format }}</td>
+                            <td class="c-table__actions"><twig:TlenobleCore:Button size="small" icon="edit" href="{{ path('core_security_user_edit', {id: row.__id}) }}">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button></td>
+                        </tr>
+                    {% else %}
+                        <tr><td class="c-table__empty" colspan="4"><twig:TlenobleCore:EmptyState/></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 
-    {% if page.pageCount > 1 %}
-        <nav aria-label="{{ 'core.crud.pagination'|trans({}, 'TlenobleCore') }}">
-            {% if page.page > 1 %}<a href="{{ path('core_security_users', {page: page.page - 1, q: page.search ?: null}) }}">{{ 'core.crud.previous'|trans({}, 'TlenobleCore') }}</a>{% endif %}
-            {% if page.page < page.pageCount %}<a href="{{ path('core_security_users', {page: page.page + 1, q: page.search ?: null}) }}">{{ 'core.crud.next'|trans({}, 'TlenobleCore') }}</a>{% endif %}
-        </nav>
-    {% endif %}
-</main>
+    <twig:TlenobleCore:Pagination page="{{ page }}" route="core_security_users"/>
 {% endblock %}

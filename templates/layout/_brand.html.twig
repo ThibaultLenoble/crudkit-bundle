@@ -1,0 +1,5 @@
+{% set brand = core_brand() %}
+<a class="c-brand" href="{{ path('core_home') }}">
+    {% if brand.logo %}<img src="{{ asset(brand.logo) }}" alt="" width="28" height="28">{% else %}<span class="c-brand__mark" aria-hidden="true">{{ brand.name|first|upper }}</span>{% endif %}
+    <span class="c-brand__name">{{ brand.name }}</span>
+</a>

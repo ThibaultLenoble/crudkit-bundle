@@ -1,0 +1,10 @@
+/* Component: details */
+@layer components {
+    /* Definition list for details */
+    .c-details { display: grid; gap: var(--core-space-3) var(--core-space-5); }
+    .c-details dt { font-size: var(--core-text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--core-text-muted); }
+    .c-details dd { margin: 0; overflow-wrap: anywhere; }
+    @media (min-width: 40rem) {
+        .c-details { grid-template-columns: minmax(10rem, 14rem) 1fr; }
+    }
+}

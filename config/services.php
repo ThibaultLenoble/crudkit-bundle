@@ -6,6 +6,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Tlenoble\CoreBundle\User\PasswordResetManager;
 use Tlenoble\CoreBundle\User\UserManager;
 use Tlenoble\CoreBundle\User\UserProvider;
+use Twig\Extra\CssInliner\CssInlinerExtension;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services()
@@ -20,11 +21,17 @@ return static function (ContainerConfigurator $container): void {
             '../src/Entity/',
             '../src/User/InvalidUserException.php',
             '../src/Security/Permission/SecurityChangeException.php',
+            '../src/Menu/{AsMenuItem,MenuItem,MenuGroup}.php',
+            '../src/Slot/AsSlotContent.php',
+            '../src/Security/Permission/AsPermission.php',
             '../src/DependencyInjection/',
             // Debug only: see config/maker.php
             '../src/Maker/',
             '../src/Resource/{Action,Field,ResourceDefinition}.php',
         ]);
+
+    // inline_css filter of the e-mails; same id as twig/extra-bundle, so never registered twice
+    $services->set('twig.extension.cssinliner', CssInlinerExtension::class);
 
     $services->get(UserManager::class)->arg('$userClass', '%tlenoble_core.user_class%');
     $services->get(UserProvider::class)->arg('$userClass', '%tlenoble_core.user_class%');

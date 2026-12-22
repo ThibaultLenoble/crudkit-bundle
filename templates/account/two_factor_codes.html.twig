@@ -1,14 +1,12 @@
-{% extends '@TlenobleCore/base.html.twig' %}
+{% extends '@TlenobleCore/layout/auth.html.twig' %}
 
 {% block title %}{{ 'core.two_factor.title'|trans({}, 'TlenobleCore') }}{% endblock %}
+{% block heading %}{{ 'core.two_factor.enabled_title'|trans({}, 'TlenobleCore') }}{% endblock %}
 
-{% block body %}
-    <main>
-        <h1>{{ 'core.two_factor.enabled_title'|trans({}, 'TlenobleCore') }}</h1>
-        <p role="status">{{ 'core.two_factor.codes_help'|trans({}, 'TlenobleCore') }}</p>
-        <ul>
-            {% for code in codes %}<li><code data-backup-code>{{ code }}</code></li>{% endfor %}
-        </ul>
-        <a href="{{ path('core_login') }}">{{ 'core.login.title'|trans({}, 'TlenobleCore') }}</a>
-    </main>
+{% block content %}
+    <twig:TlenobleCore:Alert type="warning">{{ 'core.two_factor.codes_help'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Alert>
+    <ul class="c-codes">
+        {% for code in codes %}<li><code data-backup-code>{{ code }}</code></li>{% endfor %}
+    </ul>
+    <twig:TlenobleCore:Button variant="primary" href="{{ path('core_login') }}">{{ 'core.login.title'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
 {% endblock %}

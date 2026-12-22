@@ -1,0 +1,61 @@
+/* Component: card and bento grid */
+@layer components {
+    .c-card {
+        position: relative;
+        background: var(--core-surface);
+        border: 1px solid var(--core-border);
+        border-radius: var(--core-radius);
+        box-shadow: var(--core-shadow);
+        padding: var(--core-space-5);
+    }
+    .c-card > * + * { margin-block-start: var(--core-space-4); }
+    .c-card__header { display: flex; align-items: center; gap: var(--core-space-3); }
+    .c-card__title { font-size: var(--core-text-md); font-weight: 700; letter-spacing: -.01em; }
+    .c-card__footer { display: flex; flex-wrap: wrap; gap: var(--core-space-2); }
+    .c-card--flush { padding: 0; overflow: hidden; }
+
+    /* Whole card is the link (the first link stretches over it) */
+    .c-card--link { transition: border-color var(--core-speed), translate var(--core-speed) var(--core-ease), box-shadow var(--core-speed); }
+    .c-card--link:hover { translate: 0 -3px; box-shadow: var(--core-shadow-lg); border-color: color-mix(in oklab, var(--_ink, var(--core-primary)) 30%, transparent); }
+    .c-card--link a { color: inherit; text-decoration: none; }
+    .c-card--link a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+    .c-card--link .c-card__go { margin-inline-start: auto; color: var(--core-text-muted); transition: translate var(--core-speed) var(--core-ease), color var(--core-speed); }
+    .c-card--link:hover .c-card__go { translate: 3px 0; color: var(--_ink, var(--core-primary)); }
+
+    .c-bento {
+        display: grid;
+        gap: var(--core-space-4);
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+        grid-auto-flow: dense;
+    }
+    @media (min-width: 48rem) {
+        .c-bento__wide { grid-column: span 2; }
+        .c-bento__tall { grid-row: span 2; }
+    }
+
+    /* Icon tile, in the pastel of its card: the pastel rotates over the cards of a grid */
+    .c-tile-icon {
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        inline-size: 2.75rem;
+        block-size: 2.75rem;
+        border-radius: .875rem;
+        background: var(--_pastel, var(--core-primary-soft));
+        color: var(--_ink, var(--core-primary));
+    }
+    .c-tile-icon .c-icon { inline-size: 1.35rem; block-size: 1.35rem; }
+    .c-bento > :nth-child(6n + 1) { --_pastel: var(--core-pastel-1); --_ink: var(--core-ink-1); }
+    .c-bento > :nth-child(6n + 2) { --_pastel: var(--core-pastel-2); --_ink: var(--core-ink-2); }
+    .c-bento > :nth-child(6n + 3) { --_pastel: var(--core-pastel-3); --_ink: var(--core-ink-3); }
+    .c-bento > :nth-child(6n + 4) { --_pastel: var(--core-pastel-4); --_ink: var(--core-ink-4); }
+    .c-bento > :nth-child(6n + 5) { --_pastel: var(--core-pastel-5); --_ink: var(--core-ink-5); }
+    .c-bento > :nth-child(6n + 6) { --_pastel: var(--core-pastel-6); --_ink: var(--core-ink-6); }
+
+    /* Dashboard tile: a soft wash of its accent in the corner */
+    .c-tile:hover { background: color-mix(in oklab, var(--_pastel, var(--core-primary-soft)) 35%, var(--core-surface)); }
+    .c-tile { overflow: hidden; display: grid; gap: var(--core-space-4); align-content: space-between; min-block-size: 8.5rem; }
+    .c-tile > * + * { margin: 0; }
+    .c-tile__label { font-size: var(--core-text-lg); font-weight: 700; letter-spacing: -.015em; }
+    .c-tile__hint { font-size: var(--core-text-sm); color: var(--core-text-muted); }
+}

@@ -11,6 +11,7 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Tlenoble\CoreBundle\Form\FormSections;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\Field;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
@@ -214,8 +215,8 @@ final readonly class OpenApiFactory
         $formType = $definition->getFormType();
         $properties = [];
         if (null !== $formType && is_a($formType, FormTypeInterface::class, true)) {
-            foreach ($this->formFactory->createNamed('', $formType, null, ['csrf_protection' => false]) as $child) {
-                $name = $child->getName();
+            $form = $this->formFactory->createNamed('', $formType, null, ['csrf_protection' => false]);
+            foreach (array_keys(FormSections::fields($form)) as $name) {
                 $properties[$name] = self::type($metadata, $name);
             }
         }

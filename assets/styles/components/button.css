@@ -1,0 +1,46 @@
+/* Component: button. Variants: --primary, --danger, --ghost; sizes: --small, --icon */
+@layer components {
+    .c-button {
+        --_bg: var(--core-surface);
+        --_fg: var(--core-text);
+        --_border: var(--core-border-strong);
+        --_shadow: var(--core-shadow-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--core-space-2);
+        min-block-size: 2.5rem;
+        padding: 0 var(--core-space-4);
+        border: 1px solid var(--_border);
+        border-radius: var(--core-radius-sm);
+        background: var(--_bg);
+        color: var(--_fg);
+        box-shadow: var(--_shadow);
+        font-size: var(--core-text-sm);
+        font-weight: 600;
+        letter-spacing: -.005em;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background var(--core-speed), border-color var(--core-speed), box-shadow var(--core-speed), translate var(--core-speed) var(--core-ease);
+    }
+    .c-button:hover { --_bg: var(--core-surface-2); color: var(--_fg); }
+    .c-button:active { translate: 0 1px; }
+    .c-button .c-icon { inline-size: 1.1em; block-size: 1.1em; }
+
+    .c-button--primary {
+        --_fg: var(--core-on-primary);
+        --_border: transparent;
+        --_bg: var(--core-primary);
+    }
+    .c-button--primary:hover { --_bg: var(--core-primary-strong); }
+
+    .c-button--danger { --_fg: var(--core-danger); --_border: color-mix(in oklab, var(--core-danger) 25%, transparent); --_bg: color-mix(in oklab, var(--core-danger) 6%, var(--core-surface)); }
+    .c-button--danger:hover { --_bg: color-mix(in oklab, var(--core-danger) 12%, var(--core-surface)); }
+
+    .c-button--ghost { --_bg: transparent; --_border: transparent; --_shadow: none; --_fg: var(--core-text-muted); }
+    .c-button--ghost:hover { --_bg: var(--core-surface-2); --_fg: var(--core-text); }
+
+    .c-button--small { min-block-size: 2rem; padding-inline: var(--core-space-3); font-size: var(--core-text-xs); }
+    .c-button--icon { padding: 0; inline-size: 2.5rem; }
+    .c-button[disabled] { opacity: .5; cursor: not-allowed; }
+}
