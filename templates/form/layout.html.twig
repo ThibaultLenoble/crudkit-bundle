@@ -2,6 +2,8 @@
  # Form theme of the back-office (added to twig.form_themes by the bundle).
  # - Rows are .c-field, placed on a 12-column grid by their "width" option
  #   (full, two_thirds, half, third, quarter), one column on small screens.
+ # - SectionType renders a card (.c-form-section) with its own grid; sections sit on the
+ #   grid of the form, so several cards can share a line.
  # - A single checkbox is a toggle switch (.c-switch); expanded choices are
  #   styled checkboxes or radios (.c-check) in a .c-choices grid.
  # Override blocks in an application theme.
@@ -22,6 +24,19 @@
         {{- form_rest(form) -}}
     </div>
 {%- endblock form_widget_compound -%}
+
+{# A section: a card with its title, help and fields #}
+{%- block core_section_row -%}
+    {%- if label is null -%}{%- set label = name|humanize -%}{%- endif -%}
+    <section class="c-card c-form-section c-field--{{ width|default('full') }}{{ errors|length > 0 ? ' c-field--invalid' }}" aria-labelledby="{{ id }}_title">
+        {%- if label is not same as(false) -%}
+            <h2 class="c-form-section__title" id="{{ id }}_title">{{ translation_domain is same as(false) ? label : label|trans(label_translation_parameters, translation_domain) }}</h2>
+        {%- endif -%}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+        {{- form_widget(form) -}}
+    </section>
+{%- endblock core_section_row -%}
 
 {%- block form_row -%}
     {%- set row_class = 'c-field c-field--' ~ (width|default('full')) ~ (errors|length > 0 ? ' c-field--invalid' : '') ~ (disabled ? ' c-field--disabled') -%}

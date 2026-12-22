@@ -19,6 +19,7 @@ core:
             manage: Gérer les rôles, les permissions et les utilisateurs
         role:
             new: Nouveau rôle
+            identity: Rôle
             edit: Modifier le rôle
             code: Code
             label: Libellé
@@ -76,6 +77,7 @@ core:
         show: Voir
         delete: Supprimer
         delete_confirm: 'Supprimer définitivement cet élément ?'
+        delete_warning: 'Cette action est irréversible.'
         save: Enregistrer
         cancel: Annuler
         back: Retour à la liste

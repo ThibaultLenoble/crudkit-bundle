@@ -151,9 +151,12 @@ final class LayoutTest extends WebTestCase
 
         $this->logIn(['ROLE_SUPER_ADMIN']);
         $row = $this->client->request('GET', '/admin/product')->filter('tbody tr')->first();
-        $form = $row->filter('details.c-confirm form[method="post"][action="/admin/product/' . $product->getId() . '/delete"]');
+        $form = $row->filter('dialog.c-modal form[method="post"][action="/admin/product/' . $product->getId() . '/delete"]');
         self::assertCount(1, $form);
         self::assertNotSame('', (string) $form->filter('input[name="_token"]')->attr('value'));
+        // The trash button opens that modal
+        $dialog = (string) $row->filter('dialog.c-modal')->attr('id');
+        self::assertCount(1, $row->filter('button[command="show-modal"][commandfor="' . $dialog . '"]'));
 
         // Read-only resource: nothing to edit or delete
         $row = $this->client->request('GET', '/admin/category')->filter('tbody tr')->first();
@@ -165,7 +168,8 @@ final class LayoutTest extends WebTestCase
         $this->logIn(['ROLE_ADMIN']);
         $crawler = $this->client->request('GET', '/admin/product/new');
 
-        self::assertCount(1, $crawler->filter('form.c-form > .c-grid'));
+        // A form without sections gets a single card
+        self::assertCount(1, $crawler->filter('form.c-form > .c-card > .c-grid'));
         self::assertStringContainsString('c-field--full', (string) $crawler->filter('#product_name')->closest('.c-field')?->attr('class'));
         self::assertStringContainsString('c-field--half', (string) $crawler->filter('#product_price')->closest('.c-field')?->attr('class'));
         $toggle = $crawler->filter('label.c-switch input#product_active');

@@ -15,6 +15,12 @@
         .c-grid > .c-field--switch:not(.c-field--full) { align-self: end; min-block-size: 2.75rem; align-content: center; }
     }
 
+    /* Section: a card of fields; the page itself has no background around the form */
+    .c-form-section { display: grid; gap: var(--core-space-4); align-content: start; min-inline-size: 0; }
+    .c-form-section__title { font-size: var(--core-text-md); font-weight: 700; letter-spacing: -.01em; }
+    .c-form-section__title + .c-field__help { margin-block-start: calc(-1 * var(--core-space-3)); }
+    .c-grid:has(> .c-form-section) { gap: var(--core-space-5); }
+
     .c-field { display: grid; gap: .4rem; align-content: start; min-inline-size: 0; }
     .c-field > .c-grid { gap: var(--core-space-4); }
     .c-field__label { font-size: var(--core-text-sm); font-weight: 600; color: var(--core-text); }
@@ -210,14 +216,17 @@
 
     /* Permissions of a role: one card per resource, its actions as chips */
     .c-permissions { border: 0; padding: 0; min-inline-size: 0; display: grid; gap: var(--core-space-3); }
+    .c-permissions > legend { float: left; inline-size: 100%; padding: 0; }
+    .c-permissions > legend + * { clear: both; }
     .c-permissions__grid { display: grid; gap: var(--core-space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
     .c-permissions__group {
         display: grid;
         gap: var(--core-space-3);
         padding: var(--core-space-4);
         border: 1px solid var(--core-border);
-        border-radius: var(--core-radius);
-        background: var(--core-surface-2);
+        border-radius: var(--core-radius-lg);
+        background: var(--core-surface);
+        box-shadow: var(--core-shadow-sm);
         transition: border-color var(--core-speed), background var(--core-speed);
     }
     .c-permissions__group:has(input:checked) { background: color-mix(in oklab, var(--core-primary) 4%, var(--core-surface)); border-color: color-mix(in oklab, var(--core-primary) 22%, transparent); }

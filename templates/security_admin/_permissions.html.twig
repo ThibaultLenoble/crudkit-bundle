@@ -1,6 +1,6 @@
 {# Permissions of a role: a card per resource, its actions as toggle chips. field: the "permissions" form field #}
 <fieldset class="c-permissions">
-    <legend class="c-field__label">{{ 'core.security.permissions'|trans({}, 'TlenobleCore') }}</legend>
+    <legend class="c-form-section__title">{{ 'core.security.permissions'|trans({}, 'TlenobleCore') }}</legend>
     <p class="c-field__help">{{ 'core.security.permissions_help'|trans({}, 'TlenobleCore') }}</p>
     <div class="c-permissions__grid c-bento">
         {% for group in permission_groups %}

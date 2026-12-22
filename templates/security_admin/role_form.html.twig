@@ -5,13 +5,16 @@
 {% block content %}
     <twig:TlenobleCore:PageHeader title="{{ (is_new ? 'core.security.role.new' : 'core.security.role.edit')|trans({}, 'TlenobleCore') }}" back="{{ path('core_security_roles') }}"/>
 
-    <div class="c-card">
-        {{ form_start(form) }}
-            {{ include('@TlenobleCore/form/_actions.html.twig', {back: path('core_security_roles'), title: is_new ? 'core.security.role.new'|trans({}, 'TlenobleCore') : role.code}) }}
-            {{ form_row(form.code) }}
-            {{ form_row(form.label) }}
-            {{ form_row(form.parents) }}
-            {{ include('@TlenobleCore/security_admin/_permissions.html.twig', {field: form.permissions}) }}
-        {{ form_end(form) }}
-    </div>
+    {{ form_start(form) }}
+        {{ include('@TlenobleCore/form/_actions.html.twig', {back: path('core_security_roles'), title: is_new ? 'core.security.role.new'|trans({}, 'TlenobleCore') : role.code}) }}
+        <section class="c-card c-form-section" aria-labelledby="role-identity">
+            <h2 class="c-form-section__title" id="role-identity">{{ 'core.security.role.identity'|trans({}, 'TlenobleCore') }}</h2>
+            <div class="c-grid">
+                {{ form_row(form.code) }}
+                {{ form_row(form.label) }}
+                {{ form_row(form.parents) }}
+            </div>
+        </section>
+        {{ include('@TlenobleCore/security_admin/_permissions.html.twig', {field: form.permissions}) }}
+    {{ form_end(form) }}
 {% endblock %}

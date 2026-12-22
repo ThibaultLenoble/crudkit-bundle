@@ -29,8 +29,9 @@ final class RoleType extends AbstractType
                 'empty_data' => '',
                 'disabled' => true !== ($options['is_new'] ?? true),
                 'attr' => ['placeholder' => 'ROLE_EDITOR'],
+                'width' => 'half',
             ])
-            ->add('label', TextType::class, ['label' => 'core.security.role.label', 'empty_data' => ''])
+            ->add('label', TextType::class, ['label' => 'core.security.role.label', 'empty_data' => '', 'width' => 'half'])
             ->add('parents', ChoiceType::class, [
                 'label' => 'core.security.role.parents',
                 'choices' => array_combine($parents, $parents),

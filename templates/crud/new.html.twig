@@ -1,5 +1,6 @@
 {#
- # Form of a resource. Blocks: page_header, form, form_actions. Slot: crud.form.after (definition, form).
+ # Form of a resource. Blocks: page_header, form, form_actions. Fields grouped in
+ # SectionType cards are shown as such; other forms get a single card. Slot: crud.form.after (definition, form).
  #}
 {% extends '@TlenobleCore/layout/admin.html.twig' %}
 
@@ -9,18 +10,22 @@
 
 {% block content %}
     {% block page_header %}
-        <twig:TlenobleCore:PageHeader title="{{ core_resource_label(definition) }} — {{ 'core.crud.new'|trans({}, 'TlenobleCore') }}" back="{{ path(definition.routeName(Action.Index)) }}"/>
+        <twig:TlenobleCore:PageHeader title="{{ core_resource_label(definition) }} — {{ 'core.crud.new'|trans({}, 'TlenobleCore') }}" back="{{ core_list_url(definition) }}"/>
     {% endblock %}
 
     {% block form %}
-        <div class="c-card">
-            {{ form_start(form) }}
-                {% block form_actions %}
-                    {{ include('@TlenobleCore/form/_actions.html.twig', {back: path(definition.routeName(Action.Index)), title: core_resource_label(definition) ~ ' — ' ~ 'core.crud.new'|trans({}, 'TlenobleCore')}) }}
-                {% endblock %}
+        {# Sections (SectionType) are cards of their own; a form without any gets one card #}
+        {% set sectioned = form.children|filter(child => 'core_section' in child.vars.block_prefixes)|length > 0 %}
+        {{ form_start(form) }}
+            {% block form_actions %}
+                {{ include('@TlenobleCore/form/_actions.html.twig', {back: core_list_url(definition), title: core_resource_label(definition) ~ ' — ' ~ 'core.crud.new'|trans({}, 'TlenobleCore')}) }}
+            {% endblock %}
+            {% if sectioned %}
                 {{ form_widget(form) }}
-            {{ form_end(form) }}
-        </div>
+            {% else %}
+                <div class="c-card">{{ form_widget(form) }}</div>
+            {% endif %}
+        {{ form_end(form) }}
     {% endblock %}
 
     {{ core_slot('crud.form.after', {definition: definition, form: form}) }}

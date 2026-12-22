@@ -34,7 +34,7 @@
                     <td data-label="{{ 'core.security.role.parents'|trans({}, 'TlenobleCore') }}">{% for parent in role.parents %}<twig:TlenobleCore:Badge variant="primary">{{ parent }}</twig:TlenobleCore:Badge> {% endfor %}</td>
                     <td class="c-table__actions">
                         <twig:TlenobleCore:Button size="small" icon="edit" href="{{ path('core_security_role_edit', {id: role.id}) }}">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
-                        <twig:TlenobleCore:DeleteButton size="small" action="{{ path('core_security_role_delete', {id: role.id}) }}" tokenId="core-security-role-delete-{{ role.id }}"/>
+                        <twig:TlenobleCore:ConfirmDelete variant="button" size="small" action="{{ path('core_security_role_delete', {id: role.id}) }}" tokenId="core-security-role-delete-{{ role.id }}"/>
                     </td>
                 </tr>
             {% endfor %}

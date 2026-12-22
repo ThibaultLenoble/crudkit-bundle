@@ -19,6 +19,7 @@ core:
             manage: Manage roles, permissions and users
         role:
             new: New role
+            identity: Role
             edit: Edit the role
             code: Code
             label: Label
@@ -76,6 +77,7 @@ core:
         show: View
         delete: Delete
         delete_confirm: 'Delete this item for good?'
+        delete_warning: 'It cannot be undone.'
         save: Save
         cancel: Cancel
         back: Back to the list
