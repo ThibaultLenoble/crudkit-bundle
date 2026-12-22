@@ -1,0 +1,77 @@
+# Plan : bundle Symfony « core » (base CRUD)
+
+## Socle technique
+- Écrit entièrement de zéro : aucun code repris de `gingerminds/symfony-core`. De MAJ2028, on ne garde que l'organisation Docker et Traefik.
+- Paquet `tlenoble/core-bundle`, namespace `Tlenoble\CoreBundle`.
+- PHP 8.5, Symfony 8.2, Doctrine ORM 3. Le bundle est un `AbstractBundle` avec sa config en PHP.
+- Une petite app hôte dans `tests/App` pour les tests fonctionnels automatisés.
+- Une app de démo dans `demo/` pour tester le front à la main : une vraie app Symfony qui charge le bundle par un dépôt Composer `path` (les modifications sont visibles tout de suite). Elle a 2 ou 3 resources d'exemple générées par le maker, des fixtures et un compte admin, et elle est servie sur `core.dev.localhost`. Elle n'est pas publiée sur Packagist.
+- Plus tard, un projet skeleton séparé (son propre dépôt) pour démarrer un vrai projet avec `composer create-project`.
+- Docker repris de MAJ2028 : php-fpm + nginx, le réseau `traefik-public` (externe), l'URL `core.dev.localhost`, PostgreSQL 18 (le core n'utilise que Doctrine, donc reste compatible MySQL), Mailpit, Adminer, ports calculés par `make ports`. Redis et le worker seulement si besoin.
+- Un Makefile dans le même style : `up`, `shell`, `test`, `phpstan`, `rector`, `lint`, `qa` (tout d'un coup), `fix`.
+
+## Qualité (bloquante)
+- PHPStan niveau 10 avec strict-rules et les extensions symfony, doctrine et phpunit. Pas de baseline.
+- Rector (sets PHP 8.5, Symfony, Doctrine), PHP-CS-Fixer @Symfony:risky, plus PHPCS PSR-12 en filet de sécurité.
+- PHPUnit 13 : tests unitaires des services, tests fonctionnels du CRUD complet sur l'app hôte, et un test par règle de sécurité.
+
+## Sécurité (refus par défaut)
+- Un voter par resource et par action. Sans règle explicite, l'accès est refusé.
+- CSRF sur tous les formulaires. Suppression en POST uniquement. Formulaires avec liste blanche de champs (aucune affectation en masse).
+- En-têtes : CSP stricte avec nonce (pas d'inline), HSTS, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy. Cookies Secure, HttpOnly et SameSite.
+- Rate limiter sur le login et les écritures, Validator sur chaque entrée, échappement Twig jamais désactivé.
+- `composer audit` et roave/security-advisories dans `make qa`.
+
+## Performance (aussi importante que la sécurité)
+- Pas de N+1 : les listes chargent seulement les colonnes affichées, avec des jointures explicites. Un test fonctionnel compte les requêtes SQL de chaque page CRUD et échoue si le nombre dépasse le seuil.
+- Pagination côté base (aucun count ni chargement complet inutile). Le maker ajoute un index sur chaque colonne triable ou filtrable.
+- Pas de réflexion ni de lecture d'attributs à l'exécution : les définitions de resource sont compilées dans le container. Cache des métadonnées Doctrine et du container, préchargement OPcache en prod, APCu.
+- Front léger : pas de framework JS, Turbo et Stimulus chargés à la demande, CSS sans build, ressources versionnées et mises en cache longue durée. Cache HTTP (ETag ou Last-Modified) quand la page s'y prête.
+
+## Authentification (fournie par le core)
+- Une entité User surchargeable, des rôles hiérarchiques, un login par formulaire, la déconnexion et la réinitialisation du mot de passe.
+- 2FA en option (désactivée par défaut, activée dans la config) : codes TOTP pour une appli d'authentification via scheb/2fa-bundle, plus des codes de secours.
+
+## Architecture d'une resource (simple, surchargeable)
+- Une resource = une entité + une classe `ResourceDefinition` (colonnes de liste, filtres, FormType, voter, routes).
+- Un `CrudController` générique gère liste, détail, création, édition et suppression. On le surcharge par héritage, ou en remplaçant un seul service (pas d'événements dans tous les sens).
+- Un `AbstractResourceRepository` fournit la pagination, la recherche et le tri en liste blanche.
+- Les templates Twig sont surchargeables par le mécanisme natif `templates/bundles/`.
+- API JSON en option, activée resource par resource dans sa `ResourceDefinition` : un `ApiController` générique (Serializer, `#[MapRequestPayload]`, groupes de sérialisation en liste blanche) qui réutilise les mêmes voters. Accès sans session, par jeton d'accès Symfony, avec un rate limiter.
+
+## Maker extensible
+- `make:core:resource Product` génère l'entité, le repository, le FormType, la définition, le voter, un test fonctionnel et la migration. Avec l'option `--api`, il active l'API et ajoute ses groupes de sérialisation et ses tests.
+- Les générateurs sont des services tagués et les squelettes sont surchargeables par l'app. On ajoute un générateur sans toucher au core.
+
+## Interface : ma proposition CSS
+- CSS maison sans Node : AssetMapper, design tokens en variables CSS, `@layer`, des classes composant (`.c-card`, `.c-table`…), Twig Components et Stimulus/Turbo.
+- Pourquoi pas Tailwind : il faut un build, les classes utilitaires dans les templates du bundle sont dures à surcharger côté app, et ça cadre moins bien avec la CSP stricte.
+- Mise en page bento pour le tableau de bord et les fiches détail. Thème clair/sombre en changeant seulement les tokens.
+
+## Avancement
+Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape terminée.
+
+### Étape 1 : socle
+- [~] Git, remote GitLab, plan dans le dépôt
+- [ ] Docker (php-fpm 8.5, nginx, PostgreSQL 18, Mailpit, Adminer, Traefik)
+- [ ] Makefile
+- [ ] Squelette du bundle (composer.json, AbstractBundle, config)
+- [ ] Outils qualité (PHPStan 10, Rector, PHP-CS-Fixer, PHPCS, PHPUnit) au vert
+- [ ] Kernel de test `tests/App` et premier test
+- [ ] App de démo `demo/` sur `core.dev.localhost`
+- [ ] CLAUDE.md (règles sécurité, tests, qualité)
+- [ ] CI GitLab
+
+### Étape 2 : CRUD générique et sécurité
+- [ ] À détailler au démarrage de l'étape
+
+### Étape 3 : maker
+- [ ] À détailler au démarrage de l'étape
+
+### Étape 4 : interface et composants
+- [ ] À détailler au démarrage de l'étape
+
+## Dépôt, CI et langues
+- Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
+- CI sur GitLab (`.gitlab-ci.yml` qui lance `make qa` et les tests), avec un miroir GitHub pour la publication sur Packagist.
+- Interface traduite en anglais (langue par défaut, clés de traduction en anglais) et en français.
