@@ -1,14 +1,30 @@
-{% extends '@TlenobleCore/base.html.twig' %}
+{#
+ # Form of a resource. Blocks: page_header, form, form_actions. Slot: crud.form.after (definition, form).
+ #}
+{% extends '@TlenobleCore/layout/admin.html.twig' %}
+
+{% set Action = enum('Tlenoble\\CoreBundle\\Resource\\Action') %}
 
 {% block title %}{{ core_resource_label(definition) }}{% endblock %}
 
-{% block body %}
-<main>
-    <h1>{{ core_resource_label(definition) }} — {{ 'core.crud.new'|trans({}, 'TlenobleCore') }}</h1>
-    {{ form_start(form) }}
-        {{ form_widget(form) }}
-        <button type="submit">{{ 'core.crud.save'|trans({}, 'TlenobleCore') }}</button>
-    {{ form_end(form) }}
-    <a href="{{ path(definition.routeName(enum('Tlenoble\\CoreBundle\\Resource\\Action').Index)) }}">{{ 'core.crud.back'|trans({}, 'TlenobleCore') }}</a>
-</main>
+{% block content %}
+    {% block page_header %}
+        <twig:TlenobleCore:PageHeader title="{{ core_resource_label(definition) }} — {{ 'core.crud.new'|trans({}, 'TlenobleCore') }}" back="{{ path(definition.routeName(Action.Index)) }}"/>
+    {% endblock %}
+
+    {% block form %}
+        <div class="c-card">
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+                <div class="c-form__actions">
+                    {% block form_actions %}
+                        <twig:TlenobleCore:Button variant="primary" icon="check">{{ 'core.crud.save'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+                        <twig:TlenobleCore:Button variant="ghost" href="{{ path(definition.routeName(Action.Index)) }}">{{ 'core.crud.back'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+                    {% endblock %}
+                </div>
+            {{ form_end(form) }}
+        </div>
+    {% endblock %}
+
+    {{ core_slot('crud.form.after', {definition: definition, form: form}) }}
 {% endblock %}

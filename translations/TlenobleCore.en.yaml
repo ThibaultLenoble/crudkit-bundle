@@ -100,3 +100,30 @@ core:
         error:
             invalid: Invalid e-mail or password.
             throttled: Too many attempts. Try again in a few minutes.
+    layout:
+        menu: Menu
+        theme: Theme
+        theme_auto: System theme
+        theme_light: Light theme
+        theme_dark: Dark theme
+    account:
+        title: My account
+        subtitle: 'Signed in as %email%'
+        preferences: Preferences
+        language: Interface language
+        language_auto: Browser language
+        save: Save
+        saved: Preferences saved.
+        password: Password
+        current_password: Current password
+        change_password: Change the password
+        password_changed: Password changed.
+        two_factor: Two-factor authentication
+        two_factor_help: A code from an authenticator app is asked at each login.
+        two_factor_manage: Manage
+        two_factor_on: Enabled
+        two_factor_off: Disabled
+    dashboard:
+        resources: Resources
+        open: Open
+        administration: Administration

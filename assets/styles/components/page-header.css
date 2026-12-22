@@ -1,0 +1,12 @@
+/* Component: page-header */
+@layer components {
+    /* Page header */
+    .c-page-header { display: flex; flex-wrap: wrap; align-items: end; gap: var(--core-space-3) var(--core-space-4); }
+    .c-page-header__text { flex: 1 1 18rem; min-width: 0; }
+    .c-page-header__text > * + * { margin-block-start: var(--core-space-1); }
+    .c-page-header__subtitle { color: var(--core-text-muted); }
+    .c-page-header__actions { display: flex; flex-wrap: wrap; gap: var(--core-space-2); }
+
+    /* Breadcrumb / back link */
+    .c-back { display: inline-flex; align-items: center; gap: var(--core-space-1); font-size: var(--core-text-sm); color: var(--core-text-muted); text-decoration: none; }
+}

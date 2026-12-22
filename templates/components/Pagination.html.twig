@@ -1,0 +1,13 @@
+{# Pages of a ResourcePage, keeping sort and search: <twig:TlenobleCore:Pagination page="{{ page }}" route="core_product_index"/> #}
+{% props page, route, params = {} %}
+<nav {{ attributes.defaults({class: 'c-pagination', 'aria-label': 'core.crud.pagination'|trans({}, 'TlenobleCore')}) }}>
+    <span>{{ 'core.crud.total'|trans({'%count%': page.total}, 'TlenobleCore') }}</span>
+    {% if page.pageCount > 1 %}
+        {% set query = {sort: page.sort ?: null, direction: page.sort ? page.direction : null, q: page.search ?: null}|merge(params) %}
+        <span>{{ page.page }} / {{ page.pageCount }}</span>
+        <span class="c-pagination__links">
+            {% if page.hasPrevious %}<twig:TlenobleCore:Button size="small" href="{{ path(route, query|merge({page: page.page - 1})) }}" rel="prev">{{ 'core.crud.previous'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>{% endif %}
+            {% if page.hasNext %}<twig:TlenobleCore:Button size="small" href="{{ path(route, query|merge({page: page.page + 1})) }}" rel="next">{{ 'core.crud.next'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>{% endif %}
+        </span>
+    {% endif %}
+</nav>

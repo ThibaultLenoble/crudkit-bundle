@@ -86,6 +86,38 @@ final class BundleConfigurationTest extends TestCase
         self::assertTrue($this->load([])->has(SecurityHeadersSubscriber::class));
     }
 
+    public function testBrandIsReadFromTheConfiguration(): void
+    {
+        $brand = $this->load(['brand' => ['name' => 'Acme', 'logo' => 'images/logo.svg', 'color' => '#0F766E']])->getParameter('tlenoble_core.brand');
+
+        self::assertSame(['name' => 'Acme', 'logo' => 'images/logo.svg', 'color' => '#0f766e'], $brand);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, string>}>
+     */
+    public static function unsafeBrands(): iterable
+    {
+        // The colour is written into a <style> tag: anything but #rrggbb could inject CSS
+        yield 'css injection' => [['color' => 'red}body{display:none']];
+        yield 'named colour' => [['color' => 'red']];
+        yield 'short hex' => [['color' => '#fff']];
+        yield 'logo url' => [['logo' => 'https://evil.example/logo.svg']];
+        yield 'logo traversal' => [['logo' => '../../config/secrets.svg']];
+        yield 'logo quote' => [['logo' => 'logo.svg" onerror="x']];
+    }
+
+    /**
+     * @param array<string, string> $brand
+     */
+    #[DataProvider('unsafeBrands')]
+    public function testUnsafeBrandIsRejected(array $brand): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load(['brand' => $brand]);
+    }
+
     public function testCodeGeneratorExistsInDebugOnly(): void
     {
         self::assertFalse($this->load([], debug: false)->has(MakeResourceCommand::class));

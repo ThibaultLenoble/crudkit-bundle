@@ -1,5 +1,0 @@
-{% for type, messages in app.flashes %}
-    {% for message in messages %}
-        <p role="status" data-flash="{{ type }}">{{ message|trans({}, 'TlenobleCore') }}</p>
-    {% endfor %}
-{% endfor %}

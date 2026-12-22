@@ -1,18 +1,18 @@
-{% extends '@TlenobleCore/base.html.twig' %}
+{% extends '@TlenobleCore/layout/admin.html.twig' %}
 
 {% block title %}{{ (is_new ? 'core.security.role.new' : 'core.security.role.edit')|trans({}, 'TlenobleCore') }}{% endblock %}
 
-{% block body %}
-<main>
-    <h1>{{ (is_new ? 'core.security.role.new' : 'core.security.role.edit')|trans({}, 'TlenobleCore') }}</h1>
+{% block content %}
+    <twig:TlenobleCore:PageHeader title="{{ (is_new ? 'core.security.role.new' : 'core.security.role.edit')|trans({}, 'TlenobleCore') }}"/>
     {{ include('@TlenobleCore/security_admin/_nav.html.twig') }}
-    {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
 
-    {{ form_start(form) }}
-        {{ form_widget(form) }}
-        <button type="submit">{{ 'core.crud.save'|trans({}, 'TlenobleCore') }}</button>
-    {{ form_end(form) }}
-
-    <a href="{{ path('core_security_roles') }}">{{ 'core.crud.back'|trans({}, 'TlenobleCore') }}</a>
-</main>
+    <div class="c-card">
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <div class="c-form__actions">
+                <twig:TlenobleCore:Button variant="primary" icon="check">{{ 'core.crud.save'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+                <twig:TlenobleCore:Button variant="ghost" href="{{ path('core_security_roles') }}">{{ 'core.crud.back'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+            </div>
+        {{ form_end(form) }}
+    </div>
 {% endblock %}

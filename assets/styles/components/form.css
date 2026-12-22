@@ -1,0 +1,31 @@
+/* Component: form */
+@layer components {
+    /* Forms */
+    .c-form { display: grid; gap: var(--core-space-5); }
+    .c-field { display: grid; gap: var(--core-space-2); }
+    .c-field__label { font-size: var(--core-text-sm); font-weight: 600; }
+    .c-field__label.required::after { content: " *"; color: var(--core-danger); }
+    .c-field__help { font-size: var(--core-text-sm); color: var(--core-text-muted); }
+    .c-field__errors { list-style: none; padding: 0; color: var(--core-danger); font-size: var(--core-text-sm); }
+    .c-input,
+    .c-field input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+    .c-field select,
+    .c-field textarea,
+    .c-search input {
+        inline-size: 100%;
+        min-block-size: var(--core-tap);
+        padding: var(--core-space-2) var(--core-space-3);
+        border: 1px solid var(--core-border);
+        border-radius: var(--core-radius-sm);
+        background: var(--core-surface);
+        font-size: var(--core-text-md); /* 16px: no zoom on iOS */
+    }
+    .c-field textarea { min-block-size: 8rem; resize: vertical; }
+    .c-field input:focus, .c-field select:focus, .c-field textarea:focus, .c-search input:focus { border-color: var(--core-primary); outline: 3px solid var(--core-focus); outline-offset: 0; }
+    .c-field--invalid input, .c-field--invalid select, .c-field--invalid textarea { border-color: var(--core-danger); }
+    .c-check { display: flex; align-items: center; gap: var(--core-space-2); min-block-size: var(--core-tap); }
+    .c-check input { inline-size: 1.15rem; block-size: 1.15rem; accent-color: var(--core-primary); }
+    .c-choices { display: grid; gap: 0 var(--core-space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+    .c-form__actions { display: flex; flex-wrap: wrap; gap: var(--core-space-2); }
+    .c-form__errors { padding: var(--core-space-3) var(--core-space-4); border-radius: var(--core-radius-sm); background: color-mix(in oklab, var(--core-danger) 9%, var(--core-surface)); color: var(--core-danger); list-style: none; }
+}

@@ -1,31 +1,29 @@
-{% extends '@TlenobleCore/base.html.twig' %}
+{% extends '@TlenobleCore/layout/auth.html.twig' %}
 
 {% block title %}{{ 'core.login.title'|trans({}, 'TlenobleCore') }}{% endblock %}
 
-{% block body %}
-    <main>
-        <h1>{{ 'core.login.title'|trans({}, 'TlenobleCore') }}</h1>
+{% block content %}
+    {% if error_key %}
+        <twig:TlenobleCore:Alert type="error">{{ error_key|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Alert>
+    {% endif %}
 
-        {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
+    <form method="post" action="{{ path('core_login') }}" class="c-form">
+        <div class="c-field">
+            <label class="c-field__label" for="login-email">{{ 'core.login.email'|trans({}, 'TlenobleCore') }}</label>
+            <input class="c-input" type="email" id="login-email" name="_username" value="{{ last_email }}" autocomplete="username" maxlength="180" required autofocus>
+        </div>
+        <div class="c-field">
+            <label class="c-field__label" for="login-password">{{ 'core.login.password'|trans({}, 'TlenobleCore') }}</label>
+            <input class="c-input" type="password" id="login-password" name="_password" autocomplete="current-password" maxlength="4096" required>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        {{ core_slot('login.form.bottom') }}
+        <div class="c-form__actions">
+            <twig:TlenobleCore:Button variant="primary">{{ 'core.login.submit'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+        </div>
+    </form>
 
-        {% if error_key %}
-            <p role="alert">{{ error_key|trans({}, 'TlenobleCore') }}</p>
-        {% endif %}
-
-        <form method="post" action="{{ path('core_login') }}">
-            <label for="login-email">{{ 'core.login.email'|trans({}, 'TlenobleCore') }}</label>
-            <input type="email" id="login-email" name="_username" value="{{ last_email }}" autocomplete="username" maxlength="180" required autofocus>
-
-            <label for="login-password">{{ 'core.login.password'|trans({}, 'TlenobleCore') }}</label>
-            <input type="password" id="login-password" name="_password" autocomplete="current-password" maxlength="4096" required>
-
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-
-            <button type="submit">{{ 'core.login.submit'|trans({}, 'TlenobleCore') }}</button>
-        </form>
-
-        {% if password_reset_enabled %}
-            <a href="{{ path('core_password_forgot') }}">{{ 'core.password.forgot_link'|trans({}, 'TlenobleCore') }}</a>
-        {% endif %}
-    </main>
+    {% if password_reset_enabled %}
+        <p class="u-small"><a href="{{ path('core_password_forgot') }}">{{ 'core.password.forgot_link'|trans({}, 'TlenobleCore') }}</a></p>
+    {% endif %}
 {% endblock %}

@@ -1,0 +1,105 @@
+/* Layout (.l-*): app shell, drawer menu on mobile, sidebar from 64rem */
+@layer layout {
+    /* Mobile first: the sidebar is a drawer opened by the menu button (a checkbox, no script) */
+    .l-shell { min-height: 100dvh; }
+
+    .l-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: var(--core-space-3);
+        height: var(--core-topbar-height);
+        padding-inline: var(--core-space-4);
+        background: color-mix(in oklab, var(--core-surface) 88%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--core-border);
+    }
+    .l-topbar__brand {
+        display: flex;
+        align-items: center;
+        gap: var(--core-space-2);
+        font-weight: 650;
+        color: var(--core-text);
+        text-decoration: none;
+        min-width: 0;
+    }
+    .l-topbar__brand img { height: 1.75rem; width: auto; }
+    .l-topbar__actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--core-space-2); }
+
+    .l-nav-toggle { position: absolute; opacity: 0; pointer-events: none; }
+    .l-nav-button {
+        display: inline-grid;
+        place-items: center;
+        inline-size: var(--core-tap);
+        block-size: var(--core-tap);
+        margin-inline-start: calc(-1 * var(--core-space-2));
+        border-radius: var(--core-radius-sm);
+        cursor: pointer;
+    }
+    .l-nav-button:hover { background: var(--core-surface-2); }
+    .l-nav-toggle:focus-visible + .l-topbar .l-nav-button { outline: 3px solid var(--core-focus); }
+
+    .l-sidebar {
+        position: fixed;
+        inset: var(--core-topbar-height) auto 0 0;
+        z-index: 30;
+        inline-size: min(85vw, var(--core-sidebar-width));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: var(--core-space-4) var(--core-space-3);
+        background: var(--core-surface);
+        border-inline-end: 1px solid var(--core-border);
+        translate: -100% 0;
+        transition: translate var(--core-speed) ease;
+    }
+    .l-backdrop {
+        position: fixed;
+        inset: var(--core-topbar-height) 0 0 0;
+        z-index: 25;
+        background: rgb(0 0 0 / .35);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--core-speed);
+    }
+    .l-nav-toggle:checked ~ .l-sidebar { translate: 0 0; box-shadow: var(--core-shadow-lg); }
+    .l-nav-toggle:checked ~ .l-backdrop { opacity: 1; pointer-events: auto; }
+
+    .l-main {
+        padding: var(--core-space-4);
+        padding-block-end: var(--core-space-7);
+        max-inline-size: 90rem;
+        margin-inline: auto;
+    }
+    .l-main > * + * { margin-block-start: var(--core-space-5); }
+
+    /* Centred pages: login, password, two-factor */
+    .l-auth {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: var(--core-space-4);
+    }
+    .l-auth__panel { inline-size: min(100%, 26rem); }
+    .l-auth__panel > * + * { margin-block-start: var(--core-space-4); }
+
+    @media (min-width: 64rem) {
+        .l-shell {
+            display: grid;
+            grid-template-columns: var(--core-sidebar-width) minmax(0, 1fr);
+            grid-template-rows: var(--core-topbar-height) 1fr;
+        }
+        .l-topbar { grid-column: 1 / -1; }
+        .l-nav-button, .l-backdrop { display: none; }
+        .l-sidebar {
+            position: sticky;
+            top: var(--core-topbar-height);
+            block-size: calc(100dvh - var(--core-topbar-height));
+            inline-size: auto;
+            translate: none;
+            box-shadow: none;
+        }
+        .l-main { padding: var(--core-space-6); inline-size: 100%; }
+    }
+}

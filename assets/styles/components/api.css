@@ -1,0 +1,10 @@
+/* Component: api */
+@layer components {
+    /* API reference */
+    .c-endpoint { display: flex; flex-wrap: wrap; align-items: center; gap: var(--core-space-2); font-family: var(--core-font-mono); font-size: var(--core-text-sm); }
+    .c-method { padding: .125rem .5rem; border-radius: var(--core-radius-sm); font-weight: 700; font-size: var(--core-text-xs); color: var(--core-on-primary); background: var(--core-text-muted); text-transform: uppercase; }
+    .c-method--get { background: var(--core-info); }
+    .c-method--post { background: var(--core-success); }
+    .c-method--patch { background: var(--core-warning); }
+    .c-method--delete { background: var(--core-danger); }
+}

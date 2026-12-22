@@ -1,0 +1,6 @@
+/* Component: codes */
+@layer components {
+    /* Codes shown once (backup codes, tokens) */
+    .c-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--core-space-2); list-style: none; padding: 0; }
+    .c-codes code { display: block; padding: var(--core-space-2); text-align: center; background: var(--core-surface-2); border-radius: var(--core-radius-sm); letter-spacing: .05em; }
+}

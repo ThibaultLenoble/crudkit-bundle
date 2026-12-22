@@ -1,0 +1,94 @@
+/* Design tokens: override any of them in a later stylesheet, e.g. :root { --core-radius: .25rem; } */
+@layer tokens {
+    :root {
+        color-scheme: light;
+
+        /* Brand: --core-brand comes from tlenoble_core.brand.color */
+        --core-primary: var(--core-brand, #4f46e5);
+        --core-primary-strong: color-mix(in oklab, var(--core-primary) 80%, black);
+        --core-primary-soft: color-mix(in oklab, var(--core-primary) 12%, var(--core-surface));
+        --core-on-primary: #fff;
+
+        --core-bg: #f4f5f7;
+        --core-surface: #fff;
+        --core-surface-2: #f8f9fb;
+        --core-border: #e3e5ea;
+        --core-text: #161a23;
+        --core-text-muted: #5d6474;
+        --core-focus: color-mix(in oklab, var(--core-primary) 55%, transparent);
+
+        --core-success: #15803d;
+        --core-warning: #b45309;
+        --core-danger: #b91c1c;
+        --core-info: #1d4ed8;
+
+        --core-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        --core-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        --core-text-xs: .75rem;
+        --core-text-sm: .875rem;
+        --core-text-md: 1rem;
+        --core-text-lg: 1.25rem;
+        --core-text-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+
+        --core-space-1: .25rem;
+        --core-space-2: .5rem;
+        --core-space-3: .75rem;
+        --core-space-4: 1rem;
+        --core-space-5: 1.5rem;
+        --core-space-6: 2rem;
+        --core-space-7: 3rem;
+
+        --core-radius-sm: .375rem;
+        --core-radius: .75rem;
+        --core-radius-lg: 1.25rem;
+        --core-shadow: 0 1px 2px rgb(16 24 40 / .06), 0 1px 3px rgb(16 24 40 / .08);
+        --core-shadow-lg: 0 12px 32px rgb(16 24 40 / .14);
+
+        --core-sidebar-width: 16rem;
+        --core-topbar-height: 3.5rem;
+        --core-tap: 2.75rem; /* minimum touch target */
+        --core-speed: .15s;
+    }
+
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+        --core-bg: #0d1017;
+        --core-surface: #161a23;
+        --core-surface-2: #1c2130;
+        --core-border: #2a3142;
+        --core-text: #e8eaf0;
+        --core-text-muted: #9aa3b5;
+        --core-primary: color-mix(in oklab, var(--core-brand, #4f46e5) 75%, white);
+        --core-on-primary: #0d1017;
+        --core-success: #4ade80;
+        --core-warning: #fbbf24;
+        --core-danger: #f87171;
+        --core-info: #60a5fa;
+        --core-shadow: 0 1px 2px rgb(0 0 0 / .4);
+        --core-shadow-lg: 0 12px 32px rgb(0 0 0 / .5);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+            color-scheme: dark;
+            --core-bg: #0d1017;
+            --core-surface: #161a23;
+            --core-surface-2: #1c2130;
+            --core-border: #2a3142;
+            --core-text: #e8eaf0;
+            --core-text-muted: #9aa3b5;
+            --core-primary: color-mix(in oklab, var(--core-brand, #4f46e5) 75%, white);
+            --core-on-primary: #0d1017;
+            --core-success: #4ade80;
+            --core-warning: #fbbf24;
+            --core-danger: #f87171;
+            --core-info: #60a5fa;
+            --core-shadow: 0 1px 2px rgb(0 0 0 / .4);
+            --core-shadow-lg: 0 12px 32px rgb(0 0 0 / .5);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :root { --core-speed: 0s; }
+    }
+}

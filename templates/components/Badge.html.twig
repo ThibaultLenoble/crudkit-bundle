@@ -1,0 +1,3 @@
+{# <twig:TlenobleCore:Badge variant="success">Active</twig:TlenobleCore:Badge> — variant: neutral, success, danger, primary #}
+{% props variant = 'neutral' %}
+<span {{ attributes.defaults({class: 'c-badge' ~ (variant != 'neutral' ? ' c-badge--' ~ variant : '')}) }}>{% block content %}{% endblock %}</span>

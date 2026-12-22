@@ -1,0 +1,28 @@
+/* Component: menu */
+@layer components {
+    /* Menu */
+    .c-menu { display: grid; gap: var(--core-space-5); }
+    .c-menu__group-title {
+        padding-inline: var(--core-space-3);
+        margin-block-end: var(--core-space-1);
+        font-size: var(--core-text-xs);
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--core-text-muted);
+    }
+    .c-menu__list { list-style: none; padding: 0; display: grid; gap: 2px; }
+    .c-menu__link {
+        display: flex;
+        align-items: center;
+        gap: var(--core-space-3);
+        min-block-size: var(--core-tap);
+        padding-inline: var(--core-space-3);
+        border-radius: var(--core-radius-sm);
+        color: var(--core-text);
+        text-decoration: none;
+        font-size: var(--core-text-sm);
+    }
+    .c-menu__link:hover { background: var(--core-surface-2); color: var(--core-text); }
+    .c-menu__link[aria-current="page"] { background: var(--core-primary-soft); color: var(--core-primary); font-weight: 600; }
+}

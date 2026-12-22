@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tlenoble\CoreBundle\Twig;
+
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Tlenoble\CoreBundle\Controller\ThemeController;
+use Tlenoble\CoreBundle\Menu\MenuBuilder;
+use Tlenoble\CoreBundle\Menu\MenuGroup;
+use Twig\Attribute\AsTwigFunction;
+
+/**
+ * Helpers of the back-office layout.
+ */
+final readonly class LayoutExtension
+{
+    /**
+     * Stylesheets of the layout, in cascade order (the layers are declared by the first one).
+     */
+    public const array STYLESHEETS = [
+        'layers', 'reset', 'tokens', 'base', 'layout',
+        'components/icon', 'components/button', 'components/badge', 'components/card', 'components/page-header',
+        'components/flash', 'components/menu', 'components/topbar', 'components/table', 'components/details',
+        'components/form', 'components/empty', 'components/codes', 'components/api',
+        'utilities',
+    ];
+
+    /**
+     * @param array{name: string, logo: ?string, color: string} $brand
+     */
+    public function __construct(
+        private MenuBuilder $menu,
+        private RequestStack $requestStack,
+        #[Autowire(param: 'tlenoble_core.brand')]
+        private array $brand,
+    ) {
+    }
+
+    /**
+     * @return list<MenuGroup>
+     */
+    #[AsTwigFunction('core_menu')]
+    public function menu(): array
+    {
+        return $this->menu->groups();
+    }
+
+    /**
+     * @return array{name: string, logo: ?string, color: string}
+     */
+    #[AsTwigFunction('core_brand')]
+    public function brand(): array
+    {
+        return $this->brand;
+    }
+
+    /**
+     * Theme chosen by the user ("light", "dark"), or "auto" to follow the system.
+     */
+    #[AsTwigFunction('core_theme')]
+    public function theme(): string
+    {
+        $theme = $this->requestStack->getCurrentRequest()?->cookies->get(ThemeController::COOKIE);
+
+        return \in_array($theme, ThemeController::THEMES, true) ? $theme : 'auto';
+    }
+
+    /**
+     * @return list<string> asset paths
+     */
+    #[AsTwigFunction('core_stylesheets')]
+    public function stylesheets(): array
+    {
+        return array_map(static fn (string $name): string => 'tlenoble_core/styles/' . $name . '.css', self::STYLESHEETS);
+    }
+}

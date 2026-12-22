@@ -100,3 +100,30 @@ core:
         error:
             invalid: E-mail ou mot de passe incorrect.
             throttled: Trop de tentatives. Réessayez dans quelques minutes.
+    layout:
+        menu: Menu
+        theme: Thème
+        theme_auto: Thème du système
+        theme_light: Thème clair
+        theme_dark: Thème sombre
+    account:
+        title: Mon compte
+        subtitle: 'Connecté en tant que %email%'
+        preferences: Préférences
+        language: Langue de l’interface
+        language_auto: Langue du navigateur
+        save: Enregistrer
+        saved: Préférences enregistrées.
+        password: Mot de passe
+        current_password: Mot de passe actuel
+        change_password: Changer le mot de passe
+        password_changed: Mot de passe changé.
+        two_factor: Double authentification
+        two_factor_help: Un code d’application d’authentification est demandé à chaque connexion.
+        two_factor_manage: Gérer
+        two_factor_on: Activée
+        two_factor_off: Désactivée
+    dashboard:
+        resources: Ressources
+        open: Ouvrir
+        administration: Administration

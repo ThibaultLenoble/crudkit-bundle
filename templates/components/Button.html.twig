@@ -1,0 +1,11 @@
+{#
+ # <twig:TlenobleCore:Button variant="primary" icon="plus" href="{{ path(...) }}">New</twig:TlenobleCore:Button>
+ # variant: primary, secondary, danger, ghost. Without href: a <button> (type "submit" by default).
+ #}
+{% props variant = 'secondary', href = null, type = 'submit', icon = null, size = null %}
+{% set classes = 'c-button c-button--' ~ variant ~ (size ? ' c-button--' ~ size : '') %}
+{% if href %}
+    <a href="{{ href }}" {{ attributes.defaults({class: classes}) }}>{% if icon %}<twig:TlenobleCore:Icon name="{{ icon }}"/>{% endif %}{% block content %}{% endblock %}</a>
+{% else %}
+    <button type="{{ type }}" {{ attributes.defaults({class: classes}) }}>{% if icon %}<twig:TlenobleCore:Icon name="{{ icon }}"/>{% endif %}{{ block('content') }}</button>
+{% endif %}

@@ -1,30 +1,38 @@
-{% extends '@TlenobleCore/base.html.twig' %}
+{#
+ # Details of an item. Blocks: page_header, item_actions, details. Slot: crud.show.after (definition, item).
+ #}
+{% extends '@TlenobleCore/layout/admin.html.twig' %}
 
 {% set Action = enum('Tlenoble\\CoreBundle\\Resource\\Action') %}
 
 {% block title %}{{ core_resource_label(definition) }}{% endblock %}
 
-{% block body %}
-<main>
-    <h1>{{ core_resource_label(definition) }}</h1>
-    {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
+{% block content %}
+    {% block page_header %}
+        <twig:TlenobleCore:PageHeader title="{{ core_resource_label(definition) }}" back="{{ path(definition.routeName(Action.Index)) }}">
+            <twig:block name="actions">
+                {% block item_actions %}
+                    {% if core_can(definition, 'edit', item) %}
+                        <twig:TlenobleCore:Button icon="edit" href="{{ path(definition.routeName(Action.Edit), {id: id}) }}">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+                    {% endif %}
+                    {% if core_can(definition, 'delete', item) %}
+                        <twig:TlenobleCore:DeleteButton action="{{ path(definition.routeName(Action.Delete), {id: id}) }}" tokenId="{{ core_delete_token_id(definition, id) }}"/>
+                    {% endif %}
+                {% endblock %}
+            </twig:block>
+        </twig:TlenobleCore:PageHeader>
+    {% endblock %}
 
-    <dl>
-        {% for field in definition.showFields %}
-            <dt>{{ core_field_label(definition, field) }}</dt>
-            <dd>{{ core_field_value(item, field)|core_format }}</dd>
-        {% endfor %}
-    </dl>
+    {% block details %}
+        <div class="c-card">
+            <dl class="c-details">
+                {% for field in definition.showFields %}
+                    <dt>{{ core_field_label(definition, field) }}</dt>
+                    <dd>{{ core_field_value(item, field)|core_format }}</dd>
+                {% endfor %}
+            </dl>
+        </div>
+    {% endblock %}
 
-    <a href="{{ path(definition.routeName(Action.Index)) }}">{{ 'core.crud.back'|trans({}, 'TlenobleCore') }}</a>
-    {% if core_can(definition, 'edit', item) %}
-        <a href="{{ path(definition.routeName(Action.Edit), {id: id}) }}">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</a>
-    {% endif %}
-    {% if core_can(definition, 'delete', item) %}
-        <form method="post" action="{{ path(definition.routeName(Action.Delete), {id: id}) }}">
-            <input type="hidden" name="_token" value="{{ csrf_token(core_delete_token_id(definition, id)) }}">
-            <button type="submit">{{ 'core.crud.delete'|trans({}, 'TlenobleCore') }}</button>
-        </form>
-    {% endif %}
-</main>
+    {{ core_slot('crud.show.after', {definition: definition, item: item}) }}
 {% endblock %}

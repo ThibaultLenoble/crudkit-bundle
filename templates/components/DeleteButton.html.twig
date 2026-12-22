@@ -1,0 +1,6 @@
+{# A POST form with its CSRF token: deleting never goes through a link #}
+{% props action, tokenId, label = null, size = null %}
+<form method="post" action="{{ action }}" {{ attributes.defaults({class: 'u-inline-form'}) }}>
+    <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
+    <twig:TlenobleCore:Button variant="danger" icon="trash" size="{{ size }}">{{ label ?? 'core.crud.delete'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+</form>

@@ -1,0 +1,9 @@
+/* Component: topbar */
+@layer components {
+    /* Theme switcher and user menu */
+    .c-theme { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--core-border); border-radius: var(--core-radius-sm); }
+    .c-theme button { display: inline-grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border: 0; border-radius: calc(var(--core-radius-sm) - 2px); background: transparent; color: var(--core-text-muted); }
+    .c-theme button[aria-pressed="true"] { background: var(--core-primary-soft); color: var(--core-primary); }
+    .c-user { display: flex; align-items: center; gap: var(--core-space-2); }
+    .c-user__email { font-size: var(--core-text-sm); color: var(--core-text-muted); max-inline-size: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

@@ -1,13 +1,12 @@
-{% extends '@TlenobleCore/base.html.twig' %}
+{% extends '@TlenobleCore/layout/auth.html.twig' %}
 
 {% block title %}{{ 'core.password.reset_title'|trans({}, 'TlenobleCore') }}{% endblock %}
 
-{% block body %}
-    <main>
-        <h1>{{ 'core.password.reset_title'|trans({}, 'TlenobleCore') }}</h1>
-        {{ form_start(form) }}
-            {{ form_widget(form) }}
-            <button type="submit">{{ 'core.password.change'|trans({}, 'TlenobleCore') }}</button>
-        {{ form_end(form) }}
-    </main>
+{% block content %}
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <div class="c-form__actions">
+            <twig:TlenobleCore:Button variant="primary">{{ 'core.password.change'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+        </div>
+    {{ form_end(form) }}
 {% endblock %}

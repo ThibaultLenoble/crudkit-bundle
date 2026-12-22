@@ -1,0 +1,5 @@
+{% props icon = 'inbox' %}
+<div {{ attributes.defaults({class: 'c-empty'}) }}>
+    <twig:TlenobleCore:Icon name="{{ icon }}"/>
+    <p>{% block content %}{{ 'core.crud.empty'|trans({}, 'TlenobleCore') }}{% endblock %}</p>
+</div>

@@ -1,0 +1,19 @@
+/* Component: flash */
+@layer components {
+    /* Flash messages */
+    .c-flashes { display: grid; gap: var(--core-space-2); }
+    .c-flash {
+        display: flex;
+        gap: var(--core-space-3);
+        align-items: start;
+        padding: var(--core-space-3) var(--core-space-4);
+        border-radius: var(--core-radius-sm);
+        border: 1px solid var(--_color);
+        background: color-mix(in oklab, var(--_color) 9%, var(--core-surface));
+        --_color: var(--core-info);
+    }
+    .c-flash--success { --_color: var(--core-success); }
+    .c-flash--error { --_color: var(--core-danger); }
+    .c-flash--warning { --_color: var(--core-warning); }
+    .c-flash .c-icon { color: var(--_color); margin-block-start: .1em; }
+}

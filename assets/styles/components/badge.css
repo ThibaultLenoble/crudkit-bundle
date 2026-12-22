@@ -1,0 +1,19 @@
+/* Component: badge */
+@layer components {
+    /* Badge */
+    .c-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--core-space-1);
+        padding: .125rem .5rem;
+        border-radius: 999px;
+        font-size: var(--core-text-xs);
+        font-weight: 600;
+        background: var(--core-surface-2);
+        color: var(--core-text-muted);
+        border: 1px solid var(--core-border);
+    }
+    .c-badge--success { color: var(--core-success); background: color-mix(in oklab, var(--core-success) 12%, var(--core-surface)); border-color: transparent; }
+    .c-badge--danger { color: var(--core-danger); background: color-mix(in oklab, var(--core-danger) 12%, var(--core-surface)); border-color: transparent; }
+    .c-badge--primary { color: var(--core-primary); background: var(--core-primary-soft); border-color: transparent; }
+}

@@ -1,0 +1,27 @@
+{#
+ # Admin menu: core_menu() gives the groups the user may see (resources, #[AsMenuItem] actions,
+ # menu providers). Override this file to change its markup only.
+ #}
+<nav class="c-menu" aria-label="{{ 'core.layout.menu'|trans({}, 'TlenobleCore') }}">
+    <ul class="c-menu__list">
+        <li>
+            <a class="c-menu__link" href="{{ path('core_home') }}"{% if app.request.attributes.get('_route') == 'core_home' %} aria-current="page"{% endif %}>
+                <twig:TlenobleCore:Icon name="home"/>{{ 'core.home.title'|trans({}, 'TlenobleCore') }}
+            </a>
+        </li>
+    </ul>
+    {% for group in core_menu() %}
+        <div class="c-menu__group" data-menu-group="{{ group.name }}">
+            <p class="c-menu__group-title">{{ group.label }}</p>
+            <ul class="c-menu__list">
+                {% for entry in group.entries %}
+                    <li>
+                        <a class="c-menu__link" href="{{ entry.url }}"{% if entry.current %} aria-current="page"{% endif %}>
+                            <twig:TlenobleCore:Icon name="{{ entry.item.icon ?? 'list' }}"/>{{ entry.label }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endfor %}
+</nav>

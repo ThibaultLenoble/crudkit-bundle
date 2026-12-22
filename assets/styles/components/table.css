@@ -1,0 +1,58 @@
+/* Component: table */
+@layer components {
+    /* Toolbar: search and actions above a list */
+    .c-toolbar { display: flex; flex-wrap: wrap; gap: var(--core-space-2); align-items: center; }
+    .c-search { display: flex; flex: 1 1 16rem; gap: var(--core-space-2); }
+    .c-search input { flex: 1; min-width: 0; }
+
+    /* Data table: rows become stacked cards under 48rem */
+    .c-table-wrap { overflow-x: auto; }
+    .c-table { inline-size: 100%; font-size: var(--core-text-sm); }
+    .c-table th, .c-table td { padding: var(--core-space-3) var(--core-space-4); text-align: start; vertical-align: middle; }
+    .c-table thead th {
+        position: sticky;
+        top: 0;
+        background: var(--core-surface-2);
+        color: var(--core-text-muted);
+        font-weight: 600;
+        font-size: var(--core-text-xs);
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--core-border);
+        white-space: nowrap;
+    }
+    .c-table thead a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: var(--core-space-1); }
+    .c-table thead a[aria-sort] { color: var(--core-primary); }
+    .c-table tbody tr + tr td { border-top: 1px solid var(--core-border); }
+    .c-table tbody tr:hover { background: var(--core-surface-2); }
+    .c-table__actions { text-align: end; white-space: nowrap; }
+    .c-table__number { text-align: end; font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 47.99rem) {
+        .c-table thead { display: none; }
+        .c-table, .c-table tbody, .c-table tr, .c-table td { display: block; }
+        .c-table tbody tr { padding: var(--core-space-3) var(--core-space-4); }
+        .c-table tbody tr + tr { border-top: 1px solid var(--core-border); }
+        .c-table tbody tr + tr td { border-top: 0; }
+        .c-table td { display: grid; grid-template-columns: minmax(6rem, 40%) 1fr; gap: var(--core-space-3); padding: var(--core-space-1) 0; }
+        .c-table td::before { content: attr(data-label); color: var(--core-text-muted); font-size: var(--core-text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+        .c-table td.c-table__actions { display: flex; justify-content: flex-end; padding-block-start: var(--core-space-2); }
+        .c-table td.c-table__actions::before, .c-table td.c-table__empty::before { content: none; }
+        .c-table__number { text-align: start; }
+    }
+
+    /* Pagination */
+    .c-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--core-space-3); font-size: var(--core-text-sm); color: var(--core-text-muted); }
+    .c-pagination__links { display: flex; gap: var(--core-space-2); }
+
+    /* Permission matrix: first column stays visible while scrolling sideways */
+    .c-matrix th[scope="row"] { position: sticky; left: 0; background: var(--core-surface); font-weight: 500; text-transform: none; letter-spacing: 0; min-width: 12rem; }
+    .c-matrix td { text-align: center; }
+    @media (max-width: 47.99rem) {
+        .c-matrix thead { display: table-header-group; }
+        .c-matrix, .c-matrix tbody { display: table; }
+        .c-matrix tr { display: table-row; padding: 0; }
+        .c-matrix td, .c-matrix th { display: table-cell; padding: var(--core-space-2); }
+        .c-matrix td::before { content: none; }
+    }
+}
