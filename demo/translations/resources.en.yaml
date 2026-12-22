@@ -6,6 +6,9 @@ resource:
             description: Description
     product:
         label: Product
+        section:
+            general: General
+            inventory: Price and stock
         field:
             name: Name
             description: Description
@@ -15,6 +18,9 @@ resource:
             category_name: Category
     customer:
         label: Customer
+        section:
+            identity: Identity
+            preferences: Preferences
         field:
             firstName: 'First name'
             lastName: 'Last name'
