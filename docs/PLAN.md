@@ -120,6 +120,42 @@ Choix : CSS sur mesure en couches (`@layer reset, tokens, base, layout, componen
   - suppression confirmée dans une modale centrée (`<dialog>` ouvert par `command="show-modal"`, repli en script), partout : listes, fiche, rôles.
 - [x] 4.8 Documentation de l'API dans le back-office (`/api-docs`, entrée « API » du menu Administration), rendue côté serveur depuis l'OpenAPI filtré par droits (Swagger UI injecte des styles inline, incompatibles avec la CSP stricte). Voter `core.api.docs` : rôle API et au moins une resource avec API. Par resource, les opérations dépliables : paramètres, schéma JSON du corps et des réponses (références résolues, comme Swagger UI), format d'erreur, exemple curl ; OpenAPI téléchargeable avec la session. Les champs de l'API restent à plat quelles que soient les sections du formulaire (`FormSections`).
 
+### Étape 5 : tri, recherche, filtres et autocomplétion (branche `step-5-list-tools`)
+Principe : déclarer sur l'entité, par attributs PHP, ce qu'une liste permet. Les attributs sont lus à la compilation (`ResourcePass`) et rangés dans la définition compilée : aucune réflexion à la requête. Les méthodes de la définition (`->listField(sortable:)`, `->search()`) restent pour les entités qu'on ne peut pas annoter ; l'attribut et la méthode se cumulent.
+
+```php
+#[ORM\Entity]
+#[ORM\Index(fields: ['name'])]
+class Product
+{
+    #[Sortable(default: 'asc')]
+    #[Searchable]
+    private string $name;
+
+    #[Sortable]
+    #[Filter]                          // type déduit : nombre -> intervalle min/max
+    private int $stock;
+
+    #[Filter]                          // booléen -> Oui / Non / Tous
+    private bool $active;
+
+    #[Filter]                          // date -> du / au
+    private \DateTimeImmutable $createdAt;
+
+    #[Filter(label: 'Catégorie')]      // relation -> choix multiple en autocomplétion
+    #[Searchable(path: 'name')]        // la recherche passe aussi par category.name
+    #[Sortable(path: 'name')]
+    private Category $category;
+}
+```
+
+- [ ] 5.1 `#[Sortable]` et `#[Searchable]` sur les propriétés (relation : `path:` vers le champ de la cible ; recherche `mode:` contient, commence par, égal). Lus à la compilation, chemins vérifiés contre le mapping Doctrine (erreur claire sinon). Tri et recherche existants passent par cette liste blanche ; démo, app de test et maker passent aux attributs.
+- [ ] 5.2 Filtres : `#[Filter]` sur une propriété, type déduit du mapping (booléen, date et date-heure en intervalle, nombre en intervalle, texte, enum en liste, relation ManyToOne en choix multiple) ou imposé (`type:`). Un type de filtre est un service (`FilterTypeInterface` : champ de formulaire, validation, condition DQL paramétrée), les applications en ajoutent avec `#[AsFilterType('nom')]`.
+- [ ] 5.3 Liste : panneau de filtres (formulaire GET, sans script), filtres actifs en pastilles retirables, compteur ; valeurs dans l'URL (`f[active]=1`, `f[createdAt][from]=…`), validées, gardées par `ListState`. Mêmes filtres dans l'API (`index`) et dans sa documentation (paramètres OpenAPI).
+- [ ] 5.4 Autocomplétion : `AutocompleteType` (simple ou multiple) pour toute entité, ex. `->add('category', AutocompleteType::class, ['class' => Category::class])`. Ses champs de recherche sont ses `#[Searchable]`, son libellé `#[AsLabel]` (ou `__toString`). Point d'accès `GET /autocomplete/{cible}?q=` : 20 résultats au plus, requêtes paramétrées, limité en débit. Droits : une resource est autocomplétable par qui peut ouvrir sa liste ; une autre entité seulement si elle déclare `#[Autocomplete(role: 'ROLE_…')]`. Rendu : un `<select>` des valeurs choisies, enrichi par un petit module (`autocomplete.js`, clavier et lecteurs d'écran) ; le filtre de relation l'utilise.
+- [ ] 5.5 Maker : `--sortable`, `--search`, `--filter` écrivent les attributs et les `#[ORM\Index]` des colonnes triables ou filtrables ; les relations se génèrent en `AutocompleteType`.
+- [ ] 5.6 Tests : refus d'un tri, d'une recherche ou d'un filtre hors liste blanche, valeurs invalides ignorées, autocomplétion refusée sans droit ou sur une entité non déclarée, nombre de requêtes SQL par page avec filtres.
+
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
 - CI sur GitLab (`.gitlab-ci.yml` qui lance `make qa` et les tests), avec un miroir GitHub pour la publication sur Packagist.
