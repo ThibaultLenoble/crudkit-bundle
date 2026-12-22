@@ -10,6 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Tlenoble\CoreBundle\Controller\CrudController;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\Field;
+use Tlenoble\CoreBundle\Resource\ListState;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 use Tlenoble\CoreBundle\Resource\ResourceSubject;
@@ -27,7 +28,17 @@ final readonly class ResourceExtension
         private TranslatorInterface $translator,
         private PropertyAccessorInterface $propertyAccessor,
         private AuthorizationCheckerInterface $authorizationChecker,
+        private ListState $listState,
     ) {
+    }
+
+    /**
+     * URL of the list of a resource with the page, sort and search last used on it.
+     */
+    #[AsTwigFunction('core_list_url')]
+    public function listUrl(ResourceDefinition $definition): string
+    {
+        return $this->listState->url($definition);
     }
 
     /**

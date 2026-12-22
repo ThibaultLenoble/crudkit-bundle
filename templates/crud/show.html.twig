@@ -9,14 +9,14 @@
 
 {% block content %}
     {% block page_header %}
-        <twig:TlenobleCore:PageHeader title="{{ core_resource_label(definition) }}" back="{{ path(definition.routeName(Action.Index)) }}">
+        <twig:TlenobleCore:PageHeader title="{{ core_resource_label(definition) }}" back="{{ core_list_url(definition) }}">
             <twig:block name="actions">
                 {% block item_actions %}
                     {% if core_can(definition, 'edit', item) %}
                         <twig:TlenobleCore:Button icon="edit" href="{{ path(definition.routeName(Action.Edit), {id: id}) }}">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
                     {% endif %}
                     {% if core_can(definition, 'delete', item) %}
-                        <twig:TlenobleCore:DeleteButton action="{{ path(definition.routeName(Action.Delete), {id: id}) }}" tokenId="{{ core_delete_token_id(definition, id) }}"/>
+                        <twig:TlenobleCore:ConfirmDelete variant="button" action="{{ path(definition.routeName(Action.Delete), {id: id}) }}" tokenId="{{ core_delete_token_id(definition, id) }}"/>
                     {% endif %}
                 {% endblock %}
             </twig:block>
