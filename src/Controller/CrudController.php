@@ -80,7 +80,7 @@ class CrudController extends AbstractController
             $this->save($definition, $item, true);
             $this->addFlash('success', 'core.crud.flash.created');
 
-            return $this->redirectAfterSave($definition, $item);
+            return $this->redirectAfterSave($definition, $item, Action::New);
         }
 
         return $this->privateResponse($this->render($definition->getTemplate(Action::New), [
@@ -102,7 +102,7 @@ class CrudController extends AbstractController
             $this->save($definition, $item, false);
             $this->addFlash('success', 'core.crud.flash.updated');
 
-            return $this->redirectAfterSave($definition, $item);
+            return $this->redirectAfterSave($definition, $item, Action::Edit);
         }
 
         return $this->privateResponse($this->render($definition->getTemplate(Action::Edit), [
@@ -179,12 +179,20 @@ class CrudController extends AbstractController
         $entityManager->flush();
     }
 
-    protected function redirectAfterSave(ResourceDefinition $definition, object $item): Response
+    /**
+     * The page chosen by ->redirectAfter() (the detail by default), if open to the user; the list
+     * as it was left otherwise.
+     */
+    protected function redirectAfterSave(ResourceDefinition $definition, object $item, Action $form = Action::Edit): Response
     {
-        if ($definition->hasAction(Action::Show)) {
+        $target = $definition->getRedirectAfter($form);
+        if (Action::Index !== $target && $definition->hasAction($target)) {
+            $subject = $target->needsSubject() ? new ResourceSubject($definition, $item) : new ResourceSubject($definition);
             $id = $this->entityManager($definition)->getUnitOfWork()->getSingleIdentifierValue($item);
-            if (\is_scalar($id) || $id instanceof \Stringable) {
-                return $this->redirectToRoute($definition->routeName(Action::Show), ['id' => (string) $id], Response::HTTP_SEE_OTHER);
+            if ($this->isGranted($target->attribute(), $subject) && (\is_scalar($id) || $id instanceof \Stringable)) {
+                $parameters = $target->needsSubject() ? ['id' => (string) $id] : [];
+
+                return $this->redirectToRoute($definition->routeName($target), $parameters, Response::HTTP_SEE_OTHER);
             }
         }
 

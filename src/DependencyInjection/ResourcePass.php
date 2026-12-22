@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\Form\FormTypeInterface;
 use Tlenoble\CoreBundle\Controller\CrudController;
+use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\Field;
 use Tlenoble\CoreBundle\Resource\Filter\FilterField;
 use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
@@ -107,6 +108,13 @@ final class ResourcePass implements CompilerPassInterface
         $formType = $definition->getFormType();
         if (null !== $formType && true !== $container->getReflectionClass($formType)?->implementsInterface(FormTypeInterface::class)) {
             throw $fail(\sprintf('form type "%s" not found or not a form type.', $formType));
+        }
+
+        foreach ([Action::New, Action::Edit] as $form) {
+            $target = $definition->getRedirectAfter($form);
+            if ($definition->hasAction($form) && Action::Show !== $target && !$definition->hasAction($target)) {
+                throw $fail(\sprintf('after "%s", the page "%s" is not an action of the resource.', $form->value, $target->value));
+            }
         }
 
         if (!is_a($definition->getController(), CrudController::class, true)) {

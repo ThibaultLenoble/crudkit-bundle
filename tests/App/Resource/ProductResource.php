@@ -23,6 +23,8 @@ final class ProductResource implements ResourceInterface
             ->listField('category.name')
             ->perPage(10)
             ->api()
+            // After an edit, back to the list (creation keeps the default: the detail)
+            ->redirectAfter(edit: Action::Index)
             ->role(Action::Delete, 'ROLE_SUPER_ADMIN');
     }
 }
