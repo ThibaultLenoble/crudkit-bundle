@@ -6,8 +6,14 @@ ifneq ("$(wildcard docker/compose/dev/docker-compose-override.yml)","")
 	DC += -f docker/compose/dev/docker-compose-override.yml
 endif
 
-EXEC      = $(DC) exec --user www-data app
-EXEC_DEMO = $(DC) exec --user www-data --workdir /var/www/core/demo app
+# In the CI (GitLab sets CI=true) the job container already is the PHP environment
+ifeq ($(CI),true)
+	EXEC      =
+	EXEC_DEMO = cd demo &&
+else
+	EXEC      = $(DC) exec --user www-data app
+	EXEC_DEMO = $(DC) exec --user www-data --workdir /var/www/core/demo app
+endif
 COMPOSER  = $(EXEC) composer
 DEMO      = $(EXEC_DEMO) php bin/console
 BIN       = $(EXEC) php vendor/bin

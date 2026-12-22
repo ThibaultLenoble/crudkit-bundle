@@ -1,0 +1,31 @@
+# Runs `make qa` (lint, coding standards, Rector, PHPStan, tests, audit) on merge requests and main.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+qa:
+  image: php:8.5-cli
+  services:
+    - name: postgres:18-alpine
+      alias: db
+  variables:
+    POSTGRES_DB: core_test
+    POSTGRES_USER: core
+    POSTGRES_PASSWORD: core
+    DATABASE_URL: "postgresql://core:core@db:5432/core?serverVersion=18&charset=utf8"
+    COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.composer-cache"
+  cache:
+    key:
+      files:
+        - composer.json
+    paths:
+      - .composer-cache/
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends git unzip libicu-dev libpq-dev libzip-dev > /dev/null
+    - docker-php-ext-install -j"$(nproc)" intl pdo_pgsql zip > /dev/null
+    - curl -sSLf https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer install --no-interaction --no-progress --prefer-dist
+  script:
+    - make qa
