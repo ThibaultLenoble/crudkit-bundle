@@ -48,6 +48,27 @@ final class TlenobleCoreBundle extends AbstractBundle
             ],
         ]);
 
+        // API tokens point to AbstractUser: resolved to the application user class
+        $userClass = null;
+        $apiRateLimit = 600;
+        foreach ($builder->getExtensionConfig($this->extensionAlias) as $raw) {
+            if (!\is_array($raw)) {
+                continue;
+            }
+            $userClass = \is_string($raw['user_class'] ?? null) ? $raw['user_class'] : $userClass;
+            $api = $raw['api'] ?? null;
+            $apiRateLimit = \is_array($api) && \is_int($api['rate_limit'] ?? null) ? $api['rate_limit'] : $apiRateLimit;
+        }
+        if (null !== $userClass) {
+            $builder->prependExtensionConfig('doctrine', ['orm' => ['resolve_target_entities' => [AbstractUser::class => $userClass]]]);
+        }
+
+        $builder->prependExtensionConfig('framework', [
+            'rate_limiter' => [
+                'tlenoble_core_api' => ['policy' => 'sliding_window', 'limit' => $apiRateLimit, 'interval' => '1 minute'],
+            ],
+        ]);
+
         // Password reset requests: per address (no mail bombing of one inbox) and per client IP
         $builder->prependExtensionConfig('framework', [
             'rate_limiter' => [

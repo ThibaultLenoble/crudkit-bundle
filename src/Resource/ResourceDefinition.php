@@ -52,6 +52,8 @@ final class ResourceDefinition
     /** @var array<string, string> action => template */
     private array $templates = [];
 
+    private bool $api = false;
+
     /**
      * @param class-string $entityClass
      */
@@ -189,6 +191,27 @@ final class ResourceDefinition
         return $clone;
     }
 
+    /**
+     * Exposes the resource on the JSON API (same voters, form and fields as the back-office).
+     */
+    public function api(): self
+    {
+        $clone = clone $this;
+        $clone->api = true;
+
+        return $clone;
+    }
+
+    public function hasApi(): bool
+    {
+        return $this->api;
+    }
+
+    public function apiRouteName(Action $action): string
+    {
+        return 'core_api_' . $this->name . '_' . $action->value;
+    }
+
     public function getName(): string
     {
         return $this->name;
@@ -317,6 +340,7 @@ final class ResourceDefinition
             'actions' => array_map(static fn (Action $action): string => $action->value, $this->actions),
             'controller' => $this->controller,
             'templates' => $this->templates,
+            'api' => $this->api,
         ];
     }
 
@@ -325,7 +349,7 @@ final class ResourceDefinition
      */
     public static function fromArray(array $data): self
     {
-        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: list<string>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>} $data */
+        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: list<string>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool} $data */
         $definition = new self($data['name'], $data['entityClass'], $data['defaultRole']);
         $definition->formType = $data['formType'];
         $definition->listFields = array_map(Field::fromArray(...), $data['listFields']);
@@ -338,6 +362,7 @@ final class ResourceDefinition
         $definition->actions = array_map(Action::from(...), $data['actions']);
         $definition->controller = $data['controller'];
         $definition->templates = $data['templates'];
+        $definition->api = $data['api'];
 
         return $definition;
     }

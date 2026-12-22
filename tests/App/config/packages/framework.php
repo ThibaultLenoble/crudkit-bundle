@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Tlenoble\CoreBundle\Api\ApiTokenHandler;
 use Tlenoble\CoreBundle\Entity\AbstractUser;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
 use Tlenoble\CoreBundle\User\UserChecker;
@@ -55,6 +56,7 @@ return static function (ContainerConfigurator $container): void {
     $container->extension('tlenoble_core', [
         'user_class' => User::class,
         'password_reset' => ['from_email' => 'no-reply@example.com'],
+        'api' => ['rate_limit' => 30],
     ]);
 
     // Each test runs in a transaction rolled back at its end: isolated and fast
@@ -69,6 +71,13 @@ return static function (ContainerConfigurator $container): void {
         'password_hashers' => [AbstractUser::class => ['algorithm' => 'auto', 'cost' => 4, 'time_cost' => 3, 'memory_cost' => 10]],
         'providers' => ['core' => ['id' => UserProvider::class]],
         'firewalls' => [
+            'api' => [
+                'pattern' => '^/admin/api/',
+                'stateless' => true,
+                'provider' => 'core',
+                'user_checker' => UserChecker::class,
+                'access_token' => ['token_handler' => ApiTokenHandler::class],
+            ],
             'main' => [
                 'lazy' => true,
                 'provider' => 'core',

@@ -23,6 +23,7 @@ final class ProductResource implements ResourceInterface
             ->search('name', 'category.name')
             ->sortBy('name')
             ->perPage(10)
+            ->api()
             ->role(Action::Delete, 'ROLE_SUPER_ADMIN');
     }
 }

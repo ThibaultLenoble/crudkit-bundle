@@ -9,6 +9,7 @@ use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
+use Tlenoble\CoreBundle\Controller\ApiController;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 
@@ -34,6 +35,17 @@ final class ResourceRouteLoader extends Loader
         'show' => ['/{id}', ['GET']],
         'edit' => ['/{id}/edit', ['GET', 'POST']],
         'delete' => ['/{id}/delete', ['POST']],
+    ];
+
+    /**
+     * JSON API routes, for resources with ->api(): path suffix and method per action.
+     */
+    private const array API_PATHS = [
+        'index' => ['', 'GET'],
+        'new' => ['', 'POST'],
+        'show' => ['/{id}', 'GET'],
+        'edit' => ['/{id}', 'PATCH'],
+        'delete' => ['/{id}', 'DELETE'],
     ];
 
     public function __construct(
@@ -65,6 +77,25 @@ final class ResourceRouteLoader extends Loader
                     methods: $methods,
                 );
                 $routes->add($definition->routeName($action), $route);
+            }
+
+            if (!$definition->hasApi()) {
+                continue;
+            }
+
+            foreach (self::API_PATHS as $action => [$suffix, $method]) {
+                $action = Action::from($action);
+                if (!$definition->hasAction($action)) {
+                    continue;
+                }
+
+                $route = new Route(
+                    '/api/' . $name . $suffix,
+                    ['_controller' => ApiController::class . '::' . $action->value, '_core_resource' => $name, '_format' => 'json'],
+                    '' === $suffix ? [] : ['id' => self::ID_REQUIREMENT],
+                    methods: [$method],
+                );
+                $routes->add($definition->apiRouteName($action), $route);
             }
         }
 
