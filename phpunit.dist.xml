@@ -26,6 +26,10 @@
         <env name="DATABASE_URL" value="postgresql://core:core@db:5432/core?serverVersion=18&amp;charset=utf8"/>
     </php>
 
+    <extensions>
+        <bootstrap class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension"/>
+    </extensions>
+
     <testsuites>
         <testsuite name="unit">
             <directory>tests/Unit</directory>

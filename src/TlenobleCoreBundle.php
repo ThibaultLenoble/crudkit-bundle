@@ -8,11 +8,23 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
+use Tlenoble\CoreBundle\DependencyInjection\ResourcePass;
+use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Resource\ResourceInterface;
+use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
+use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
 
 final class TlenobleCoreBundle extends AbstractBundle
 {
     #[\Override]
     protected string $extensionAlias = 'tlenoble_core';
+
+    public function build(ContainerBuilder $container): void
+    {
+        $container->addCompilerPass(new ResourcePass());
+    }
 
     public function configure(DefinitionConfigurator $definition): void
     {
@@ -20,16 +32,129 @@ final class TlenobleCoreBundle extends AbstractBundle
     }
 
     /**
+     * Doctrine mapping of the core entities and the password hasher of its users. Both are
+     * plain defaults: the application configuration still wins.
+     */
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        $builder->prependExtensionConfig('doctrine', [
+            'orm' => [
+                'mappings' => [
+                    'TlenobleCoreBundle' => [
+                        'type' => 'attribute',
+                        'is_bundle' => false,
+                        'dir' => __DIR__ . '/Entity',
+                        'prefix' => 'Tlenoble\\CoreBundle\\Entity',
+                    ],
+                ],
+            ],
+        ]);
+
+        // API tokens point to AbstractUser: resolved to the application user class
+        $userClass = null;
+        $apiRateLimit = 600;
+        foreach ($builder->getExtensionConfig($this->extensionAlias) as $raw) {
+            if (!\is_array($raw)) {
+                continue;
+            }
+            $userClass = \is_string($raw['user_class'] ?? null) ? $raw['user_class'] : $userClass;
+            $api = $raw['api'] ?? null;
+            $apiRateLimit = \is_array($api) && \is_int($api['rate_limit'] ?? null) ? $api['rate_limit'] : $apiRateLimit;
+        }
+        if (null !== $userClass) {
+            $builder->prependExtensionConfig('doctrine', ['orm' => ['resolve_target_entities' => [AbstractUser::class => $userClass]]]);
+        }
+
+        $builder->prependExtensionConfig('framework', [
+            'rate_limiter' => [
+                'tlenoble_core_api' => ['policy' => 'sliding_window', 'limit' => $apiRateLimit, 'interval' => '1 minute'],
+                'tlenoble_core_two_factor' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes'],
+            ],
+        ]);
+
+        if ($builder->hasExtension('scheb_two_factor')) {
+            $builder->prependExtensionConfig('scheb_two_factor', [
+                'security_tokens' => [UsernamePasswordToken::class, PostAuthenticationToken::class],
+                'totp' => ['enabled' => true, 'leeway' => 10, 'template' => '@TlenobleCore/security/two_factor.html.twig'],
+                'backup_codes' => ['enabled' => true],
+            ]);
+        }
+
+        // Password reset requests: per address (no mail bombing of one inbox) and per client IP
+        $builder->prependExtensionConfig('framework', [
+            'rate_limiter' => [
+                'tlenoble_core_password_reset_email' => ['policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'],
+                'tlenoble_core_password_reset_ip' => ['policy' => 'sliding_window', 'limit' => 20, 'interval' => '1 hour'],
+            ],
+        ]);
+
+        // "auto" picks the best available algorithm (bcrypt or sodium) and its cost evolves with Symfony
+        $builder->prependExtensionConfig('security', [
+            'password_hashers' => [AbstractUser::class => 'auto'],
+        ]);
+    }
+
+    /**
      * @param array<mixed> $config processed by config/definition.php
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        $routePrefix = $config['route_prefix'] ?? null;
-        if (!\is_string($routePrefix)) {
-            throw new \LogicException('The "tlenoble_core.route_prefix" option must be a string.');
+        $container->import('../config/services.php');
+        $builder->registerForAutoconfiguration(ResourceInterface::class)->addTag(ResourcePass::TAG);
+
+        $container->parameters()
+            ->set('tlenoble_core.route_prefix', self::string($config, 'route_prefix'))
+            ->set('tlenoble_core.user_class', self::string($config, 'user_class'));
+
+        $reset = self::array($config, 'password_reset');
+        $container->parameters()
+            ->set('tlenoble_core.password_reset.enabled', true === ($reset['enabled'] ?? null))
+            ->set('tlenoble_core.password_reset.from_email', \is_string($reset['from_email'] ?? null) ? $reset['from_email'] : '')
+            ->set('tlenoble_core.password_reset.from_name', $reset['from_name'] ?? '')
+            ->set('tlenoble_core.password_reset.lifetime', $reset['lifetime'] ?? 3600);
+
+        $api = self::array($config, 'api');
+        $container->parameters()->set('tlenoble_core.api.role', \is_string($api['role'] ?? null) ? $api['role'] : 'ROLE_API');
+
+        $twoFactor = self::array($config, 'two_factor');
+        $container->parameters()
+            ->set('tlenoble_core.two_factor.enabled', true === ($twoFactor['enabled'] ?? null))
+            ->set('tlenoble_core.two_factor.issuer', \is_string($twoFactor['issuer'] ?? null) ? $twoFactor['issuer'] : 'Back-office');
+
+        $headers = self::array($config, 'security_headers');
+        if (true !== ($headers['enabled'] ?? null)) {
+            $container->services()->remove(SecurityHeadersSubscriber::class);
+        } else {
+            $container->services()->get(SecurityHeadersSubscriber::class)->arg('$hstsMaxAge', $headers['hsts_max_age'] ?? 0);
+            $container->services()->get(ContentSecurityPolicy::class)->arg('$extraSources', $headers['csp'] ?? []);
+        }
+    }
+
+    /**
+     * @param array<mixed> $config
+     */
+    private static function string(array $config, string $key): string
+    {
+        $value = $config[$key] ?? null;
+        if (!\is_string($value)) {
+            throw new \LogicException(\sprintf('The "tlenoble_core.%s" option must be a string.', $key));
         }
 
-        $container->parameters()->set('tlenoble_core.route_prefix', $routePrefix);
-        $container->import('../config/services.php');
+        return $value;
+    }
+
+    /**
+     * @param array<mixed> $config
+     *
+     * @return array<mixed>
+     */
+    private static function array(array $config, string $key): array
+    {
+        $value = $config[$key] ?? null;
+        if (!\is_array($value)) {
+            throw new \LogicException(\sprintf('The "tlenoble_core.%s" option must be an array.', $key));
+        }
+
+        return $value;
     }
 }

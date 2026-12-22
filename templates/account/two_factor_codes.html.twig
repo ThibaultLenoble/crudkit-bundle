@@ -1,0 +1,14 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block title %}{{ 'core.two_factor.title'|trans({}, 'TlenobleCore') }}{% endblock %}
+
+{% block body %}
+    <main>
+        <h1>{{ 'core.two_factor.enabled_title'|trans({}, 'TlenobleCore') }}</h1>
+        <p role="status">{{ 'core.two_factor.codes_help'|trans({}, 'TlenobleCore') }}</p>
+        <ul>
+            {% for code in codes %}<li><code data-backup-code>{{ code }}</code></li>{% endfor %}
+        </ul>
+        <a href="{{ path('core_login') }}">{{ 'core.login.title'|trans({}, 'TlenobleCore') }}</a>
+    </main>
+{% endblock %}

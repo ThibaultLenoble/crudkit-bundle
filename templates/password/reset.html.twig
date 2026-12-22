@@ -1,0 +1,13 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block title %}{{ 'core.password.reset_title'|trans({}, 'TlenobleCore') }}{% endblock %}
+
+{% block body %}
+    <main>
+        <h1>{{ 'core.password.reset_title'|trans({}, 'TlenobleCore') }}</h1>
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <button type="submit">{{ 'core.password.change'|trans({}, 'TlenobleCore') }}</button>
+        {{ form_end(form) }}
+    </main>
+{% endblock %}

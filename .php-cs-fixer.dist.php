@@ -14,6 +14,8 @@ return new PhpCsFixer\Config()
         '@Symfony:risky' => true,
         '@PHP8x5Migration' => true,
         '@PHPUnit10x0Migration:risky' => true,
+        // PSR-12, as checked by PHPCS: `new class ($arg)`
+        'class_definition' => ['space_before_parenthesis' => true],
         'concat_space' => ['spacing' => 'one'],
         'declare_strict_types' => true,
         'strict_comparison' => true,

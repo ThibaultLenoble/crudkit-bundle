@@ -19,7 +19,8 @@ Everything runs in Docker. Never run `php` or `composer` on the host (the host P
 - `make fix`: Rector, then PHP-CS-Fixer
 - `make phpstan`, `make rector`, `make cs`, `make phpcs`, `make coverage`
 - `make composer c='require foo/bar'`: bundle dependencies
-- `make console c='debug:router'`: console of the **demo** app
+- `make console c='debug:router'`: console of the **demo** app. After changing the bundle's `composer.json`, run `make demo-update`.
+- `make console c='core:user:create admin@demo.test --role=ROLE_ADMIN'`: create a user (password asked hidden, or `--password-stdin`)
 
 ## Layout
 

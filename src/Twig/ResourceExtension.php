@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tlenoble\CoreBundle\Twig;
+
+use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Tlenoble\CoreBundle\Controller\CrudController;
+use Tlenoble\CoreBundle\Resource\Action;
+use Tlenoble\CoreBundle\Resource\Field;
+use Tlenoble\CoreBundle\Resource\ResourceDefinition;
+use Tlenoble\CoreBundle\Resource\ResourceRegistry;
+use Tlenoble\CoreBundle\Resource\ResourceSubject;
+use Twig\Attribute\AsTwigFilter;
+use Twig\Attribute\AsTwigFunction;
+
+/**
+ * Helpers of the CRUD templates. Labels come from the "resources" translation domain
+ * ("resource.product.label", "resource.product.field.category_name"), humanized when missing.
+ */
+final readonly class ResourceExtension
+{
+    public function __construct(
+        private ResourceRegistry $registry,
+        private TranslatorInterface $translator,
+        private PropertyAccessorInterface $propertyAccessor,
+        private AuthorizationCheckerInterface $authorizationChecker,
+    ) {
+    }
+
+    /**
+     * Resources whose list the current user may open, for the navigation.
+     *
+     * @return list<ResourceDefinition>
+     */
+    #[AsTwigFunction('core_resources')]
+    public function resources(): array
+    {
+        $resources = [];
+        foreach ($this->registry->names() as $name) {
+            $definition = $this->registry->get($name);
+            if ($this->authorizationChecker->isGranted(Action::Index->attribute(), new ResourceSubject($definition))) {
+                $resources[] = $definition;
+            }
+        }
+
+        return $resources;
+    }
+
+    #[AsTwigFunction('core_can')]
+    public function can(ResourceDefinition $definition, string $action, ?object $item = null): bool
+    {
+        $action = Action::from($action);
+
+        return $definition->hasAction($action)
+            && $this->authorizationChecker->isGranted($action->attribute(), new ResourceSubject($definition, $item));
+    }
+
+    #[AsTwigFunction('core_resource_label')]
+    public function resourceLabel(ResourceDefinition $definition): string
+    {
+        return $this->translate('resource.' . $definition->getName() . '.label', $definition->getName());
+    }
+
+    #[AsTwigFunction('core_field_label')]
+    public function fieldLabel(ResourceDefinition $definition, Field $field): string
+    {
+        return $field->label ?? $this->translate('resource.' . $definition->getName() . '.field.' . $field->alias(), $field->alias());
+    }
+
+    #[AsTwigFunction('core_field_value')]
+    public function fieldValue(object $item, Field $field): mixed
+    {
+        return $this->propertyAccessor->isReadable($item, $field->path) ? $this->propertyAccessor->getValue($item, $field->path) : null;
+    }
+
+    #[AsTwigFunction('core_delete_token_id')]
+    public function deleteTokenId(ResourceDefinition $definition, string $id): string
+    {
+        return CrudController::deleteTokenId($definition, $id);
+    }
+
+    /**
+     * Display text of a value; escaped by Twig like any other string.
+     */
+    #[AsTwigFilter('core_format')]
+    public function format(mixed $value): string
+    {
+        return match (true) {
+            null === $value, '' === $value => '—',
+            \is_bool($value) => $this->translator->trans($value ? 'core.yes' : 'core.no', [], 'TlenobleCore'),
+            $value instanceof \DateTimeInterface => $value->format('Y-m-d H:i'),
+            $value instanceof \BackedEnum => (string) $value->value,
+            $value instanceof \UnitEnum => $value->name,
+            \is_scalar($value), $value instanceof \Stringable => (string) $value,
+            default => '…',
+        };
+    }
+
+    private function translate(string $key, string $fallback): string
+    {
+        $label = $this->translator->trans($key, [], 'resources');
+
+        return $label === $key ? ucfirst(str_replace('_', ' ', $fallback)) : $label;
+    }
+}

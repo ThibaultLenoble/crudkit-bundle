@@ -1,0 +1,378 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tlenoble\CoreBundle\Resource;
+
+use Tlenoble\CoreBundle\Controller\CrudController;
+
+/**
+ * Immutable description of a resource. Built once at compile time by ResourceInterface::definition(),
+ * stored in the container as an array, rebuilt on demand for the requested resource only.
+ *
+ *     ResourceDefinition::create('product', Product::class)
+ *         ->form(ProductType::class)
+ *         ->listField('name', sortable: true)
+ *         ->listField('category.name')
+ *         ->search('name')
+ *         ->sortBy('name');
+ */
+final class ResourceDefinition
+{
+    public const string NAME_PATTERN = '/^[a-z][a-z0-9_]{0,49}$/';
+    public const int MAX_PER_PAGE = 100;
+
+    /** @var class-string|null a form type, checked at compile time */
+    private ?string $formType = null;
+
+    /** @var list<Field> */
+    private array $listFields = [];
+
+    /** @var list<Field> */
+    private array $showFields = [];
+
+    /** @var list<string> */
+    private array $searchFields = [];
+
+    private ?string $sortField = null;
+
+    private string $sortDirection = 'asc';
+
+    private int $perPage = 25;
+
+    /** @var array<string, string> action => role */
+    private array $roles = [];
+
+    /** @var list<Action> */
+    private array $actions;
+
+    /** @var class-string<CrudController> */
+    private string $controller = CrudController::class;
+
+    /** @var array<string, string> action => template */
+    private array $templates = [];
+
+    private bool $api = false;
+
+    /**
+     * @param class-string $entityClass
+     */
+    private function __construct(
+        private readonly string $name,
+        private readonly string $entityClass,
+        private readonly string $defaultRole,
+    ) {
+        if (1 !== preg_match(self::NAME_PATTERN, $name)) {
+            throw new \InvalidArgumentException(\sprintf('Invalid resource name "%s": lowercase letters, digits and underscores, starting with a letter.', $name));
+        }
+
+        $this->actions = Action::cases();
+    }
+
+    /**
+     * @param class-string $entityClass
+     * @param string       $role        role required for every action, unless role() says otherwise
+     */
+    public static function create(string $name, string $entityClass, string $role = 'ROLE_ADMIN'): self
+    {
+        return new self($name, $entityClass, self::assertRole($role));
+    }
+
+    /**
+     * @param class-string $formType a Symfony form type
+     */
+    public function form(string $formType): self
+    {
+        $clone = clone $this;
+        $clone->formType = $formType;
+
+        return $clone;
+    }
+
+    public function listField(string $path, ?string $label = null, bool $sortable = false): self
+    {
+        $clone = clone $this;
+        $clone->listFields[] = new Field($path, $label, $sortable);
+
+        return $clone;
+    }
+
+    /**
+     * Lines of the detail page; the list fields when none is given.
+     */
+    public function showField(string $path, ?string $label = null): self
+    {
+        $clone = clone $this;
+        $clone->showFields[] = new Field($path, $label);
+
+        return $clone;
+    }
+
+    /**
+     * Fields searched by the list search box (case-insensitive "contains").
+     */
+    public function search(string ...$paths): self
+    {
+        $clone = clone $this;
+        foreach ($paths as $path) {
+            $clone->searchFields[] = new Field($path)->path;
+        }
+
+        return $clone;
+    }
+
+    public function sortBy(string $path, string $direction = 'asc'): self
+    {
+        if (!\in_array($direction, ['asc', 'desc'], true)) {
+            throw new \InvalidArgumentException(\sprintf('Invalid sort direction "%s": "asc" or "desc".', $direction));
+        }
+
+        $clone = clone $this;
+        $clone->sortField = new Field($path)->path;
+        $clone->sortDirection = $direction;
+
+        return $clone;
+    }
+
+    public function perPage(int $perPage): self
+    {
+        if ($perPage < 1 || $perPage > self::MAX_PER_PAGE) {
+            throw new \InvalidArgumentException(\sprintf('Items per page must be between 1 and %d, %d given.', self::MAX_PER_PAGE, $perPage));
+        }
+
+        $clone = clone $this;
+        $clone->perPage = $perPage;
+
+        return $clone;
+    }
+
+    /**
+     * Role required for one action, e.g. role(Action::Delete, 'ROLE_SUPER_ADMIN').
+     */
+    public function role(Action $action, string $role): self
+    {
+        $clone = clone $this;
+        $clone->roles[$action->value] = self::assertRole($role);
+
+        return $clone;
+    }
+
+    /**
+     * Restricts the available actions, e.g. actions(Action::Index, Action::Show) for read only.
+     */
+    public function actions(Action ...$actions): self
+    {
+        if ([] === $actions) {
+            throw new \InvalidArgumentException('A resource needs at least one action.');
+        }
+
+        $clone = clone $this;
+        $clone->actions = array_values(array_unique($actions, \SORT_REGULAR));
+
+        return $clone;
+    }
+
+    /**
+     * @param class-string<CrudController> $controller a subclass of CrudController
+     */
+    public function controller(string $controller): self
+    {
+        $clone = clone $this;
+        $clone->controller = $controller;
+
+        return $clone;
+    }
+
+    public function template(Action $action, string $template): self
+    {
+        $clone = clone $this;
+        $clone->templates[$action->value] = $template;
+
+        return $clone;
+    }
+
+    /**
+     * Exposes the resource on the JSON API (same voters, form and fields as the back-office).
+     */
+    public function api(): self
+    {
+        $clone = clone $this;
+        $clone->api = true;
+
+        return $clone;
+    }
+
+    public function hasApi(): bool
+    {
+        return $this->api;
+    }
+
+    public function apiRouteName(Action $action): string
+    {
+        return 'core_api_' . $this->name . '_' . $action->value;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    /**
+     * @return class-string
+     */
+    public function getEntityClass(): string
+    {
+        return $this->entityClass;
+    }
+
+    /**
+     * @return class-string|null
+     */
+    public function getFormType(): ?string
+    {
+        return $this->formType;
+    }
+
+    /**
+     * @return list<Field>
+     */
+    public function getListFields(): array
+    {
+        return $this->listFields;
+    }
+
+    /**
+     * @return list<Field>
+     */
+    public function getShowFields(): array
+    {
+        return [] === $this->showFields ? $this->listFields : $this->showFields;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getSearchFields(): array
+    {
+        return $this->searchFields;
+    }
+
+    public function getSortField(): ?string
+    {
+        return $this->sortField;
+    }
+
+    public function getSortDirection(): string
+    {
+        return $this->sortDirection;
+    }
+
+    public function getPerPage(): int
+    {
+        return $this->perPage;
+    }
+
+    public function getRole(Action $action): string
+    {
+        return $this->roles[$action->value] ?? $this->defaultRole;
+    }
+
+    public function hasAction(Action $action): bool
+    {
+        return \in_array($action, $this->actions, true);
+    }
+
+    /**
+     * @return list<Action>
+     */
+    public function getActions(): array
+    {
+        return $this->actions;
+    }
+
+    /**
+     * @return class-string<CrudController>
+     */
+    public function getController(): string
+    {
+        return $this->controller;
+    }
+
+    public function getTemplate(Action $action): string
+    {
+        return $this->templates[$action->value] ?? '@TlenobleCore/crud/' . $action->value . '.html.twig';
+    }
+
+    public function routeName(Action $action): string
+    {
+        return 'core_' . $this->name . '_' . $action->value;
+    }
+
+    /**
+     * Fields the list may be sorted by: whitelist checked against the request.
+     */
+    public function isSortable(string $path): bool
+    {
+        if ($path === $this->sortField) {
+            return true;
+        }
+
+        return array_any($this->listFields, static fn (Field $field): bool => $field->sortable && $field->path === $path);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'name' => $this->name,
+            'entityClass' => $this->entityClass,
+            'defaultRole' => $this->defaultRole,
+            'formType' => $this->formType,
+            'listFields' => array_map(static fn (Field $field): array => $field->toArray(), $this->listFields),
+            'showFields' => array_map(static fn (Field $field): array => $field->toArray(), $this->showFields),
+            'searchFields' => $this->searchFields,
+            'sortField' => $this->sortField,
+            'sortDirection' => $this->sortDirection,
+            'perPage' => $this->perPage,
+            'roles' => $this->roles,
+            'actions' => array_map(static fn (Action $action): string => $action->value, $this->actions),
+            'controller' => $this->controller,
+            'templates' => $this->templates,
+            'api' => $this->api,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $data produced by toArray()
+     */
+    public static function fromArray(array $data): self
+    {
+        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: list<string>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool} $data */
+        $definition = new self($data['name'], $data['entityClass'], $data['defaultRole']);
+        $definition->formType = $data['formType'];
+        $definition->listFields = array_map(Field::fromArray(...), $data['listFields']);
+        $definition->showFields = array_map(Field::fromArray(...), $data['showFields']);
+        $definition->searchFields = $data['searchFields'];
+        $definition->sortField = $data['sortField'];
+        $definition->sortDirection = $data['sortDirection'];
+        $definition->perPage = $data['perPage'];
+        $definition->roles = $data['roles'];
+        $definition->actions = array_map(Action::from(...), $data['actions']);
+        $definition->controller = $data['controller'];
+        $definition->templates = $data['templates'];
+        $definition->api = $data['api'];
+
+        return $definition;
+    }
+
+    private static function assertRole(string $role): string
+    {
+        if (1 !== preg_match('/^ROLE_[A-Z0-9_]+$/', $role)) {
+            throw new \InvalidArgumentException(\sprintf('Invalid role "%s".', $role));
+        }
+
+        return $role;
+    }
+}

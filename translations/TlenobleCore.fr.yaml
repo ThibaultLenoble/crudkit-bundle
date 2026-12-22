@@ -1,0 +1,68 @@
+core:
+    two_factor:
+        title: Double authentification
+        code: Code de votre application d'authentification
+        backup_hint: Téléphone perdu ? Saisissez plutôt un de vos codes de secours.
+        verify: Vérifier
+        invalid_code: Code invalide.
+        setup_help: 'Ajoutez ce compte à une application d''authentification (Aegis, Google Authenticator, 1Password…), puis saisissez le code affiché.'
+        qr_alt: "QR code à scanner avec votre application d'authentification"
+        open_app: Ouvrir dans l'application d'authentification
+        secret: 'Ou saisissez cette clé :'
+        enable: Activer
+        enabled_title: La double authentification est activée
+        codes_help: Gardez ces codes de secours en lieu sûr. Chacun fonctionne une fois si vous perdez votre téléphone. Ils ne seront plus affichés. Vous allez vous reconnecter.
+        is_enabled: '{0} Activée. Plus aucun code de secours.|{1} Activée. 1 code de secours restant.|]1,Inf[ Activée. %count% codes de secours restants.'
+        disable: Désactiver
+        disabled: Double authentification désactivée. Reconnectez-vous.
+    password:
+        forgot_link: Mot de passe oublié ?
+        forgot_title: Réinitialiser le mot de passe
+        forgot_help: 'Saisissez l''adresse e-mail de votre compte. S''il existe, vous recevrez un lien pour choisir un nouveau mot de passe.'
+        send: Envoyer le lien
+        sent: Si un compte utilise cette adresse, un lien lui a été envoyé.
+        reset_title: Choisir un nouveau mot de passe
+        new: Nouveau mot de passe
+        repeat: Répéter le nouveau mot de passe
+        change: Changer le mot de passe
+        changed: Mot de passe changé. Vous pouvez vous connecter.
+        invalid_link: Ce lien est invalide ou a expiré.
+        email:
+            subject: Réinitialisez votre mot de passe
+            intro: Quelqu'un a demandé la réinitialisation du mot de passe de votre compte.
+            action: Choisir un nouveau mot de passe
+            expiry: 'Ce lien ne fonctionne qu''une fois, pendant %minutes% minutes.'
+            ignore: 'Si vous n''êtes pas à l''origine de cette demande, ignorez cet e-mail : votre mot de passe ne change pas.'
+    yes: Oui
+    no: Non
+    crud:
+        new: Créer
+        edit: Modifier
+        show: Voir
+        delete: Supprimer
+        save: Enregistrer
+        back: Retour à la liste
+        search: Rechercher
+        actions: Actions
+        empty: Rien pour l'instant.
+        total: '{0} Aucun élément|{1} 1 élément|]1,Inf[ %count% éléments'
+        pagination: Pages
+        previous: Précédent
+        next: Suivant
+        flash:
+            created: Créé.
+            updated: Enregistré.
+            deleted: Supprimé.
+    app_name: Back-office
+    logout: Se déconnecter
+    home:
+        title: Back-office
+        signed_in_as: 'Connecté en tant que %email%'
+    login:
+        title: Connexion
+        email: E-mail
+        password: Mot de passe
+        submit: Se connecter
+        error:
+            invalid: E-mail ou mot de passe incorrect.
+            throttled: Trop de tentatives. Réessayez dans quelques minutes.

@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Tlenoble\CoreBundle\Tests\App;
 
+use DAMA\DoctrineTestBundle\DAMADoctrineTestBundle;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use Scheb\TwoFactorBundle\SchebTwoFactorBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Tlenoble\CoreBundle\TlenobleCoreBundle;
 
 /**
@@ -26,6 +29,8 @@ final class Kernel extends BaseKernel
         yield new TwigBundle();
         yield new SecurityBundle();
         yield new DoctrineBundle();
+        yield new DAMADoctrineTestBundle();
+        yield new SchebTwoFactorBundle();
         yield new TlenobleCoreBundle();
     }
 
@@ -47,5 +52,15 @@ final class Kernel extends BaseKernel
     protected function configureContainer(ContainerConfigurator $container): void
     {
         $container->import(__DIR__ . '/config/packages/*.php');
+        $services = $container->services()->defaults()->autowire()->autoconfigure();
+        foreach (['Controller', 'Doctrine', 'Form', 'Resource'] as $namespace) {
+            $services->load('Tlenoble\\CoreBundle\\Tests\\App\\' . $namespace . '\\', __DIR__ . '/' . $namespace . '/');
+        }
+    }
+
+    protected function configureRoutes(RoutingConfigurator $routes): void
+    {
+        $routes->import(__DIR__ . '/Controller/', 'attribute');
+        $routes->import('@TlenobleCoreBundle/config/routes.php');
     }
 }

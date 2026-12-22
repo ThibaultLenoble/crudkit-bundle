@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Tlenoble\CoreBundle\User\PasswordResetManager;
+use Tlenoble\CoreBundle\User\UserManager;
+use Tlenoble\CoreBundle\User\UserProvider;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services()
@@ -14,6 +17,15 @@ return static function (ContainerConfigurator $container): void {
     $services->load('Tlenoble\\CoreBundle\\', '../src/')
         ->exclude([
             '../src/TlenobleCoreBundle.php',
-            '../src/**/Entity/',
+            '../src/Entity/',
+            '../src/User/InvalidUserException.php',
+            '../src/DependencyInjection/',
+            '../src/Resource/{Action,Field,ResourceDefinition}.php',
         ]);
+
+    $services->get(UserManager::class)->arg('$userClass', '%tlenoble_core.user_class%');
+    $services->get(UserProvider::class)->arg('$userClass', '%tlenoble_core.user_class%');
+    $services->get(PasswordResetManager::class)
+        ->arg('$userClass', '%tlenoble_core.user_class%')
+        ->arg('$lifetime', '%tlenoble_core.password_reset.lifetime%');
 };

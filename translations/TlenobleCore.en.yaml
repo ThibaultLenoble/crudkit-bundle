@@ -1,0 +1,68 @@
+core:
+    two_factor:
+        title: Two-factor authentication
+        code: Code from your authentication app
+        backup_hint: Lost your phone? Type one of your backup codes instead.
+        verify: Verify
+        invalid_code: Invalid code.
+        setup_help: 'Add this account to an authentication app (Aegis, Google Authenticator, 1Password...), then type the code it shows.'
+        qr_alt: "QR code to scan with your authentication app"
+        open_app: Open in the authentication app
+        secret: 'Or type this key:'
+        enable: Enable
+        enabled_title: Two-factor authentication is on
+        codes_help: Keep these backup codes somewhere safe. Each works once if you lose your phone. They will not be shown again. You will now log in again.
+        is_enabled: '{0} Enabled. No backup code left.|{1} Enabled. 1 backup code left.|]1,Inf[ Enabled. %count% backup codes left.'
+        disable: Disable
+        disabled: Two-factor authentication disabled. Log in again.
+    password:
+        forgot_link: Forgot your password?
+        forgot_title: Reset your password
+        forgot_help: 'Enter the e-mail address of your account. If it exists, you will receive a link to choose a new password.'
+        send: Send the link
+        sent: If an account uses this address, a link has been sent to it.
+        reset_title: Choose a new password
+        new: New password
+        repeat: Repeat the new password
+        change: Change the password
+        changed: Password changed. You can log in.
+        invalid_link: This link is invalid or has expired.
+        email:
+            subject: Reset your password
+            intro: Someone asked to reset the password of your account.
+            action: Choose a new password
+            expiry: 'This link works once, within %minutes% minutes.'
+            ignore: 'If you did not ask for it, ignore this e-mail: your password stays the same.'
+    yes: Yes
+    no: No
+    crud:
+        new: New
+        edit: Edit
+        show: View
+        delete: Delete
+        save: Save
+        back: Back to the list
+        search: Search
+        actions: Actions
+        empty: Nothing here yet.
+        total: '{0} No item|{1} 1 item|]1,Inf[ %count% items'
+        pagination: Pages
+        previous: Previous
+        next: Next
+        flash:
+            created: Created.
+            updated: Saved.
+            deleted: Deleted.
+    app_name: Back-office
+    logout: Log out
+    home:
+        title: Back-office
+        signed_in_as: 'Signed in as %email%'
+    login:
+        title: Log in
+        email: E-mail
+        password: Password
+        submit: Log in
+        error:
+            invalid: Invalid e-mail or password.
+            throttled: Too many attempts. Try again in a few minutes.

@@ -3,6 +3,11 @@ framework:
     trusted_proxies: '%env(TRUSTED_PROXIES)%'
     trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port', 'x-forwarded-host']
     http_method_override: false
+    csrf_protection: true
+    default_locale: en
+    enabled_locales: [en, fr]
+    translator:
+        fallbacks: [en]
     handle_all_throwables: true
     session:
         cookie_secure: auto

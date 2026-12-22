@@ -29,13 +29,13 @@
 - Front léger : pas de framework JS, Turbo et Stimulus chargés à la demande, CSS sans build, ressources versionnées et mises en cache longue durée. Cache HTTP (ETag ou Last-Modified) quand la page s'y prête.
 
 ## Authentification (fournie par le core)
-- Une entité User surchargeable, des rôles hiérarchiques, un login par formulaire, la déconnexion et la réinitialisation du mot de passe.
+- Une entité User surchargeable avec sa langue d'interface, des rôles hiérarchiques, un login par formulaire, la déconnexion et la réinitialisation du mot de passe.
 - 2FA en option (désactivée par défaut, activée dans la config) : codes TOTP pour une appli d'authentification via scheb/2fa-bundle, plus des codes de secours.
 
 ## Architecture d'une resource (simple, surchargeable)
 - Une resource = une entité + une classe `ResourceDefinition` (colonnes de liste, filtres, FormType, voter, routes).
 - Un `CrudController` générique gère liste, détail, création, édition et suppression. On le surcharge par héritage, ou en remplaçant un seul service (pas d'événements dans tous les sens).
-- Un `AbstractResourceRepository` fournit la pagination, la recherche et le tri en liste blanche.
+- Un service `ResourceLister` fournit la pagination, la recherche et le tri en liste blanche, sans imposer de classe parente aux repositories.
 - Les templates Twig sont surchargeables par le mécanisme natif `templates/bundles/`.
 - API JSON en option, activée resource par resource dans sa `ResourceDefinition` : un `ApiController` générique (Serializer, `#[MapRequestPayload]`, groupes de sérialisation en liste blanche) qui réutilise les mêmes voters. Accès sans session, par jeton d'accès Symfony, avec un rate limiter.
 
@@ -46,6 +46,7 @@
 ## Interface : ma proposition CSS
 - CSS maison sans Node : AssetMapper, design tokens en variables CSS, `@layer`, des classes composant (`.c-card`, `.c-table`…), Twig Components et Stimulus/Turbo.
 - Pourquoi pas Tailwind : il faut un build, les classes utilitaires dans les templates du bundle sont dures à surcharger côté app, et ça cadre moins bien avec la CSP stricte.
+- Responsive, mobile d'abord : tout se consulte et se traite sur mobile (listes en cartes sur petit écran, formulaires et actions utilisables au doigt, navigation repliable).
 - Mise en page bento pour le tableau de bord et les fiches détail. Thème clair/sombre en changeant seulement les tokens.
 
 ## Avancement
@@ -62,14 +63,29 @@ Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape te
 - [x] CLAUDE.md (règles sécurité, tests, qualité)
 - [x] CI GitLab (`make qa` dans le pipeline, vert sur la MR !1)
 
-### Étape 2 : CRUD générique et sécurité
-- [ ] À détailler au démarrage de l'étape
+### Étape 2 : CRUD générique et sécurité (branche `step-2-crud-security`, partie de `step-1-foundation`)
+- [x] 2.1 En-têtes de sécurité : CSP avec nonce par requête, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP, nosniff. Tests.
+- [x] 2.2 Utilisateurs : `AbstractUser` (MappedSuperclass) que l'app étend, option `user_class`, provider, hasher `auto`, rôles en JSON, commande `core:user:create`. Tests.
+- [x] 2.3 Login : contrôleur et template de login/logout, CSRF, `login_throttling`, messages d'erreur génériques (pas d'énumération des comptes). Config sécurité de la démo et du kernel de test. Tests.
+- [x] 2.4 Resources : `ResourceDefinition` (champs liste, tri et filtres en liste blanche, FormType, rôle requis), tag et registre compilé dans le container, routes générées sous `route_prefix`.
+- [x] 2.5 Liste : fait avec un service générique `ResourceLister` plutôt qu'un `AbstractResourceRepository`, donc les repositories de l'app restent libres. Colonnes en scalaires, une jointure par association, 2 requêtes au maximum (et 1 sur une première page incomplète), recherche avec jokers échappés, tri en liste blanche.
+- [x] 2.6 `CrudController` générique (liste, détail, création, édition, suppression en POST + CSRF) et `ResourceVoter` (refus par défaut). Templates Twig sans style (le style arrive à l'étape 4). Tests fonctionnels de chaque action et de chaque refus, et compteur de requêtes SQL.
+- [x] 2.7 Traductions EN/FR des écrans fournis. Langue d'interface par utilisateur (`locale` sur le compte, appliquée à la connexion, limitée à `enabled_locales`, option `--locale` de la commande).
+- [x] 2.8 Réinitialisation du mot de passe (jeton à usage unique haché, expiration, rate limiter, Mailpit en dev).
+- [x] 2.9 API JSON optionnelle par resource (jeton d'accès, groupes de sérialisation, mêmes voters).
+- [x] 2.10 2FA TOTP optionnelle (scheb/2fa-bundle) et codes de secours.
+- [x] 2.11 Rôle global d'accès à l'API (`api.role`, `ROLE_API` par défaut), vérifié avant tout le reste.
+- [x] 2.12 OpenAPI filtré par droits : `/admin/api/openapi.json` ne décrit que les routes et méthodes autorisées pour l'appelant. Interface Swagger hébergée dans le bundle (compatible CSP) à l'étape 4.
 
 ### Étape 3 : maker
 - [ ] À détailler au démarrage de l'étape
 
 ### Étape 4 : interface et composants
 - [ ] À détailler au démarrage de l'étape
+- [ ] Découpage en composants : chaque élément (bouton, carte, tableau, champ, pagination, flash…) est un Twig Component réutilisable
+- [ ] Points d'extension : blocs Twig partout, plus des emplacements nommés (`core_slot('crud.index.toolbar')`…) où un projet ou un autre bundle injecte ses templates via des services tagués
+- [ ] Page « Mon compte » : changer sa langue et son mot de passe
+- [ ] E-mails aux couleurs de l'interface : gabarit commun `@TlenobleCore/email/base.html.twig` (nom, logo et couleurs repris des design tokens, CSS inline), utilisé par l'e-mail de réinitialisation
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.

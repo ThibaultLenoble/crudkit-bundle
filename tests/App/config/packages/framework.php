@@ -2,9 +2,21 @@
 
 declare(strict_types=1);
 
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Tlenoble\CoreBundle\Api\ApiTokenHandler;
+use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Tests\App\Entity\User;
+use Tlenoble\CoreBundle\User\UserChecker;
+use Tlenoble\CoreBundle\User\UserProvider;
 
 return static function (ContainerConfigurator $container): void {
+    // Login throttling state in memory: it lives as long as the kernel (one test), and is not
+    // autoconfigured, so the reset between two requests of a test keeps it
+    $container->services()
+        ->set('test.login_throttling_cache', ArrayAdapter::class)
+        ->autoconfigure(false);
+
     $container->extension('framework', [
         'secret' => 'tests-only-secret',
         'test' => true,
@@ -12,6 +24,11 @@ return static function (ContainerConfigurator $container): void {
         'handle_all_throwables' => true,
         'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
         'router' => ['utf8' => true],
+        'csrf_protection' => true,
+        'mailer' => ['dsn' => 'null://null'],
+        'default_locale' => 'en',
+        'enabled_locales' => ['en', 'fr'],
+        'translator' => ['fallbacks' => ['en']],
         'php_errors' => ['log' => true],
     ]);
 
@@ -25,12 +42,70 @@ return static function (ContainerConfigurator $container): void {
             'dbname_suffix' => '_test',
         ],
         'orm' => [
-            'mappings' => [],
+            'mappings' => [
+                'App' => [
+                    'type' => 'attribute',
+                    'is_bundle' => false,
+                    'dir' => dirname(__DIR__, 2) . '/Entity',
+                    'prefix' => 'Tlenoble\\CoreBundle\\Tests\\App\\Entity',
+                ],
+            ],
         ],
     ]);
 
+    $container->extension('tlenoble_core', [
+        'user_class' => User::class,
+        'password_reset' => ['from_email' => 'no-reply@example.com'],
+        'api' => ['rate_limit' => 30],
+        'two_factor' => ['issuer' => 'Core tests'],
+    ]);
+
+    // Each test runs in a transaction rolled back at its end: isolated and fast
+    $container->extension('dama_doctrine_test', [
+        'enable_static_connection' => true,
+        'enable_static_meta_data_cache' => true,
+        'enable_static_query_cache' => true,
+    ]);
+
     $container->extension('security', [
-        'providers' => ['in_memory' => ['memory' => null]],
-        'firewalls' => ['main' => ['lazy' => true]],
+        // Cheap hashing in tests only
+        'password_hashers' => [AbstractUser::class => ['algorithm' => 'auto', 'cost' => 4, 'time_cost' => 3, 'memory_cost' => 10]],
+        'providers' => ['core' => ['id' => UserProvider::class]],
+        'firewalls' => [
+            'api' => [
+                'pattern' => '^/admin/api/',
+                'stateless' => true,
+                'provider' => 'core',
+                'user_checker' => UserChecker::class,
+                'access_token' => ['token_handler' => ApiTokenHandler::class],
+            ],
+            'main' => [
+                'lazy' => true,
+                'provider' => 'core',
+                'user_checker' => UserChecker::class,
+                'form_login' => [
+                    'login_path' => 'core_login',
+                    'check_path' => 'core_login',
+                    'default_target_path' => 'core_home',
+                    'enable_csrf' => true,
+                    'username_parameter' => '_username',
+                    'password_parameter' => '_password',
+                ],
+                'login_throttling' => ['max_attempts' => 5, 'interval' => '15 minutes', 'cache_pool' => 'test.login_throttling_cache'],
+                'logout' => ['path' => 'core_logout', 'target' => 'core_login', 'enable_csrf' => true],
+                'two_factor' => ['auth_form_path' => 'core_2fa_login', 'check_path' => 'core_2fa_check', 'enable_csrf' => true],
+            ],
+        ],
+        'role_hierarchy' => [
+            'ROLE_ADMIN' => ['ROLE_EDITOR'],
+            'ROLE_SUPER_ADMIN' => ['ROLE_ADMIN'],
+        ],
+        'access_control' => [
+            ['path' => '^/admin/(login$|password/)', 'roles' => 'PUBLIC_ACCESS'],
+            // Between the password and the code: only the two-factor form
+            ['path' => '^/admin/2fa', 'roles' => 'IS_AUTHENTICATED_2FA_IN_PROGRESS'],
+            ['path' => '^/admin/api/', 'roles' => 'ROLE_API'],
+            ['path' => '^/admin', 'roles' => 'ROLE_ADMIN'],
+        ],
     ]);
 };
