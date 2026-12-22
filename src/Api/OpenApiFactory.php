@@ -14,6 +14,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Tlenoble\CoreBundle\Form\FormSections;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\Field;
+use Tlenoble\CoreBundle\Resource\Filter\FilterTypes;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 use Tlenoble\CoreBundle\Resource\ResourceSubject;
@@ -47,6 +48,7 @@ final readonly class OpenApiFactory
         private UrlGeneratorInterface $urlGenerator,
         private ManagerRegistry $doctrine,
         private FormFactoryInterface $formFactory,
+        private FilterTypes $filterTypes,
     ) {
     }
 
@@ -128,6 +130,14 @@ final readonly class OpenApiFactory
             '429' => ['description' => 'Too many requests'] + $problem,
         ];
         $sortable = $definition->getSortablePaths();
+        $filters = [];
+        foreach ($definition->getFilters() as $filter) {
+            foreach ($this->filterTypes->get($filter->type)->openApi($filter) as $suffix => $schema) {
+                $array = str_ends_with($suffix, '[]');
+                $parameter = ['name' => 'f[' . $filter->key() . ']' . $suffix, 'in' => 'query', 'schema' => $array ? ['type' => 'array', 'items' => $schema] : $schema];
+                $filters[] = $array ? $parameter + ['style' => 'form', 'explode' => true] : $parameter;
+            }
+        }
 
         $all = [
             'index' => ['get', [
@@ -137,6 +147,7 @@ final readonly class OpenApiFactory
                     ['name' => 'q', 'in' => 'query', 'schema' => ['type' => 'string', 'maxLength' => 100]],
                     ['name' => 'sort', 'in' => 'query', 'schema' => ['type' => 'string', 'enum' => $sortable]],
                     ['name' => 'direction', 'in' => 'query', 'schema' => ['type' => 'string', 'enum' => ['asc', 'desc']]],
+                    ...$filters,
                 ],
                 'responses' => ['200' => ['description' => 'One page'] + $json([
                     'type' => 'object',

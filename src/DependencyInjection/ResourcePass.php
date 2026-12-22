@@ -10,6 +10,8 @@ use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\Form\FormTypeInterface;
 use Tlenoble\CoreBundle\Controller\CrudController;
 use Tlenoble\CoreBundle\Resource\Field;
+use Tlenoble\CoreBundle\Resource\Filter\FilterField;
+use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceInterface;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
@@ -33,6 +35,15 @@ final class ResourcePass implements CompilerPassInterface
             return;
         }
 
+        $filterTypes = [];
+        foreach ($container->findTaggedServiceIds(FilterTypeInterface::TAG) as $tags) {
+            foreach ($tags as $tag) {
+                if (\is_array($tag) && \is_string($tag['name'] ?? null)) {
+                    $filterTypes[] = $tag['name'];
+                }
+            }
+        }
+
         $definitions = [];
         $files = [];
         foreach (array_keys($container->findTaggedServiceIds(self::TAG)) as $serviceId) {
@@ -51,6 +62,13 @@ final class ResourcePass implements CompilerPassInterface
                 $definition = ListAttributeReader::apply($definition, $entity);
             }
             $this->check($definition, $resourceClass, $container);
+            foreach ($definition->getFilters() as $filter) {
+                if (!\in_array($filter->type, $filterTypes, true)) {
+                    $message = 'Resource %s: filter "%s" has the type "%s", which no #[AsFilterType] declares.';
+
+                    throw new InvalidArgumentException(\sprintf($message, $resourceClass, $filter->path, $filter->type));
+                }
+            }
 
             $name = $definition->getName();
             if (isset($definitions[$name])) {
@@ -99,6 +117,7 @@ final class ResourcePass implements CompilerPassInterface
             array_map(static fn (Field $field): string => $field->path, [...$definition->getListFields(), ...$definition->getShowFields()]),
             $definition->getSearchFields(),
             $definition->getSortablePaths(),
+            array_map(static fn (FilterField $filter): string => $filter->path, $definition->getFilters()),
         );
         foreach ($paths as $path) {
             $property = new Field($path)->property();

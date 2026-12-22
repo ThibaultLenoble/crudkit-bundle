@@ -161,6 +161,22 @@ final class ApiTest extends WebTestCase
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
     }
 
+    public function testListIsFilteredAndItsFiltersDescribed(): void
+    {
+        $this->product('Cheap', 10);
+        $this->product('Dear', 900);
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);
+
+        $data = $this->call('GET', '/admin/api/product?f[price][max]=100&f[featured]=1', token: $token);
+        self::assertSame(1, $this->field($data, 'total'));
+
+        $document = (string) json_encode($this->call('GET', '/admin/api/openapi.json', token: $token));
+        foreach (['f[price][min]', 'f[price][max]', 'f[active]', 'f[category][]'] as $parameter) {
+            self::assertStringContainsString('"' . $parameter . '"', $document);
+        }
+        self::assertStringNotContainsString('f[featured]', $document);
+    }
+
     public function testItemIsCreatedWithValidation(): void
     {
         $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);

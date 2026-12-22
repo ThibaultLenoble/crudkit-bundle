@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tlenoble\CoreBundle\Resource;
 
 use Tlenoble\CoreBundle\Controller\CrudController;
+use Tlenoble\CoreBundle\Resource\Filter\FilterField;
 
 /**
  * Immutable description of a resource. Built once at compile time by ResourceInterface::definition(),
@@ -36,6 +37,9 @@ final class ResourceDefinition
 
     /** @var array<string, string> path => SearchMode value */
     private array $searchFields = [];
+
+    /** @var list<FilterField> */
+    private array $filters = [];
 
     /** @var list<string> paths the list may be sorted by, besides the sortable list fields */
     private array $sortFields = [];
@@ -136,6 +140,28 @@ final class ResourceDefinition
         $clone->searchFields[new Field($path)->path] = $mode->value;
 
         return $clone;
+    }
+
+    /**
+     * A filter of the list (better declared with #[Filter] on the entity).
+     *
+     * @param array<string, scalar|null> $options
+     */
+    public function filter(string $path, string $type, ?string $label = null, array $options = []): self
+    {
+        $clone = clone $this;
+        $clone->filters = array_values(array_filter($clone->filters, static fn (FilterField $filter): bool => $filter->path !== $path));
+        $clone->filters[] = new FilterField($path, $type, $label, $options);
+
+        return $clone;
+    }
+
+    /**
+     * @return list<FilterField>
+     */
+    public function getFilters(): array
+    {
+        return $this->filters;
     }
 
     /**
@@ -415,6 +441,7 @@ final class ResourceDefinition
             'showFields' => array_map(static fn (Field $field): array => $field->toArray(), $this->showFields),
             'searchFields' => $this->searchFields,
             'sortFields' => $this->sortFields,
+            'filters' => array_map(static fn (FilterField $filter): array => $filter->toArray(), $this->filters),
             'sortField' => $this->sortField,
             'sortDirection' => $this->sortDirection,
             'perPage' => $this->perPage,
@@ -432,13 +459,14 @@ final class ResourceDefinition
      */
     public static function fromArray(array $data): self
     {
-        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: array<string, string>, sortFields: list<string>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, menu: array{group: string, order: int, icon: ?string, visible: bool}} $data */
+        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: array<string, string>, sortFields: list<string>, filters: list<array{path: string, type: string, label: ?string, options: array<string, scalar|null>}>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, menu: array{group: string, order: int, icon: ?string, visible: bool}} $data */
         $definition = new self($data['name'], $data['entityClass'], $data['defaultRole']);
         $definition->formType = $data['formType'];
         $definition->listFields = array_map(Field::fromArray(...), $data['listFields']);
         $definition->showFields = array_map(Field::fromArray(...), $data['showFields']);
         $definition->searchFields = $data['searchFields'];
         $definition->sortFields = $data['sortFields'];
+        $definition->filters = array_map(FilterField::fromArray(...), $data['filters']);
         $definition->sortField = $data['sortField'];
         $definition->sortDirection = $data['sortDirection'];
         $definition->perPage = $data['perPage'];

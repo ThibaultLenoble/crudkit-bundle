@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Tlenoble\CoreBundle\DependencyInjection;
 
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToOne;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
+use Tlenoble\CoreBundle\Resource\Attribute\Filter;
 use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
 use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 
 /**
- * Adds to a definition, at compile time, the #[Sortable] and #[Searchable] properties of its
- * entity. A wrong path or a search on a non-text property breaks the build with a clear message.
+ * Adds to a definition, at compile time, the #[Sortable], #[Searchable] and #[Filter]
+ * properties of its entity. A wrong path or a search on a non-text property breaks the build with a clear message.
  */
 final class ListAttributeReader
 {
@@ -36,6 +39,10 @@ final class ListAttributeReader
                 }
             }
 
+            foreach ($property->getAttributes(Filter::class) as $attribute) {
+                $definition = self::filter($definition, $property, $attribute->newInstance(), $fail);
+            }
+
             foreach ($property->getAttributes(Searchable::class) as $attribute) {
                 $searchable = $attribute->newInstance();
                 $path = self::path($property, $searchable->path, $fail);
@@ -47,6 +54,51 @@ final class ListAttributeReader
         }
 
         return $definition;
+    }
+
+    /**
+     * A filter, its type inferred from the property when not given.
+     *
+     * @param \Closure(\ReflectionProperty, string): InvalidArgumentException $fail
+     */
+    private static function filter(ResourceDefinition $definition, \ReflectionProperty $property, Filter $filter, \Closure $fail): ResourceDefinition
+    {
+        $association = self::associationClass($property);
+        if ($association instanceof \ReflectionClass) {
+            if (null !== $filter->path && !$association->hasProperty($filter->path)) {
+                throw $fail($property, \sprintf('%s has no property "%s".', $association->getName(), $filter->path));
+            }
+
+            return $definition->filter($property->getName(), $filter->type ?? 'entity', $filter->label, ['class' => $association->getName(), 'label' => $filter->path]);
+        }
+        if (null !== $filter->path) {
+            throw $fail($property, '"path" of #[Filter] is only for an association to one entity.');
+        }
+
+        $type = $property->getType();
+        $name = $type instanceof \ReflectionNamedType ? $type->getName() : null;
+        $column = $property->getAttributes(Column::class)[0] ?? null;
+        $columnType = $column?->getArguments()['type'] ?? null;
+        $options = [];
+
+        $inferred = match (true) {
+            null !== $filter->type => $filter->type,
+            'bool' === $name => 'boolean',
+            'int' === $name, 'float' === $name, \in_array($columnType, [Types::DECIMAL, Types::FLOAT, Types::INTEGER, Types::SMALLINT, Types::BIGINT], true) => 'number_range',
+            null !== $name && is_a($name, \DateTimeInterface::class, true) => 'date_range',
+            null !== $name && is_a($name, \BackedEnum::class, true) => 'choice',
+            'string' === $name => 'text',
+            default => throw $fail($property, 'no filter type fits this property: give one with #[Filter(type: ...)].'),
+        };
+        if ('date_range' === $inferred) {
+            // A date column holds no time; anything else (datetime by default) does
+            $options['datetime'] = !\in_array($columnType, [Types::DATE_MUTABLE, Types::DATE_IMMUTABLE], true);
+        }
+        if ('choice' === $inferred && null !== $name) {
+            $options['enum'] = $name;
+        }
+
+        return $definition->filter($property->getName(), $inferred, $filter->label, $options);
     }
 
     /**

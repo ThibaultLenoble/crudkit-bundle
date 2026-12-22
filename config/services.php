@@ -27,7 +27,9 @@ return static function (ContainerConfigurator $container): void {
             '../src/DependencyInjection/',
             // Debug only: see config/maker.php
             '../src/Maker/',
-            '../src/Resource/{Action,Field,ResourceDefinition}.php',
+            '../src/Resource/{Action,Field,ResourceDefinition,SearchMode}.php',
+            '../src/Resource/Attribute/',
+            '../src/Resource/Filter/{AsFilterType,FilterField}.php',
         ]);
 
     // inline_css filter of the e-mails; same id as twig/extra-bundle, so never registered twice

@@ -17,7 +17,31 @@ final readonly class ResourcePage
         public string $sort,
         public string $direction,
         public string $search,
+        /** @var array<string, mixed> active filters: path => value checked by its type */
+        public array $filters = [],
+        /** @var array<string, string|array<string>> the active filters as query string: f[...] */
+        public array $filterQuery = [],
     ) {
+    }
+
+    /**
+     * Query string of this list on its first page: sort, search and filters.
+     *
+     * @return array<string, string|array<string, string|array<string>>>
+     */
+    public function query(): array
+    {
+        return array_filter([
+            'sort' => '' !== $this->sort ? $this->sort : null,
+            'direction' => '' !== $this->sort ? $this->direction : null,
+            'q' => '' !== $this->search ? $this->search : null,
+            'f' => [] !== $this->filterQuery ? $this->filterQuery : null,
+        ], static fn (mixed $value): bool => null !== $value);
+    }
+
+    public function isFiltered(): bool
+    {
+        return '' !== $this->search || [] !== $this->filters;
     }
 
     public function pageCount(): int

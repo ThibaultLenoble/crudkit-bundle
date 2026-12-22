@@ -19,6 +19,8 @@ use Tlenoble\CoreBundle\DependencyInjection\RoleHierarchyPass;
 use Tlenoble\CoreBundle\DependencyInjection\SlotPass;
 use Tlenoble\CoreBundle\Entity\AbstractUser;
 use Tlenoble\CoreBundle\Menu\AsMenuItem;
+use Tlenoble\CoreBundle\Resource\Filter\AsFilterType;
+use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
 use Tlenoble\CoreBundle\Resource\ResourceInterface;
 use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
 use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
@@ -138,6 +140,9 @@ final class TlenobleCoreBundle extends AbstractBundle
         $builder->registerForAutoconfiguration(ResourceInterface::class)->addTag(ResourcePass::TAG);
         $builder->registerAttributeForAutoconfiguration(AsMenuItem::class, self::menuItem(...));
         $builder->registerAttributeForAutoconfiguration(AsPermission::class, self::permission(...));
+        $builder->registerAttributeForAutoconfiguration(AsFilterType::class, static function (ChildDefinition $definition, AsFilterType $type): void {
+            $definition->addTag(FilterTypeInterface::TAG, ['name' => $type->name]);
+        });
         $builder->registerAttributeForAutoconfiguration(AsSlotContent::class, static function (ChildDefinition $definition, AsSlotContent $content): void {
             $definition->addTag(SlotPass::TAG, ['slot' => $content->slot, 'template' => $content->template, 'priority' => $content->priority]);
         });
