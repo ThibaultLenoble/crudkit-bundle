@@ -1,2 +1,5 @@
 tlenoble_core:
     user_class: App\Entity\User
+    password_reset:
+        from_email: no-reply@demo.test
+        from_name: Core demo

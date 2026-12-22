@@ -71,7 +71,7 @@ Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape te
 - [x] 2.5 Liste : fait avec un service générique `ResourceLister` plutôt qu'un `AbstractResourceRepository`, donc les repositories de l'app restent libres. Colonnes en scalaires, une jointure par association, 2 requêtes au maximum (et 1 sur une première page incomplète), recherche avec jokers échappés, tri en liste blanche.
 - [x] 2.6 `CrudController` générique (liste, détail, création, édition, suppression en POST + CSRF) et `ResourceVoter` (refus par défaut). Templates Twig sans style (le style arrive à l'étape 4). Tests fonctionnels de chaque action et de chaque refus, et compteur de requêtes SQL.
 - [x] 2.7 Traductions EN/FR des écrans fournis. Langue d'interface par utilisateur (`locale` sur le compte, appliquée à la connexion, limitée à `enabled_locales`, option `--locale` de la commande).
-- [ ] 2.8 Réinitialisation du mot de passe (jeton à usage unique haché, expiration, rate limiter, Mailpit en dev).
+- [x] 2.8 Réinitialisation du mot de passe (jeton à usage unique haché, expiration, rate limiter, Mailpit en dev).
 - [ ] 2.9 API JSON optionnelle par resource (jeton d'accès, groupes de sérialisation, mêmes voters).
 - [ ] 2.10 2FA TOTP optionnelle (scheb/2fa-bundle) et codes de secours.
 
