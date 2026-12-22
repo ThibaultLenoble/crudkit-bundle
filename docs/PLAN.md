@@ -78,7 +78,19 @@ Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape te
 - [x] 2.12 OpenAPI filtré par droits : `/admin/api/openapi.json` ne décrit que les routes et méthodes autorisées pour l'appelant. Interface Swagger hébergée dans le bundle (compatible CSP) à l'étape 4.
 
 ### Étape 3 : maker
-- [ ] À détailler au démarrage de l'étape
+Choix : une commande à nous plutôt que symfony/maker-bundle (son API se prête mal à l'extension par générateurs), disponible seulement en mode debug.
+
+- [x] 3.1 `make:core:resource Product --field=name:string:120 --field=price:integer --field=category:relation:Category.name --sortable=name,price --search=name [--api]`. Sans `--field`, les champs sont demandés un par un. Types : string, email, text, integer, decimal, boolean, date, datetime, relation (ManyToOne). Suffixe `?` pour un champ facultatif.
+- [x] 3.2 Générateurs tagués (`ResourceFileGeneratorInterface`) : entité (UUID v7, contraintes, index sur chaque colonne triable ou recherchée), FormType (liste blanche explicite, `empty_data ''` sur les textes), définition, test fonctionnel (droits refusés et accordés, nombre de requêtes), traductions en/fr. Un projet ajoute un générateur en implémentant l'interface, en remplace un en le décorant, en saute un avec `--skip=test`.
+- [x] 3.3 Squelettes PHP surchargeables dans `templates/bundles/TlenobleCoreBundle/maker/<nom>.tpl.php`. Les fichiers existants ne sont jamais écrasés.
+- [x] 3.4 La commande affiche la suite : `doctrine:migrations:diff`, puis `migrate`.
+- [x] 3.5 Démo : 3 resources générées (catégorie, produit avec `--api`, client), fixtures, phpunit dans la démo pour lancer les tests générés.
+
+### Étape 3 bis : rôles et permissions gérés dans le back-office
+- [ ] Rôles en base (code `ROLE_X`, libellé, rôles hérités) : la hiérarchie vient de la base, mise en cache et invalidée à chaque modification (aucune requête SQL par page).
+- [ ] Matrice de permissions resource × action × rôle. Les rôles déclarés dans le code (`->role()`) servent de valeurs initiales, la base les remplace. Le voter lit la matrice en cache.
+- [ ] Écrans du back-office : rôles, matrice, utilisateurs (attribution des rôles). Accès par la permission `core.security.manage` : `ROLE_SUPER_ADMIN` l'a toujours, et tout rôle à qui on la donne.
+- [ ] Garde-fous : `ROLE_SUPER_ADMIN` garde tous les droits et ne peut pas être modifié ni supprimé ; impossible de retirer la dernière personne capable de gérer les droits ; un changement de rôles déconnecte l'utilisateur concerné. Chaque garde-fou a son test.
 
 ### Étape 4 : interface et composants
 - [ ] À détailler au démarrage de l'étape

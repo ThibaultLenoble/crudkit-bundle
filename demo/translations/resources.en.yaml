@@ -1,0 +1,23 @@
+resource:
+    category:
+        label: Category
+        field:
+            name: Name
+            description: Description
+    product:
+        label: Product
+        field:
+            name: Name
+            description: Description
+            price: Price
+            stock: Stock
+            active: Active
+            category_name: Category
+    customer:
+        label: Customer
+        field:
+            firstName: 'First name'
+            lastName: 'Last name'
+            email: Email
+            birthDate: 'Birth date'
+            newsletter: Newsletter

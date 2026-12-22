@@ -10,6 +10,7 @@ use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
+use Tlenoble\CoreBundle\Maker\MakeResourceCommand;
 use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
 use Tlenoble\CoreBundle\TlenobleCoreBundle;
@@ -85,12 +86,18 @@ final class BundleConfigurationTest extends TestCase
         self::assertTrue($this->load([])->has(SecurityHeadersSubscriber::class));
     }
 
+    public function testCodeGeneratorExistsInDebugOnly(): void
+    {
+        self::assertFalse($this->load([], debug: false)->has(MakeResourceCommand::class));
+        self::assertTrue($this->load([], debug: true)->has(MakeResourceCommand::class));
+    }
+
     /**
      * @param array<string, mixed> $config
      */
-    private function load(array $config): ContainerBuilder
+    private function load(array $config, bool $debug = false): ContainerBuilder
     {
-        $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.build_dir' => sys_get_temp_dir()]));
+        $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.build_dir' => sys_get_temp_dir(), 'kernel.debug' => $debug]));
         $bundle = new TlenobleCoreBundle();
         $extension = $bundle->getContainerExtension();
         self::assertInstanceOf(ExtensionInterface::class, $extension);
