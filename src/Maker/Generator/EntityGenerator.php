@@ -69,6 +69,12 @@ final readonly class EntityGenerator implements ResourceFileGeneratorInterface
                 $required ? "''" : 'null',
                 [...$required ? ['Assert\NotBlank'] : [], 'Assert\Length(max: ' . $field->length . ')'],
             ],
+            'email' => [
+                'ORM\Column(length: 180' . $nullable . ')',
+                $required ? 'string' : '?string',
+                $required ? "''" : 'null',
+                [...$required ? ['Assert\NotBlank'] : [], "Assert\Email(mode: 'strict')", 'Assert\Length(max: 180)'],
+            ],
             'text' => [
                 'ORM\Column(type: Types::TEXT' . $nullable . ')',
                 $required ? 'string' : '?string',

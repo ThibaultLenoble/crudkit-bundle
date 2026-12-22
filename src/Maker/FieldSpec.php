@@ -10,7 +10,7 @@ namespace Tlenoble\CoreBundle\Maker;
  */
 final readonly class FieldSpec
 {
-    public const array TYPES = ['string', 'text', 'integer', 'decimal', 'boolean', 'date', 'datetime', 'relation'];
+    public const array TYPES = ['string', 'email', 'text', 'integer', 'decimal', 'boolean', 'date', 'datetime', 'relation'];
 
     private const string NAME_PATTERN = '/^[a-z][a-zA-Z0-9]{0,62}$/';
     private const string TARGET_PATTERN = '/^([A-Z][A-Za-z0-9]*)\.([a-z][a-zA-Z0-9]*)$/';
@@ -49,6 +49,14 @@ final readonly class FieldSpec
             return new self($name, $type, $nullable, $length);
         }
 
+        if ('email' === $type) {
+            if (null !== $option) {
+                throw new \InvalidArgumentException(\sprintf('Type "email" of "%s" takes no option.', $name));
+            }
+
+            return new self($name, $type, $nullable, 180);
+        }
+
         if ('relation' === $type) {
             if (null === $option || 1 !== preg_match(self::TARGET_PATTERN, $option, $match)) {
                 throw new \InvalidArgumentException(\sprintf('Relation "%s" needs its target and label field: "%s:relation:Category.name".', $name, $name));
@@ -75,7 +83,7 @@ final readonly class FieldSpec
 
     public function isSearchable(): bool
     {
-        return \in_array($this->type, ['string', 'text'], true);
+        return \in_array($this->type, ['string', 'email', 'text'], true);
     }
 
     public function isSortable(): bool

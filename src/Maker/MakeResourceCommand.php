@@ -48,7 +48,7 @@ final class MakeResourceCommand extends Command
             ->addOption('skip', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Generators to skip, e.g. --skip=test')
             ->addOption('namespace', null, InputOption::VALUE_REQUIRED, 'Root namespace of the application', 'App')
             ->setHelp(<<<'HELP'
-                Types: string[:length], text, integer, decimal, boolean, date, datetime, relation:Target.labelField.
+                Types: string[:length], email, text, integer, decimal, boolean, date, datetime, relation:Target.labelField.
                 A trailing "?" makes the field optional.
 
                   <info>%command.full_name% Product -f name:string:120 -f price:decimal -f category:relation:Category.name --sortable=name,price --search=name --api</info>

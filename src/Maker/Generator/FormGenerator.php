@@ -17,6 +17,7 @@ final readonly class FormGenerator implements ResourceFileGeneratorInterface
 {
     private const array TYPES = [
         'string' => 'TextType',
+        'email' => 'EmailType',
         'text' => 'TextareaType',
         'integer' => 'IntegerType',
         'decimal' => 'NumberType',
@@ -72,7 +73,7 @@ final readonly class FormGenerator implements ResourceFileGeneratorInterface
     {
         $options = match ($field->type) {
             // An empty text field gives '' (refused by NotBlank), never null into a string setter
-            'string', 'text' => $field->nullable ? [] : ["'empty_data' => ''"],
+            'string', 'email', 'text' => $field->nullable ? [] : ["'empty_data' => ''"],
             'decimal' => ["'input' => 'string'", "'scale' => 2"],
             'date', 'datetime' => ["'widget' => 'single_text'", "'input' => 'datetime_immutable'"],
             'relation' => ["'class' => " . $field->target . '::class', "'choice_label' => '" . $field->targetLabel . "'"],

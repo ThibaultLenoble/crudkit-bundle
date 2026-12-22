@@ -61,6 +61,7 @@ final readonly class TestGenerator implements ResourceFileGeneratorInterface
     {
         return match ($field->type) {
             'string' => mb_substr('Sample ' . $field->label(), 0, $field->length),
+            'email' => 'sample@example.com',
             'text' => 'Sample text',
             'integer' => '1',
             'decimal' => '1.50',

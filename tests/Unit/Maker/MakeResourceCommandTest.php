@@ -156,6 +156,15 @@ final class MakeResourceCommandTest extends TestCase
         self::assertStringContainsString("'note[title]' => 'Sample Title'", $this->read('tests/Functional/NoteResourceTest.php'));
     }
 
+    public function testEmailFieldIsValidatedAsAnAddress(): void
+    {
+        $this->make(['class' => 'Customer', '--field' => ['email:email'], '--search' => 'email']);
+
+        self::assertStringContainsString("#[Assert\\Email(mode: 'strict')]", $this->read('src/Entity/Customer.php'));
+        self::assertStringContainsString("->add('email', EmailType::class, ['empty_data' => ''])", $this->read('src/Form/CustomerType.php'));
+        self::assertStringContainsString("'customer[email]' => 'sample@example.com'", $this->read('tests/Functional/CustomerResourceTest.php'));
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>}>
      */
