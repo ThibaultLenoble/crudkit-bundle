@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
+use Tlenoble\CoreBundle\Resource\Attribute\Filter;
 use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
 use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
 use Tlenoble\CoreBundle\Resource\SearchMode;
@@ -17,6 +18,8 @@ use Tlenoble\CoreBundle\Resource\SearchMode;
 #[ORM\Index(fields: ['lastName'])]
 #[ORM\Index(fields: ['email'])]
 #[ORM\Index(fields: ['firstName'])]
+#[ORM\Index(fields: ['newsletter'])]
+#[ORM\Index(fields: ['birthDate'])]
 class Customer
 {
     #[ORM\Id]
@@ -45,9 +48,11 @@ class Customer
     private string $email = '';
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    #[Filter]
     private ?\DateTimeImmutable $birthDate = null;
 
     #[ORM\Column]
+    #[Filter]
     private bool $newsletter = false;
 
     public function __construct()
