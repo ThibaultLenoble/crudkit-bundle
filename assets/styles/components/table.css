@@ -59,21 +59,50 @@
 
     /* Two-click delete: the confirmation opens under the trash button */
 
+    /*
+     * Small screens: one compact card per row. The first column is its title, the actions sit
+     * beside it, the other columns follow in small print, two per line, label before value.
+     */
     @media (max-width: 47.99rem) {
         .c-table thead { display: none; }
-        .c-table, .c-table tbody, .c-table tr, .c-table td { display: block; }
-        .c-table tbody tr { padding: var(--core-space-3) var(--core-space-4); }
+        .c-table-wrap { overflow: visible; }
+        .c-table, .c-table tbody { display: block; inline-size: 100%; }
+        .c-table tbody tr {
+            position: relative;
+            display: grid;
+            inline-size: 100%;
+            box-sizing: border-box;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: center;
+            gap: .15rem var(--core-space-3);
+            padding: var(--core-space-3) var(--core-space-4);
+        }
         .c-table tbody tr + tr { border-top: 1px solid var(--core-border); }
         .c-table tbody tr + tr td { border-top: 0; }
-        .c-table td, .c-table td:first-child, .c-table td:last-child { display: grid; grid-template-columns: minmax(6rem, 38%) 1fr; gap: var(--core-space-3); padding: .2rem 0; }
-        .c-table td > .c-badge { justify-self: start; }
-        .c-table td::before { content: attr(data-label); color: var(--core-text-muted); font-size: var(--core-text-xs); }
-        .c-table td:first-child { font-size: var(--core-text-md); }
-        .c-table td.c-table__actions { display: flex; justify-content: flex-end; inline-size: auto; padding-block-start: var(--core-space-2); }
+        .c-table td, .c-table td:first-child, .c-table td:last-child {
+            display: flex;
+            align-items: baseline;
+            gap: .4rem;
+            min-inline-size: 0;
+            padding: 0;
+            border: 0;
+            font-size: var(--core-text-sm);
+            color: var(--core-text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .c-table td::before { content: attr(data-label); flex: none; color: var(--core-text-muted); font-size: var(--core-text-xs); }
+        .c-table td:first-child { grid-column: 1 / -1; padding-inline-end: 7rem; padding-block-end: .2rem; font-size: var(--core-text-md); font-weight: 600; }
+        .c-table td:first-child::before { content: none; }
+        /* Actions beside the title, out of the flow of the other columns */
+        .c-table td.c-table__actions { position: absolute; inset-block-start: calc(var(--core-space-3) - .3rem); inset-inline-end: var(--core-space-3); inline-size: auto; overflow: visible; }
         .c-table td.c-table__actions::before, .c-table td.c-table__empty::before { content: none; }
-        .c-table td.c-table__empty { display: block; }
+        .c-table td.c-table__empty { grid-column: 1 / -1; display: block; white-space: normal; }
+        .c-table td > .c-badge { align-self: center; }
         .c-table__number { text-align: start; }
-        .c-row-actions { opacity: 1; }
+        .c-row-actions { opacity: 1; gap: 0; }
+        .c-row-actions .c-icon-button { inline-size: 2rem; block-size: 2rem; }
     }
 
     .c-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--core-space-3); font-size: var(--core-text-sm); color: var(--core-text-muted); }
