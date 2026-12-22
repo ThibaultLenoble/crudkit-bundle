@@ -51,7 +51,7 @@
 ## Avancement
 Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape terminée.
 
-### Étape 1 : socle
+### Étape 1 : socle (terminée, MR !1 à fusionner)
 - [x] Git, remote GitLab, plan dans le dépôt
 - [x] Docker (php-fpm 8.5, nginx, PostgreSQL 18, Mailpit, Adminer, Traefik)
 - [x] Makefile
@@ -60,7 +60,7 @@ Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape te
 - [x] Kernel de test `tests/App` et premier test
 - [x] App de démo `demo/` sur `core.dev.localhost`
 - [x] CLAUDE.md (règles sécurité, tests, qualité)
-- [~] CI GitLab (`make qa` dans le pipeline) : en attente du premier pipeline de la MR
+- [x] CI GitLab (`make qa` dans le pipeline, vert sur la MR !1)
 
 ### Étape 2 : CRUD générique et sécurité
 - [ ] À détailler au démarrage de l'étape
