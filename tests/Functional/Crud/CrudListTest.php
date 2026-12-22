@@ -37,7 +37,7 @@ final class CrudListTest extends CrudTestCase
         $this->product('Chair');
         $this->logIn();
 
-        foreach (['featured', 'id', 'name; DROP TABLE product', 'category.name'] as $sort) {
+        foreach (['featured', 'id', 'name; DROP TABLE product', 'active'] as $sort) {
             $this->client->request('GET', '/admin/product?' . http_build_query(['sort' => $sort]));
 
             self::assertResponseIsSuccessful();
@@ -60,6 +60,17 @@ final class CrudListTest extends CrudTestCase
         self::assertSame(['Garden tools'], $this->column(3));
     }
 
+    public function testSearchIgnoresTheFieldsOutsideItsList(): void
+    {
+        $this->product('Desk', 4242)->setFeatured(true);
+        $this->entityManager()->flush();
+        $this->logIn();
+
+        // Price and featured are not searchable: no match through them
+        $this->client->request('GET', '/admin/product?q=4242');
+        self::assertSelectorTextContains('tbody', 'Nothing here yet.');
+    }
+
     public function testSearchWildcardsAreLiteral(): void
     {
         $this->product('50% off');
@@ -71,6 +82,30 @@ final class CrudListTest extends CrudTestCase
 
         $this->client->request('GET', '/admin/product?q=_');
         self::assertSelectorTextContains('tbody', 'Nothing here yet.');
+    }
+
+    public function testListCanBeSortedByTheFieldOfAnAssociation(): void
+    {
+        $this->product('Lamp', category: $this->category('Office'));
+        $this->product('Chair', category: $this->category('Garden'));
+        $this->logIn();
+
+        $this->client->request('GET', '/admin/product?sort=category.name&direction=asc');
+
+        self::assertSame(['Chair', 'Lamp'], $this->column(0));
+    }
+
+    public function testStartsWithSearchMatchesTheBeginningOnly(): void
+    {
+        $this->category('Lighting');
+        $this->category('Highlights');
+        $this->logIn(['ROLE_ADMIN', 'ROLE_EDITOR']);
+
+        $this->client->request('GET', '/admin/category?q=LIG');
+        self::assertSame(['Lighting'], $this->column(0));
+
+        $this->client->request('GET', '/admin/category?q=ight');
+        self::assertSelectorNotExists('tbody a[href^="/admin/category/"]');
     }
 
     public function testListIsPaginated(): void
@@ -86,6 +121,28 @@ final class CrudListTest extends CrudTestCase
         self::assertSelectorTextContains('main', '12 items');
         self::assertSelectorExists('a[rel=prev]');
         self::assertSelectorNotExists('a[rel=next]');
+    }
+
+    public function testPageSizeCanBeChosenAmongTheOfferedOnes(): void
+    {
+        for ($i = 0; $i < 30; ++$i) {
+            $this->product(\sprintf('Item %02d', $i));
+        }
+        $this->logIn();
+
+        $crawler = $this->client->request('GET', '/admin/product?perPage=25&q=item');
+        self::assertCount(25, $this->column(0));
+        self::assertSame(['10', '25', '50', '100'], $crawler->filter('select[name="perPage"] option')->each(static fn ($option): string => $option->text()));
+        self::assertSame('25', $crawler->filter('select[name="perPage"] option[selected]')->attr('value'));
+        // The selector keeps the search, the page links keep the size
+        self::assertSame('item', $crawler->filter('form.c-per-page input[name="q"]')->attr('value'));
+        self::assertStringContainsString('perPage=25', (string) $crawler->filter('.c-pagination a[rel="next"]')->attr('href'));
+
+        // A size that is not offered falls back to the default one
+        foreach (['7', '1000', '-5', 'abc'] as $size) {
+            $this->client->request('GET', '/admin/product?perPage=' . $size);
+            self::assertCount(10, $this->column(0), $size);
+        }
     }
 
     public function testOutOfRangePageValuesFallBackToTheFirstPage(): void
@@ -114,8 +171,8 @@ final class CrudListTest extends CrudTestCase
 
         self::assertResponseIsSuccessful();
         self::assertCount(10, $this->column(0));
-        // User refresh + rows (one join) + count
-        self::assertCount(3, QueryCounter::$queries, implode("\n", QueryCounter::$queries));
+        // User refresh + rows (one join) + count + the categories offered by the category filter
+        self::assertCount(4, QueryCounter::$queries, implode("\n", QueryCounter::$queries));
     }
 
     public function testFirstPageThatIsNotFullNeedsNoCountQuery(): void
@@ -127,7 +184,8 @@ final class CrudListTest extends CrudTestCase
         QueryCounter::reset();
         $this->client->request('GET', '/admin/product');
 
-        self::assertCount(2, QueryCounter::$queries, implode("\n", QueryCounter::$queries));
+        // User refresh + rows + the categories offered by the category filter
+        self::assertCount(3, QueryCounter::$queries, implode("\n", QueryCounter::$queries));
     }
 
     public function testHomeListsTheResourcesTheUserMayOpen(): void

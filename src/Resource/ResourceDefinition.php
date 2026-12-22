@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tlenoble\CoreBundle\Resource;
 
 use Tlenoble\CoreBundle\Controller\CrudController;
+use Tlenoble\CoreBundle\Resource\Filter\FilterField;
 
 /**
  * Immutable description of a resource. Built once at compile time by ResourceInterface::definition(),
@@ -16,11 +17,15 @@ use Tlenoble\CoreBundle\Controller\CrudController;
  *         ->listField('category.name')
  *         ->search('name')
  *         ->sortBy('name');
+ *
+ * Sort and search are better declared on the entity (#[Sortable], #[Searchable]): ResourcePass
+ * adds them to the definition at compile time.
  */
 final class ResourceDefinition
 {
     public const string NAME_PATTERN = '/^[a-z][a-z0-9_]{0,49}$/';
     public const int MAX_PER_PAGE = 100;
+    public const array PER_PAGE_CHOICES = [10, 25, 50, 100];
 
     /** @var class-string|null a form type, checked at compile time */
     private ?string $formType = null;
@@ -31,8 +36,20 @@ final class ResourceDefinition
     /** @var list<Field> */
     private array $showFields = [];
 
-    /** @var list<string> */
+    /** @var array<string, string> path => SearchMode value */
     private array $searchFields = [];
+
+    /** @var list<FilterField> */
+    private array $filters = [];
+
+    /** @var array{new: string, edit: string} page reached after a creation and after an edit */
+    private array $redirects = ['new' => 'show', 'edit' => 'show'];
+
+    /** @var array<string, array{class: class-string, label: string}> searchable associations: property => target and its label field */
+    private array $autocompletes = [];
+
+    /** @var list<string> paths the list may be sorted by, besides the sortable list fields */
+    private array $sortFields = [];
 
     private ?string $sortField = null;
 
@@ -116,9 +133,86 @@ final class ResourceDefinition
      */
     public function search(string ...$paths): self
     {
+        $clone = $this;
+        foreach ($paths as $path) {
+            $clone = $clone->searchField($path);
+        }
+
+        return $clone === $this ? clone $this : $clone;
+    }
+
+    public function searchField(string $path, SearchMode $mode = SearchMode::Contains): self
+    {
+        $clone = clone $this;
+        $clone->searchFields[new Field($path)->path] = $mode->value;
+
+        return $clone;
+    }
+
+    /**
+     * A filter of the list (better declared with #[Filter] on the entity).
+     *
+     * @param array<string, scalar|null> $options
+     */
+    public function filter(string $path, string $type, ?string $label = null, array $options = []): self
+    {
+        $clone = clone $this;
+        $clone->filters = array_values(array_filter($clone->filters, static fn (FilterField $filter): bool => $filter->path !== $path));
+        $clone->filters[] = new FilterField($path, $type, $label, $options);
+
+        return $clone;
+    }
+
+    /**
+     * Items of a to-one association searched by their label, in filters and forms (better
+     * declared with #[Autocomplete] or #[Filter(path: ...)] on the entity).
+     *
+     * @param class-string $class target entity
+     */
+    public function autocomplete(string $property, string $class, string $label): self
+    {
+        new Field($property . '.' . $label);
+        $clone = clone $this;
+        $clone->autocompletes[$property] = ['class' => $class, 'label' => $label];
+
+        return $clone;
+    }
+
+    /**
+     * @return array{class: class-string, label: string}|null
+     */
+    public function getAutocomplete(string $property): ?array
+    {
+        return $this->autocompletes[$property] ?? null;
+    }
+
+    /**
+     * @return array<string, array{class: class-string, label: string}>
+     */
+    public function getAutocompletes(): array
+    {
+        return $this->autocompletes;
+    }
+
+    /**
+     * @return list<FilterField>
+     */
+    public function getFilters(): array
+    {
+        return $this->filters;
+    }
+
+    /**
+     * Paths the list may be sorted by, shown in the list or not.
+     */
+    public function sortable(string ...$paths): self
+    {
         $clone = clone $this;
         foreach ($paths as $path) {
-            $clone->searchFields[] = new Field($path)->path;
+            $path = new Field($path)->path;
+            if (!\in_array($path, $clone->sortFields, true)) {
+                $clone->sortFields[] = $path;
+            }
         }
 
         return $clone;
@@ -135,6 +229,50 @@ final class ResourceDefinition
         $clone->sortDirection = $direction;
 
         return $clone;
+    }
+
+    /**
+     * Page reached after saving: the list (as it was left), the detail, the edit form, or a new
+     * form (to add several items in a row). The detail by default; the list when the target is
+     * disabled or refused to the user.
+     *
+     *     ->redirectAfter(new: Action::New, edit: Action::Index)
+     */
+    public function redirectAfter(?Action $new = null, ?Action $edit = null): self
+    {
+        $clone = clone $this;
+        foreach (['new' => $new, 'edit' => $edit] as $after => $target) {
+            if (!$target instanceof Action) {
+                continue;
+            }
+            if (!\in_array($target, [Action::Index, Action::Show, Action::Edit, Action::New], true)) {
+                throw new \InvalidArgumentException(\sprintf('After saving, "%s" is not a page: index, show, edit or new.', $target->value));
+            }
+            $clone->redirects[$after] = $target->value;
+        }
+
+        return $clone;
+    }
+
+    /**
+     * Page reached after the save of a form: Action::New or Action::Edit.
+     */
+    public function getRedirectAfter(Action $form): Action
+    {
+        return Action::from(Action::New === $form ? $this->redirects['new'] : $this->redirects['edit']);
+    }
+
+    /**
+     * Page sizes the caller may choose (perPage=50), the default one of the resource included.
+     *
+     * @return list<int>
+     */
+    public function getPerPageChoices(): array
+    {
+        $choices = array_values(array_unique([...self::PER_PAGE_CHOICES, $this->perPage]));
+        sort($choices);
+
+        return $choices;
     }
 
     public function perPage(int $perPage): self
@@ -284,7 +422,32 @@ final class ResourceDefinition
      */
     public function getSearchFields(): array
     {
-        return $this->searchFields;
+        return array_keys($this->searchFields);
+    }
+
+    public function getSearchMode(string $path): SearchMode
+    {
+        return SearchMode::tryFrom($this->searchFields[$path] ?? '') ?? SearchMode::Contains;
+    }
+
+    /**
+     * Every path the list may be sorted by: the whitelist checked against the request.
+     *
+     * @return list<string>
+     */
+    public function getSortablePaths(): array
+    {
+        $paths = $this->sortFields;
+        foreach ($this->listFields as $field) {
+            if ($field->sortable) {
+                $paths[] = $field->path;
+            }
+        }
+        if (null !== $this->sortField) {
+            $paths[] = $this->sortField;
+        }
+
+        return array_values(array_unique($paths));
     }
 
     public function getSortField(): ?string
@@ -343,11 +506,7 @@ final class ResourceDefinition
      */
     public function isSortable(string $path): bool
     {
-        if ($path === $this->sortField) {
-            return true;
-        }
-
-        return array_any($this->listFields, static fn (Field $field): bool => $field->sortable && $field->path === $path);
+        return \in_array($path, $this->getSortablePaths(), true);
     }
 
     /**
@@ -363,6 +522,9 @@ final class ResourceDefinition
             'listFields' => array_map(static fn (Field $field): array => $field->toArray(), $this->listFields),
             'showFields' => array_map(static fn (Field $field): array => $field->toArray(), $this->showFields),
             'searchFields' => $this->searchFields,
+            'sortFields' => $this->sortFields,
+            'autocompletes' => $this->autocompletes,
+            'filters' => array_map(static fn (FilterField $filter): array => $filter->toArray(), $this->filters),
             'sortField' => $this->sortField,
             'sortDirection' => $this->sortDirection,
             'perPage' => $this->perPage,
@@ -371,6 +533,7 @@ final class ResourceDefinition
             'controller' => $this->controller,
             'templates' => $this->templates,
             'api' => $this->api,
+            'redirects' => $this->redirects,
             'menu' => $this->menu,
         ];
     }
@@ -380,12 +543,15 @@ final class ResourceDefinition
      */
     public static function fromArray(array $data): self
     {
-        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: list<string>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, menu: array{group: string, order: int, icon: ?string, visible: bool}} $data */
+        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: array<string, string>, sortFields: list<string>, autocompletes: array<string, array{class: class-string, label: string}>, filters: list<array{path: string, type: string, label: ?string, options: array<string, scalar|null>}>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, redirects: array{new: string, edit: string}, menu: array{group: string, order: int, icon: ?string, visible: bool}} $data */
         $definition = new self($data['name'], $data['entityClass'], $data['defaultRole']);
         $definition->formType = $data['formType'];
         $definition->listFields = array_map(Field::fromArray(...), $data['listFields']);
         $definition->showFields = array_map(Field::fromArray(...), $data['showFields']);
         $definition->searchFields = $data['searchFields'];
+        $definition->sortFields = $data['sortFields'];
+        $definition->autocompletes = $data['autocompletes'];
+        $definition->filters = array_map(FilterField::fromArray(...), $data['filters']);
         $definition->sortField = $data['sortField'];
         $definition->sortDirection = $data['sortDirection'];
         $definition->perPage = $data['perPage'];
@@ -394,6 +560,7 @@ final class ResourceDefinition
         $definition->controller = $data['controller'];
         $definition->templates = $data['templates'];
         $definition->api = $data['api'];
+        $definition->redirects = $data['redirects'];
         $definition->menu = $data['menu'];
 
         return $definition;

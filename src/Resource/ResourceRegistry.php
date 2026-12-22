@@ -44,6 +44,20 @@ final class ResourceRegistry
     }
 
     /**
+     * The resource of an entity class: the first one by name when several share it.
+     */
+    public function forEntity(string $class): ?ResourceDefinition
+    {
+        foreach ($this->definitions as $name => $data) {
+            if (($data['entityClass'] ?? null) === $class) {
+                return $this->get($name);
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @return list<string>
      */
     public function names(): array

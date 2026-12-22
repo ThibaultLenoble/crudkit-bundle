@@ -9,7 +9,10 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\Form\FormTypeInterface;
 use Tlenoble\CoreBundle\Controller\CrudController;
+use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\Field;
+use Tlenoble\CoreBundle\Resource\Filter\FilterField;
+use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceInterface;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
@@ -33,6 +36,15 @@ final class ResourcePass implements CompilerPassInterface
             return;
         }
 
+        $filterTypes = [];
+        foreach ($container->findTaggedServiceIds(FilterTypeInterface::TAG) as $tags) {
+            foreach ($tags as $tag) {
+                if (\is_array($tag) && \is_string($tag['name'] ?? null)) {
+                    $filterTypes[] = $tag['name'];
+                }
+            }
+        }
+
         $definitions = [];
         $files = [];
         foreach (array_keys($container->findTaggedServiceIds(self::TAG)) as $serviceId) {
@@ -45,7 +57,19 @@ final class ResourcePass implements CompilerPassInterface
             /** @var class-string<ResourceInterface> $resourceClass */
             $resourceClass = $reflection->getName();
             $definition = $resourceClass::definition();
+            $entity = $container->getReflectionClass($definition->getEntityClass());
+            if ($entity instanceof \ReflectionClass) {
+                // #[Sortable] and #[Searchable] of the entity join the definition
+                $definition = ListAttributeReader::apply($definition, $entity);
+            }
             $this->check($definition, $resourceClass, $container);
+            foreach ($definition->getFilters() as $filter) {
+                if (!\in_array($filter->type, $filterTypes, true)) {
+                    $message = 'Resource %s: filter "%s" has the type "%s", which no #[AsFilterType] declares.';
+
+                    throw new InvalidArgumentException(\sprintf($message, $resourceClass, $filter->path, $filter->type));
+                }
+            }
 
             $name = $definition->getName();
             if (isset($definitions[$name])) {
@@ -86,6 +110,13 @@ final class ResourcePass implements CompilerPassInterface
             throw $fail(\sprintf('form type "%s" not found or not a form type.', $formType));
         }
 
+        foreach ([Action::New, Action::Edit] as $form) {
+            $target = $definition->getRedirectAfter($form);
+            if ($definition->hasAction($form) && Action::Show !== $target && !$definition->hasAction($target)) {
+                throw $fail(\sprintf('after "%s", the page "%s" is not an action of the resource.', $form->value, $target->value));
+            }
+        }
+
         if (!is_a($definition->getController(), CrudController::class, true)) {
             throw $fail(\sprintf('controller "%s" must extend %s.', $definition->getController(), CrudController::class));
         }
@@ -93,7 +124,8 @@ final class ResourcePass implements CompilerPassInterface
         $paths = array_merge(
             array_map(static fn (Field $field): string => $field->path, [...$definition->getListFields(), ...$definition->getShowFields()]),
             $definition->getSearchFields(),
-            null !== $definition->getSortField() ? [$definition->getSortField()] : [],
+            $definition->getSortablePaths(),
+            array_map(static fn (FilterField $filter): string => $filter->path, $definition->getFilters()),
         );
         foreach ($paths as $path) {
             $property = new Field($path)->property();

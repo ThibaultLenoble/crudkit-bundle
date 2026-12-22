@@ -73,7 +73,8 @@ final class CrudWriteTest extends CrudTestCase
         $this->client->request('GET', '/admin/product/' . $id . '/edit');
         $this->client->submitForm('Save', ['product[price]' => '150']);
 
-        self::assertResponseRedirects('/admin/product/' . $id, 303);
+        // ->redirectAfter(edit: Action::Index) of the test resource
+        self::assertResponseRedirects('/admin/product', 303);
         $this->entityManager()->clear();
         self::assertSame(150, $this->entityManager()->find(Product::class, $id)?->getPrice());
     }

@@ -27,7 +27,7 @@ final readonly class DefinitionGenerator implements ResourceFileGeneratorInterfa
         $list = [];
         foreach ($blueprint->fields as $field) {
             if ($field->isListed()) {
-                $list[] = ['path' => $field->path(), 'sortable' => \in_array($field->name, $blueprint->sortable, true)];
+                $list[] = ['path' => $field->path()];
             }
         }
 
@@ -38,8 +38,7 @@ final readonly class DefinitionGenerator implements ResourceFileGeneratorInterfa
             'list' => $list,
             // The detail shows every field, long texts included
             'show' => array_map(static fn (FieldSpec $field): string => $field->path(), $blueprint->fields),
-            'search' => $blueprint->search,
-            'sortBy' => $blueprint->sortable[0] ?? null,
+            // Sort and search: #[Sortable] and #[Searchable] on the entity
             'api' => $blueprint->api,
         ]))];
     }

@@ -8,12 +8,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use Tlenoble\CoreBundle\Resource\Filter\FilterTypes;
 
 /**
  * Lists a resource with at most two queries (rows, then count when needed), whatever the
  * number of items and associations: only the listed columns are selected, as scalars (no
- * entity hydration), and each association is joined once. Sort and search fields come from
- * the definition, never from the request.
+ * entity hydration), and each association is joined once. Sort, search and filter fields come
+ * from the definition, never from the request.
  */
 final readonly class ResourceLister
 {
@@ -22,6 +23,7 @@ final readonly class ResourceLister
 
     public function __construct(
         private ManagerRegistry $doctrine,
+        private FilterTypes $filterTypes,
     ) {
     }
 
@@ -41,16 +43,46 @@ final readonly class ResourceLister
         $search = $query->search;
         if ('' !== $search && [] !== $definition->getSearchFields()) {
             $conditions = [];
+            $modes = [];
             foreach ($definition->getSearchFields() as $path) {
-                $expression = $this->expression($path, $metadata, $builder, $entityManager, searchable: true);
-                $conditions[] = 'LOWER(' . $expression . ") LIKE :core_search ESCAPE '!'";
+                $expression = 'LOWER(' . $this->expression($path, $metadata, $builder, $entityManager, searchable: true) . ')';
+                $mode = $definition->getSearchMode($path);
+                $modes[$mode->value] = $mode;
+                $conditions[] = SearchMode::Exact === $mode
+                    ? $expression . ' = :core_search_exact'
+                    : $expression . ' LIKE :core_search_' . $mode->value . " ESCAPE '!'";
             }
 
             // "!" escapes the LIKE wildcards typed by the user: "50%" searches "50%", not "50..."
-            $builder->andWhere(implode(' OR ', $conditions))
-                ->setParameter('core_search', '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($search)) . '%');
+            $value = mb_strtolower($search);
+            $like = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
+            $builder->andWhere(implode(' OR ', $conditions));
+            foreach ($modes as $mode) {
+                $builder->setParameter('core_search_' . $mode->value, match ($mode) {
+                    SearchMode::Contains => '%' . $like . '%',
+                    SearchMode::StartsWith => $like . '%',
+                    SearchMode::Exact => $value,
+                });
+            }
         } else {
             $search = '';
+        }
+
+        // Only the filters of the definition; each value is checked by its type first
+        $filters = [];
+        $filterQuery = [];
+        foreach ($definition->getFilters() as $index => $filter) {
+            if (!\array_key_exists($filter->key(), $query->filters)) {
+                continue;
+            }
+            $type = $this->filterTypes->get($filter->type);
+            $value = $type->normalize($filter, $query->filters[$filter->key()]);
+            if (null === $value) {
+                continue;
+            }
+            $type->apply($builder, $filter, $this->expression($filter->path, $metadata, $builder, $entityManager), $value, 'core_filter_' . $index);
+            $filters[$filter->path] = $value;
+            $filterQuery[$filter->key()] = $type->toQuery($filter, $value);
         }
 
         [$sort, $direction] = $this->sort($definition, $query);
@@ -63,7 +95,8 @@ final readonly class ResourceLister
         // Stable order between pages, even on equal sort values
         $builder->addOrderBy('e.' . $metadata->getSingleIdentifierFieldName(), $order);
 
-        $perPage = $definition->getPerPage();
+        // Only a size offered by the definition: no huge page from the URL
+        $perPage = \in_array($query->perPage, $definition->getPerPageChoices(), true) ? $query->perPage : $definition->getPerPage();
         /** @var list<array<string, mixed>> $rows */
         $rows = $builder->setFirstResult(($query->page - 1) * $perPage)->setMaxResults($perPage)->getQuery()->getArrayResult();
 
@@ -72,7 +105,9 @@ final readonly class ResourceLister
             ? \count($rows)
             : $this->count($countBuilder, $metadata);
 
-        return new ResourcePage($rows, $total, $query->page, $perPage, $sort ?? '', $direction, $search);
+        $chosenPerPage = $perPage !== $definition->getPerPage() ? $perPage : null;
+
+        return new ResourcePage($rows, $total, $query->page, $perPage, $sort ?? '', $direction, $search, $filters, $filterQuery, $chosenPerPage);
     }
 
     /**

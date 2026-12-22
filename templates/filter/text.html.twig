@@ -1,0 +1,9 @@
+{# Text filter: contains. Variables: see core_filters(); mode "field" or "chip" #}
+{% if mode == 'chip' %}
+    {{- query -}}
+{% else %}
+    <div class="c-field">
+        <label class="c-field__label" for="{{ id }}">{{ label }}</label>
+        <input type="text" id="{{ id }}" name="{{ name }}" value="{{ query is iterable ? '' : query }}" maxlength="100" autocomplete="off">
+    </div>
+{% endif %}

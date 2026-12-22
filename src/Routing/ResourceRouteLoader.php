@@ -102,6 +102,12 @@ final class ResourceRouteLoader extends Loader
         }
 
         if ($hasApi) {
+            $routes->add('core_api_autocomplete', new Route(
+                '/api/autocomplete/{resource}/{property}',
+                ['_controller' => ApiController::class . '::autocomplete', '_core_api' => '', '_format' => 'json'],
+                ['resource' => '[a-z][a-z0-9_]{0,63}', 'property' => '[A-Za-z][A-Za-z0-9_]{0,63}'],
+                methods: ['GET'],
+            ));
             $routes->add('core_api_openapi', new Route(
                 '/api/openapi.json',
                 ['_controller' => ApiController::class . '::openapi', '_core_api' => '', '_format' => 'json'],

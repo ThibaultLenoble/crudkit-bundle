@@ -16,14 +16,15 @@ final class ProductResource implements ResourceInterface
     {
         return ResourceDefinition::create('product', Product::class)
             ->form(ProductType::class)
-            ->listField('name', sortable: true)
-            ->listField('price', sortable: true)
+            // Sort and search: #[Sortable] and #[Searchable] on the entity
+            ->listField('name')
+            ->listField('price')
             ->listField('active')
             ->listField('category.name')
-            ->search('name', 'category.name')
-            ->sortBy('name')
             ->perPage(10)
             ->api()
+            // After an edit, back to the list (creation keeps the default: the detail)
+            ->redirectAfter(edit: Action::Index)
             ->role(Action::Delete, 'ROLE_SUPER_ADMIN');
     }
 }

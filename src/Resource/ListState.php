@@ -45,7 +45,7 @@ class ListState
     }
 
     /**
-     * @return array<string, int|string>
+     * @return array<string, int|string|array<string, string|array<string>>>
      */
     public function parameters(ResourceDefinition $definition): array
     {

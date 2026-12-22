@@ -1,0 +1,21 @@
+{# Number range filter: min and max, both optional. Variables: see core_filters(); mode "field" or "chip" #}
+{% if mode == 'chip' %}
+    {%- if query.min is defined and query.max is defined -%}
+        {{ query.min }} – {{ query.max }}
+    {%- elseif query.min is defined -%}
+        ≥ {{ query.min }}
+    {%- else -%}
+        ≤ {{ query.max }}
+    {%- endif -%}
+{% else %}
+    <div class="c-field c-range" role="group" aria-labelledby="{{ id }}-label">
+        <span class="c-field__label" id="{{ id }}-label">{{ label }}</span>
+        <div class="c-range__inputs">
+            <label class="visually-hidden" for="{{ id }}-min">{{ label }} – {{ 'core.filter.min'|trans({}, 'TlenobleCore') }}</label>
+            <input type="number" step="any" id="{{ id }}-min" name="{{ name }}[min]" value="{{ query.min ?? '' }}" placeholder="{{ 'core.filter.min'|trans({}, 'TlenobleCore') }}">
+            <span class="c-range__dash" aria-hidden="true">–</span>
+            <label class="visually-hidden" for="{{ id }}-max">{{ label }} – {{ 'core.filter.max'|trans({}, 'TlenobleCore') }}</label>
+            <input type="number" step="any" id="{{ id }}-max" name="{{ name }}[max]" value="{{ query.max ?? '' }}" placeholder="{{ 'core.filter.max'|trans({}, 'TlenobleCore') }}">
+        </div>
+    </div>
+{% endif %}

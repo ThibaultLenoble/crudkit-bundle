@@ -16,16 +16,10 @@ final class <?= $v['class'] ?>Resource implements ResourceInterface
         return ResourceDefinition::create('<?= $v['name'] ?>', <?= $v['class'] ?>::class)
             ->form(<?= $v['class'] ?>Type::class)
 <?php foreach ($v['list'] as $field) { ?>
-            ->listField('<?= $field['path'] ?>'<?= $field['sortable'] ? ', sortable: true' : '' ?>)
+            ->listField('<?= $field['path'] ?>')
 <?php } ?>
 <?php foreach ($v['show'] as $path) { ?>
             ->showField('<?= $path ?>')
-<?php } ?>
-<?php if ([] !== $v['search']) { ?>
-            ->search(<?= implode(', ', array_map(static fn (string $path): string => "'" . $path . "'", $v['search'])) ?>)
-<?php } ?>
-<?php if (null !== $v['sortBy']) { ?>
-            ->sortBy('<?= $v['sortBy'] ?>')
 <?php } ?>
 <?php if ($v['api']) { ?>
             ->api()

@@ -89,6 +89,22 @@ core:
     email:
         footer: 'Vous recevez cet e-mail de %brand%.'
         link_fallback: 'Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :'
+    autocomplete:
+        empty: Aucun résultat
+    filter:
+        title: Recherche et filtres
+        search: Recherche
+        apply: Appliquer
+        reset: Réinitialiser
+        active: Filtres actifs
+        remove: Retirer ce filtre
+        any: Indifférent
+        min: Min
+        max: Max
+        from: Du
+        to: Au
+        since: 'depuis le %date%'
+        until: "jusqu'au %date%"
     crud:
         new: Créer
         edit: Modifier
@@ -103,6 +119,7 @@ core:
         actions: Actions
         empty: Rien pour l'instant.
         total: '{0} Aucun élément|{1} 1 élément|]1,Inf[ %count% éléments'
+        per_page: Par page
         pagination: Pages
         previous: Précédent
         next: Suivant

@@ -80,7 +80,7 @@ Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape te
 ### Étape 3 : maker
 Choix : une commande à nous plutôt que symfony/maker-bundle (son API se prête mal à l'extension par générateurs), disponible seulement en mode debug.
 
-- [x] 3.1 `make:core:resource Product --field=name:string:120 --field=price:integer --field=category:relation:Category.name --sortable=name,price --search=name [--api]`. Sans `--field`, les champs sont demandés un par un. Types : string, email, text, integer, decimal, boolean, date, datetime, relation (ManyToOne). Suffixe `?` pour un champ facultatif.
+- [x] 3.1 `make:core:resource Product --field=name:string:120 --field=price:integer --field=category:relation:Category.name --sortable=name,price --search=name [--filter=price,category] [--api]`. Sans `--field`, les champs sont demandés un par un. Types : string, email, text, integer, decimal, boolean, date, datetime, relation (ManyToOne). Suffixe `?` pour un champ facultatif.
 - [x] 3.2 Générateurs tagués (`ResourceFileGeneratorInterface`) : entité (UUID v7, contraintes, index sur chaque colonne triable ou recherchée), FormType (liste blanche explicite, `empty_data ''` sur les textes), définition, test fonctionnel (droits refusés et accordés, nombre de requêtes), traductions en/fr. Un projet ajoute un générateur en implémentant l'interface, en remplace un en le décorant, en saute un avec `--skip=test`.
 - [x] 3.3 Squelettes PHP surchargeables dans `templates/bundles/TlenobleCoreBundle/maker/<nom>.tpl.php`. Les fichiers existants ne sont jamais écrasés.
 - [x] 3.4 La commande affiche la suite : `doctrine:migrations:diff`, puis `migrate`.
@@ -119,6 +119,45 @@ Choix : CSS sur mesure en couches (`@layer reset, tokens, base, layout, componen
   - retour à la liste, Annuler et redirections après enregistrement ou suppression gardent page, tri et recherche (`ListState`, en session, revalidés par `ListQuery`) ;
   - suppression confirmée dans une modale centrée (`<dialog>` ouvert par `command="show-modal"`, repli en script), partout : listes, fiche, rôles.
 - [x] 4.8 Documentation de l'API dans le back-office (`/api-docs`, entrée « API » du menu Administration), rendue côté serveur depuis l'OpenAPI filtré par droits (Swagger UI injecte des styles inline, incompatibles avec la CSP stricte). Voter `core.api.docs` : rôle API et au moins une resource avec API. Par resource, les opérations dépliables : paramètres, schéma JSON du corps et des réponses (références résolues, comme Swagger UI), format d'erreur, exemple curl ; OpenAPI téléchargeable avec la session. Les champs de l'API restent à plat quelles que soient les sections du formulaire (`FormSections`).
+
+### Étape 5 : tri, recherche, filtres et autocomplétion (branche `step-5-list-tools`)
+Principe : déclarer sur l'entité, par attributs PHP, ce qu'une liste permet. Les attributs sont lus à la compilation (`ResourcePass`) et rangés dans la définition compilée : aucune réflexion à la requête. Les méthodes de la définition (`->listField(sortable:)`, `->search()`) restent pour les entités qu'on ne peut pas annoter ; l'attribut et la méthode se cumulent.
+
+```php
+#[ORM\Entity]
+#[ORM\Index(fields: ['name'])]
+class Product
+{
+    #[Sortable(default: 'asc')]
+    #[Searchable]
+    private string $name;
+
+    #[Sortable]
+    #[Filter]                          // type déduit : nombre -> intervalle min/max
+    private int $stock;
+
+    #[Filter]                          // booléen -> Oui / Non / Tous
+    private bool $active;
+
+    #[Filter]                          // date -> du / au
+    private \DateTimeImmutable $createdAt;
+
+    #[Filter(label: 'Catégorie')]      // relation -> choix multiple en autocomplétion
+    #[Searchable(path: 'name')]        // la recherche passe aussi par category.name
+    #[Sortable(path: 'name')]
+    private Category $category;
+}
+```
+
+- [x] 5.1 `#[Sortable]` et `#[Searchable]` sur les propriétés (relation : `path:` vers le champ de la cible ; recherche `mode:` contient, commence par, égal). Lus à la compilation, chemins vérifiés contre le mapping Doctrine (erreur claire sinon). Tri et recherche existants passent par cette liste blanche ; démo, app de test et maker passent aux attributs.
+- [x] 5.0 Listes en mobile : une carte compacte par ligne (titre et actions sur la première ligne, autres colonnes en petit, deux par ligne).
+- [x] 5.2 Filtres : `#[Filter]` sur une propriété, type déduit du mapping (booléen, date et date-heure en intervalle, nombre en intervalle, texte, enum en liste, relation ManyToOne en choix multiple) ou imposé (`type:`). Un type de filtre est un service (`FilterTypeInterface` : champ de formulaire, validation, condition DQL paramétrée), les applications en ajoutent avec `#[AsFilterType('nom')]`. Fait : types `boolean`, `text`, `number_range`, `date_range`, `choice`, `entity` ; valeurs vérifiées par leur type (une valeur invalide désactive le filtre) ; type inconnu refusé à la compilation ; filtres appliqués dans la liste HTML et l'API, décrits dans l'OpenAPI. Gabarits `filter/*.html.twig` (champ et pastille). Choix et relation : une liste déroulante à une valeur à l'écran (pas de cases multiples, demande du 22/12), plusieurs valeurs possibles par l'API.
+- [x] 5.3 Liste : recherche et filtres dans un accordéon au-dessus de la liste, fermé par défaut, ouvert dès qu'un champ est rempli, avec un bouton « Réinitialiser » qui vide tout (formulaire GET, sans script), filtres actifs en pastilles retirables, compteur ; valeurs dans l'URL (`f[active]=1`, `f[createdAt][from]=…`), validées, gardées par `ListState`. Mêmes filtres dans l'API (`index`) et dans sa documentation (paramètres OpenAPI).
+- [x] 5.4 Autocomplétion, une seule pour les filtres et les formulaires. Déclaration sur la relation : `#[Autocomplete(label: 'name')]`, ou `#[Filter(path: 'name')]` qui l'active (`autocomplete: false` pour une simple liste). Formulaire : `->add('category', AutocompleteType::class)`, sans option (la resource vient de l'entité du formulaire, `resource:` si plusieurs). Point d'accès `GET /autocomplete/{resource}/{propriété}?q=` et `GET /api/autocomplete/…` (jeton, décrit dans l'OpenAPI) : ouvert à qui peut lister, créer ou modifier la resource, limité en débit (120/min par utilisateur), 20 résultats au plus, identifiant et libellé seulement, requête paramétrée. L'identifiant soumis est rechargé : inconnu, c'est une violation (422). Rendu : un `<select>` des 100 premiers éléments (marche sans script), enrichi par `autocomplete.js` (combobox ARIA, clavier) ; recherche dans la page si la liste est complète, sinon au serveur.
+- [x] 5.5 Maker : `--sortable`, `--search`, `--filter` écrivent les attributs et les `#[ORM\Index]` des colonnes triables ou filtrables ; les relations se génèrent en `AutocompleteType`, avec `#[Filter(path: …)]` si filtrées, sinon `#[Autocomplete(label: …)]`. Pas d'index pour une relation (Doctrine indexe sa colonne).
+- [x] 5.6 Tests : refus d'un tri, d'une recherche ou d'un filtre hors liste blanche, valeurs invalides ignorées, autocomplétion refusée sans droit ou sur une entité non déclarée, nombre de requêtes SQL par page avec filtres.
+- [x] 5.7 Nombre d'éléments par page au-dessus de la liste (10, 25, 50, 100 et le défaut de la resource ; `perPage` dans l'URL et l'API, gardé par les liens, les filtres et le retour à la liste ; une autre valeur revient au défaut).
+- [x] 5.8 Page d'arrivée après enregistrement, par resource : `->redirectAfter(new: Action::New, edit: Action::Index)` (liste, détail, édition ou nouveau formulaire ; détail par défaut ; la liste si la page est refusée à l'utilisateur ; une page désactivée bloque la compilation).
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.

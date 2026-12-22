@@ -6,6 +6,7 @@ namespace App\Resource;
 
 use App\Entity\Product;
 use App\Form\ProductType;
+use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceInterface;
 
@@ -15,9 +16,9 @@ final class ProductResource implements ResourceInterface
     {
         return ResourceDefinition::create('product', Product::class)
             ->form(ProductType::class)
-            ->listField('name', sortable: true)
-            ->listField('price', sortable: true)
-            ->listField('stock', sortable: true)
+            ->listField('name')
+            ->listField('price')
+            ->listField('stock')
             ->listField('active')
             ->listField('category.name')
             ->showField('name')
@@ -26,9 +27,9 @@ final class ProductResource implements ResourceInterface
             ->showField('stock')
             ->showField('active')
             ->showField('category.name')
-            ->search('name')
-            ->sortBy('name')
             ->api()
+            // After an edit, back to the list as it was left; after a creation, the detail (default)
+            ->redirectAfter(edit: Action::Index)
             ->menu('catalog', order: 10, icon: 'box');
     }
 }

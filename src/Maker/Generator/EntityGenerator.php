@@ -12,10 +12,15 @@ use Tlenoble\CoreBundle\Maker\GeneratedFile;
 use Tlenoble\CoreBundle\Maker\ResourceBlueprint;
 use Tlenoble\CoreBundle\Maker\ResourceFileGeneratorInterface;
 use Tlenoble\CoreBundle\Maker\SkeletonRenderer;
+use Tlenoble\CoreBundle\Resource\Attribute\Autocomplete;
+use Tlenoble\CoreBundle\Resource\Attribute\Filter;
+use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
+use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
 
 /**
- * Doctrine entity: UUID v7 id, validation constraints, an index on every sorted or searched
- * column. Required numbers, dates and relations are nullable in PHP (an empty form field gives
+ * Doctrine entity: UUID v7 id, validation constraints, #[Sortable], #[Searchable] and #[Filter]
+ * on the sorted, searched and filtered fields (the first sorted one is the default sort), an
+ * index on each; a relation is searchable by its label (#[Autocomplete] or its filter). Required numbers, dates and relations are nullable in PHP (an empty form field gives
  * null) and refused by NotNull, so a bad submission is a 422, never a TypeError.
  */
 final readonly class EntityGenerator implements ResourceFileGeneratorInterface
@@ -32,17 +37,39 @@ final readonly class EntityGenerator implements ResourceFileGeneratorInterface
 
     public function generate(ResourceBlueprint $blueprint): array
     {
-        $fields = array_map(self::field(...), $blueprint->fields);
+        $defaultSort = $blueprint->sortable[0] ?? null;
+        $fields = array_map(static function (FieldSpec $field) use ($blueprint, $defaultSort): array {
+            $data = self::field($field);
+            if (\in_array($field->name, $blueprint->sortable, true)) {
+                $data['attributes'][] = $field->name === $defaultSort ? "Sortable(default: 'asc')" : 'Sortable';
+            }
+            if (\in_array($field->name, $blueprint->search, true)) {
+                $data['attributes'][] = 'Searchable';
+            }
+            // A relation is searched by its label, in its filter and its form field
+            if (\in_array($field->name, $blueprint->filter, true)) {
+                $data['attributes'][] = 'relation' === $field->type ? "Filter(path: '" . $field->targetLabel . "')" : 'Filter';
+            } elseif ('relation' === $field->type) {
+                $data['attributes'][] = "Autocomplete(label: '" . $field->targetLabel . "')";
+            }
+
+            return $data;
+        }, $blueprint->fields);
         $usesTypes = array_any($blueprint->fields, static fn (FieldSpec $field): bool => \in_array($field->type, ['text', 'decimal', 'date', 'datetime'], true));
         $isConstraint = static fn (string $attribute): bool => str_starts_with($attribute, 'Assert\\');
         $usesAssert = array_any($fields, static fn (array $field): bool => array_any($field['attributes'], $isConstraint));
 
+        $usesAutocomplete = array_any($blueprint->fields, static fn (FieldSpec $field): bool => 'relation' === $field->type && !\in_array($field->name, $blueprint->filter, true));
         $uses = array_values(array_filter([
             $usesTypes ? Types::class : null,
             'Doctrine\ORM\Mapping as ORM',
             UuidType::class,
             Uuid::class,
             $usesAssert ? 'Symfony\Component\Validator\Constraints as Assert' : null,
+            [] !== $blueprint->search ? Searchable::class : null,
+            $usesAutocomplete ? Autocomplete::class : null,
+            [] !== $blueprint->filter ? Filter::class : null,
+            [] !== $blueprint->sortable ? Sortable::class : null,
         ]));
 
         return [new GeneratedFile('src/Entity/' . $blueprint->class . '.php', $this->renderer->render('entity', [
