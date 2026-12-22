@@ -1,0 +1,175 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tlenoble\CoreBundle\Entity;
+
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\EquatableInterface;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Validator\Constraints as Assert;
+
+/**
+ * Base of the application's user entity: `class User extends AbstractUser` with `#[ORM\Entity]`,
+ * then `tlenoble_core.user_class: App\Entity\User`. Add fields there, not here.
+ *
+ * Identifiers are UUID v7: not guessable from one another (no enumeration through URLs) and
+ * still ordered in time, so the primary key index stays compact.
+ */
+#[ORM\MappedSuperclass]
+#[UniqueEntity(fields: ['email'], message: 'core.user.email.taken')]
+abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
+{
+    public const string ROLE_PATTERN = '/^ROLE_[A-Z0-9_]+$/';
+
+    #[ORM\Id]
+    #[ORM\Column(type: UuidType::NAME, unique: true)]
+    private Uuid $id;
+
+    #[ORM\Column(length: 180, unique: true)]
+    #[Assert\NotBlank]
+    #[Assert\Email(mode: Assert\Email::VALIDATION_MODE_STRICT)]
+    #[Assert\Length(max: 180)]
+    private string $email = '';
+
+    /**
+     * @var list<string>
+     */
+    #[ORM\Column(type: Types::JSON)]
+    #[Assert\All([new Assert\Regex(self::ROLE_PATTERN)])]
+    private array $roles = [];
+
+    #[ORM\Column]
+    private string $password = '';
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $enabled = true;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private \DateTimeImmutable $createdAt;
+
+    public function __construct()
+    {
+        $this->id = Uuid::v7();
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
+    public function getId(): Uuid
+    {
+        return $this->id;
+    }
+
+    public function getEmail(): string
+    {
+        return $this->email;
+    }
+
+    /**
+     * Stored trimmed and lowercased: one account per address, whatever the case typed at login.
+     */
+    public function setEmail(string $email): static
+    {
+        $this->email = mb_strtolower(trim($email));
+
+        return $this;
+    }
+
+    public function getUserIdentifier(): string
+    {
+        if ('' === $this->email) {
+            throw new \LogicException('A user without e-mail has no identifier.');
+        }
+
+        return $this->email;
+    }
+
+    /**
+     * @return list<string> the stored roles plus ROLE_USER, which every user has
+     */
+    public function getRoles(): array
+    {
+        return array_values(array_unique([...$this->roles, 'ROLE_USER']));
+    }
+
+    /**
+     * @param list<string> $roles
+     */
+    public function setRoles(array $roles): static
+    {
+        $this->roles = array_values(array_unique(array_diff($roles, ['ROLE_USER'])));
+
+        return $this;
+    }
+
+    public function getPassword(): string
+    {
+        return $this->password;
+    }
+
+    /**
+     * Takes the hash, never the plain password: see UserManager.
+     */
+    public function setPassword(string $hashedPassword): static
+    {
+        $this->password = $hashedPassword;
+
+        return $this;
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->enabled;
+    }
+
+    public function setEnabled(bool $enabled): static
+    {
+        $this->enabled = $enabled;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    /**
+     * The session keeps a checksum of the password hash, never the hash itself.
+     *
+     * @return array<mixed>
+     */
+    public function __serialize(): array
+    {
+        $data = (array) $this;
+        $data["\0" . self::class . "\0password"] = hash('crc32c', $this->password);
+
+        return $data;
+    }
+
+    /**
+     * Called on each request with the user stored in the session: any change of password, e-mail,
+     * roles or status logs the user out everywhere.
+     */
+    public function isEqualTo(UserInterface $user): bool
+    {
+        if (!$user instanceof self) {
+            return false;
+        }
+
+        $roles = $this->getRoles();
+        $sessionRoles = $user->getRoles();
+        sort($roles);
+        sort($sessionRoles);
+
+        return $user->id->equals($this->id)
+            && $user->email === $this->email
+            && $user->enabled && $this->enabled
+            && $sessionRoles === $roles
+            && hash_equals($user->password, hash('crc32c', $this->password));
+    }
+}

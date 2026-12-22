@@ -8,6 +8,7 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Tlenoble\CoreBundle\Entity\AbstractUser;
 use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
 use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
 
@@ -22,13 +23,40 @@ final class TlenobleCoreBundle extends AbstractBundle
     }
 
     /**
+     * Doctrine mapping of the core entities and the password hasher of its users. Both are
+     * plain defaults: the application configuration still wins.
+     */
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        $builder->prependExtensionConfig('doctrine', [
+            'orm' => [
+                'mappings' => [
+                    'TlenobleCoreBundle' => [
+                        'type' => 'attribute',
+                        'is_bundle' => false,
+                        'dir' => __DIR__ . '/Entity',
+                        'prefix' => 'Tlenoble\\CoreBundle\\Entity',
+                    ],
+                ],
+            ],
+        ]);
+
+        // "auto" picks the best available algorithm (bcrypt or sodium) and its cost evolves with Symfony
+        $builder->prependExtensionConfig('security', [
+            'password_hashers' => [AbstractUser::class => 'auto'],
+        ]);
+    }
+
+    /**
      * @param array<mixed> $config processed by config/definition.php
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $container->import('../config/services.php');
 
-        $container->parameters()->set('tlenoble_core.route_prefix', self::string($config, 'route_prefix'));
+        $container->parameters()
+            ->set('tlenoble_core.route_prefix', self::string($config, 'route_prefix'))
+            ->set('tlenoble_core.user_class', self::string($config, 'user_class'));
 
         $headers = self::array($config, 'security_headers');
         if (true !== ($headers['enabled'] ?? null)) {

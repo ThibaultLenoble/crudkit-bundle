@@ -3,11 +3,21 @@
 declare(strict_types=1);
 
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Tlenoble\CoreBundle\Entity\AbstractUser;
 use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
 
 return static function (DefinitionConfigurator $definition): void {
     $definition->rootNode()
         ->children()
+            ->scalarNode('user_class')
+                ->info('The application user entity, extending Tlenoble\\CoreBundle\\Entity\\AbstractUser.')
+                ->isRequired()
+                ->cannotBeEmpty()
+                ->validate()
+                    ->ifTrue(static fn (mixed $class): bool => !is_string($class) || !is_subclass_of($class, AbstractUser::class))
+                    ->thenInvalid('The user class %s must exist and extend ' . AbstractUser::class . '.')
+                ->end()
+            ->end()
             ->scalarNode('route_prefix')
                 ->info('URL prefix of the back-office, e.g. "/admin".')
                 ->defaultValue('/admin')

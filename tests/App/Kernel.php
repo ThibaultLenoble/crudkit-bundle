@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tlenoble\CoreBundle\Tests\App;
 
+use DAMA\DoctrineTestBundle\DAMADoctrineTestBundle;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -27,6 +28,7 @@ final class Kernel extends BaseKernel
         yield new TwigBundle();
         yield new SecurityBundle();
         yield new DoctrineBundle();
+        yield new DAMADoctrineTestBundle();
         yield new TlenobleCoreBundle();
     }
 

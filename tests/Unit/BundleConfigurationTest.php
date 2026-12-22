@@ -11,6 +11,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
+use Tlenoble\CoreBundle\Tests\App\Entity\User;
 use Tlenoble\CoreBundle\TlenobleCoreBundle;
 
 final class BundleConfigurationTest extends TestCase
@@ -71,6 +72,13 @@ final class BundleConfigurationTest extends TestCase
         $this->load(['security_headers' => ['csp' => $csp]]);
     }
 
+    public function testUserClassMustExtendTheCoreUser(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load(['user_class' => \stdClass::class]);
+    }
+
     public function testSecurityHeadersCanBeDisabled(): void
     {
         self::assertFalse($this->load(['security_headers' => false])->has(SecurityHeadersSubscriber::class));
@@ -86,7 +94,7 @@ final class BundleConfigurationTest extends TestCase
         $bundle = new TlenobleCoreBundle();
         $extension = $bundle->getContainerExtension();
         self::assertInstanceOf(ExtensionInterface::class, $extension);
-        $extension->load([$config], $container);
+        $extension->load([['user_class' => User::class], $config], $container);
 
         return $container;
     }
