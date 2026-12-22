@@ -6,6 +6,7 @@ namespace App\Resource;
 
 use App\Entity\Product;
 use App\Form\ProductType;
+use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceInterface;
 
@@ -27,6 +28,8 @@ final class ProductResource implements ResourceInterface
             ->showField('active')
             ->showField('category.name')
             ->api()
+            // After an edit, back to the list as it was left; after a creation, the detail (default)
+            ->redirectAfter(edit: Action::Index)
             ->menu('catalog', order: 10, icon: 'box');
     }
 }
