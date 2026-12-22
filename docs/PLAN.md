@@ -72,7 +72,7 @@ Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape te
 - [x] 2.6 `CrudController` générique (liste, détail, création, édition, suppression en POST + CSRF) et `ResourceVoter` (refus par défaut). Templates Twig sans style (le style arrive à l'étape 4). Tests fonctionnels de chaque action et de chaque refus, et compteur de requêtes SQL.
 - [x] 2.7 Traductions EN/FR des écrans fournis. Langue d'interface par utilisateur (`locale` sur le compte, appliquée à la connexion, limitée à `enabled_locales`, option `--locale` de la commande).
 - [x] 2.8 Réinitialisation du mot de passe (jeton à usage unique haché, expiration, rate limiter, Mailpit en dev).
-- [ ] 2.9 API JSON optionnelle par resource (jeton d'accès, groupes de sérialisation, mêmes voters).
+- [x] 2.9 API JSON optionnelle par resource (jeton d'accès, groupes de sérialisation, mêmes voters).
 - [ ] 2.10 2FA TOTP optionnelle (scheb/2fa-bundle) et codes de secours.
 
 ### Étape 3 : maker
@@ -80,7 +80,10 @@ Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape te
 
 ### Étape 4 : interface et composants
 - [ ] À détailler au démarrage de l'étape
+- [ ] Découpage en composants : chaque élément (bouton, carte, tableau, champ, pagination, flash…) est un Twig Component réutilisable
+- [ ] Points d'extension : blocs Twig partout, plus des emplacements nommés (`core_slot('crud.index.toolbar')`…) où un projet ou un autre bundle injecte ses templates via des services tagués
 - [ ] Page « Mon compte » : changer sa langue et son mot de passe
+- [ ] E-mails aux couleurs de l'interface : gabarit commun `@TlenobleCore/email/base.html.twig` (nom, logo et couleurs repris des design tokens, CSS inline), utilisé par l'e-mail de réinitialisation
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.

@@ -6,6 +6,13 @@ security:
         dev:
             pattern: ^/(_profiler|_wdt|assets)/
             security: false
+        api:
+            pattern: ^/admin/api/
+            stateless: true
+            provider: core
+            user_checker: Tlenoble\CoreBundle\User\UserChecker
+            access_token:
+                token_handler: Tlenoble\CoreBundle\Api\ApiTokenHandler
         main:
             lazy: true
             provider: core

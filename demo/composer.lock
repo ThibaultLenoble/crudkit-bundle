@@ -6369,7 +6369,7 @@
             "dist": {
                 "type": "path",
                 "url": "..",
-                "reference": "3e9df5a495c93829a907665d1358f5a24075366d"
+                "reference": "e5f76a9ee8ca7678ba976e96ffa10711cd14e968"
             },
             "require": {
                 "doctrine/doctrine-bundle": "^3.0",
