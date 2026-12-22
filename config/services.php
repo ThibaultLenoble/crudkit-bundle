@@ -20,6 +20,8 @@ return static function (ContainerConfigurator $container): void {
             '../src/Entity/',
             '../src/User/InvalidUserException.php',
             '../src/DependencyInjection/',
+            // Debug only: see config/maker.php
+            '../src/Maker/',
             '../src/Resource/{Action,Field,ResourceDefinition}.php',
         ]);
 

@@ -100,6 +100,10 @@ final class TlenobleCoreBundle extends AbstractBundle
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $container->import('../config/services.php');
+        // The code generator writes files: development only
+        if ($builder->hasParameter('kernel.debug') && true === $builder->getParameter('kernel.debug')) {
+            $container->import('../config/maker.php');
+        }
         $builder->registerForAutoconfiguration(ResourceInterface::class)->addTag(ResourcePass::TAG);
 
         $container->parameters()
