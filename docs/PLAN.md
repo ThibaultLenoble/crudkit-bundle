@@ -64,7 +64,7 @@ Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape te
 
 ### Étape 2 : CRUD générique et sécurité (branche `step-2-crud-security`, partie de `step-1-foundation`)
 - [x] 2.1 En-têtes de sécurité : CSP avec nonce par requête, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP, nosniff. Tests.
-- [ ] 2.2 Utilisateurs : `AbstractUser` (MappedSuperclass) que l'app étend, option `user_class`, provider, hasher `auto`, rôles en JSON, commande `core:user:create`. Tests.
+- [x] 2.2 Utilisateurs : `AbstractUser` (MappedSuperclass) que l'app étend, option `user_class`, provider, hasher `auto`, rôles en JSON, commande `core:user:create`. Tests.
 - [ ] 2.3 Login : contrôleur et template de login/logout, CSRF, `login_throttling`, messages d'erreur génériques (pas d'énumération des comptes). Config sécurité de la démo et du kernel de test. Tests.
 - [ ] 2.4 Resources : `ResourceDefinition` (champs liste, tri et filtres en liste blanche, FormType, rôle requis), tag et registre compilé dans le container, routes générées sous `route_prefix`.
 - [ ] 2.5 `AbstractResourceRepository` : pagination en base, recherche et tri en liste blanche, sélection des seules colonnes listées. Tests unitaires et fonctionnels.
