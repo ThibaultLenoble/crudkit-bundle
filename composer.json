@@ -37,7 +37,8 @@
         "symfony/uid": "^8.2",
         "symfony/ux-twig-component": "^3.9",
         "symfony/validator": "^8.2",
-        "symfony/yaml": "^8.2"
+        "symfony/yaml": "^8.2",
+        "twig/cssinliner-extra": "^3.26"
     },
     "require-dev": {
         "dama/doctrine-test-bundle": "^8.8",

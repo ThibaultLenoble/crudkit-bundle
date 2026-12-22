@@ -78,19 +78,17 @@ core:
         auth_title: Authentication
         auth_text: 'Every call carries a personal token in the Authorization header. A token acts as its user: the same roles and permissions apply.'
         token_text: 'Create a token with the console (it is shown once):'
-        fields: Fields
-        field: Field
-        type: Type
-        in_list: In the list
-        in_item: In the item
-        writable: Writable
         parameters: Parameters
         required: required
         body: JSON body
         body_text: 'The writable fields only; any other field is refused. A PATCH keeps the missing fields.'
+        error_body: "Error body"
         responses: Responses
         example: Example
         none: No API resource is open to you.
+    email:
+        footer: 'You receive this e-mail from %brand%.'
+        link_fallback: 'Button not working? Copy this link into your browser:'
     crud:
         new: New
         edit: Edit
