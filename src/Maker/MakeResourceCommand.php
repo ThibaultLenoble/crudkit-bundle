@@ -44,6 +44,7 @@ final class MakeResourceCommand extends Command
             )
             ->addOption('sortable', null, InputOption::VALUE_REQUIRED, 'Comma-separated sortable fields (indexed)', '')
             ->addOption('search', null, InputOption::VALUE_REQUIRED, 'Comma-separated searchable fields (indexed)', '')
+            ->addOption('filter', null, InputOption::VALUE_REQUIRED, 'Comma-separated filterable fields (indexed)', '')
             ->addOption('api', null, InputOption::VALUE_NONE, 'Expose the resource on the JSON API')
             ->addOption('skip', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Generators to skip, e.g. --skip=test')
             ->addOption('namespace', null, InputOption::VALUE_REQUIRED, 'Root namespace of the application', 'App')
@@ -51,7 +52,8 @@ final class MakeResourceCommand extends Command
                 Types: string[:length], email, text, integer, decimal, boolean, date, datetime, relation:Target.labelField.
                 A trailing "?" makes the field optional.
 
-                  <info>%command.full_name% Product -f name:string:120 -f price:decimal -f category:relation:Category.name --sortable=name,price --search=name --api</info>
+                  <info>%command.full_name% Product -f name:string:120 -f price:decimal -f category:relation:Category.name \\
+                      --sortable=name,price --search=name --filter=price,category --api</info>
 
                 Without --field, the fields are asked one by one. Existing files are never overwritten.
                 HELP);
@@ -90,6 +92,10 @@ final class MakeResourceCommand extends Command
         if ('' === $input->getOption('search')) {
             $search = $io->ask('Searchable fields (comma-separated)', '');
             $input->setOption('search', \is_string($search) ? $search : '');
+        }
+        if ('' === $input->getOption('filter')) {
+            $filter = $io->ask('Filterable fields (comma-separated)', '');
+            $input->setOption('filter', \is_string($filter) ? $filter : '');
         }
         if (true !== $input->getOption('api')) {
             $input->setOption('api', $io->confirm('Expose it on the JSON API?', false));
@@ -153,6 +159,7 @@ final class MakeResourceCommand extends Command
             self::names($input->getOption('search')),
             true === $input->getOption('api'),
             \is_string($namespace) ? $namespace : 'App',
+            self::names($input->getOption('filter')),
         );
     }
 

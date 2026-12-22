@@ -24,7 +24,7 @@ final readonly class FormGenerator implements ResourceFileGeneratorInterface
         'boolean' => 'CheckboxType',
         'date' => 'DateType',
         'datetime' => 'DateTimeType',
-        'relation' => 'EntityType',
+        'relation' => 'AutocompleteType',
     ];
 
     public function __construct(
@@ -48,10 +48,7 @@ final readonly class FormGenerator implements ResourceFileGeneratorInterface
         $fields = [];
         foreach ($blueprint->fields as $field) {
             $type = self::TYPES[$field->type] ?? throw new \LogicException(\sprintf('Unknown type "%s".', $field->type));
-            $uses[] = ('EntityType' === $type ? 'Symfony\Bridge\Doctrine\Form\Type\\' : 'Symfony\Component\Form\Extension\Core\Type\\') . $type;
-            if (null !== $field->target && $field->target !== $blueprint->class) {
-                $uses[] = $blueprint->namespace . '\Entity\\' . $field->target;
-            }
+            $uses[] = ('AutocompleteType' === $type ? 'Tlenoble\CoreBundle\Form\Type\\' : 'Symfony\Component\Form\Extension\Core\Type\\') . $type;
             $fields[] = ['name' => $field->name, 'type' => $type, 'options' => implode(', ', self::options($field))];
         }
 
@@ -76,7 +73,7 @@ final readonly class FormGenerator implements ResourceFileGeneratorInterface
             'string', 'email', 'text' => $field->nullable ? [] : ["'empty_data' => ''"],
             'decimal' => ["'input' => 'string'", "'scale' => 2"],
             'date', 'datetime' => ["'widget' => 'single_text'", "'input' => 'datetime_immutable'"],
-            'relation' => ["'class' => " . $field->target . '::class', "'choice_label' => '" . $field->targetLabel . "'"],
+            // Found by its label as one types: #[Autocomplete] or #[Filter] on the entity
             default => [],
         };
 

@@ -86,6 +86,14 @@ final readonly class FieldSpec
         return \in_array($this->type, ['string', 'email', 'text'], true);
     }
 
+    /**
+     * Long texts are not filtered: a contains-search over them belongs to the search.
+     */
+    public function isFilterable(): bool
+    {
+        return 'text' !== $this->type;
+    }
+
     public function isSortable(): bool
     {
         return !\in_array($this->type, ['text', 'relation'], true);

@@ -24,6 +24,7 @@ final class MakeResourceCommandTest extends TestCase
         '--field' => ['name:string:120', 'description:text?', 'price:decimal', 'stock:integer', 'active:boolean', 'releasedAt:date?', 'category:relation:Category.name'],
         '--sortable' => 'name,price',
         '--search' => 'name',
+        '--filter' => 'price,active,category',
         '--api' => true,
     ];
 
@@ -74,7 +75,8 @@ final class MakeResourceCommandTest extends TestCase
 
         self::assertStringContainsString("->add('name', TextType::class, ['empty_data' => ''])", $form);
         // Short fields share a line on wide screens
-        self::assertStringContainsString("->add('category', EntityType::class, ['class' => Category::class, 'choice_label' => 'name', 'width' => 'half'])", $form);
+        self::assertStringContainsString("->add('category', AutocompleteType::class, ['width' => 'half'])", $form);
+        self::assertStringContainsString('use Tlenoble\\CoreBundle\\Form\\Type\\AutocompleteType;', $form);
         self::assertStringNotContainsString("'id'", $form);
     }
 
@@ -84,9 +86,30 @@ final class MakeResourceCommandTest extends TestCase
         $entity = $this->read('src/Entity/Product.php');
 
         self::assertMatchesRegularExpression("/#\\[Sortable\\(default: 'asc'\\)\\]\\s+#\\[Searchable\\]\\s+private string \\\$name/", $entity);
-        self::assertMatchesRegularExpression('/#\\[Sortable\\]\\s+private \\?string \\$price/', $entity);
+        self::assertMatchesRegularExpression('/#\\[Sortable\\]\\s+#\\[Filter\\]\\s+private \\?string \\$price/', $entity);
         self::assertStringContainsString('use Tlenoble\\CoreBundle\\Resource\\Attribute\\Sortable;', $entity);
         self::assertStringContainsString("#[ORM\\Index(fields: ['price'])]", $entity);
+    }
+
+    public function testFiltersAreAttributesOfTheEntity(): void
+    {
+        $this->make(self::PRODUCT);
+        $entity = $this->read('src/Entity/Product.php');
+
+        self::assertMatchesRegularExpression('/#\\[Filter\\]\\s+private bool \\$active/', $entity);
+        self::assertMatchesRegularExpression('/#\\[Filter\\(path: \'name\'\\)\\]\\s+private \\?Category \\$category/', $entity);
+        self::assertStringContainsString("#[ORM\\Index(fields: ['active'])]", $entity);
+        // The column of a relation is indexed by Doctrine
+        self::assertStringNotContainsString("#[ORM\\Index(fields: ['category'])]", $entity);
+    }
+
+    public function testRelationWithoutFilterIsStillSearchableInItsForm(): void
+    {
+        $this->make(['class' => 'Note', '--field' => ['title:string', 'category:relation:Category.name?']]);
+        $entity = $this->read('src/Entity/Note.php');
+
+        self::assertMatchesRegularExpression('/#\\[Autocomplete\\(label: \'name\'\\)\\]\\s+private \\?Category \\$category/', $entity);
+        self::assertStringNotContainsString('use Tlenoble\\CoreBundle\\Resource\\Attribute\\Filter;', $entity);
     }
 
     public function testDefinitionListsTheFieldsAndExposesTheApi(): void
@@ -188,6 +211,8 @@ final class MakeResourceCommandTest extends TestCase
         yield 'injection in a name' => [['class' => 'Thing', '--field' => ["name');exit;//:string"]]];
         yield 'relation without label' => [['class' => 'Thing', '--field' => ['owner:relation:Customer']]];
         yield 'sort on text' => [['class' => 'Thing', '--field' => ['body:text'], '--sortable' => 'body']];
+        yield 'filter on a long text' => [['class' => 'Thing', '--field' => ['body:text'], '--filter' => 'body']];
+        yield 'filter on an unknown field' => [['class' => 'Thing', '--field' => ['title:string'], '--filter' => 'nope']];
         yield 'search on a number' => [['class' => 'Thing', '--field' => ['stock:integer'], '--search' => 'stock']];
         yield 'duplicate field' => [['class' => 'Thing', '--field' => ['name:string', 'name:text']]];
         yield 'bad length' => [['class' => 'Thing', '--field' => ['name:string:0']]];

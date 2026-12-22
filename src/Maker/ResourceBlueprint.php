@@ -21,6 +21,7 @@ final readonly class ResourceBlueprint
      * @param list<FieldSpec> $fields
      * @param list<string>    $sortable field names
      * @param list<string>    $search   field names
+     * @param list<string>    $filter   field names
      */
     public function __construct(
         public string $class,
@@ -29,6 +30,7 @@ final readonly class ResourceBlueprint
         public array $search = [],
         public bool $api = false,
         public string $namespace = 'App',
+        public array $filter = [],
     ) {
         if (1 !== preg_match(self::CLASS_PATTERN, $class)) {
             throw new \InvalidArgumentException(\sprintf('Invalid class name "%s": PascalCase, e.g. "Product".', $class));
@@ -53,6 +55,11 @@ final readonly class ResourceBlueprint
         foreach ($sortable as $name) {
             if (true !== ($byName[$name] ?? null)?->isSortable()) {
                 throw new \InvalidArgumentException(\sprintf('"%s" cannot be sorted: it must be a field that is not text or a relation.', $name));
+            }
+        }
+        foreach ($filter as $name) {
+            if (true !== ($byName[$name] ?? null)?->isFilterable()) {
+                throw new \InvalidArgumentException(\sprintf('"%s" cannot be filtered: it must be a field that is not a long text.', $name));
             }
         }
         foreach ($search as $name) {
@@ -81,12 +88,20 @@ final readonly class ResourceBlueprint
     }
 
     /**
-     * Fields that get a database index: sorted or searched ones.
+     * Fields that get a database index: sorted, searched or filtered ones (Doctrine indexes the
+     * column of a relation itself).
      *
      * @return list<string>
      */
     public function indexed(): array
     {
-        return array_values(array_unique([...$this->sortable, ...$this->search]));
+        $relations = [];
+        foreach ($this->fields as $field) {
+            if ('relation' === $field->type) {
+                $relations[] = $field->name;
+            }
+        }
+
+        return array_values(array_diff(array_unique([...$this->sortable, ...$this->search, ...$this->filter]), $relations));
     }
 }
