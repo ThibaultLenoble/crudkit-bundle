@@ -60,6 +60,17 @@ final class CrudListTest extends CrudTestCase
         self::assertSame(['Garden tools'], $this->column(3));
     }
 
+    public function testSearchIgnoresTheFieldsOutsideItsList(): void
+    {
+        $this->product('Desk', 4242)->setFeatured(true);
+        $this->entityManager()->flush();
+        $this->logIn();
+
+        // Price and featured are not searchable: no match through them
+        $this->client->request('GET', '/admin/product?q=4242');
+        self::assertSelectorTextContains('tbody', 'Nothing here yet.');
+    }
+
     public function testSearchWildcardsAreLiteral(): void
     {
         $this->product('50% off');
