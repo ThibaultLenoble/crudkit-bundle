@@ -127,10 +127,7 @@ final readonly class OpenApiFactory
             '403' => ['description' => 'Forbidden'] + $problem,
             '429' => ['description' => 'Too many requests'] + $problem,
         ];
-        $sortable = array_values(array_map(
-            static fn (Field $field): string => $field->alias(),
-            array_filter($definition->getListFields(), static fn (Field $field): bool => $field->sortable),
-        ));
+        $sortable = $definition->getSortablePaths();
 
         $all = [
             'index' => ['get', [

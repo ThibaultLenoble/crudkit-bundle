@@ -45,6 +45,11 @@ final class ResourcePass implements CompilerPassInterface
             /** @var class-string<ResourceInterface> $resourceClass */
             $resourceClass = $reflection->getName();
             $definition = $resourceClass::definition();
+            $entity = $container->getReflectionClass($definition->getEntityClass());
+            if ($entity instanceof \ReflectionClass) {
+                // #[Sortable] and #[Searchable] of the entity join the definition
+                $definition = ListAttributeReader::apply($definition, $entity);
+            }
             $this->check($definition, $resourceClass, $container);
 
             $name = $definition->getName();
@@ -93,7 +98,7 @@ final class ResourcePass implements CompilerPassInterface
         $paths = array_merge(
             array_map(static fn (Field $field): string => $field->path, [...$definition->getListFields(), ...$definition->getShowFields()]),
             $definition->getSearchFields(),
-            null !== $definition->getSortField() ? [$definition->getSortField()] : [],
+            $definition->getSortablePaths(),
         );
         foreach ($paths as $path) {
             $property = new Field($path)->property();

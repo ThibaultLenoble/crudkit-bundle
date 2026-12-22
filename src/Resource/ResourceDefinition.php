@@ -16,6 +16,9 @@ use Tlenoble\CoreBundle\Controller\CrudController;
  *         ->listField('category.name')
  *         ->search('name')
  *         ->sortBy('name');
+ *
+ * Sort and search are better declared on the entity (#[Sortable], #[Searchable]): ResourcePass
+ * adds them to the definition at compile time.
  */
 final class ResourceDefinition
 {
@@ -31,8 +34,11 @@ final class ResourceDefinition
     /** @var list<Field> */
     private array $showFields = [];
 
-    /** @var list<string> */
+    /** @var array<string, string> path => SearchMode value */
     private array $searchFields = [];
+
+    /** @var list<string> paths the list may be sorted by, besides the sortable list fields */
+    private array $sortFields = [];
 
     private ?string $sortField = null;
 
@@ -116,9 +122,33 @@ final class ResourceDefinition
      */
     public function search(string ...$paths): self
     {
+        $clone = $this;
+        foreach ($paths as $path) {
+            $clone = $clone->searchField($path);
+        }
+
+        return $clone === $this ? clone $this : $clone;
+    }
+
+    public function searchField(string $path, SearchMode $mode = SearchMode::Contains): self
+    {
+        $clone = clone $this;
+        $clone->searchFields[new Field($path)->path] = $mode->value;
+
+        return $clone;
+    }
+
+    /**
+     * Paths the list may be sorted by, shown in the list or not.
+     */
+    public function sortable(string ...$paths): self
+    {
         $clone = clone $this;
         foreach ($paths as $path) {
-            $clone->searchFields[] = new Field($path)->path;
+            $path = new Field($path)->path;
+            if (!\in_array($path, $clone->sortFields, true)) {
+                $clone->sortFields[] = $path;
+            }
         }
 
         return $clone;
@@ -284,7 +314,32 @@ final class ResourceDefinition
      */
     public function getSearchFields(): array
     {
-        return $this->searchFields;
+        return array_keys($this->searchFields);
+    }
+
+    public function getSearchMode(string $path): SearchMode
+    {
+        return SearchMode::tryFrom($this->searchFields[$path] ?? '') ?? SearchMode::Contains;
+    }
+
+    /**
+     * Every path the list may be sorted by: the whitelist checked against the request.
+     *
+     * @return list<string>
+     */
+    public function getSortablePaths(): array
+    {
+        $paths = $this->sortFields;
+        foreach ($this->listFields as $field) {
+            if ($field->sortable) {
+                $paths[] = $field->path;
+            }
+        }
+        if (null !== $this->sortField) {
+            $paths[] = $this->sortField;
+        }
+
+        return array_values(array_unique($paths));
     }
 
     public function getSortField(): ?string
@@ -343,11 +398,7 @@ final class ResourceDefinition
      */
     public function isSortable(string $path): bool
     {
-        if ($path === $this->sortField) {
-            return true;
-        }
-
-        return array_any($this->listFields, static fn (Field $field): bool => $field->sortable && $field->path === $path);
+        return \in_array($path, $this->getSortablePaths(), true);
     }
 
     /**
@@ -363,6 +414,7 @@ final class ResourceDefinition
             'listFields' => array_map(static fn (Field $field): array => $field->toArray(), $this->listFields),
             'showFields' => array_map(static fn (Field $field): array => $field->toArray(), $this->showFields),
             'searchFields' => $this->searchFields,
+            'sortFields' => $this->sortFields,
             'sortField' => $this->sortField,
             'sortDirection' => $this->sortDirection,
             'perPage' => $this->perPage,
@@ -380,12 +432,13 @@ final class ResourceDefinition
      */
     public static function fromArray(array $data): self
     {
-        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: list<string>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, menu: array{group: string, order: int, icon: ?string, visible: bool}} $data */
+        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: array<string, string>, sortFields: list<string>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, menu: array{group: string, order: int, icon: ?string, visible: bool}} $data */
         $definition = new self($data['name'], $data['entityClass'], $data['defaultRole']);
         $definition->formType = $data['formType'];
         $definition->listFields = array_map(Field::fromArray(...), $data['listFields']);
         $definition->showFields = array_map(Field::fromArray(...), $data['showFields']);
         $definition->searchFields = $data['searchFields'];
+        $definition->sortFields = $data['sortFields'];
         $definition->sortField = $data['sortField'];
         $definition->sortDirection = $data['sortDirection'];
         $definition->perPage = $data['perPage'];

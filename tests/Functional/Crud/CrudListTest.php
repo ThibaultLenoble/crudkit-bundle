@@ -37,7 +37,7 @@ final class CrudListTest extends CrudTestCase
         $this->product('Chair');
         $this->logIn();
 
-        foreach (['featured', 'id', 'name; DROP TABLE product', 'category.name'] as $sort) {
+        foreach (['featured', 'id', 'name; DROP TABLE product', 'active'] as $sort) {
             $this->client->request('GET', '/admin/product?' . http_build_query(['sort' => $sort]));
 
             self::assertResponseIsSuccessful();
@@ -71,6 +71,30 @@ final class CrudListTest extends CrudTestCase
 
         $this->client->request('GET', '/admin/product?q=_');
         self::assertSelectorTextContains('tbody', 'Nothing here yet.');
+    }
+
+    public function testListCanBeSortedByTheFieldOfAnAssociation(): void
+    {
+        $this->product('Lamp', category: $this->category('Office'));
+        $this->product('Chair', category: $this->category('Garden'));
+        $this->logIn();
+
+        $this->client->request('GET', '/admin/product?sort=category.name&direction=asc');
+
+        self::assertSame(['Chair', 'Lamp'], $this->column(0));
+    }
+
+    public function testStartsWithSearchMatchesTheBeginningOnly(): void
+    {
+        $this->category('Lighting');
+        $this->category('Highlights');
+        $this->logIn(['ROLE_ADMIN', 'ROLE_EDITOR']);
+
+        $this->client->request('GET', '/admin/category?q=LIG');
+        self::assertSame(['Lighting'], $this->column(0));
+
+        $this->client->request('GET', '/admin/category?q=ight');
+        self::assertSelectorNotExists('tbody a[href^="/admin/category/"]');
     }
 
     public function testListIsPaginated(): void

@@ -41,14 +41,27 @@ final readonly class ResourceLister
         $search = $query->search;
         if ('' !== $search && [] !== $definition->getSearchFields()) {
             $conditions = [];
+            $modes = [];
             foreach ($definition->getSearchFields() as $path) {
-                $expression = $this->expression($path, $metadata, $builder, $entityManager, searchable: true);
-                $conditions[] = 'LOWER(' . $expression . ") LIKE :core_search ESCAPE '!'";
+                $expression = 'LOWER(' . $this->expression($path, $metadata, $builder, $entityManager, searchable: true) . ')';
+                $mode = $definition->getSearchMode($path);
+                $modes[$mode->value] = $mode;
+                $conditions[] = SearchMode::Exact === $mode
+                    ? $expression . ' = :core_search_exact'
+                    : $expression . ' LIKE :core_search_' . $mode->value . " ESCAPE '!'";
             }
 
             // "!" escapes the LIKE wildcards typed by the user: "50%" searches "50%", not "50..."
-            $builder->andWhere(implode(' OR ', $conditions))
-                ->setParameter('core_search', '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($search)) . '%');
+            $value = mb_strtolower($search);
+            $like = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
+            $builder->andWhere(implode(' OR ', $conditions));
+            foreach ($modes as $mode) {
+                $builder->setParameter('core_search_' . $mode->value, match ($mode) {
+                    SearchMode::Contains => '%' . $like . '%',
+                    SearchMode::StartsWith => $like . '%',
+                    SearchMode::Exact => $value,
+                });
+            }
         } else {
             $search = '';
         }
