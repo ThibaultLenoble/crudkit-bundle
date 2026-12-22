@@ -1,0 +1,21 @@
+{# Date range filter: from and to, both optional and included. Variables: see core_filters(); mode "field" or "chip" #}
+{% if mode == 'chip' %}
+    {%- if query.from is defined and query.to is defined -%}
+        {{ query.from }} → {{ query.to }}
+    {%- elseif query.from is defined -%}
+        {{ 'core.filter.since'|trans({'%date%': query.from}, 'TlenobleCore') }}
+    {%- else -%}
+        {{ 'core.filter.until'|trans({'%date%': query.to}, 'TlenobleCore') }}
+    {%- endif -%}
+{% else %}
+    <div class="c-field c-range c-range--dates" role="group" aria-labelledby="{{ id }}-label">
+        <span class="c-field__label" id="{{ id }}-label">{{ label }}</span>
+        <div class="c-range__inputs">
+            <label class="visually-hidden" for="{{ id }}-from">{{ label }} – {{ 'core.filter.from'|trans({}, 'TlenobleCore') }}</label>
+            <input type="date" id="{{ id }}-from" name="{{ name }}[from]" value="{{ query.from ?? '' }}">
+            <span class="c-range__dash" aria-hidden="true">→</span>
+            <label class="visually-hidden" for="{{ id }}-to">{{ label }} – {{ 'core.filter.to'|trans({}, 'TlenobleCore') }}</label>
+            <input type="date" id="{{ id }}-to" name="{{ name }}[to]" value="{{ query.to ?? '' }}">
+        </div>
+    </div>
+{% endif %}

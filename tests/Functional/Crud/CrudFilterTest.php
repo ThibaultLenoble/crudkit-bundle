@@ -103,7 +103,68 @@ final class CrudFilterTest extends CrudTestCase
 
         self::assertResponseIsSuccessful();
         self::assertCount(10, $this->column(0));
-        // User refresh + rows + count
-        self::assertCount(3, QueryCounter::$queries, implode("\n", QueryCounter::$queries));
+        // User refresh + rows + count + the categories offered by the category filter
+        self::assertCount(4, QueryCounter::$queries, implode("\n", QueryCounter::$queries));
+    }
+
+    public function testAccordionIsClosedUntilAValueIsSet(): void
+    {
+        $this->product('Desk', category: $this->category('Office'));
+        $this->logIn();
+
+        $crawler = $this->client->request('GET', '/admin/product');
+        self::assertCount(1, $crawler->filter('details.c-filters:not([open])'));
+        self::assertCount(0, $crawler->filter('.c-filter-tags'));
+        // One field per declared filter, none for the others
+        foreach (['f[active]', 'f[price][min]', 'f[price][max]', 'f[category][]', 'q'] as $name) {
+            self::assertGreaterThan(0, $crawler->filter('details.c-filters [name="' . $name . '"]')->count(), $name);
+        }
+        self::assertCount(0, $crawler->filter('[name^="f[featured]"]'));
+
+        $crawler = $this->client->request('GET', '/admin/product?f[active]=1&q=de');
+        self::assertCount(1, $crawler->filter('details.c-filters[open]'));
+        self::assertSame('2', trim($crawler->filter('.c-filters__count')->text()));
+        self::assertSame('1', $crawler->filter('select[name="f[active]"] option[selected]')->attr('value'));
+        self::assertCount(2, $crawler->filter('.c-filter-tag'));
+    }
+
+    public function testChipRemovesOnlyItsFilterAndResetClearsAll(): void
+    {
+        $this->product('Desk');
+        $this->logIn();
+
+        $crawler = $this->client->request('GET', '/admin/product?sort=price&direction=desc&q=de&f[active]=1&f[price][min]=5');
+
+        $links = $crawler->filter('.c-filter-tag')->each(static fn ($tag): string => (string) $tag->attr('href'));
+        self::assertCount(3, $links);
+        parse_str((string) parse_url($links[2], \PHP_URL_QUERY), $withoutActive);
+        self::assertSame(['sort' => 'price', 'direction' => 'desc', 'q' => 'de', 'f' => ['price' => ['min' => '5']]], $withoutActive);
+
+        // Reset keeps the sort only
+        self::assertSame('/admin/product?sort=price&direction=desc', $crawler->filter('.c-filters__actions a')->attr('href'));
+    }
+
+    public function testSortLinksAndPagesKeepTheFilters(): void
+    {
+        for ($i = 0; $i < 12; ++$i) {
+            $this->product('Item ' . $i, 10);
+        }
+        $this->logIn();
+
+        $crawler = $this->client->request('GET', '/admin/product?f[price][max]=20');
+
+        self::assertStringContainsString('f%5Bprice%5D%5Bmax%5D=20', (string) $crawler->filter('thead a')->first()->attr('href'));
+        self::assertStringContainsString('f%5Bprice%5D%5Bmax%5D=20', (string) $crawler->filter('.c-pagination a[rel="next"]')->attr('href'));
+    }
+
+    public function testFiltersAreKeptForTheWayBack(): void
+    {
+        $product = $this->product('Desk');
+        $this->logIn();
+
+        $this->client->request('GET', '/admin/product?f[active]=1');
+        $crawler = $this->client->request('GET', '/admin/product/' . $product->getId());
+
+        self::assertStringContainsString('f%5Bactive%5D=1', (string) $crawler->filter('a[href^="/admin/product?"]')->attr('href'));
     }
 }

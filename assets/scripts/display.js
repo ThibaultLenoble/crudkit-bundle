@@ -107,3 +107,23 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
         }
     });
 }
+
+// Filters of a list: the empty fields stay out of the URL (the server ignores them anyway)
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('[data-core-filters]')) {
+        return;
+    }
+    for (const field of form.elements) {
+        if ((field instanceof HTMLInputElement || field instanceof HTMLSelectElement) && field.type !== 'checkbox' && field.value === '') {
+            field.disabled = true;
+        }
+    }
+});
+
+// Back from the browser history: fields disabled on submit are usable again
+window.addEventListener('pageshow', () => {
+    for (const field of document.querySelectorAll('[data-core-filters] :disabled')) {
+        field.disabled = false;
+    }
+});

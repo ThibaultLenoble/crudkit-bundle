@@ -10,8 +10,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Tlenoble\CoreBundle\Controller\CrudController;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\Field;
+use Tlenoble\CoreBundle\Resource\Filter\FilterField;
+use Tlenoble\CoreBundle\Resource\Filter\FilterTypes;
 use Tlenoble\CoreBundle\Resource\ListState;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
+use Tlenoble\CoreBundle\Resource\ResourcePage;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 use Tlenoble\CoreBundle\Resource\ResourceSubject;
 use Twig\Attribute\AsTwigFilter;
@@ -29,7 +32,38 @@ final readonly class ResourceExtension
         private PropertyAccessorInterface $propertyAccessor,
         private AuthorizationCheckerInterface $authorizationChecker,
         private ListState $listState,
+        private FilterTypes $filterTypes,
     ) {
+    }
+
+    /**
+     * The filters of a list, ready for their templates: one entry per filter, active or not.
+     *
+     * @return list<array{filter: FilterField, key: string, label: string, template: string, name: string, id: string, active: bool, value: mixed, query: string|array<string>, view: array<string, mixed>}>
+     */
+    #[AsTwigFunction('core_filters')]
+    public function filters(ResourceDefinition $definition, ResourcePage $page): array
+    {
+        $views = [];
+        foreach ($definition->getFilters() as $filter) {
+            $type = $this->filterTypes->get($filter->type);
+            $active = \array_key_exists($filter->path, $page->filters);
+            $value = $active ? $page->filters[$filter->path] : null;
+            $views[] = [
+                'filter' => $filter,
+                'key' => $filter->key(),
+                'label' => $filter->label ?? $this->translate('resource.' . $definition->getName() . '.field.' . $filter->path, $filter->path),
+                'template' => $type->template(),
+                'name' => 'f[' . $filter->key() . ']',
+                'id' => 'core-filter-' . str_replace('.', '-', $filter->key()),
+                'active' => $active,
+                'value' => $value,
+                'query' => $page->filterQuery[$filter->key()] ?? [],
+                'view' => $type->view($filter, $value),
+            ];
+        }
+
+        return $views;
     }
 
     /**
@@ -115,7 +149,8 @@ final readonly class ResourceExtension
         return match (true) {
             null === $value, '' === $value => '—',
             \is_bool($value) => $this->translator->trans($value ? 'core.yes' : 'core.no', [], 'TlenobleCore'),
-            $value instanceof \DateTimeInterface => $value->format('Y-m-d H:i'),
+            // A date without time (a date column) shows the day only
+            $value instanceof \DateTimeInterface => '00:00:00' === $value->format('H:i:s') ? $value->format('Y-m-d') : $value->format('Y-m-d H:i'),
             $value instanceof \BackedEnum => (string) $value->value,
             $value instanceof \UnitEnum => $value->name,
             \is_scalar($value), $value instanceof \Stringable => (string) $value,

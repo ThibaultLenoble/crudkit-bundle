@@ -89,6 +89,20 @@ core:
     email:
         footer: 'Vous recevez cet e-mail de %brand%.'
         link_fallback: 'Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :'
+    filter:
+        title: Recherche et filtres
+        search: Recherche
+        apply: Appliquer
+        reset: Réinitialiser
+        active: Filtres actifs
+        remove: Retirer ce filtre
+        any: Indifférent
+        min: Min
+        max: Max
+        from: Du
+        to: Au
+        since: 'depuis le %date%'
+        until: "jusqu'au %date%"
     crud:
         new: Créer
         edit: Modifier

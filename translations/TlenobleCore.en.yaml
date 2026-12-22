@@ -89,6 +89,20 @@ core:
     email:
         footer: 'You receive this e-mail from %brand%.'
         link_fallback: 'Button not working? Copy this link into your browser:'
+    filter:
+        title: Search and filters
+        search: Search
+        apply: Apply
+        reset: Reset
+        active: Active filters
+        remove: Remove this filter
+        any: Any
+        min: Min
+        max: Max
+        from: From
+        to: To
+        since: 'since %date%'
+        until: 'until %date%'
     crud:
         new: New
         edit: Edit

@@ -22,7 +22,7 @@ final readonly class LayoutExtension
     public const array STYLESHEETS = [
         'layers', 'reset', 'tokens', 'base', 'layout',
         'components/icon', 'components/button', 'components/badge', 'components/card', 'components/page-header',
-        'components/flash', 'components/menu', 'components/sidebar', 'components/sidebar-folded', 'components/table', 'components/details',
+        'components/flash', 'components/menu', 'components/sidebar', 'components/sidebar-folded', 'components/table', 'components/filters', 'components/details',
         'components/form', 'components/modal', 'components/empty', 'components/codes', 'components/api',
         'utilities',
     ];

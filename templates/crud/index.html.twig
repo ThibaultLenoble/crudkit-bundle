@@ -1,6 +1,6 @@
 {#
- # List of a resource. Blocks to override: page_header, toolbar, table, table_head, row, row_actions,
- # pagination. Slots: crud.index.actions, crud.index.toolbar (context: definition, page).
+ # List of a resource. Blocks to override: page_header, toolbar, filters, table, table_head, row,
+ # row_actions, pagination. Slots: crud.index.actions, crud.index.toolbar (context: definition, page).
  #}
 {% extends '@TlenobleCore/layout/admin.html.twig' %}
 
@@ -22,12 +22,13 @@
     {% endblock %}
 
     {% block toolbar %}
-        {% if definition.searchFields is not empty %}
-            <div class="c-toolbar">
-                <twig:TlenobleCore:SearchForm value="{{ page.search }}"/>
-                {{ core_slot('crud.index.toolbar', {definition: definition, page: page}) }}
-            </div>
+        {% set filters = core_filters(definition, page) %}
+        {% if definition.searchFields is not empty or filters is not empty %}
+            {% block filters %}
+                {{ include('@TlenobleCore/crud/_filters.html.twig') }}
+            {% endblock %}
         {% endif %}
+        {{ core_slot('crud.index.toolbar', {definition: definition, page: page}) }}
     {% endblock %}
 
     {% block table %}
@@ -41,7 +42,7 @@
                                     <th scope="col">
                                         {% if definition.isSortable(field.path) %}
                                             {% set direction = page.sort == field.path and page.direction == 'asc' ? 'desc' : 'asc' %}
-                                            <a href="{{ path(route, {sort: field.path, direction: direction, q: page.search ?: null}) }}"
+                                            <a href="{{ path(route, page.query|merge({sort: field.path, direction: direction})) }}"
                                                {% if page.sort == field.path %}aria-sort="{{ page.direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
                                                 {{ core_field_label(definition, field) }}
                                                 {% if page.sort == field.path %}<twig:TlenobleCore:Icon name="{{ page.direction == 'asc' ? 'chevron-up' : 'chevron-down' }}"/>{% endif %}

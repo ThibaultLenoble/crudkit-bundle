@@ -138,8 +138,8 @@ final class CrudListTest extends CrudTestCase
 
         self::assertResponseIsSuccessful();
         self::assertCount(10, $this->column(0));
-        // User refresh + rows (one join) + count
-        self::assertCount(3, QueryCounter::$queries, implode("\n", QueryCounter::$queries));
+        // User refresh + rows (one join) + count + the categories offered by the category filter
+        self::assertCount(4, QueryCounter::$queries, implode("\n", QueryCounter::$queries));
     }
 
     public function testFirstPageThatIsNotFullNeedsNoCountQuery(): void
@@ -151,7 +151,8 @@ final class CrudListTest extends CrudTestCase
         QueryCounter::reset();
         $this->client->request('GET', '/admin/product');
 
-        self::assertCount(2, QueryCounter::$queries, implode("\n", QueryCounter::$queries));
+        // User refresh + rows + the categories offered by the category filter
+        self::assertCount(3, QueryCounter::$queries, implode("\n", QueryCounter::$queries));
     }
 
     public function testHomeListsTheResourcesTheUserMayOpen(): void

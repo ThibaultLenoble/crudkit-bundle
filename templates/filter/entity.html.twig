@@ -1,0 +1,14 @@
+{# Entity filter: one item of the association (several through the API) (the first ones, the chosen ones always). Variables: see core_filters() and view.choices, view.selected; mode "field" or "chip" #}
+{% if mode == 'chip' %}
+    {{- view.selected|map(v => (view.choices[v] ?? v))|join(', ') -}}
+{% else %}
+    <div class="c-field">
+        <label class="c-field__label" for="{{ id }}">{{ label }}</label>
+        <select id="{{ id }}" name="{{ name }}[]">
+            <option value="">{{ 'core.filter.any'|trans({}, 'TlenobleCore') }}</option>
+            {% for value, text in view.choices %}
+                <option value="{{ value }}"{% if value in view.selected %} selected{% endif %}>{{ text }}</option>
+            {% endfor %}
+        </select>
+    </div>
+{% endif %}
