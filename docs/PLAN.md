@@ -118,7 +118,7 @@ Choix : CSS sur mesure en couches (`@layer reset, tokens, base, layout, componen
   - `SectionType` (inherit_data) : une carte par section, avec sa grille, les sections côte à côte via `width` ; plus de fond autour du formulaire, un formulaire sans section garde une carte ;
   - retour à la liste, Annuler et redirections après enregistrement ou suppression gardent page, tri et recherche (`ListState`, en session, revalidés par `ListQuery`) ;
   - suppression confirmée dans une modale centrée (`<dialog>` ouvert par `command="show-modal"`, repli en script), partout : listes, fiche, rôles.
-- [ ] 4.8 Documentation de l'API dans le back-office, rendue côté serveur depuis l'OpenAPI filtré par droits (Swagger UI injecte des styles inline, incompatibles avec la CSP stricte).
+- [x] 4.8 Documentation de l'API dans le back-office (`/api-docs`, entrée « API » du menu Administration), rendue côté serveur depuis l'OpenAPI filtré par droits (Swagger UI injecte des styles inline, incompatibles avec la CSP stricte). Voter `core.api.docs` : rôle API et au moins une resource avec API. Par resource : tableau des champs (liste, fiche, modifiable), opérations dépliables (paramètres, corps, réponses, exemple curl) ; OpenAPI téléchargeable avec la session. Les champs de l'API restent à plat quelles que soient les sections du formulaire (`FormSections`).
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
