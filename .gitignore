@@ -11,3 +11,6 @@
 /demo/public/bundles/
 /demo/assets/vendor/
 /tests/App/config/reference.php
+/demo/config/reference.php
+/demo/config/schema.json
+/tests/App/config/schema.json

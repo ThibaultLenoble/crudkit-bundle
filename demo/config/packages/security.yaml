@@ -1,0 +1,10 @@
+# Temporary: the core bundle will provide users, login and access rules (step 2)
+security:
+    providers:
+        in_memory: { memory: null }
+    firewalls:
+        dev:
+            pattern: ^/(_profiler|_wdt|assets)/
+            security: false
+        main:
+            lazy: true
