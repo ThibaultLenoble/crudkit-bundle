@@ -160,6 +160,20 @@ final class LayoutTest extends WebTestCase
         self::assertCount(0, $row->filter('a[href$="/edit"], form'));
     }
 
+    public function testFieldsSitOnTheGridAndSingleCheckboxesAreToggles(): void
+    {
+        $this->logIn(['ROLE_ADMIN']);
+        $crawler = $this->client->request('GET', '/admin/product/new');
+
+        self::assertCount(1, $crawler->filter('form.c-form > .c-grid'));
+        self::assertStringContainsString('c-field--full', (string) $crawler->filter('#product_name')->closest('.c-field')?->attr('class'));
+        self::assertStringContainsString('c-field--half', (string) $crawler->filter('#product_price')->closest('.c-field')?->attr('class'));
+        $toggle = $crawler->filter('label.c-switch input#product_active');
+        self::assertCount(1, $toggle);
+        self::assertSame('switch', $toggle->attr('role'));
+        self::assertSame('checkbox', $toggle->attr('type'));
+    }
+
     public function testDashboardShowsATileForEachMenuEntry(): void
     {
         $this->logIn(['ROLE_ADMIN']);

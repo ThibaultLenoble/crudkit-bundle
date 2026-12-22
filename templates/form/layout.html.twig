@@ -1,6 +1,10 @@
 {#
- # Form theme of the back-office (added to twig.form_themes by the bundle). Rows are .c-field,
- # checkboxes .c-check, expanded choices .c-choices. Override blocks in an application theme.
+ # Form theme of the back-office (added to twig.form_themes by the bundle).
+ # - Rows are .c-field, placed on a 12-column grid by their "width" option
+ #   (full, two_thirds, half, third, quarter), one column on small screens.
+ # - A single checkbox is a toggle switch (.c-switch); expanded choices are
+ #   styled checkboxes or radios (.c-check) in a .c-choices grid.
+ # Override blocks in an application theme.
  #}
 {% use 'form_div_layout.html.twig' %}
 
@@ -9,11 +13,22 @@
     {{- parent() -}}
 {%- endblock form_start -%}
 
+{# The fields of a compound form (the form itself, a repeated field...) sit on the grid #}
+{%- block form_widget_compound -%}
+    {%- set attr = attr|merge({class: ('c-grid ' ~ attr.class|default(''))|trim}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- if form is rootform -%}{{ form_errors(form) }}{%- endif -%}
+        {{- block('form_rows') -}}
+        {{- form_rest(form) -}}
+    </div>
+{%- endblock form_widget_compound -%}
+
 {%- block form_row -%}
-    {%- set row_class = 'c-field' ~ (errors|length > 0 ? ' c-field--invalid' : '') -%}
+    {%- set row_class = 'c-field c-field--' ~ (width|default('full')) ~ (errors|length > 0 ? ' c-field--invalid' : '') ~ (disabled ? ' c-field--disabled') -%}
     {%- set widget_attr = {} -%}
     {%- if help is not empty -%}{%- set widget_attr = {attr: {'aria-describedby': id ~ '_help'}} -%}{%- endif -%}
-    <div class="{{ row_class }}">
+    {%- set row_attr = row_attr|merge({class: (row_class ~ ' ' ~ row_attr.class|default(''))|trim}) -%}
+    <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
         {{- form_label(form, null, {label_attr: {class: 'c-field__label'}}) -}}
         {{- form_widget(form, widget_attr) -}}
         {{- form_help(form) -}}
@@ -21,19 +36,24 @@
     </div>
 {%- endblock form_row -%}
 
+{# A single checkbox: a toggle switch, its label beside it #}
 {%- block checkbox_row -%}
-    <div class="c-field{{ errors|length > 0 ? ' c-field--invalid' }}">
-        {%- if label is null -%}
-            {%- set label = label_format is not empty ? label_format|replace({'%name%': name, '%id%': id}) : name|humanize -%}
-        {%- endif -%}
-        <label class="c-check">{{ form_widget(form) }}<span>{{ label is same as(false) ? '' : (translation_domain is same as(false) ? label : label|trans(label_translation_parameters, translation_domain)) }}</span></label>
+    {%- if label is null -%}
+        {%- set label = label_format is not empty ? label_format|replace({'%name%': name, '%id%': id}) : name|humanize -%}
+    {%- endif -%}
+    <div class="c-field c-field--{{ width|default('full') }} c-field--switch{{ errors|length > 0 ? ' c-field--invalid' }}{{ disabled ? ' c-field--disabled' }}">
+        <label class="c-switch">
+            {{- form_widget(form, {attr: (attr|merge({role: 'switch'}))|merge(help is not empty ? {'aria-describedby': id ~ '_help'} : {})}) -}}
+            <span class="c-switch__label">{{ label is same as(false) ? '' : (translation_domain is same as(false) ? label : label|trans(label_translation_parameters, translation_domain)) }}</span>
+        </label>
         {{- form_help(form) -}}
         {{- form_errors(form) -}}
     </div>
 {%- endblock checkbox_row -%}
 
 {%- block choice_widget_expanded -%}
-    <div {{ block('widget_container_attributes') }} class="c-choices">
+    {%- set attr = attr|merge({class: ('c-choices ' ~ attr.class|default(''))|trim}) -%}
+    <div {{ block('widget_container_attributes') }}>
         {%- for child in form %}
             <label class="c-check">{{ form_widget(child) }}<span>{{ child.vars.label is same as(false) ? '' : (choice_translation_domain is same as(false) ? child.vars.label : child.vars.label|trans({}, choice_translation_domain)) }}</span></label>
         {% endfor -%}

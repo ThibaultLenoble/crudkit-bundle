@@ -23,8 +23,8 @@ final class ProductType extends AbstractType
     {
         $builder
             ->add('name', TextType::class, ['empty_data' => ''])
-            ->add('price', IntegerType::class)
-            ->add('active', CheckboxType::class, ['required' => false])
+            ->add('price', IntegerType::class, ['width' => 'half'])
+            ->add('active', CheckboxType::class, ['required' => false, 'width' => 'half'])
             ->add('category', EntityType::class, ['class' => Category::class, 'required' => false]);
     }
 
