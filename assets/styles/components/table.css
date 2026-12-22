@@ -51,33 +51,13 @@
         list-style: none;
         transition: background var(--core-speed), color var(--core-speed);
     }
+    button.c-icon-button { border: 0; background: transparent; font: inherit; cursor: pointer; }
     .c-icon-button::-webkit-details-marker { display: none; }
     .c-icon-button .c-icon { inline-size: 1.05rem; block-size: 1.05rem; }
     .c-icon-button:hover { background: var(--core-surface); color: var(--core-text); box-shadow: var(--core-shadow-sm); }
     .c-icon-button--danger:hover { color: var(--core-danger); }
 
     /* Two-click delete: the confirmation opens under the trash button */
-    .c-confirm { position: relative; display: inline-block; }
-    .c-confirm[open] > .c-icon-button { background: color-mix(in oklab, var(--core-danger) 10%, var(--core-surface)); color: var(--core-danger); }
-    .c-confirm__panel {
-        position: absolute;
-        inset-inline-end: 0;
-        top: calc(100% + .35rem);
-        z-index: 15;
-        display: grid;
-        gap: var(--core-space-2);
-        inline-size: 14rem;
-        padding: var(--core-space-3);
-        border: 1px solid var(--core-border);
-        border-radius: var(--core-radius-sm);
-        background: var(--core-surface);
-        box-shadow: var(--core-shadow-lg);
-        white-space: normal;
-        text-align: start;
-        font-size: var(--core-text-sm);
-        color: var(--core-text);
-    }
-    .c-confirm__panel .c-button { justify-self: end; }
 
     @media (max-width: 47.99rem) {
         .c-table thead { display: none; }
