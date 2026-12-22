@@ -93,12 +93,16 @@ Choix : une commande à nous plutôt que symfony/maker-bundle (son API se prête
 - [x] Garde-fous : `ROLE_SUPER_ADMIN` garde tous les droits et ne peut pas être modifié ni supprimé ; impossible de retirer la dernière personne capable de gérer les droits ; un changement de rôles déconnecte l'utilisateur concerné. Chaque garde-fou a son test.
 
 ### Étape 4 : interface et composants
-- [ ] À détailler au démarrage de l'étape
-- [ ] Découpage en composants : chaque élément (bouton, carte, tableau, champ, pagination, flash…) est un Twig Component réutilisable
-- [ ] Points d'extension : blocs Twig partout, plus des emplacements nommés (`core_slot('crud.index.toolbar')`…) où un projet ou un autre bundle injecte ses templates via des services tagués
-- [ ] Menu d'administration extensible : chaque resource y apparaît d'office (groupe, ordre, icône dans sa définition), et un projet ou un bundle ajoute ses entrées avec l'attribut `#[AsMenuItem]` ou un fournisseur tagué. Entrées filtrées par les voters (on ne voit que ce qu'on peut ouvrir). Template du menu surchargeable, menu compilé dans le conteneur.
-- [ ] Page « Mon compte » : changer sa langue et son mot de passe
-- [ ] E-mails aux couleurs de l'interface : gabarit commun `@TlenobleCore/email/base.html.twig` (nom, logo et couleurs repris des design tokens, CSS inline), utilisé par l'e-mail de réinitialisation
+Choix : CSS sur mesure en couches (`@layer reset, tokens, base, components, utilities`), servi par AssetMapper sans étape de build. Aucun framework JS : quelques modules ES natifs (thème, menu mobile), chargés avec le nonce de la CSP. Aucun attribut `style` ni script inline.
+
+- [ ] 4.1 Socle : AssetMapper (chemin `assets/` du bundle), design tokens (couleurs, espacements, rayons, typographie), thèmes clair et sombre (préférence du système, puis choix mémorisé), layout responsive mobile d'abord : barre latérale repliable en tiroir sur mobile, barre du haut, zone de contenu.
+- [ ] 4.2 Composants Twig anonymes (`<twig:TlenobleCore:Button>`, `Card`, `Badge`, `PageHeader`, `Flash`, `EmptyState`, `Pagination`, `DataTable`) et thème de formulaire. Chacun se surcharge dans `templates/bundles/TlenobleCoreBundle/components/`. Les tableaux deviennent des cartes empilées sur mobile.
+- [ ] 4.3 Menu d'administration : chaque resource y figure d'office (groupe, ordre, icône via `->menu()` dans la définition) ; `#[AsMenuItem]` sur une action de contrôleur routée y ajoute une entrée ; `MenuProviderInterface` pour les cas dynamiques. Menu compilé dans le conteneur, filtré par les voters à l'affichage, template surchargeable.
+- [ ] 4.4 Emplacements de templates : `core_slot('crud.index.toolbar', context)` rend les contenus déclarés par `#[AsSlotContent(slot, template, priority)]` (un projet ou un bundle s'y branche sans surcharger le template), plus des blocs Twig dans chaque template.
+- [ ] 4.5 Accueil en bento : cartes par groupe du menu, accès rapides.
+- [ ] 4.6 Page « Mon compte » : langue, mot de passe (mot de passe actuel demandé, sessions fermées), lien vers la 2FA.
+- [ ] 4.7 Marque : `tlenoble_core.brand` (nom, logo, couleur principale) utilisée par l'interface et par un gabarit d'e-mail commun aux couleurs de l'interface (CSS inliné), appliqué à l'e-mail de réinitialisation.
+- [ ] 4.8 Documentation de l'API dans le back-office, rendue côté serveur depuis l'OpenAPI filtré par droits (Swagger UI injecte des styles inline, incompatibles avec la CSP stricte).
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
