@@ -3,3 +3,5 @@ tlenoble_core:
     password_reset:
         from_email: no-reply@demo.test
         from_name: Core demo
+    two_factor:
+        issuer: Core demo
