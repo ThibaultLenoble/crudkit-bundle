@@ -53,6 +53,8 @@ class UserManager
     public function changePassword(AbstractUser $user, #[\SensitiveParameter] string $plainPassword): void
     {
         $this->setPassword($user, $plainPassword);
+        // A pending reset link must not work once the password changed
+        $user->clearPasswordReset();
         $this->entityManager->flush();
     }
 

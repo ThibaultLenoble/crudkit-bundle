@@ -24,6 +24,7 @@ return static function (ContainerConfigurator $container): void {
         'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
         'router' => ['utf8' => true],
         'csrf_protection' => true,
+        'mailer' => ['dsn' => 'null://null'],
         'default_locale' => 'en',
         'enabled_locales' => ['en', 'fr'],
         'translator' => ['fallbacks' => ['en']],
@@ -53,6 +54,7 @@ return static function (ContainerConfigurator $container): void {
 
     $container->extension('tlenoble_core', [
         'user_class' => User::class,
+        'password_reset' => ['from_email' => 'no-reply@example.com'],
     ]);
 
     // Each test runs in a transaction rolled back at its end: isolated and fast
@@ -88,7 +90,7 @@ return static function (ContainerConfigurator $container): void {
             'ROLE_SUPER_ADMIN' => ['ROLE_ADMIN'],
         ],
         'access_control' => [
-            ['path' => '^/admin/login$', 'roles' => 'PUBLIC_ACCESS'],
+            ['path' => '^/admin/(login$|password/)', 'roles' => 'PUBLIC_ACCESS'],
             ['path' => '^/admin', 'roles' => 'ROLE_ADMIN'],
         ],
     ]);

@@ -48,6 +48,14 @@ final class TlenobleCoreBundle extends AbstractBundle
             ],
         ]);
 
+        // Password reset requests: per address (no mail bombing of one inbox) and per client IP
+        $builder->prependExtensionConfig('framework', [
+            'rate_limiter' => [
+                'tlenoble_core_password_reset_email' => ['policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'],
+                'tlenoble_core_password_reset_ip' => ['policy' => 'sliding_window', 'limit' => 20, 'interval' => '1 hour'],
+            ],
+        ]);
+
         // "auto" picks the best available algorithm (bcrypt or sodium) and its cost evolves with Symfony
         $builder->prependExtensionConfig('security', [
             'password_hashers' => [AbstractUser::class => 'auto'],
@@ -65,6 +73,13 @@ final class TlenobleCoreBundle extends AbstractBundle
         $container->parameters()
             ->set('tlenoble_core.route_prefix', self::string($config, 'route_prefix'))
             ->set('tlenoble_core.user_class', self::string($config, 'user_class'));
+
+        $reset = self::array($config, 'password_reset');
+        $container->parameters()
+            ->set('tlenoble_core.password_reset.enabled', true === ($reset['enabled'] ?? null))
+            ->set('tlenoble_core.password_reset.from_email', \is_string($reset['from_email'] ?? null) ? $reset['from_email'] : '')
+            ->set('tlenoble_core.password_reset.from_name', $reset['from_name'] ?? '')
+            ->set('tlenoble_core.password_reset.lifetime', $reset['lifetime'] ?? 3600);
 
         $headers = self::array($config, 'security_headers');
         if (true !== ($headers['enabled'] ?? null)) {

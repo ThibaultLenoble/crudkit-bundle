@@ -1,0 +1,11 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block title %}{{ 'core.password.reset_title'|trans({}, 'TlenobleCore') }}{% endblock %}
+
+{% block body %}
+    <main>
+        <h1>{{ 'core.password.reset_title'|trans({}, 'TlenobleCore') }}</h1>
+        <p role="alert">{{ 'core.password.invalid_link'|trans({}, 'TlenobleCore') }}</p>
+        <a href="{{ path('core_password_forgot') }}">{{ 'core.password.forgot_title'|trans({}, 'TlenobleCore') }}</a>
+    </main>
+{% endblock %}

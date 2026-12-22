@@ -1,4 +1,22 @@
 core:
+    password:
+        forgot_link: Forgot your password?
+        forgot_title: Reset your password
+        forgot_help: 'Enter the e-mail address of your account. If it exists, you will receive a link to choose a new password.'
+        send: Send the link
+        sent: If an account uses this address, a link has been sent to it.
+        reset_title: Choose a new password
+        new: New password
+        repeat: Repeat the new password
+        change: Change the password
+        changed: Password changed. You can log in.
+        invalid_link: This link is invalid or has expired.
+        email:
+            subject: Reset your password
+            intro: Someone asked to reset the password of your account.
+            action: Choose a new password
+            expiry: 'This link works once, within %minutes% minutes.'
+            ignore: 'If you did not ask for it, ignore this e-mail: your password stays the same.'
     yes: Yes
     no: No
     crud:

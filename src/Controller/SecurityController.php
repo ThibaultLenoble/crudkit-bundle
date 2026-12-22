@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tlenoble\CoreBundle\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
@@ -17,8 +18,11 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
  */
 final class SecurityController extends AbstractController
 {
-    public function login(AuthenticationUtils $authenticationUtils): Response
-    {
+    public function login(
+        AuthenticationUtils $authenticationUtils,
+        #[Autowire(param: 'tlenoble_core.password_reset.enabled')]
+        bool $passwordResetEnabled,
+    ): Response {
         if ($this->getUser() instanceof UserInterface) {
             return $this->redirectToRoute('core_home');
         }
@@ -36,6 +40,7 @@ final class SecurityController extends AbstractController
         $response = $this->render('@TlenobleCore/security/login.html.twig', [
             'last_email' => $authenticationUtils->getLastUsername(),
             'error_key' => $errorKey,
+            'password_reset_enabled' => $passwordResetEnabled,
         ]);
 
         // A login page is never cached nor indexed

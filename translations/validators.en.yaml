@@ -1,4 +1,6 @@
 core:
+    password:
+        mismatch: The two passwords differ.
     user:
         email:
             taken: This e-mail address is already used.

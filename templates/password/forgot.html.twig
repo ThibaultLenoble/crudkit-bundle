@@ -1,0 +1,16 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block title %}{{ 'core.password.forgot_title'|trans({}, 'TlenobleCore') }}{% endblock %}
+
+{% block body %}
+    <main>
+        <h1>{{ 'core.password.forgot_title'|trans({}, 'TlenobleCore') }}</h1>
+        {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
+        <p>{{ 'core.password.forgot_help'|trans({}, 'TlenobleCore') }}</p>
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <button type="submit">{{ 'core.password.send'|trans({}, 'TlenobleCore') }}</button>
+        {{ form_end(form) }}
+        <a href="{{ path('core_login') }}">{{ 'core.login.title'|trans({}, 'TlenobleCore') }}</a>
+    </main>
+{% endblock %}

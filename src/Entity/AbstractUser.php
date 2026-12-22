@@ -60,6 +60,15 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
+    /**
+     * SHA-256 of the pending password reset token: the token itself is only in the e-mail.
+     */
+    #[ORM\Column(length: 64, unique: true, nullable: true)]
+    private ?string $passwordResetHash = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $passwordResetExpiresAt = null;
+
     public function __construct()
     {
         $this->id = Uuid::v7();
@@ -158,6 +167,26 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     }
 
     /**
+     * A new request replaces the previous token: only the last e-mail works.
+     */
+    public function startPasswordReset(string $tokenHash, \DateTimeImmutable $expiresAt): void
+    {
+        $this->passwordResetHash = $tokenHash;
+        $this->passwordResetExpiresAt = $expiresAt;
+    }
+
+    public function clearPasswordReset(): void
+    {
+        $this->passwordResetHash = null;
+        $this->passwordResetExpiresAt = null;
+    }
+
+    public function isPasswordResetPending(\DateTimeImmutable $now): bool
+    {
+        return null !== $this->passwordResetHash && $this->passwordResetExpiresAt instanceof \DateTimeImmutable && $now < $this->passwordResetExpiresAt;
+    }
+
+    /**
      * The session keeps a checksum of the password hash, never the hash itself.
      *
      * @return array<mixed>
@@ -166,6 +195,7 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     {
         $data = (array) $this;
         $data["\0" . self::class . "\0password"] = hash('crc32c', $this->password);
+        $data["\0" . self::class . "\0passwordResetHash"] = null;
 
         return $data;
     }

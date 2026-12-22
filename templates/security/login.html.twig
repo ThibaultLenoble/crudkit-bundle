@@ -6,6 +6,8 @@
     <main>
         <h1>{{ 'core.login.title'|trans({}, 'TlenobleCore') }}</h1>
 
+        {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
+
         {% if error_key %}
             <p role="alert">{{ error_key|trans({}, 'TlenobleCore') }}</p>
         {% endif %}
@@ -21,5 +23,9 @@
 
             <button type="submit">{{ 'core.login.submit'|trans({}, 'TlenobleCore') }}</button>
         </form>
+
+        {% if password_reset_enabled %}
+            <a href="{{ path('core_password_forgot') }}">{{ 'core.password.forgot_link'|trans({}, 'TlenobleCore') }}</a>
+        {% endif %}
     </main>
 {% endblock %}
