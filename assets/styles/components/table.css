@@ -105,7 +105,13 @@
         .c-row-actions .c-icon-button { inline-size: 2rem; block-size: 2rem; }
     }
 
-    .c-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--core-space-3); font-size: var(--core-text-sm); color: var(--core-text-muted); }
+    .c-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-block-start: var(--core-space-4); gap: var(--core-space-3); font-size: var(--core-text-sm); color: var(--core-text-muted); }
+    /* Number of items and size of the pages, above the table */
+    .c-list-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--core-space-2) var(--core-space-4); margin-block-end: var(--core-space-3); font-size: var(--core-text-sm); color: var(--core-text-muted); }
+    .c-per-page { display: inline-flex; align-items: center; gap: var(--core-space-2); }
+    /* The shared select look (.c-input), smaller */
+    .c-per-page select.c-input { inline-size: auto; min-block-size: 2.25rem; padding-block: .3rem; padding-inline: .75rem 2.25rem; font-size: var(--core-text-sm); background-position: right .6rem center; background-size: 1rem; }
+    .c-pagination:not(:has(.c-pagination__total)) { justify-content: center; }
     .c-pagination__pages { display: flex; flex-wrap: wrap; gap: var(--core-space-1); list-style: none; padding: 0; }
     .c-pagination__link {
         display: inline-grid;

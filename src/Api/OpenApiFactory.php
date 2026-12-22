@@ -172,6 +172,7 @@ final readonly class OpenApiFactory
                 'summary' => 'List ' . $name,
                 'parameters' => [
                     ['name' => 'page', 'in' => 'query', 'schema' => ['type' => 'integer', 'minimum' => 1]],
+                    ['name' => 'perPage', 'in' => 'query', 'schema' => ['type' => 'integer', 'enum' => $definition->getPerPageChoices(), 'default' => $definition->getPerPage()]],
                     ['name' => 'q', 'in' => 'query', 'schema' => ['type' => 'string', 'maxLength' => 100]],
                     ['name' => 'sort', 'in' => 'query', 'schema' => ['type' => 'string', 'enum' => $sortable]],
                     ['name' => 'direction', 'in' => 'query', 'schema' => ['type' => 'string', 'enum' => ['asc', 'desc']]],

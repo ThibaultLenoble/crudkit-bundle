@@ -123,6 +123,28 @@ final class CrudListTest extends CrudTestCase
         self::assertSelectorNotExists('a[rel=next]');
     }
 
+    public function testPageSizeCanBeChosenAmongTheOfferedOnes(): void
+    {
+        for ($i = 0; $i < 30; ++$i) {
+            $this->product(\sprintf('Item %02d', $i));
+        }
+        $this->logIn();
+
+        $crawler = $this->client->request('GET', '/admin/product?perPage=25&q=item');
+        self::assertCount(25, $this->column(0));
+        self::assertSame(['10', '25', '50', '100'], $crawler->filter('select[name="perPage"] option')->each(static fn ($option): string => $option->text()));
+        self::assertSame('25', $crawler->filter('select[name="perPage"] option[selected]')->attr('value'));
+        // The selector keeps the search, the page links keep the size
+        self::assertSame('item', $crawler->filter('form.c-per-page input[name="q"]')->attr('value'));
+        self::assertStringContainsString('perPage=25', (string) $crawler->filter('.c-pagination a[rel="next"]')->attr('href'));
+
+        // A size that is not offered falls back to the default one
+        foreach (['7', '1000', '-5', 'abc'] as $size) {
+            $this->client->request('GET', '/admin/product?perPage=' . $size);
+            self::assertCount(10, $this->column(0), $size);
+        }
+    }
+
     public function testOutOfRangePageValuesFallBackToTheFirstPage(): void
     {
         $this->product('Lamp');

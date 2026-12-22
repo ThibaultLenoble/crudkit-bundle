@@ -162,6 +162,17 @@ final class ApiTest extends WebTestCase
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
     }
 
+    public function testApiPageSizeIsBounded(): void
+    {
+        for ($i = 0; $i < 30; ++$i) {
+            $this->product('Item ' . $i);
+        }
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);
+
+        self::assertSame(25, $this->field($this->call('GET', '/admin/api/product?perPage=25', token: $token), 'perPage'));
+        self::assertSame(10, $this->field($this->call('GET', '/admin/api/product?perPage=5000', token: $token), 'perPage'));
+    }
+
     public function testListIsFilteredAndItsFiltersDescribed(): void
     {
         $this->product('Cheap', 10);

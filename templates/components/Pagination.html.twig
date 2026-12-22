@@ -2,9 +2,9 @@
  # Pages of a ResourcePage, keeping sort, search and filters: first, the 2 pages around the current one
  # on each side, last. <twig:TlenobleCore:Pagination page="{{ page }}" route="core_product_index"/>
  #}
-{% props page, route, params = {}, around = 2 %}
+{% props page, route, params = {}, around = 2, total = true %}
 <nav {{ attributes.defaults({class: 'c-pagination', 'aria-label': 'core.crud.pagination'|trans({}, 'TlenobleCore')}) }}>
-    <span class="c-pagination__total">{{ 'core.crud.total'|trans({'%count%': page.total}, 'TlenobleCore') }}</span>
+    {% if total %}<span class="c-pagination__total">{{ 'core.crud.total'|trans({'%count%': page.total}, 'TlenobleCore') }}</span>{% endif %}
     {% if page.pageCount > 1 %}
         {% set query = page.query|merge(params) %}
         {% set last = page.pageCount %}

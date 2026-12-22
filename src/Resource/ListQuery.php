@@ -7,7 +7,7 @@ namespace Tlenoble\CoreBundle\Resource;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * Page, sort, search and filters of a list, read from the query string and bounded: the values
+ * Page, page size, sort, search and filters of a list, read from the query string and bounded: the values
  * are checked again against the definition whitelist by ResourceLister, and each filter value
  * by its filter type.
  */
@@ -26,6 +26,8 @@ final readonly class ListQuery
         public string $search = '',
         /** @var array<string, string|array<string>> raw filter values by path: f[path] */
         public array $filters = [],
+        /** Page size asked; checked against the choices of the definition by ResourceLister */
+        public ?int $perPage = null,
     ) {
     }
 
@@ -43,6 +45,7 @@ final readonly class ListQuery
         $sort = $parameters['sort'] ?? null;
         $direction = $parameters['direction'] ?? null;
         $search = $parameters['q'] ?? null;
+        $perPage = filter_var($parameters['perPage'] ?? null, \FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => ResourceDefinition::MAX_PER_PAGE]]);
 
         return new self(
             \is_int($page) ? $page : 1,
@@ -50,6 +53,7 @@ final readonly class ListQuery
             \in_array($direction, ['asc', 'desc'], true) ? $direction : null,
             \is_string($search) ? mb_substr(trim($search), 0, self::MAX_SEARCH_LENGTH) : '',
             self::filters($parameters['f'] ?? null),
+            \is_int($perPage) ? $perPage : null,
         );
     }
 
@@ -97,7 +101,7 @@ final readonly class ListQuery
     public function toParameters(): array
     {
         $parameters = array_filter(
-            ['page' => $this->page, 'sort' => $this->sort, 'direction' => $this->direction, 'q' => $this->search],
+            ['page' => $this->page, 'perPage' => $this->perPage, 'sort' => $this->sort, 'direction' => $this->direction, 'q' => $this->search],
             static fn (int|string|null $value, string $key): bool => null !== $value && '' !== $value && ('page' !== $key || 1 !== $value),
             \ARRAY_FILTER_USE_BOTH,
         );

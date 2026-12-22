@@ -127,3 +127,9 @@ window.addEventListener('pageshow', () => {
         field.disabled = false;
     }
 });
+
+// A form sent as soon as its value changes (number of items per page): its button is not needed
+for (const form of document.querySelectorAll('form[data-core-autosubmit]')) {
+    form.querySelector('button[type="submit"]')?.remove();
+    form.addEventListener('change', () => form.requestSubmit());
+}

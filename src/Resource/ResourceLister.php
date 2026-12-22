@@ -95,7 +95,8 @@ final readonly class ResourceLister
         // Stable order between pages, even on equal sort values
         $builder->addOrderBy('e.' . $metadata->getSingleIdentifierFieldName(), $order);
 
-        $perPage = $definition->getPerPage();
+        // Only a size offered by the definition: no huge page from the URL
+        $perPage = \in_array($query->perPage, $definition->getPerPageChoices(), true) ? $query->perPage : $definition->getPerPage();
         /** @var list<array<string, mixed>> $rows */
         $rows = $builder->setFirstResult(($query->page - 1) * $perPage)->setMaxResults($perPage)->getQuery()->getArrayResult();
 
@@ -104,7 +105,9 @@ final readonly class ResourceLister
             ? \count($rows)
             : $this->count($countBuilder, $metadata);
 
-        return new ResourcePage($rows, $total, $query->page, $perPage, $sort ?? '', $direction, $search, $filters, $filterQuery);
+        $chosenPerPage = $perPage !== $definition->getPerPage() ? $perPage : null;
+
+        return new ResourcePage($rows, $total, $query->page, $perPage, $sort ?? '', $direction, $search, $filters, $filterQuery, $chosenPerPage);
     }
 
     /**

@@ -1,6 +1,6 @@
 {#
- # List of a resource. Blocks to override: page_header, toolbar, filters, table, table_head, row,
- # row_actions, pagination. Slots: crud.index.actions, crud.index.toolbar (context: definition, page).
+ # List of a resource. Blocks to override: page_header, toolbar, filters, list_info, table,
+ # table_head, row, row_actions, pagination. Slots: crud.index.actions, crud.index.toolbar (context: definition, page).
  #}
 {% extends '@TlenobleCore/layout/admin.html.twig' %}
 
@@ -29,6 +29,16 @@
             {% endblock %}
         {% endif %}
         {{ core_slot('crud.index.toolbar', {definition: definition, page: page}) }}
+    {% endblock %}
+
+    {% block list_info %}
+        {# Number of items and size of the pages, above the table #}
+        <div class="c-list-info">
+            <span class="c-list-info__total">{{ 'core.crud.total'|trans({'%count%': page.total}, 'TlenobleCore') }}</span>
+            {% if definition.perPageChoices|length > 1 and page.total > definition.perPageChoices|first %}
+                <twig:TlenobleCore:PerPage page="{{ page }}" choices="{{ definition.perPageChoices }}" route="{{ route }}"/>
+            {% endif %}
+        </div>
     {% endblock %}
 
     {% block table %}
@@ -104,6 +114,8 @@
     {% endblock %}
 
     {% block pagination %}
-        <twig:TlenobleCore:Pagination page="{{ page }}" route="{{ route }}"/>
+        {% if page.pageCount > 1 %}
+            <twig:TlenobleCore:Pagination page="{{ page }}" route="{{ route }}" total="{{ false }}"/>
+        {% endif %}
     {% endblock %}
 {% endblock %}

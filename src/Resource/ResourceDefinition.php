@@ -25,6 +25,7 @@ final class ResourceDefinition
 {
     public const string NAME_PATTERN = '/^[a-z][a-z0-9_]{0,49}$/';
     public const int MAX_PER_PAGE = 100;
+    public const array PER_PAGE_CHOICES = [10, 25, 50, 100];
 
     /** @var class-string|null a form type, checked at compile time */
     private ?string $formType = null;
@@ -225,6 +226,19 @@ final class ResourceDefinition
         $clone->sortDirection = $direction;
 
         return $clone;
+    }
+
+    /**
+     * Page sizes the caller may choose (perPage=50), the default one of the resource included.
+     *
+     * @return list<int>
+     */
+    public function getPerPageChoices(): array
+    {
+        $choices = array_values(array_unique([...self::PER_PAGE_CHOICES, $this->perPage]));
+        sort($choices);
+
+        return $choices;
     }
 
     public function perPage(int $perPage): self

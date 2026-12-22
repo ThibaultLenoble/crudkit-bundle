@@ -119,6 +119,7 @@ core:
         actions: Actions
         empty: Rien pour l'instant.
         total: '{0} Aucun élément|{1} 1 élément|]1,Inf[ %count% éléments'
+        per_page: Par page
         pagination: Pages
         previous: Précédent
         next: Suivant
