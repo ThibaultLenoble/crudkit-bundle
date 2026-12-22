@@ -104,6 +104,14 @@ Choix : CSS sur mesure en couches (`@layer reset, tokens, base, layout, componen
 - [ ] 4.7 Marque : `tlenoble_core.brand` (nom, logo, couleur principale) utilisée par l'interface et par un gabarit d'e-mail commun aux couleurs de l'interface (CSS inliné), appliqué à l'e-mail de réinitialisation.
   - Fait : la config `brand` (couleur validée en `#rrggbb`, logo en chemin d'asset simple) et son usage dans l'interface.
   - Reste à faire : ajouter `twig/cssinliner-extra`, écrire `email/layout.html.twig` (tableaux et CSS inliné, logo, couleur) et y passer l'e-mail de réinitialisation.
+- [x] 4.9 Retours sur l'interface :
+  - plus de barre du haut : marque, compte, thème et déconnexion dans la barre latérale (panneau arrondi, repliable en colonne d'icônes, choix en cookie) ;
+  - groupes du menu en accordéon exclusif (`<details name>`), entrée et groupe actifs mis en évidence, y compris sur les sous-pages (`activeRoutePrefix`) ;
+  - style plus fin : couleurs pastel, aucun dégradé ;
+  - listes : actions voir, modifier et supprimer selon les droits (`core_can_any`, une vérification par page), suppression confirmée en deux clics sans script ;
+  - pagination numérotée (deux pages de chaque côté, début et fin) ;
+  - barre d'enregistrement en haut des formulaires, collante.
+- [x] 4.10 Permissions éditées dans l'écran de chaque rôle (cartes par resource, pastilles), y compris pour les rôles déclarés en configuration ; la matrice est supprimée. Les applications déclarent leurs propres permissions avec `#[AsPermission('report.export', label:, group:, roles:)]`, vérifiées par `PermissionVoter` (refus par défaut).
 - [ ] 4.8 Documentation de l'API dans le back-office, rendue côté serveur depuis l'OpenAPI filtré par droits (Swagger UI injecte des styles inline, incompatibles avec la CSP stricte).
 
 ## Dépôt, CI et langues
