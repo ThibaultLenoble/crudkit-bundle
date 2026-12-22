@@ -58,6 +58,19 @@ final readonly class ResourceExtension
             && $this->authorizationChecker->isGranted($action->attribute(), new ResourceSubject($definition, $item));
     }
 
+    /**
+     * Whether an item action is open to the user at all, checked once for a whole list (no
+     * query per row). The page of the item checks it again against the item itself.
+     */
+    #[AsTwigFunction('core_can_any')]
+    public function canAny(ResourceDefinition $definition, string $action): bool
+    {
+        $action = Action::from($action);
+
+        return $definition->hasAction($action)
+            && $this->authorizationChecker->isGranted($action->attribute(), ResourceSubject::anyItem($definition));
+    }
+
     #[AsTwigFunction('core_resource_label')]
     public function resourceLabel(ResourceDefinition $definition): string
     {

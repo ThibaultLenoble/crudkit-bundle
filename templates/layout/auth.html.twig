@@ -2,13 +2,9 @@
 {% extends '@TlenobleCore/base.html.twig' %}
 
 {% block body %}
-    {% set brand = core_brand() %}
     <main class="l-auth">
         <div class="l-auth__panel">
-            <p class="l-topbar__brand">
-                {% if brand.logo %}<img src="{{ asset(brand.logo) }}" alt="" width="28" height="28">{% endif %}
-                <span>{{ brand.name }}</span>
-            </p>
+            {{ include('@TlenobleCore/layout/_brand.html.twig') }}
             {# Plain markup: a page block cannot sit inside a component #}
             <section class="c-card">
                 <h1>{% block heading %}{{ block('title') }}{% endblock %}</h1>

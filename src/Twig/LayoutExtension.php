@@ -22,7 +22,7 @@ final readonly class LayoutExtension
     public const array STYLESHEETS = [
         'layers', 'reset', 'tokens', 'base', 'layout',
         'components/icon', 'components/button', 'components/badge', 'components/card', 'components/page-header',
-        'components/flash', 'components/menu', 'components/topbar', 'components/table', 'components/details',
+        'components/flash', 'components/menu', 'components/sidebar', 'components/table', 'components/details',
         'components/form', 'components/empty', 'components/codes', 'components/api',
         'utilities',
     ];
@@ -65,6 +65,15 @@ final readonly class LayoutExtension
         $theme = $this->requestStack->getCurrentRequest()?->cookies->get(ThemeController::COOKIE);
 
         return \in_array($theme, ThemeController::THEMES, true) ? $theme : 'auto';
+    }
+
+    /**
+     * Whether the user folded the menu to its icons.
+     */
+    #[AsTwigFunction('core_menu_folded')]
+    public function menuFolded(): bool
+    {
+        return 'folded' === $this->requestStack->getCurrentRequest()?->cookies->get(ThemeController::MENU_COOKIE);
     }
 
     /**

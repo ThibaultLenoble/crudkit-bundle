@@ -24,8 +24,8 @@ final class MenuBuilder implements ResetInterface
     private ?array $groups = null;
 
     /**
-     * @param list<array{label: string, route: string, group: string, order: int, icon: ?string, permission: ?string, translationDomain: string}> $items     from #[AsMenuItem]
-     * @param iterable<MenuProviderInterface>                                                                                                     $providers
+     * @param list<array{label: string, route: string, group: string, order: int, icon: ?string, permission: ?string, translationDomain: string, activeRoutePrefix: ?string}> $items     from #[AsMenuItem]
+     * @param iterable<MenuProviderInterface>                                                                                                                                 $providers
      */
     public function __construct(
         private readonly ResourceRegistry $registry,
@@ -75,7 +75,16 @@ final class MenuBuilder implements ResetInterface
             }
         }
         foreach ($this->items as $item) {
-            $items[] = new MenuItem($item['label'], $item['route'], [], $item['group'], $item['order'], $item['icon'], $item['permission'], null, $item['translationDomain']);
+            $items[] = new MenuItem(
+                $item['label'],
+                $item['route'],
+                group: $item['group'],
+                order: $item['order'],
+                icon: $item['icon'],
+                permission: $item['permission'],
+                translationDomain: $item['translationDomain'],
+                activeRoutePrefix: $item['activeRoutePrefix'],
+            );
         }
         foreach ($this->providers as $provider) {
             array_push($items, ...$provider->items());

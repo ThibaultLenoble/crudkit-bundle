@@ -1,17 +1,33 @@
-/* Component: menu */
+/*
+ * Component: menu. Groups are <details name="core-menu">: opening one closes the others
+ * (exclusive accordion, native, no script). The group of the current page starts open.
+ */
 @layer components {
-    /* Menu */
-    .c-menu { display: grid; gap: var(--core-space-5); }
+    .c-menu { display: grid; gap: var(--core-space-1); }
+    .c-menu__list { list-style: none; padding: 0; display: grid; gap: 2px; }
+    .c-menu__group > .c-menu__list { padding-block: var(--core-space-1) var(--core-space-2); }
+
     .c-menu__group-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-block-size: var(--core-tap);
         padding-inline: var(--core-space-3);
-        margin-block-end: var(--core-space-1);
+        border-radius: var(--core-radius-sm);
         font-size: var(--core-text-xs);
         font-weight: 600;
         letter-spacing: .06em;
         text-transform: uppercase;
         color: var(--core-text-muted);
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
     }
-    .c-menu__list { list-style: none; padding: 0; display: grid; gap: 2px; }
+    .c-menu__group-title::-webkit-details-marker { display: none; }
+    .c-menu__group-title:hover { background: var(--core-surface-2); color: var(--core-text); }
+    .c-menu__group-title .c-icon { transition: rotate var(--core-speed); }
+    .c-menu__group[open] > .c-menu__group-title .c-icon { rotate: 180deg; }
+
     .c-menu__link {
         display: flex;
         align-items: center;
@@ -19,10 +35,30 @@
         min-block-size: var(--core-tap);
         padding-inline: var(--core-space-3);
         border-radius: var(--core-radius-sm);
-        color: var(--core-text);
+        position: relative;
+        color: var(--core-text-muted);
         text-decoration: none;
         font-size: var(--core-text-sm);
+        font-weight: 550;
+        transition: background var(--core-speed), color var(--core-speed);
     }
+    .c-menu__link .c-icon { inline-size: 1.15rem; block-size: 1.15rem; }
     .c-menu__link:hover { background: var(--core-surface-2); color: var(--core-text); }
-    .c-menu__link[aria-current="page"] { background: var(--core-primary-soft); color: var(--core-primary); font-weight: 600; }
+    /* Active entry: tinted pill with an accent bar */
+    .c-menu__link.is-active, .c-menu__link[aria-current="page"] {
+        background: var(--core-primary-soft);
+        color: var(--core-primary);
+        font-weight: 650;
+    }
+    .c-menu__link.is-active::before {
+        content: "";
+        position: absolute;
+        inset-block: .6rem;
+        inset-inline-start: 0;
+        inline-size: 3px;
+        border-radius: 0 3px 3px 0;
+        background: var(--core-primary);
+    }
+    /* Group holding the active entry */
+    .c-menu__group.is-active > .c-menu__group-title { color: var(--core-primary); }
 }

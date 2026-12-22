@@ -37,6 +37,7 @@ final class MenuPass implements CompilerPassInterface
                     'icon' => self::string($tag, 'icon'),
                     'permission' => self::string($tag, 'permission'),
                     'translationDomain' => self::string($tag, 'translationDomain') ?? 'resources',
+                    'activeRoutePrefix' => self::string($tag, 'activeRoutePrefix'),
                 ];
             }
         }

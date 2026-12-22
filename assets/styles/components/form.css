@@ -1,31 +1,114 @@
-/* Component: form */
+/* Component: form fields, save bar, choice chips, permissions of a role */
 @layer components {
-    /* Forms */
     .c-form { display: grid; gap: var(--core-space-5); }
+    /* The root widget of a form wraps its rows */
+    .c-form > div:not([class]) { display: grid; gap: var(--core-space-4); }
     .c-field { display: grid; gap: var(--core-space-2); }
     .c-field__label { font-size: var(--core-text-sm); font-weight: 600; }
     .c-field__label.required::after { content: " *"; color: var(--core-danger); }
     .c-field__help { font-size: var(--core-text-sm); color: var(--core-text-muted); }
-    .c-field__errors { list-style: none; padding: 0; color: var(--core-danger); font-size: var(--core-text-sm); }
+    .c-field__errors { list-style: none; padding: 0; color: var(--core-danger); font-size: var(--core-text-sm); font-weight: 500; }
+
     .c-input,
     .c-field input:not([type="checkbox"], [type="radio"], [type="hidden"]),
     .c-field select,
     .c-field textarea,
     .c-search input {
         inline-size: 100%;
-        min-block-size: var(--core-tap);
+        min-block-size: 2.75rem;
         padding: var(--core-space-2) var(--core-space-3);
-        border: 1px solid var(--core-border);
+        border: 1px solid var(--core-border-strong);
         border-radius: var(--core-radius-sm);
         background: var(--core-surface);
-        font-size: var(--core-text-md); /* 16px: no zoom on iOS */
+        box-shadow: var(--core-shadow-sm);
+        font-size: 1rem; /* 16px: no zoom on iOS */
+        transition: border-color var(--core-speed), box-shadow var(--core-speed);
     }
     .c-field textarea { min-block-size: 8rem; resize: vertical; }
-    .c-field input:focus, .c-field select:focus, .c-field textarea:focus, .c-search input:focus { border-color: var(--core-primary); outline: 3px solid var(--core-focus); outline-offset: 0; }
+    .c-input:hover, .c-field input:hover, .c-field select:hover, .c-field textarea:hover, .c-search input:hover { border-color: color-mix(in oklab, var(--core-primary) 35%, var(--core-border-strong)); }
+    .c-input:focus, .c-field input:focus, .c-field select:focus, .c-field textarea:focus, .c-search input:focus {
+        border-color: var(--core-primary);
+        outline: none;
+        box-shadow: 0 0 0 4px var(--core-focus);
+    }
     .c-field--invalid input, .c-field--invalid select, .c-field--invalid textarea { border-color: var(--core-danger); }
-    .c-check { display: flex; align-items: center; gap: var(--core-space-2); min-block-size: var(--core-tap); }
-    .c-check input { inline-size: 1.15rem; block-size: 1.15rem; accent-color: var(--core-primary); }
+
+    .c-check { display: flex; align-items: center; gap: var(--core-space-2); min-block-size: 2.25rem; cursor: pointer; }
+    .c-check input { inline-size: 1.15rem; block-size: 1.15rem; accent-color: var(--core-primary); cursor: pointer; }
     .c-choices { display: grid; gap: 0 var(--core-space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
     .c-form__actions { display: flex; flex-wrap: wrap; gap: var(--core-space-2); }
     .c-form__errors { padding: var(--core-space-3) var(--core-space-4); border-radius: var(--core-radius-sm); background: color-mix(in oklab, var(--core-danger) 9%, var(--core-surface)); color: var(--core-danger); list-style: none; }
+
+    /* Save bar: top of the form, stays in view while it scrolls; cancel then save, on the right */
+    .c-form__bar {
+        position: sticky;
+        top: calc(var(--core-mobilebar-height) + var(--core-space-2));
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--core-space-2);
+        padding: var(--core-space-2);
+        padding-inline-start: var(--core-space-4);
+        border: 1px solid var(--core-border);
+        border-radius: calc(var(--core-radius-sm) + var(--core-space-2));
+        background: var(--core-surface-glass);
+        backdrop-filter: blur(12px) saturate(1.4);
+        box-shadow: var(--core-shadow);
+    }
+    .c-form__bar-title { margin-inline-end: auto; font-size: var(--core-text-sm); font-weight: 600; color: var(--core-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Chip: a checkbox shown as a toggle pill */
+    .c-chip {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--core-space-2);
+        min-block-size: 2.25rem;
+        padding: 0 var(--core-space-3) 0 var(--core-space-2);
+        border: 1px solid var(--core-border-strong);
+        border-radius: 999px;
+        background: var(--core-surface);
+        font-size: var(--core-text-sm);
+        font-weight: 550;
+        cursor: pointer;
+        user-select: none;
+        transition: background var(--core-speed), border-color var(--core-speed), color var(--core-speed), box-shadow var(--core-speed);
+    }
+    .c-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .c-chip__mark {
+        display: inline-grid;
+        place-items: center;
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+        border-radius: 50%;
+        border: 1.5px solid var(--core-border-strong);
+        color: transparent;
+        transition: inherit;
+    }
+    .c-chip__mark .c-icon { inline-size: .85rem; block-size: .85rem; stroke-width: 3; }
+    .c-chip:hover { border-color: color-mix(in oklab, var(--core-primary) 45%, var(--core-border-strong)); }
+    .c-chip:has(input:checked) { background: var(--core-primary-soft); border-color: color-mix(in oklab, var(--core-primary) 45%, transparent); color: var(--core-primary); }
+    .c-chip:has(input:checked) .c-chip__mark { background: var(--core-primary); border-color: var(--core-primary); color: var(--core-on-primary); }
+    .c-chip:has(input:focus-visible) { box-shadow: 0 0 0 4px var(--core-focus); }
+    .c-chip:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+
+    /* Permissions of a role: one card per resource, its actions as chips */
+    .c-permissions { border: 0; padding: 0; min-inline-size: 0; display: grid; gap: var(--core-space-3); }
+    .c-permissions__grid { display: grid; gap: var(--core-space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+    .c-permissions__group {
+        display: grid;
+        gap: var(--core-space-3);
+        padding: var(--core-space-4);
+        border: 1px solid var(--core-border);
+        border-radius: var(--core-radius);
+        background: var(--core-surface-2);
+        transition: border-color var(--core-speed), background var(--core-speed);
+    }
+    .c-permissions__group:has(input:checked) { background: color-mix(in oklab, var(--core-primary) 4%, var(--core-surface)); border-color: color-mix(in oklab, var(--core-primary) 22%, transparent); }
+    .c-permissions__head { display: flex; align-items: center; gap: var(--core-space-3); }
+    .c-permissions__head .c-tile-icon { inline-size: 2.25rem; block-size: 2.25rem; border-radius: .7rem; }
+    .c-permissions__title { font-weight: 700; letter-spacing: -.01em; }
+    .c-permissions__count { margin-inline-start: auto; font-size: var(--core-text-xs); color: var(--core-text-muted); }
+    .c-permissions__chips { display: flex; flex-wrap: wrap; gap: var(--core-space-2); }
 }

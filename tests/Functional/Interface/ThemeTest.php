@@ -69,7 +69,7 @@ final class ThemeTest extends WebTestCase
 
     public function testRequestWithoutTheCsrfTokenIsRefused(): void
     {
-        $this->client->request('POST', '/admin/theme', ['theme' => 'dark', 'target' => '/admin/', '_theme_token' => 'forged']);
+        $this->client->request('POST', '/admin/theme', ['theme' => 'dark', 'target' => '/admin/', '_display_token' => 'forged']);
 
         self::assertResponseStatusCodeSame(403);
         self::assertNull($this->client->getCookieJar()->get('core_theme'));
@@ -102,11 +102,38 @@ final class ThemeTest extends WebTestCase
         self::assertResponseRedirects('/admin/', 303);
     }
 
+    public function testMenuCanBeFoldedAndUnfolded(): void
+    {
+        $crawler = $this->client->request('GET', '/admin/product');
+        self::assertStringNotContainsString('is-folded', (string) $crawler->filter('.l-shell')->attr('class'));
+        $token = (string) $crawler->filter('.l-fold input[name="_display_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/menu', ['menu' => 'folded', 'target' => '/admin/product', '_display_token' => $token]);
+        self::assertResponseRedirects('/admin/product', 303);
+
+        $crawler = $this->client->request('GET', '/admin/product');
+        self::assertStringContainsString('is-folded', (string) $crawler->filter('.l-shell')->attr('class'));
+        // Every group shown: none is exclusive any more
+        self::assertCount(0, $crawler->filter('details[name]'));
+        self::assertSame('unfolded', $crawler->filter('.l-fold button')->attr('value'));
+
+        $this->client->request('POST', '/admin/menu', ['menu' => 'unfolded', 'target' => '/admin/product', '_display_token' => $token]);
+        self::assertNull($this->client->getCookieJar()->get('core_menu'));
+    }
+
+    public function testMenuFoldNeedsTheCsrfToken(): void
+    {
+        $this->client->request('POST', '/admin/menu', ['menu' => 'folded', 'target' => '/admin/', '_display_token' => 'forged']);
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertNull($this->client->getCookieJar()->get('core_menu'));
+    }
+
     private function choose(string $theme, string $target): void
     {
         $crawler = $this->client->request('GET', '/admin/');
-        $token = (string) $crawler->filter('input[name="_theme_token"]')->attr('value');
+        $token = (string) $crawler->filter('input[name="_display_token"]')->attr('value');
 
-        $this->client->request('POST', '/admin/theme', ['theme' => $theme, 'target' => $target, '_theme_token' => $token]);
+        $this->client->request('POST', '/admin/theme', ['theme' => $theme, 'target' => $target, '_display_token' => $token]);
     }
 }

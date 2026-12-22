@@ -23,7 +23,10 @@
 
 {%- block checkbox_row -%}
     <div class="c-field{{ errors|length > 0 ? ' c-field--invalid' }}">
-        <label class="c-check">{{ form_widget(form) }}<span>{{ label is not same as(false) ? (translation_domain is same as(false) ? label : label|trans(label_translation_parameters, translation_domain)) : '' }}</span></label>
+        {%- if label is null -%}
+            {%- set label = label_format is not empty ? label_format|replace({'%name%': name, '%id%': id}) : name|humanize -%}
+        {%- endif -%}
+        <label class="c-check">{{ form_widget(form) }}<span>{{ label is same as(false) ? '' : (translation_domain is same as(false) ? label : label|trans(label_translation_parameters, translation_domain)) }}</span></label>
         {{- form_help(form) -}}
         {{- form_errors(form) -}}
     </div>

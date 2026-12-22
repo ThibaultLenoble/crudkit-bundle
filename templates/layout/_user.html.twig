@@ -1,0 +1,13 @@
+{# User block at the bottom of the sidebar: account, theme, logout #}
+{% if app.user %}
+    <div class="l-sidebar__theme">{{ include('@TlenobleCore/layout/_theme.html.twig') }}</div>
+    <div class="c-user">
+        <a class="c-menu__link c-user__account" href="{{ path('core_account') }}"{% if app.request.attributes.get('_route') starts with 'core_account' %} aria-current="page"{% endif %}>
+            <span class="c-avatar" aria-hidden="true">{{ app.user.userIdentifier|first|upper }}</span>
+            <span class="c-user__email">{{ app.user.userIdentifier }}<span class="visually-hidden"> — {{ 'core.account.title'|trans({}, 'TlenobleCore') }}</span></span>
+        </a>
+        <a class="c-button c-button--ghost c-button--icon" href="{{ logout_path() }}" title="{{ 'core.logout'|trans({}, 'TlenobleCore') }}">
+            <twig:TlenobleCore:Icon name="logout"/><span class="visually-hidden">{{ 'core.logout'|trans({}, 'TlenobleCore') }}</span>
+        </a>
+    </div>
+{% endif %}

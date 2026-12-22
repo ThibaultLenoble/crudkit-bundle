@@ -1,0 +1,14 @@
+{#
+ # Delete in two clicks without script: the trash button opens a small confirmation holding
+ # the POST form and its CSRF token. <twig:TlenobleCore:ConfirmDelete action="..." tokenId="..."/>
+ #}
+{% props action, tokenId, label = null %}
+{% set label = label ?? 'core.crud.delete'|trans({}, 'TlenobleCore') %}
+<details {{ attributes.defaults({class: 'c-confirm'}) }}>
+    <summary class="c-icon-button c-icon-button--danger" title="{{ label }}"><twig:TlenobleCore:Icon name="trash"/><span class="visually-hidden">{{ label }}</span></summary>
+    <form method="post" action="{{ action }}" class="c-confirm__panel">
+        <p>{{ 'core.crud.delete_confirm'|trans({}, 'TlenobleCore') }}</p>
+        <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
+        <twig:TlenobleCore:Button variant="danger" size="small">{{ label }}</twig:TlenobleCore:Button>
+    </form>
+</details>

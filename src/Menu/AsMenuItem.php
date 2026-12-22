@@ -24,6 +24,8 @@ final readonly class AsMenuItem
         /** Security attribute (a role or a voter attribute) needed to see the entry */
         public ?string $permission = null,
         public string $translationDomain = 'resources',
+        /** Routes starting with this keep the entry active; default: the name prefix of the controller #[Route] */
+        public ?string $activeRoutePrefix = null,
     ) {
     }
 }

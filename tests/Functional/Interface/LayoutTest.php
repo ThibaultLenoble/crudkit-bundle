@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Tlenoble\CoreBundle\Tests\App\Entity\Product;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
 
 final class LayoutTest extends WebTestCase
@@ -26,7 +27,7 @@ final class LayoutTest extends WebTestCase
     {
         $pages = [
             '/admin/', '/admin/product', '/admin/product/new', '/admin/category', '/admin/account',
-            '/admin/security/roles', '/admin/security/permissions', '/admin/security/users', '/admin/login', '/admin/password/forgot',
+            '/admin/security/roles', '/admin/security/roles/config/ROLE_ADMIN', '/admin/security/users', '/admin/login', '/admin/password/forgot',
         ];
         foreach ($pages as $page) {
             yield $page => [$page];
@@ -62,7 +63,7 @@ final class LayoutTest extends WebTestCase
         $crawler = $this->client->request('GET', '/admin/login');
 
         self::assertStringContainsString('--core-brand:#4f46e5', $crawler->filter('style')->text());
-        self::assertSame('Back-office', trim($crawler->filter('.l-topbar__brand span')->text()));
+        self::assertSame('Back-office', trim($crawler->filter('.c-brand > span:last-child')->text()));
     }
 
     public function testMenuShowsOnlyWhatTheUserMayOpen(): void
@@ -88,9 +89,75 @@ final class LayoutTest extends WebTestCase
         self::assertSame('/admin/product', $crawler->filter('.c-menu a[aria-current="page"]')->attr('href'));
         self::assertCount(1, $crawler->filter('[data-menu-group="catalog"] a[href="/admin/category"]'));
         self::assertCount(1, $crawler->filter('[data-menu-group="analytics"] a[href="/admin/reports"]'));
-        self::assertCount(1, $crawler->filter('[data-menu-group="administration"] a[href="/admin/security/permissions"]'));
+        self::assertCount(1, $crawler->filter('[data-menu-group="administration"] a[href="/admin/security/users"]'));
         // Ordered: "Sales reports" (order 0) before "Help" (order 50)
         self::assertSame(['Sales reports', 'Help'], $crawler->filter('[data-menu-group="analytics"] a')->each(static fn ($link): string => trim($link->text())));
+    }
+
+    public function testGroupOfTheCurrentPageIsOpenAndActive(): void
+    {
+        $this->logIn(['ROLE_SUPER_ADMIN']);
+        $crawler = $this->client->request('GET', '/admin/security/roles/new');
+
+        // Exclusive accordion: every group shares the name, only the current one is open
+        self::assertSame(['core-menu'], array_values(array_unique($crawler->filter('details.c-menu__group')->each(static fn ($group): string => (string) $group->attr('name')))));
+        self::assertCount(1, $crawler->filter('details.c-menu__group[open]'));
+        self::assertSame('administration', $crawler->filter('details[open]')->attr('data-menu-group'));
+        self::assertStringContainsString('is-active', (string) $crawler->filter('details[open]')->attr('class'));
+        // A sub-page of the roles keeps "Roles" active
+        self::assertSame('/admin/security/roles', $crawler->filter('.c-menu__link.is-active')->attr('href'));
+    }
+
+    public function testPaginationLinksTwoPagesAroundTheCurrentOne(): void
+    {
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+        for ($i = 1; $i <= 95; ++$i) {
+            $entityManager->persist(new Product()->setName(\sprintf('Item %03d', $i)));
+        }
+        $entityManager->flush();
+        $this->logIn(['ROLE_ADMIN']);
+
+        $crawler = $this->client->request('GET', '/admin/product?page=5&sort=name&direction=asc');
+
+        $numbers = $crawler->filter('.c-pagination__pages .c-pagination__link')->each(static fn ($link): string => trim($link->text()));
+        self::assertSame(['3', '4', '5', '6', '7'], array_values(array_filter($numbers, ctype_digit(...))));
+        self::assertSame('5', trim($crawler->filter('[aria-current="page"].c-pagination__link')->text()));
+        self::assertStringContainsString('page=1', (string) $crawler->filter('a[rel="first"]')->attr('href'));
+        self::assertStringContainsString('page=10', (string) $crawler->filter('a[rel="last"]')->attr('href'));
+        self::assertStringContainsString('sort=name', (string) $crawler->filter('a[rel="last"]')->attr('href'));
+
+        // On the first page, no link back
+        $crawler = $this->client->request('GET', '/admin/product');
+        self::assertCount(0, $crawler->filter('a[rel="first"], a[rel="prev"]'));
+        $numbers = $crawler->filter('.c-pagination__pages .c-pagination__link')->each(static fn ($link): string => trim($link->text()));
+        self::assertSame(['1', '2', '3'], array_values(array_filter($numbers, ctype_digit(...))));
+    }
+
+    public function testListRowsOfferTheActionsTheUserMayDo(): void
+    {
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+        $product = new Product()->setName('Lamp');
+        $entityManager->persist($product);
+        $entityManager->flush();
+
+        // Deleting a product is for super admins in the tests kernel
+        $this->logIn(['ROLE_ADMIN']);
+        $row = $this->client->request('GET', '/admin/product')->filter('tbody tr')->first();
+        self::assertCount(1, $row->filter('a[href="/admin/product/' . $product->getId() . '"].c-icon-button'));
+        self::assertCount(1, $row->filter('a[href="/admin/product/' . $product->getId() . '/edit"]'));
+        self::assertCount(0, $row->filter('form[action$="/delete"]'));
+
+        $this->logIn(['ROLE_SUPER_ADMIN']);
+        $row = $this->client->request('GET', '/admin/product')->filter('tbody tr')->first();
+        $form = $row->filter('details.c-confirm form[method="post"][action="/admin/product/' . $product->getId() . '/delete"]');
+        self::assertCount(1, $form);
+        self::assertNotSame('', (string) $form->filter('input[name="_token"]')->attr('value'));
+
+        // Read-only resource: nothing to edit or delete
+        $row = $this->client->request('GET', '/admin/category')->filter('tbody tr')->first();
+        self::assertCount(0, $row->filter('a[href$="/edit"], form'));
     }
 
     public function testDashboardShowsATileForEachMenuEntry(): void

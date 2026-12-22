@@ -56,17 +56,39 @@
                         </tr>
                     </thead>
                     <tbody>
+                        {# Once for the page, not per row #}
+                        {% set can = {show: core_can_any(definition, 'show'), edit: core_can_any(definition, 'edit'), delete: core_can_any(definition, 'delete')} %}
                         {% for row in page.rows %}
                             {% block row %}
                                 <tr>
                                     {% for field in definition.listFields %}
-                                        <td data-label="{{ core_field_label(definition, field) }}">{{ row[field.alias]|core_format }}</td>
+                                        {% set value = row[field.alias] %}
+                                        {% set text = value|core_format %}
+                                        <td data-label="{{ core_field_label(definition, field) }}"{% if value is same as(true) or value is same as(false) %} class="c-table__bool"{% elseif text matches '/^-?[0-9]+([.,][0-9]+)?$/' %} class="c-table__number"{% endif %}>
+                                            {%- if loop.first and can.show -%}
+                                                <a class="c-table__main" href="{{ path(definition.routeName(Action.Show), {id: row.__id}) }}">{{ text }}</a>
+                                            {%- elseif value is same as(true) -%}
+                                                <twig:TlenobleCore:Badge variant="success">{{ text }}</twig:TlenobleCore:Badge>
+                                            {%- elseif value is same as(false) -%}
+                                                <twig:TlenobleCore:Badge>{{ text }}</twig:TlenobleCore:Badge>
+                                            {%- else -%}
+                                                {{ text }}
+                                            {%- endif -%}
+                                        </td>
                                     {% endfor %}
                                     <td class="c-table__actions">
                                         {% block row_actions %}
-                                            {% if core_can(definition, 'show') %}
-                                                <twig:TlenobleCore:Button size="small" icon="eye" href="{{ path(definition.routeName(Action.Show), {id: row.__id}) }}">{{ 'core.crud.show'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
-                                            {% endif %}
+                                            <div class="c-row-actions">
+                                                {% if can.show %}
+                                                    <a class="c-icon-button" href="{{ path(definition.routeName(Action.Show), {id: row.__id}) }}" title="{{ 'core.crud.show'|trans({}, 'TlenobleCore') }}"><twig:TlenobleCore:Icon name="eye"/><span class="visually-hidden">{{ 'core.crud.show'|trans({}, 'TlenobleCore') }}</span></a>
+                                                {% endif %}
+                                                {% if can.edit %}
+                                                    <a class="c-icon-button" href="{{ path(definition.routeName(Action.Edit), {id: row.__id}) }}" title="{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}"><twig:TlenobleCore:Icon name="edit"/><span class="visually-hidden">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</span></a>
+                                                {% endif %}
+                                                {% if can.delete %}
+                                                    <twig:TlenobleCore:ConfirmDelete action="{{ path(definition.routeName(Action.Delete), {id: row.__id}) }}" tokenId="{{ core_delete_token_id(definition, row.__id) }}"/>
+                                                {% endif %}
+                                            </div>
                                         {% endblock %}
                                     </td>
                                 </tr>

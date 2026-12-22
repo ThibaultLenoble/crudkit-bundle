@@ -1,18 +1,37 @@
 {#
- # Back-office shell: top bar, menu (a drawer on mobile, opened without script), content.
- # Pages fill the block "content"; "topbar", "sidebar" and "menu" can be replaced too.
+ # Back-office shell: one sidebar (brand, menu, user block), a drawer under 64rem opened
+ # without script, and the content. Pages fill the block "content"; "sidebar", "brand",
+ # "menu" and "sidebar_footer" can be replaced too.
  #}
 {% extends '@TlenobleCore/base.html.twig' %}
 
 {% block body %}
-    <div class="l-shell">
+    {% set folded = core_menu_folded() %}
+    <div class="l-shell{{ folded ? ' is-folded' }}">
         <input type="checkbox" id="core-nav" class="l-nav-toggle" aria-hidden="true" tabindex="-1">
-        {% block topbar %}{{ include('@TlenobleCore/layout/_topbar.html.twig') }}{% endblock %}
+        <header class="l-mobilebar">
+            <label for="core-nav" class="l-nav-button" aria-controls="core-sidebar">
+                <twig:TlenobleCore:Icon name="menu"/>
+                <span class="visually-hidden">{{ 'core.layout.menu'|trans({}, 'TlenobleCore') }}</span>
+            </label>
+            {{ include('@TlenobleCore/layout/_brand.html.twig') }}
+        </header>
         <label for="core-nav" class="l-backdrop" aria-hidden="true"></label>
         <aside class="l-sidebar" id="core-sidebar">
             {% block sidebar %}
-                {% block menu %}{{ include('@TlenobleCore/layout/_menu.html.twig') }}{% endblock %}
-                {{ core_slot('layout.sidebar.bottom') }}
+                <div class="l-sidebar__head">
+                    {% block brand %}{{ include('@TlenobleCore/layout/_brand.html.twig') }}{% endblock %}
+                    {{ include('@TlenobleCore/layout/_fold.html.twig', {folded: folded}) }}
+                </div>
+                <div class="l-sidebar__menu">
+                    {% block menu %}{{ include('@TlenobleCore/layout/_menu.html.twig', {folded: folded}) }}{% endblock %}
+                </div>
+                <div class="l-sidebar__footer">
+                    {% block sidebar_footer %}
+                        {{ core_slot('layout.sidebar.bottom') }}
+                        {{ include('@TlenobleCore/layout/_user.html.twig') }}
+                    {% endblock %}
+                </div>
             {% endblock %}
         </aside>
         <main class="l-main" id="core-content">

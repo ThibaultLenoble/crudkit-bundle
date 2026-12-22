@@ -1,6 +1,6 @@
 {% set current = core_theme() %}
 <form method="post" action="{{ path('core_theme') }}" class="c-theme" aria-label="{{ 'core.layout.theme'|trans({}, 'TlenobleCore') }}">
-    <input type="hidden" name="_theme_token" value="{{ csrf_token('core-theme') }}">
+    <input type="hidden" name="_display_token" value="{{ csrf_token('core-display') }}">
     <input type="hidden" name="target" value="{{ app.request.requestUri }}">
     {% for theme, icon in {auto: 'monitor', light: 'sun', dark: 'moon'} %}
         <button type="submit" name="theme" value="{{ theme }}" aria-pressed="{{ current == theme ? 'true' : 'false' }}" title="{{ ('core.layout.theme_' ~ theme)|trans({}, 'TlenobleCore') }}">

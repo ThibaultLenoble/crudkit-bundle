@@ -1,19 +1,23 @@
-/* Component: flash */
+/* Component: flash messages and alerts */
 @layer components {
-    /* Flash messages */
     .c-flashes { display: grid; gap: var(--core-space-2); }
     .c-flash {
+        --_color: var(--core-info);
         display: flex;
         gap: var(--core-space-3);
         align-items: start;
         padding: var(--core-space-3) var(--core-space-4);
         border-radius: var(--core-radius-sm);
-        border: 1px solid var(--_color);
-        background: color-mix(in oklab, var(--_color) 9%, var(--core-surface));
-        --_color: var(--core-info);
+        border: 1px solid color-mix(in oklab, var(--_color) 22%, transparent);
+        background: color-mix(in oklab, var(--_color) 8%, var(--core-surface));
+        font-size: var(--core-text-sm);
+        box-shadow: var(--core-shadow-sm);
+        animation: core-flash-in .3s var(--core-ease);
     }
     .c-flash--success { --_color: var(--core-success); }
     .c-flash--error { --_color: var(--core-danger); }
     .c-flash--warning { --_color: var(--core-warning); }
-    .c-flash .c-icon { color: var(--_color); margin-block-start: .1em; }
+    .c-flash .c-icon { color: var(--_color); margin-block-start: .05em; }
+
+    @keyframes core-flash-in { from { opacity: 0; translate: 0 -4px; } }
 }

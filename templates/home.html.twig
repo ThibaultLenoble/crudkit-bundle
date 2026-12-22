@@ -1,26 +1,30 @@
 {#
- # Dashboard: one tile per visible menu entry, grouped like the menu. Add tiles with the
- # "dashboard.tiles" slot (#[AsSlotContent('dashboard.tiles', template: ...)]).
+ # Dashboard: one tile per visible menu entry, grouped like the menu. Add content with the
+ # "dashboard.top" and "dashboard.tiles" slots (#[AsSlotContent('dashboard.tiles', template: ...)]).
  #}
 {% extends '@TlenobleCore/layout/admin.html.twig' %}
 
 {% block title %}{{ 'core.home.title'|trans({}, 'TlenobleCore') }}{% endblock %}
 
 {% block content %}
-    <twig:TlenobleCore:PageHeader title="{{ 'core.home.title'|trans({}, 'TlenobleCore') }}" subtitle="{{ 'core.home.signed_in_as'|trans({'%email%': app.user.userIdentifier}, 'TlenobleCore') }}"/>
+    <twig:TlenobleCore:PageHeader title="{{ 'core.home.welcome'|trans({}, 'TlenobleCore') }}" subtitle="{{ 'core.home.signed_in_as'|trans({'%email%': app.user.userIdentifier}, 'TlenobleCore') }}"/>
 
     {{ core_slot('dashboard.top') }}
 
     {% for group in core_menu() %}
         <section aria-labelledby="dashboard-{{ group.name }}" class="u-stack">
-            <h2 id="dashboard-{{ group.name }}">{{ group.label }}</h2>
+            <h2 id="dashboard-{{ group.name }}" class="c-section-title">{{ group.label }}</h2>
             <div class="c-bento">
                 {% for entry in group.entries %}
-                    <article class="c-card c-card--link">
-                        <header class="c-card__header">
+                    <article class="c-card c-card--link c-tile">
+                        <div class="c-card__header">
                             <span class="c-tile-icon"><twig:TlenobleCore:Icon name="{{ entry.item.icon ?? 'list' }}"/></span>
-                            <h3 class="c-card__title"><a href="{{ entry.url }}">{{ entry.label }}</a></h3>
-                        </header>
+                            <span class="c-card__go"><twig:TlenobleCore:Icon name="chevron-right"/></span>
+                        </div>
+                        <div>
+                            <h3 class="c-tile__label"><a href="{{ entry.url }}">{{ entry.label }}</a></h3>
+                            <p class="c-tile__hint">{{ 'core.dashboard.open'|trans({}, 'TlenobleCore') }}</p>
+                        </div>
                     </article>
                 {% endfor %}
             </div>

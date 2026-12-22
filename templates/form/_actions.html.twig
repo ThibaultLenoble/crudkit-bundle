@@ -1,0 +1,12 @@
+{#
+ # Save bar at the top of a form, kept in view while the form scrolls.
+ # Variables: back (URL of the cancel link, optional), label (submit label, optional),
+ # title (text on the left, optional).
+ #}
+<div class="c-form__bar">
+    {% if title|default(null) %}<span class="c-form__bar-title">{{ title }}</span>{% endif %}
+    {% if back|default(null) %}
+        <twig:TlenobleCore:Button variant="ghost" href="{{ back }}">{{ 'core.crud.cancel'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+    {% endif %}
+    <twig:TlenobleCore:Button variant="primary" icon="check">{{ label|default('core.crud.save'|trans({}, 'TlenobleCore')) }}</twig:TlenobleCore:Button>
+</div>

@@ -5,7 +5,7 @@ core:
         permissions: Permissions
         users: Users
         permission: Permission
-        permissions_help: 'Tick the roles that may do each action. Without a choice made here, the role declared in the code applies. ROLE_SUPER_ADMIN can always do everything.'
+        permissions_help: 'What this role may do, on top of the roles it includes. Until a permission is set here, the role declared in the code applies. ROLE_SUPER_ADMIN can always do everything.'
         saved: Changes saved.
         invalid: Invalid change.
         super_admin_only: Only a super admin can make this change.
@@ -26,6 +26,7 @@ core:
             super_admin: Super administrator
             everything: Every role and permission
             locked: Built in
+            from_config: Declared in the configuration
             code_reserved: This role is built in and cannot be created.
             cycle: A role cannot include itself, even through other roles.
         user:
@@ -74,7 +75,9 @@ core:
         edit: Edit
         show: View
         delete: Delete
+        delete_confirm: 'Delete this item for good?'
         save: Save
+        cancel: Cancel
         back: Back to the list
         search: Search
         actions: Actions
@@ -83,6 +86,9 @@ core:
         pagination: Pages
         previous: Previous
         next: Next
+        first: First page
+        last: Last page
+        page: 'Page %page%'
         flash:
             created: Created.
             updated: Saved.
@@ -91,6 +97,7 @@ core:
     logout: Log out
     home:
         title: Back-office
+        welcome: Welcome back
         signed_in_as: 'Signed in as %email%'
     login:
         title: Log in
@@ -102,6 +109,8 @@ core:
             throttled: Too many attempts. Try again in a few minutes.
     layout:
         menu: Menu
+        fold: Fold the menu
+        unfold: Unfold the menu
         theme: Theme
         theme_auto: System theme
         theme_light: Light theme
@@ -125,5 +134,5 @@ core:
         two_factor_off: Disabled
     dashboard:
         resources: Resources
-        open: Open
+        open: Open the list
         administration: Administration

@@ -15,4 +15,12 @@ final readonly class MenuGroup
         public array $entries,
     ) {
     }
+
+    /**
+     * Whether the current page is one of the entries: the group is shown open and marked active.
+     */
+    public function isActive(): bool
+    {
+        return array_any($this->entries, static fn (array $entry): bool => $entry['current']);
+    }
 }

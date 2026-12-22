@@ -5,7 +5,7 @@ core:
         permissions: Permissions
         users: Utilisateurs
         permission: Permission
-        permissions_help: 'Cochez les rôles autorisés pour chaque action. Sans choix fait ici, le rôle déclaré dans le code s''applique. ROLE_SUPER_ADMIN peut toujours tout faire.'
+        permissions_help: 'Ce que ce rôle peut faire, en plus des rôles qu’il inclut. Tant qu’une permission n’est pas réglée ici, le rôle déclaré dans le code s’applique. ROLE_SUPER_ADMIN peut toujours tout faire.'
         saved: Modifications enregistrées.
         invalid: Modification invalide.
         super_admin_only: Seul un super administrateur peut faire ce changement.
@@ -26,6 +26,7 @@ core:
             super_admin: Super administrateur
             everything: Tous les rôles et toutes les permissions
             locked: Intégré
+            from_config: Déclaré dans la configuration
             code_reserved: Ce rôle est intégré et ne peut pas être créé.
             cycle: Un rôle ne peut pas s'inclure lui-même, même par d'autres rôles.
         user:
@@ -74,7 +75,9 @@ core:
         edit: Modifier
         show: Voir
         delete: Supprimer
+        delete_confirm: 'Supprimer définitivement cet élément ?'
         save: Enregistrer
+        cancel: Annuler
         back: Retour à la liste
         search: Rechercher
         actions: Actions
@@ -83,6 +86,9 @@ core:
         pagination: Pages
         previous: Précédent
         next: Suivant
+        first: Première page
+        last: Dernière page
+        page: 'Page %page%'
         flash:
             created: Créé.
             updated: Enregistré.
@@ -91,6 +97,7 @@ core:
     logout: Se déconnecter
     home:
         title: Back-office
+        welcome: Bon retour
         signed_in_as: 'Connecté en tant que %email%'
     login:
         title: Connexion
@@ -102,6 +109,8 @@ core:
             throttled: Trop de tentatives. Réessayez dans quelques minutes.
     layout:
         menu: Menu
+        fold: Replier le menu
+        unfold: Déplier le menu
         theme: Thème
         theme_auto: Thème du système
         theme_light: Thème clair
@@ -125,5 +134,5 @@ core:
         two_factor_off: Désactivée
     dashboard:
         resources: Ressources
-        open: Ouvrir
+        open: Ouvrir la liste
         administration: Administration

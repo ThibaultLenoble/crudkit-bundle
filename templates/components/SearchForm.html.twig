@@ -1,6 +1,8 @@
 {% props value = '', label = null %}
+{% set label = label ?? 'core.crud.search'|trans({}, 'TlenobleCore') %}
 <form method="get" role="search" {{ attributes.defaults({class: 'c-search'}) }}>
-    <label for="core-search" class="visually-hidden">{{ label ?? 'core.crud.search'|trans({}, 'TlenobleCore') }}</label>
-    <input type="search" id="core-search" name="q" value="{{ value }}" maxlength="100" placeholder="{{ label ?? 'core.crud.search'|trans({}, 'TlenobleCore') }}…">
-    <twig:TlenobleCore:Button icon="search">{{ 'core.crud.search'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+    <label for="core-search" class="visually-hidden">{{ label }}</label>
+    <twig:TlenobleCore:Icon name="search" class="c-icon c-search__icon"/>
+    <input type="search" id="core-search" name="q" value="{{ value }}" maxlength="100" placeholder="{{ label }}…">
+    <button type="submit" class="visually-hidden">{{ label }}</button>
 </form>
