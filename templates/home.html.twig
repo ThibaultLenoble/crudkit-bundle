@@ -4,6 +4,13 @@
     <main>
         <h1>{{ 'core.home.title'|trans({}, 'TlenobleCore') }}</h1>
         <p>{{ 'core.home.signed_in_as'|trans({'%email%': app.user.userIdentifier}, 'TlenobleCore') }}</p>
+        <nav>
+            <ul>
+                {% for resource in core_resources() %}
+                    <li><a href="{{ path(resource.routeName(enum('Tlenoble\\CoreBundle\\Resource\\Action').Index)) }}">{{ core_resource_label(resource) }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
         <a href="{{ logout_path() }}">{{ 'core.logout'|trans({}, 'TlenobleCore') }}</a>
     </main>
 {% endblock %}

@@ -82,6 +82,10 @@ return static function (ContainerConfigurator $container): void {
                 'logout' => ['path' => 'core_logout', 'target' => 'core_login', 'enable_csrf' => true],
             ],
         ],
+        'role_hierarchy' => [
+            'ROLE_ADMIN' => ['ROLE_EDITOR'],
+            'ROLE_SUPER_ADMIN' => ['ROLE_ADMIN'],
+        ],
         'access_control' => [
             ['path' => '^/admin/login$', 'roles' => 'PUBLIC_ACCESS'],
             ['path' => '^/admin', 'roles' => 'ROLE_ADMIN'],

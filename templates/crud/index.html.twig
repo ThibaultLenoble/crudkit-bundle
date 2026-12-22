@@ -1,0 +1,71 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block title %}{{ core_resource_label(definition) }}{% endblock %}
+
+{% block body %}
+<main>
+    <h1>{{ core_resource_label(definition) }}</h1>
+    {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
+
+    {% if core_can(definition, 'new') %}
+        <a href="{{ path(definition.routeName(enum('Tlenoble\\CoreBundle\\Resource\\Action').New)) }}">{{ 'core.crud.new'|trans({}, 'TlenobleCore') }}</a>
+    {% endif %}
+
+    {% if definition.searchFields is not empty %}
+        <form method="get" role="search">
+            <label for="core-search">{{ 'core.crud.search'|trans({}, 'TlenobleCore') }}</label>
+            <input type="search" id="core-search" name="q" value="{{ page.search }}" maxlength="100">
+            <button type="submit">{{ 'core.crud.search'|trans({}, 'TlenobleCore') }}</button>
+        </form>
+    {% endif %}
+
+    <p>{{ 'core.crud.total'|trans({'%count%': page.total}, 'TlenobleCore') }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                {% for field in definition.listFields %}
+                    <th scope="col">
+                        {% if definition.isSortable(field.path) %}
+                            {% set direction = page.sort == field.path and page.direction == 'asc' ? 'desc' : 'asc' %}
+                            <a href="{{ path(app.request.attributes.get('_route'), {sort: field.path, direction: direction, q: page.search ?: null}) }}"
+                               {% if page.sort == field.path %}aria-sort="{{ page.direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
+                                {{ core_field_label(definition, field) }}
+                            </a>
+                        {% else %}
+                            {{ core_field_label(definition, field) }}
+                        {% endif %}
+                    </th>
+                {% endfor %}
+                <th scope="col"><span class="visually-hidden">{{ 'core.crud.actions'|trans({}, 'TlenobleCore') }}</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in page.rows %}
+                <tr>
+                    {% for field in definition.listFields %}
+                        <td>{{ row[field.alias]|core_format }}</td>
+                    {% endfor %}
+                    <td>
+                        {% if core_can(definition, 'show') %}
+                            <a href="{{ path(definition.routeName(enum('Tlenoble\\CoreBundle\\Resource\\Action').Show), {id: row.__id}) }}">{{ 'core.crud.show'|trans({}, 'TlenobleCore') }}</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="{{ definition.listFields|length + 1 }}">{{ 'core.crud.empty'|trans({}, 'TlenobleCore') }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page.pageCount > 1 %}
+        {% set route = app.request.attributes.get('_route') %}
+        {% set params = {sort: page.sort ?: null, direction: page.direction, q: page.search ?: null} %}
+        <nav aria-label="{{ 'core.crud.pagination'|trans({}, 'TlenobleCore') }}">
+            {% if page.hasPrevious %}<a rel="prev" href="{{ path(route, params|merge({page: page.page - 1})) }}">{{ 'core.crud.previous'|trans({}, 'TlenobleCore') }}</a>{% endif %}
+            <span>{{ page.page }} / {{ page.pageCount }}</span>
+            {% if page.hasNext %}<a rel="next" href="{{ path(route, params|merge({page: page.page + 1})) }}">{{ 'core.crud.next'|trans({}, 'TlenobleCore') }}</a>{% endif %}
+        </nav>
+    {% endif %}
+</main>
+{% endblock %}

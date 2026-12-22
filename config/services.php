@@ -18,6 +18,8 @@ return static function (ContainerConfigurator $container): void {
             '../src/TlenobleCoreBundle.php',
             '../src/Entity/',
             '../src/User/InvalidUserException.php',
+            '../src/DependencyInjection/',
+            '../src/Resource/{Action,Field,ResourceDefinition}.php',
         ]);
 
     $services->get(UserManager::class)->arg('$userClass', '%tlenoble_core.user_class%');

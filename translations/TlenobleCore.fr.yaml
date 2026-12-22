@@ -1,4 +1,24 @@
 core:
+    yes: Oui
+    no: Non
+    crud:
+        new: Créer
+        edit: Modifier
+        show: Voir
+        delete: Supprimer
+        save: Enregistrer
+        back: Retour à la liste
+        search: Rechercher
+        actions: Actions
+        empty: Rien pour l'instant.
+        total: '{0} Aucun élément|{1} 1 élément|]1,Inf[ %count% éléments'
+        pagination: Pages
+        previous: Précédent
+        next: Suivant
+        flash:
+            created: Créé.
+            updated: Enregistré.
+            deleted: Supprimé.
     app_name: Back-office
     logout: Se déconnecter
     home:

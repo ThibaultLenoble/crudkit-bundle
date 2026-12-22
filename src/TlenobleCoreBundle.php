@@ -8,7 +8,9 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Tlenoble\CoreBundle\DependencyInjection\ResourcePass;
 use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Resource\ResourceInterface;
 use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
 use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
 
@@ -16,6 +18,11 @@ final class TlenobleCoreBundle extends AbstractBundle
 {
     #[\Override]
     protected string $extensionAlias = 'tlenoble_core';
+
+    public function build(ContainerBuilder $container): void
+    {
+        $container->addCompilerPass(new ResourcePass());
+    }
 
     public function configure(DefinitionConfigurator $definition): void
     {
@@ -53,6 +60,7 @@ final class TlenobleCoreBundle extends AbstractBundle
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $container->import('../config/services.php');
+        $builder->registerForAutoconfiguration(ResourceInterface::class)->addTag(ResourcePass::TAG);
 
         $container->parameters()
             ->set('tlenoble_core.route_prefix', self::string($config, 'route_prefix'))

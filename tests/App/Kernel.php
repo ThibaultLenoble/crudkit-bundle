@@ -50,10 +50,10 @@ final class Kernel extends BaseKernel
     protected function configureContainer(ContainerConfigurator $container): void
     {
         $container->import(__DIR__ . '/config/packages/*.php');
-        $container->services()
-            ->load('Tlenoble\\CoreBundle\\Tests\\App\\Controller\\', __DIR__ . '/Controller/')
-            ->autowire()
-            ->autoconfigure();
+        $services = $container->services()->defaults()->autowire()->autoconfigure();
+        foreach (['Controller', 'Doctrine', 'Form', 'Resource'] as $namespace) {
+            $services->load('Tlenoble\\CoreBundle\\Tests\\App\\' . $namespace . '\\', __DIR__ . '/' . $namespace . '/');
+        }
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void

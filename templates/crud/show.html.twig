@@ -1,0 +1,30 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% set Action = enum('Tlenoble\\CoreBundle\\Resource\\Action') %}
+
+{% block title %}{{ core_resource_label(definition) }}{% endblock %}
+
+{% block body %}
+<main>
+    <h1>{{ core_resource_label(definition) }}</h1>
+    {{ include('@TlenobleCore/crud/_flashes.html.twig') }}
+
+    <dl>
+        {% for field in definition.showFields %}
+            <dt>{{ core_field_label(definition, field) }}</dt>
+            <dd>{{ core_field_value(item, field)|core_format }}</dd>
+        {% endfor %}
+    </dl>
+
+    <a href="{{ path(definition.routeName(Action.Index)) }}">{{ 'core.crud.back'|trans({}, 'TlenobleCore') }}</a>
+    {% if core_can(definition, 'edit', item) %}
+        <a href="{{ path(definition.routeName(Action.Edit), {id: id}) }}">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</a>
+    {% endif %}
+    {% if core_can(definition, 'delete', item) %}
+        <form method="post" action="{{ path(definition.routeName(Action.Delete), {id: id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token(core_delete_token_id(definition, id)) }}">
+            <button type="submit">{{ 'core.crud.delete'|trans({}, 'TlenobleCore') }}</button>
+        </form>
+    {% endif %}
+</main>
+{% endblock %}

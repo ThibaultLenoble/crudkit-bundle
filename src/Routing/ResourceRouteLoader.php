@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tlenoble\CoreBundle\Routing;
+
+use Symfony\Component\Config\Loader\Loader;
+use Symfony\Component\Config\Resource\FileResource;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
+use Tlenoble\CoreBundle\Resource\Action;
+use Tlenoble\CoreBundle\Resource\ResourceRegistry;
+
+/**
+ * Routes of every resource, imported under the back-office prefix by config/routes.php. For "product":
+ * core_product_index GET /admin/product, core_product_new GET|POST /admin/product/new,
+ * core_product_show GET /admin/product/{id}, core_product_edit GET|POST /admin/product/{id}/edit,
+ * core_product_delete POST /admin/product/{id}/delete.
+ */
+#[AutoconfigureTag('routing.loader')]
+final class ResourceRouteLoader extends Loader
+{
+    public const string TYPE = 'tlenoble_core_resources';
+
+    /**
+     * Identifiers are UUIDs or integers: anything else never reaches the database.
+     */
+    private const string ID_REQUIREMENT = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[1-9][0-9]{0,18}';
+
+    private const array PATHS = [
+        'index' => ['', ['GET']],
+        'new' => ['/new', ['GET', 'POST']],
+        'show' => ['/{id}', ['GET']],
+        'edit' => ['/{id}/edit', ['GET', 'POST']],
+        'delete' => ['/{id}/delete', ['POST']],
+    ];
+
+    public function __construct(
+        private readonly ResourceRegistry $registry,
+    ) {
+        parent::__construct();
+    }
+
+    public function load(mixed $resource, ?string $type = null): RouteCollection
+    {
+        $routes = new RouteCollection();
+        foreach ($this->registry->files() as $file) {
+            $routes->addResource(new FileResource($file));
+        }
+
+        foreach ($this->registry->names() as $name) {
+            $definition = $this->registry->get($name);
+            // "new" is declared before "show", so /product/new never reads as an identifier
+            foreach (self::PATHS as $action => [$suffix, $methods]) {
+                $action = Action::from($action);
+                if (!$definition->hasAction($action)) {
+                    continue;
+                }
+
+                $route = new Route(
+                    '/' . $name . $suffix,
+                    ['_controller' => $definition->getController() . '::' . $action->value, '_core_resource' => $name],
+                    str_contains($suffix, '{id}') ? ['id' => self::ID_REQUIREMENT] : [],
+                    methods: $methods,
+                );
+                $routes->add($definition->routeName($action), $route);
+            }
+        }
+
+        return $routes;
+    }
+
+    public function supports(mixed $resource, ?string $type = null): bool
+    {
+        return self::TYPE === $type;
+    }
+}

@@ -1,0 +1,14 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block title %}{{ core_resource_label(definition) }}{% endblock %}
+
+{% block body %}
+<main>
+    <h1>{{ core_resource_label(definition) }} — {{ 'core.crud.new'|trans({}, 'TlenobleCore') }}</h1>
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit">{{ 'core.crud.save'|trans({}, 'TlenobleCore') }}</button>
+    {{ form_end(form) }}
+    <a href="{{ path(definition.routeName(enum('Tlenoble\\CoreBundle\\Resource\\Action').Index)) }}">{{ 'core.crud.back'|trans({}, 'TlenobleCore') }}</a>
+</main>
+{% endblock %}
