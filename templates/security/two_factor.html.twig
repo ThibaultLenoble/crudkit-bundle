@@ -1,0 +1,25 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block title %}{{ 'core.two_factor.title'|trans({}, 'TlenobleCore') }}{% endblock %}
+
+{% block body %}
+    <main>
+        <h1>{{ 'core.two_factor.title'|trans({}, 'TlenobleCore') }}</h1>
+
+        {% if authenticationError %}
+            <p role="alert">{{ (authenticationError starts with 'Too many' ? 'core.login.error.throttled' : 'core.two_factor.invalid_code')|trans({}, 'TlenobleCore') }}</p>
+        {% endif %}
+
+        <form method="post" action="{{ checkPathUrl ? checkPathUrl : path(checkPathRoute) }}">
+            <label for="two-factor-code">{{ 'core.two_factor.code'|trans({}, 'TlenobleCore') }}</label>
+            <input id="two-factor-code" name="{{ authCodeParameterName }}" autocomplete="one-time-code" inputmode="numeric" maxlength="12" required autofocus>
+            {% if isCsrfProtectionEnabled %}
+                <input type="hidden" name="{{ csrfParameterName }}" value="{{ csrf_token(csrfTokenId) }}">
+            {% endif %}
+            <p>{{ 'core.two_factor.backup_hint'|trans({}, 'TlenobleCore') }}</p>
+            <button type="submit">{{ 'core.two_factor.verify'|trans({}, 'TlenobleCore') }}</button>
+        </form>
+
+        <a href="{{ logoutPath }}">{{ 'core.logout'|trans({}, 'TlenobleCore') }}</a>
+    </main>
+{% endblock %}

@@ -8,6 +8,8 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
 use Tlenoble\CoreBundle\DependencyInjection\ResourcePass;
 use Tlenoble\CoreBundle\Entity\AbstractUser;
 use Tlenoble\CoreBundle\Resource\ResourceInterface;
@@ -66,8 +68,17 @@ final class TlenobleCoreBundle extends AbstractBundle
         $builder->prependExtensionConfig('framework', [
             'rate_limiter' => [
                 'tlenoble_core_api' => ['policy' => 'sliding_window', 'limit' => $apiRateLimit, 'interval' => '1 minute'],
+                'tlenoble_core_two_factor' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes'],
             ],
         ]);
+
+        if ($builder->hasExtension('scheb_two_factor')) {
+            $builder->prependExtensionConfig('scheb_two_factor', [
+                'security_tokens' => [UsernamePasswordToken::class, PostAuthenticationToken::class],
+                'totp' => ['enabled' => true, 'leeway' => 10, 'template' => '@TlenobleCore/security/two_factor.html.twig'],
+                'backup_codes' => ['enabled' => true],
+            ]);
+        }
 
         // Password reset requests: per address (no mail bombing of one inbox) and per client IP
         $builder->prependExtensionConfig('framework', [
@@ -101,6 +112,11 @@ final class TlenobleCoreBundle extends AbstractBundle
             ->set('tlenoble_core.password_reset.from_email', \is_string($reset['from_email'] ?? null) ? $reset['from_email'] : '')
             ->set('tlenoble_core.password_reset.from_name', $reset['from_name'] ?? '')
             ->set('tlenoble_core.password_reset.lifetime', $reset['lifetime'] ?? 3600);
+
+        $twoFactor = self::array($config, 'two_factor');
+        $container->parameters()
+            ->set('tlenoble_core.two_factor.enabled', true === ($twoFactor['enabled'] ?? null))
+            ->set('tlenoble_core.two_factor.issuer', \is_string($twoFactor['issuer'] ?? null) ? $twoFactor['issuer'] : 'Back-office');
 
         $headers = self::array($config, 'security_headers');
         if (true !== ($headers['enabled'] ?? null)) {

@@ -6,6 +6,7 @@ namespace Tlenoble\CoreBundle\Tests\App;
 
 use DAMA\DoctrineTestBundle\DAMADoctrineTestBundle;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use Scheb\TwoFactorBundle\SchebTwoFactorBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
@@ -29,6 +30,7 @@ final class Kernel extends BaseKernel
         yield new SecurityBundle();
         yield new DoctrineBundle();
         yield new DAMADoctrineTestBundle();
+        yield new SchebTwoFactorBundle();
         yield new TlenobleCoreBundle();
     }
 

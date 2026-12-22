@@ -1,4 +1,19 @@
 core:
+    two_factor:
+        title: Two-factor authentication
+        code: Code from your authentication app
+        backup_hint: Lost your phone? Type one of your backup codes instead.
+        verify: Verify
+        invalid_code: Invalid code.
+        setup_help: 'Add this account to an authentication app (Aegis, Google Authenticator, 1Password...), then type the code it shows.'
+        open_app: Open in the authentication app
+        secret: 'Or type this key:'
+        enable: Enable
+        enabled_title: Two-factor authentication is on
+        codes_help: Keep these backup codes somewhere safe. Each works once if you lose your phone. They will not be shown again. You will now log in again.
+        is_enabled: '{0} Enabled. No backup code left.|{1} Enabled. 1 backup code left.|]1,Inf[ Enabled. %count% backup codes left.'
+        disable: Disable
+        disabled: Two-factor authentication disabled. Log in again.
     password:
         forgot_link: Forgot your password?
         forgot_title: Reset your password

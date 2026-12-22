@@ -6,6 +6,10 @@ namespace Tlenoble\CoreBundle\Entity;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Scheb\TwoFactorBundle\Model\BackupCodeInterface;
+use Scheb\TwoFactorBundle\Model\Totp\TotpConfiguration;
+use Scheb\TwoFactorBundle\Model\Totp\TotpConfigurationInterface;
+use Scheb\TwoFactorBundle\Model\Totp\TwoFactorInterface as TotpTwoFactorInterface;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\EquatableInterface;
@@ -23,7 +27,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 #[ORM\MappedSuperclass]
 #[UniqueEntity(fields: ['email'], message: 'core.user.email.taken')]
-abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
+abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface, TotpTwoFactorInterface, BackupCodeInterface
 {
     public const string ROLE_PATTERN = '/^ROLE_[A-Z0-9_]+$/';
 
@@ -68,6 +72,20 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $passwordResetExpiresAt = null;
+
+    /**
+     * TOTP secret (base32) once two-factor authentication is enabled.
+     */
+    #[ORM\Column(length: 128, nullable: true)]
+    private ?string $totpSecret = null;
+
+    /**
+     * SHA-256 of the unused backup codes: each code works once.
+     *
+     * @var list<string>
+     */
+    #[ORM\Column(type: Types::JSON, options: ['default' => '[]'])]
+    private array $backupCodeHashes = [];
 
     public function __construct()
     {
@@ -186,6 +204,54 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
         return null !== $this->passwordResetHash && $this->passwordResetExpiresAt instanceof \DateTimeImmutable && $now < $this->passwordResetExpiresAt;
     }
 
+    public function isTotpAuthenticationEnabled(): bool
+    {
+        return null !== $this->totpSecret;
+    }
+
+    public function getTotpAuthenticationUsername(): string
+    {
+        return $this->email;
+    }
+
+    public function getTotpAuthenticationConfiguration(): ?TotpConfigurationInterface
+    {
+        return null === $this->totpSecret ? null : new TotpConfiguration($this->totpSecret, TotpConfiguration::ALGORITHM_SHA1, 30, 6);
+    }
+
+    /**
+     * @param list<string> $backupCodes plain codes, shown once to the user
+     */
+    public function enableTotp(#[\SensitiveParameter] string $secret, #[\SensitiveParameter] array $backupCodes): void
+    {
+        $this->totpSecret = $secret;
+        $this->backupCodeHashes = array_map(static fn (string $code): string => hash('sha256', $code), $backupCodes);
+    }
+
+    public function disableTotp(): void
+    {
+        $this->totpSecret = null;
+        $this->backupCodeHashes = [];
+    }
+
+    public function isBackupCode(#[\SensitiveParameter] string $code): bool
+    {
+        $hash = hash('sha256', trim($code));
+
+        return array_any($this->backupCodeHashes, static fn (string $stored): bool => hash_equals($stored, $hash));
+    }
+
+    public function invalidateBackupCode(#[\SensitiveParameter] string $code): void
+    {
+        $hash = hash('sha256', trim($code));
+        $this->backupCodeHashes = array_values(array_filter($this->backupCodeHashes, static fn (string $stored): bool => !hash_equals($stored, $hash)));
+    }
+
+    public function countBackupCodes(): int
+    {
+        return \count($this->backupCodeHashes);
+    }
+
     /**
      * The session keeps a checksum of the password hash, never the hash itself.
      *
@@ -196,13 +262,16 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
         $data = (array) $this;
         $data["\0" . self::class . "\0password"] = hash('crc32c', $this->password);
         $data["\0" . self::class . "\0passwordResetHash"] = null;
+        // Only whether two-factor authentication is on: the secret and codes stay in the database
+        $data["\0" . self::class . "\0totpSecret"] = null === $this->totpSecret ? null : 'enabled';
+        $data["\0" . self::class . "\0backupCodeHashes"] = [];
 
         return $data;
     }
 
     /**
      * Compares the user stored in the session with the one reloaded on each request: any change
-     * of password, e-mail, roles or status logs the user out everywhere.
+     * of password, e-mail, roles, status or two-factor setting logs the user out everywhere.
      */
     public function isEqualTo(UserInterface $user): bool
     {
@@ -219,6 +288,7 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
             && $user->email === $this->email
             && $user->enabled && $this->enabled
             && $sessionRoles === $roles
+            && $user->isTotpAuthenticationEnabled() === $this->isTotpAuthenticationEnabled()
             && hash_equals(self::passwordChecksum($user->password), self::passwordChecksum($this->password));
     }
 

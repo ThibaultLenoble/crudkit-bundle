@@ -6,6 +6,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Tlenoble\CoreBundle\Controller\HomeController;
 use Tlenoble\CoreBundle\Controller\PasswordResetController;
 use Tlenoble\CoreBundle\Controller\SecurityController;
+use Tlenoble\CoreBundle\Controller\TwoFactorController;
 use Tlenoble\CoreBundle\Routing\ResourceRouteLoader;
 
 /*
@@ -41,6 +42,22 @@ return static function (RoutingConfigurator $root): void {
     $routes->add('core_password_reset', '/password/reset')
         ->controller([PasswordResetController::class, 'reset'])
         ->methods(['GET', 'POST']);
+
+    // Two-factor step of the login (form rendered by SchebTwoFactorBundle, check done by the firewall)
+    $routes->add('core_2fa_login', '/2fa')
+        ->controller('scheb_two_factor.form_controller::form')
+        ->methods(['GET']);
+
+    $routes->add('core_2fa_check', '/2fa/check')
+        ->methods(['POST']);
+
+    $routes->add('core_account_two_factor', '/account/two-factor')
+        ->controller([TwoFactorController::class, 'manage'])
+        ->methods(['GET', 'POST']);
+
+    $routes->add('core_account_two_factor_disable', '/account/two-factor/disable')
+        ->controller([TwoFactorController::class, 'disable'])
+        ->methods(['POST']);
 
     $root->import('.', ResourceRouteLoader::TYPE)->prefix('%tlenoble_core.route_prefix%');
 };

@@ -1,4 +1,19 @@
 core:
+    two_factor:
+        title: Double authentification
+        code: Code de votre application d'authentification
+        backup_hint: Téléphone perdu ? Saisissez plutôt un de vos codes de secours.
+        verify: Vérifier
+        invalid_code: Code invalide.
+        setup_help: 'Ajoutez ce compte à une application d''authentification (Aegis, Google Authenticator, 1Password…), puis saisissez le code affiché.'
+        open_app: Ouvrir dans l'application d'authentification
+        secret: 'Ou saisissez cette clé :'
+        enable: Activer
+        enabled_title: La double authentification est activée
+        codes_help: Gardez ces codes de secours en lieu sûr. Chacun fonctionne une fois si vous perdez votre téléphone. Ils ne seront plus affichés. Vous allez vous reconnecter.
+        is_enabled: '{0} Activée. Plus aucun code de secours.|{1} Activée. 1 code de secours restant.|]1,Inf[ Activée. %count% codes de secours restants.'
+        disable: Désactiver
+        disabled: Double authentification désactivée. Reconnectez-vous.
     password:
         forgot_link: Mot de passe oublié ?
         forgot_title: Réinitialiser le mot de passe

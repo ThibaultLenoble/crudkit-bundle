@@ -57,6 +57,7 @@ return static function (ContainerConfigurator $container): void {
         'user_class' => User::class,
         'password_reset' => ['from_email' => 'no-reply@example.com'],
         'api' => ['rate_limit' => 30],
+        'two_factor' => ['issuer' => 'Core tests'],
     ]);
 
     // Each test runs in a transaction rolled back at its end: isolated and fast
@@ -92,6 +93,7 @@ return static function (ContainerConfigurator $container): void {
                 ],
                 'login_throttling' => ['max_attempts' => 5, 'interval' => '15 minutes', 'cache_pool' => 'test.login_throttling_cache'],
                 'logout' => ['path' => 'core_logout', 'target' => 'core_login', 'enable_csrf' => true],
+                'two_factor' => ['auth_form_path' => 'core_2fa_login', 'check_path' => 'core_2fa_check', 'enable_csrf' => true],
             ],
         ],
         'role_hierarchy' => [
@@ -100,6 +102,8 @@ return static function (ContainerConfigurator $container): void {
         ],
         'access_control' => [
             ['path' => '^/admin/(login$|password/)', 'roles' => 'PUBLIC_ACCESS'],
+            // Between the password and the code: only the two-factor form
+            ['path' => '^/admin/2fa', 'roles' => 'IS_AUTHENTICATED_2FA_IN_PROGRESS'],
             ['path' => '^/admin', 'roles' => 'ROLE_ADMIN'],
         ],
     ]);
