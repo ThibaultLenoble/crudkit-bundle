@@ -6,6 +6,7 @@ core:
         verify: Vérifier
         invalid_code: Code invalide.
         setup_help: 'Ajoutez ce compte à une application d''authentification (Aegis, Google Authenticator, 1Password…), puis saisissez le code affiché.'
+        qr_alt: "QR code à scanner avec votre application d'authentification"
         open_app: Ouvrir dans l'application d'authentification
         secret: 'Ou saisissez cette clé :'
         enable: Activer

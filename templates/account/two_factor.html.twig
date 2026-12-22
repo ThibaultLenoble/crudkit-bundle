@@ -17,6 +17,7 @@
             </form>
         {% else %}
             <p>{{ 'core.two_factor.setup_help'|trans({}, 'TlenobleCore') }}</p>
+            <img src="{{ qr_code }}" width="240" height="240" alt="{{ 'core.two_factor.qr_alt'|trans({}, 'TlenobleCore') }}" data-totp-qr>
             <p><a href="{{ provisioning_uri }}">{{ 'core.two_factor.open_app'|trans({}, 'TlenobleCore') }}</a></p>
             <p>{{ 'core.two_factor.secret'|trans({}, 'TlenobleCore') }} <code data-totp-secret>{{ secret }}</code></p>
             {% if error %}<p role="alert">{{ 'core.two_factor.invalid_code'|trans({}, 'TlenobleCore') }}</p>{% endif %}

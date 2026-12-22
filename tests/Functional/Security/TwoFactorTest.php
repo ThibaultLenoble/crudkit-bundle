@@ -34,6 +34,11 @@ final class TwoFactorTest extends WebTestCase
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
         $secret = $crawler->filter('[data-totp-secret]')->text();
 
+        // The QR code is drawn by the server, never by a third party
+        $qr = (string) $crawler->filter('img[data-totp-qr]')->attr('src');
+        self::assertStringStartsWith('data:image/svg+xml;base64,', $qr);
+        self::assertStringContainsString('<svg', (string) base64_decode(substr($qr, 26), true));
+
         $this->client->submitForm('Enable', ['code' => '000000']);
         self::assertResponseStatusCodeSame(422);
         self::assertFalse($this->reload($user)->isTotpAuthenticationEnabled());

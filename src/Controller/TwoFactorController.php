@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tlenoble\CoreBundle\Controller;
 
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Doctrine\ORM\EntityManagerInterface;
 use OTPHP\TOTP;
 use Psr\Clock\ClockInterface;
@@ -76,6 +80,7 @@ final class TwoFactorController extends AbstractController
             'enabled' => false,
             'secret' => $secret,
             'provisioning_uri' => $totp->getProvisioningUri(),
+            'qr_code' => self::qrCode($totp->getProvisioningUri()),
             'error' => $error,
         ], $error ? new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY) : null));
     }
@@ -127,6 +132,17 @@ final class TwoFactorController extends AbstractController
         $totp->setIssuer($this->issuer);
 
         return $totp;
+    }
+
+    /**
+     * QR code of the provisioning URI as an SVG data URI, drawn here: the secret never reaches a
+     * third-party service, and an <img> keeps the page free of inline markup (strict CSP).
+     */
+    private static function qrCode(string $uri): string
+    {
+        $writer = new Writer(new ImageRenderer(new RendererStyle(240, 2), new SvgImageBackEnd()));
+
+        return 'data:image/svg+xml;base64,' . base64_encode($writer->writeString($uri));
     }
 
     /**
