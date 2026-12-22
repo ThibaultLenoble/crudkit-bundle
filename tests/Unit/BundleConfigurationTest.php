@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tlenoble\CoreBundle\Tests\Unit;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
+use Tlenoble\CoreBundle\TlenobleCoreBundle;
+
+final class BundleConfigurationTest extends TestCase
+{
+    public function testRoutePrefixDefaultsToAdmin(): void
+    {
+        self::assertSame('/admin', $this->load([])->getParameter('tlenoble_core.route_prefix'));
+    }
+
+    public function testRoutePrefixCanBeChanged(): void
+    {
+        self::assertSame('/back-office/v2', $this->load(['route_prefix' => '/back-office/v2'])->getParameter('tlenoble_core.route_prefix'));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function invalidRoutePrefixes(): iterable
+    {
+        yield 'no leading slash' => ['admin'];
+        yield 'trailing slash' => ['/admin/'];
+        yield 'absolute URL' => ['https://evil.example/admin'];
+        yield 'protocol-relative URL' => ['//evil.example'];
+        yield 'path traversal' => ['/admin/../secret'];
+        yield 'query string' => ['/admin?x=1'];
+        yield 'uppercase' => ['/Admin'];
+    }
+
+    #[DataProvider('invalidRoutePrefixes')]
+    public function testUnsafeRoutePrefixIsRejected(string $prefix): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load(['route_prefix' => $prefix]);
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function load(array $config): ContainerBuilder
+    {
+        $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.build_dir' => sys_get_temp_dir()]));
+        $bundle = new TlenobleCoreBundle();
+        $extension = $bundle->getContainerExtension();
+        self::assertInstanceOf(ExtensionInterface::class, $extension);
+        $extension->load([$config], $container);
+
+        return $container;
+    }
+}

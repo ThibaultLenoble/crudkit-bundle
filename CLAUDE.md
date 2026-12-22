@@ -1,0 +1,62 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+`tlenoble/core-bundle` (namespace `Tlenoble\CoreBundle`) is a Symfony 8.2 / PHP 8.5 bundle that gives applications a secure, overridable CRUD base: users and auth, generic CRUD controllers, an optional JSON API per resource, a `make:core:resource` maker, and a custom CSS component library.
+
+## Plan and progress
+
+`docs/PLAN.md` holds the plan, the decisions and the progress checklist. Read it instead of re-deriving context. Update its checklist when a task is done, and detail the next step there before starting it. Commit in small, separate commits (one logical change each), on one branch per step, merged through a GitLab merge request.
+
+## Commands
+
+Everything runs in Docker. Never run `php` or `composer` on the host (the host PHP is broken anyway).
+
+- `make init`: first setup (`.env` from `.env.example`, ports, images, dependencies, demo database)
+- `make up` / `make down` / `make shell`
+- `make qa`: every check the CI runs (lint, cs, phpcs, rector, phpstan, test, audit). It must pass before every commit.
+- `make test`, `make test-unit`, `make test-functional`. One test: `make test f='--filter=BundleConfigurationTest'`.
+- `make fix`: Rector, then PHP-CS-Fixer
+- `make phpstan`, `make rector`, `make cs`, `make phpcs`, `make coverage`
+- `make composer c='require foo/bar'`: bundle dependencies
+- `make console c='debug:router'`: console of the **demo** app
+
+## Layout
+
+- The repository root is the bundle: `src/`, `config/` (`definition.php` is the config tree, `services.php` the services, both PHP), `templates/`, `translations/`.
+- `tests/App/` is a minimal host kernel (`Tests\App\Kernel`, config in `tests/App/config/packages/*.php`) used by the functional tests. `tests/console` is its console, used by `make lint`. Tests use the `<db>_test` database (`dbname_suffix`).
+- `demo/` is a real Symfony app for manual testing, served on https://core.dev.localhost through the shared Traefik (`traefik-public` network). It loads the bundle through a symlinked Composer path repository, so changes are live. It is excluded from the Composer archive (`.gitattributes`).
+- Symfony generates `config/reference.php` and `config/schema.json` in both apps. They are git-ignored and excluded from every tool. Never import them.
+
+## Non-negotiable principles
+
+### Security first
+- Deny by default. Every CRUD and API action goes through a voter. No rule means access denied.
+- CSRF on every form. State changes only through POST (or the matching API verb), never GET.
+- Forms and API payloads use explicit field whitelists (no mass assignment). Sort and filter fields come from a whitelist too, never straight from the request into DQL.
+- Validate every input with Validator constraints. Use parameterized queries only, never concatenated DQL or SQL.
+- Never use `|raw` on user data, and never turn off Twig autoescaping.
+- Strict CSP with nonces (no inline script or style), plus security headers and Secure / HttpOnly / SameSite cookies.
+- Rate-limit login, password reset and writes.
+- Forbidden functions (enforced by PHPCS): `eval`, `exec` and friends, `unserialize`, `extract`, `md5`/`sha1`, `rand`/`mt_rand`/`uniqid` (use `random_bytes`/`random_int`), debug dumps.
+- Every security rule has a test proving it: the forbidden request is refused, not only that the allowed one works.
+
+### Performance is a feature
+- No N+1 queries. List pages select only the displayed columns, with explicit joins. Functional tests assert the number of SQL queries per page.
+- Paginate in the database. Every sortable or filterable column gets an index.
+- No runtime reflection or attribute reading on the request path. Resource definitions are compiled into the container.
+- Light front end: no JS framework, no build step, Turbo and Stimulus only where needed.
+
+### Quality
+- PHPStan level 10 with strict-rules, no baseline. A local `@phpstan-ignore` needs a written reason. Prefer fixing the types.
+- PHPUnit assertions are called statically (`self::assertSame`). Rector's `PreferPHPUnitThisCallRector` is skipped for that reason.
+- PHPUnit fails on warnings, notices, deprecations and risky tests.
+- A feature is done when it has tests that use it the way a caller would: an HTTP request for a controller, a service call for a service.
+
+## Architecture rules
+
+- Overridable, but not a framework of its own. Extension points: inherit the generic controller, replace a single service (`#[AsAlias]`, decoration), override templates in `templates/bundles/TlenobleCoreBundle/`. No event soup, and no option without a real use case.
+- Keep the core generic. Nothing in it may be specific to one application.
+- Use Symfony features (attributes, autowiring, Form, Validator, Serializer, Security voters, RateLimiter) before writing infrastructure.
+- `readonly` is for DTOs and value objects, not for services that might become lazy.
+- Code, comments and translation keys are in English. The UI ships English (default) and French translations.

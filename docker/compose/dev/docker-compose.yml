@@ -1,0 +1,130 @@
+# Development stack. Needs the shared Traefik of the machine (external network traefik-public).
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+      args:
+        USER_ID: ${USER_ID:-1000}
+        GROUP_ID: ${GROUP_ID:-1000}
+    image: ${COMPOSE_PROJECT_NAME}-app
+    container_name: ${COMPOSE_PROJECT_NAME}-app
+    restart: unless-stopped
+    volumes:
+      - .:/var/www/core
+      - composer-cache:/var/www/.composer
+      - ./docker/app/php.ini:/usr/local/etc/php/conf.d/99-custom.ini:ro
+      - ./docker/app/xdebug.ini:/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini:ro
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      XDEBUG_MODE: ${XDEBUG_MODE:-off}
+      COMPOSER_HOME: /var/www/.composer
+      # Read by the tests kernel and the demo app (their .env files hold the same defaults)
+      DATABASE_URL: postgresql://${DB_USERNAME:-core}:${DB_PASSWORD:-core}@db:5432/${DB_DATABASE:-core}?serverVersion=18&charset=utf8
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-internal
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: ${COMPOSE_PROJECT_NAME}-nginx
+    restart: unless-stopped
+    environment:
+      PHP_UPSTREAM: ${COMPOSE_PROJECT_NAME}-app:9000
+    volumes:
+      - .:/var/www/core:ro
+      - ./docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    depends_on:
+      - app
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`${COMPOSE_PROJECT_NAME}.dev.localhost`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.entrypoints=web"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.service=${COMPOSE_PROJECT_NAME}"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-secure.rule=Host(`${COMPOSE_PROJECT_NAME}.dev.localhost`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-secure.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-secure.tls=true"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-secure.service=${COMPOSE_PROJECT_NAME}"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=80"
+      - "traefik.docker.network=traefik-public"
+    networks:
+      - app-internal
+      - traefik-public
+
+  db:
+    image: postgres:18-alpine
+    container_name: ${COMPOSE_PROJECT_NAME}-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-core}
+      POSTGRES_USER: ${DB_USERNAME:-core}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-core}
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./docker/db/init-test-database.sh:/docker-entrypoint-initdb.d/init-test-database.sh:ro
+    # Bound to localhost only: the database is never exposed on the network
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-15432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      start_period: 10s
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app-internal
+
+  adminer:
+    image: adminer:latest
+    container_name: ${COMPOSE_PROJECT_NAME}-adminer
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      - db
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-adminer.rule=Host(`${COMPOSE_PROJECT_NAME}-adminer.dev.localhost`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-adminer.entrypoints=web"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-adminer-secure.rule=Host(`${COMPOSE_PROJECT_NAME}-adminer.dev.localhost`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-adminer-secure.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-adminer-secure.tls=true"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME}-adminer.loadbalancer.server.port=8080"
+      - "traefik.docker.network=traefik-public"
+    networks:
+      - app-internal
+      - traefik-public
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: ${COMPOSE_PROJECT_NAME}-mailpit
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-mailpit.rule=Host(`${COMPOSE_PROJECT_NAME}-mailpit.dev.localhost`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-mailpit.entrypoints=web"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-mailpit-secure.rule=Host(`${COMPOSE_PROJECT_NAME}-mailpit.dev.localhost`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-mailpit-secure.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-mailpit-secure.tls=true"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME}-mailpit.loadbalancer.server.port=8025"
+      - "traefik.docker.network=traefik-public"
+    networks:
+      - app-internal
+      - traefik-public
+
+volumes:
+  db-data:
+    name: ${COMPOSE_PROJECT_NAME}-db-data
+  composer-cache:
+    name: ${COMPOSE_PROJECT_NAME}-composer-cache
+
+networks:
+  app-internal:
+    name: ${COMPOSE_PROJECT_NAME}-internal
+  traefik-public:
+    external: true

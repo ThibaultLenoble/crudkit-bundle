@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tlenoble\CoreBundle\Tests\App;
+
+use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
+use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Bundle\SecurityBundle\SecurityBundle;
+use Symfony\Bundle\TwigBundle\TwigBundle;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpKernel\Kernel as BaseKernel;
+use Tlenoble\CoreBundle\TlenobleCoreBundle;
+
+/**
+ * Minimal host application used by the functional tests (and `tests/console` for the linters).
+ */
+final class Kernel extends BaseKernel
+{
+    use MicroKernelTrait;
+
+    public function registerBundles(): iterable
+    {
+        yield new FrameworkBundle();
+        yield new TwigBundle();
+        yield new SecurityBundle();
+        yield new DoctrineBundle();
+        yield new TlenobleCoreBundle();
+    }
+
+    public function getProjectDir(): string
+    {
+        return __DIR__;
+    }
+
+    public function getCacheDir(): string
+    {
+        return \dirname(__DIR__, 2) . '/var/tests/cache/' . $this->environment;
+    }
+
+    public function getLogDir(): string
+    {
+        return \dirname(__DIR__, 2) . '/var/tests/log';
+    }
+
+    protected function configureContainer(ContainerConfigurator $container): void
+    {
+        $container->import(__DIR__ . '/config/packages/*.php');
+    }
+}
