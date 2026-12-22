@@ -1,6 +1,7 @@
 {#
  # Root of every page of the bundle. Override blocks rather than the file:
  # title, head (meta, extra links), stylesheets, javascripts, body.
+ # Scripts only enhance: every page works without them.
  #}
 {% set brand = core_brand() %}
 {% set theme = core_theme() %}
@@ -21,7 +22,11 @@
         {# Brand colour from the configuration (validated as #rrggbb), allowed by the CSP nonce #}
         <style nonce="{{ core_csp_nonce() }}">:root{--core-brand:{{ brand.color }}}</style>
     {% endblock %}
-    {% block javascripts %}{% endblock %}
+    {% block javascripts %}
+        {% for script in core_scripts() %}
+            <script type="module" src="{{ asset(script) }}" nonce="{{ core_csp_nonce() }}"></script>
+        {% endfor %}
+    {% endblock %}
     {{ core_slot('layout.head') }}
 </head>
 <body>

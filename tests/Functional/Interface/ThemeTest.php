@@ -18,7 +18,7 @@ final class ThemeTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = self::createClient();
-        // The switch is in the top bar of the back-office
+        // The switches are in the sidebar of the back-office
         $user = new User()->setEmail(bin2hex(random_bytes(5)) . '@example.com')->setRoles(['ROLE_ADMIN'])->setPassword('not-used');
         $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
         self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
@@ -118,6 +118,26 @@ final class ThemeTest extends WebTestCase
         self::assertSame('unfolded', $crawler->filter('.l-fold button')->attr('value'));
 
         $this->client->request('POST', '/admin/menu', ['menu' => 'unfolded', 'target' => '/admin/product', '_display_token' => $token]);
+        self::assertNull($this->client->getCookieJar()->get('core_menu'));
+    }
+
+    public function testBackgroundRequestGetsAnEmptyAnswer(): void
+    {
+        $crawler = $this->client->request('GET', '/admin/product');
+        $token = (string) $crawler->filter('.l-fold input[name="_display_token"]')->attr('value');
+        self::assertCount(1, $crawler->filter('script[type="module"][nonce][src*="display"]'));
+
+        $this->client->xmlHttpRequest('POST', '/admin/menu', ['menu' => 'folded', 'target' => '/admin/product', '_display_token' => $token]);
+
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame('folded', $this->client->getCookieJar()->get('core_menu')?->getValue());
+    }
+
+    public function testBackgroundRequestStillNeedsTheCsrfToken(): void
+    {
+        $this->client->xmlHttpRequest('POST', '/admin/menu', ['menu' => 'folded', 'target' => '/admin/', '_display_token' => 'forged']);
+
+        self::assertResponseStatusCodeSame(403);
         self::assertNull($this->client->getCookieJar()->get('core_menu'));
     }
 

@@ -109,22 +109,8 @@
         }
         .l-main { padding: var(--core-space-6) var(--core-space-7); inline-size: 100%; }
 
-        /* Fold button, and the menu folded to a column of icons */
         .l-fold { display: block; }
         .l-shell { transition: grid-template-columns var(--core-speed) var(--core-ease); }
-        .l-shell.is-folded { grid-template-columns: 4.75rem minmax(0, 1fr); }
-        .is-folded .l-sidebar { padding-inline: var(--core-space-2); align-items: stretch; }
-        .is-folded .l-sidebar__head { flex-direction: column; }
-        .is-folded .c-brand { padding: 0; justify-content: center; }
-        .is-folded .c-brand__name,
-        .is-folded .c-menu__label,
-        .is-folded .c-menu__group-title,
-        .is-folded .c-user__email,
-        .is-folded .l-sidebar__theme { display: none; }
-        .is-folded .c-menu__link { justify-content: center; padding-inline: 0; }
-        .is-folded .c-menu__group + .c-menu__group,
-        .is-folded .c-menu > .c-menu__list + .c-menu__group { border-top: 1px solid var(--core-border); padding-block-start: var(--core-space-1); }
-        .is-folded .c-user { flex-direction: column; }
-        .is-folded .c-user__account { justify-content: center; padding: 0; }
+        .l-shell.is-folded { grid-template-columns: 5rem minmax(0, 1fr); }
     }
 }

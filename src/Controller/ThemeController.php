@@ -22,7 +22,7 @@ final class ThemeController extends AbstractController
     public const string MENU_COOKIE = 'core_menu';
 
     #[Route('/theme', name: 'core_theme', methods: ['POST'])]
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(Request $request): Response
     {
         $response = $this->back($request);
         $theme = $request->getPayload()->getString('theme');
@@ -32,7 +32,7 @@ final class ThemeController extends AbstractController
     }
 
     #[Route('/menu', name: 'core_menu_fold', methods: ['POST'])]
-    public function menu(Request $request): RedirectResponse
+    public function menu(Request $request): Response
     {
         $response = $this->back($request);
         $response->headers->setCookie(self::cookie(self::MENU_COOKIE, 'folded' === $request->getPayload()->getString('menu') ? 'folded' : null));
@@ -41,12 +41,16 @@ final class ThemeController extends AbstractController
     }
 
     /**
-     * Back to the page the form was on, and only to a page of this site.
+     * Back to the page the form was on, and only to a page of this site. The script that sends
+     * the form in the background (display.js) gets an empty answer: the page is already updated.
      */
-    private function back(Request $request): RedirectResponse
+    private function back(Request $request): Response
     {
         if (!$this->isCsrfTokenValid('core-display', $request->getPayload()->getString('_display_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+        if ($request->isXmlHttpRequest()) {
+            return new Response(status: Response::HTTP_NO_CONTENT);
         }
 
         $target = $request->getPayload()->getString('target');

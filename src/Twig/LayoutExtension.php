@@ -22,8 +22,8 @@ final readonly class LayoutExtension
     public const array STYLESHEETS = [
         'layers', 'reset', 'tokens', 'base', 'layout',
         'components/icon', 'components/button', 'components/badge', 'components/card', 'components/page-header',
-        'components/flash', 'components/menu', 'components/sidebar', 'components/table', 'components/details',
-        'components/form', 'components/empty', 'components/codes', 'components/api',
+        'components/flash', 'components/menu', 'components/sidebar', 'components/sidebar-folded', 'components/table', 'components/details',
+        'components/form', 'components/modal', 'components/empty', 'components/codes', 'components/api',
         'utilities',
     ];
 
@@ -83,5 +83,14 @@ final readonly class LayoutExtension
     public function stylesheets(): array
     {
         return array_map(static fn (string $name): string => 'tlenoble_core/styles/' . $name . '.css', self::STYLESHEETS);
+    }
+
+    /**
+     * @return list<string> asset paths of the ES modules (progressive enhancement: every page works without them)
+     */
+    #[AsTwigFunction('core_scripts')]
+    public function scripts(): array
+    {
+        return ['tlenoble_core/scripts/display.js'];
     }
 }
