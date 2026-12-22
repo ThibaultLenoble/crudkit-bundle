@@ -10,6 +10,7 @@ use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
+use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
 use Tlenoble\CoreBundle\TlenobleCoreBundle;
 
 final class BundleConfigurationTest extends TestCase
@@ -44,6 +45,36 @@ final class BundleConfigurationTest extends TestCase
         $this->expectException(InvalidConfigurationException::class);
 
         $this->load(['route_prefix' => $prefix]);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, list<string>>}>
+     */
+    public static function unsafeCspSources(): iterable
+    {
+        yield 'unsafe-inline' => [['script-src' => ["'unsafe-inline'"]]];
+        yield 'unsafe-eval, any case' => [['script-src' => ["'UNSAFE-EVAL'"]]];
+        yield 'wildcard' => [['img-src' => ['*']]];
+        yield 'any https origin' => [['connect-src' => ['https:']]];
+        yield 'data scripts' => [['script-src' => ['data:']]];
+        yield 'unknown directive' => [['script-src-elem' => ["'self'"]]];
+    }
+
+    /**
+     * @param array<string, list<string>> $csp
+     */
+    #[DataProvider('unsafeCspSources')]
+    public function testUnsafeCspIsRejected(array $csp): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load(['security_headers' => ['csp' => $csp]]);
+    }
+
+    public function testSecurityHeadersCanBeDisabled(): void
+    {
+        self::assertFalse($this->load(['security_headers' => false])->has(SecurityHeadersSubscriber::class));
+        self::assertTrue($this->load([])->has(SecurityHeadersSubscriber::class));
     }
 
     /**

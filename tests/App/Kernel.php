@@ -11,6 +11,7 @@ use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Tlenoble\CoreBundle\TlenobleCoreBundle;
 
 /**
@@ -47,5 +48,14 @@ final class Kernel extends BaseKernel
     protected function configureContainer(ContainerConfigurator $container): void
     {
         $container->import(__DIR__ . '/config/packages/*.php');
+        $container->services()
+            ->load('Tlenoble\\CoreBundle\\Tests\\App\\Controller\\', __DIR__ . '/Controller/')
+            ->autowire()
+            ->autoconfigure();
+    }
+
+    protected function configureRoutes(RoutingConfigurator $routes): void
+    {
+        $routes->import(__DIR__ . '/Controller/', 'attribute');
     }
 }
