@@ -78,7 +78,13 @@ Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape te
 - [x] 2.12 OpenAPI filtré par droits : `/admin/api/openapi.json` ne décrit que les routes et méthodes autorisées pour l'appelant. Interface Swagger hébergée dans le bundle (compatible CSP) à l'étape 4.
 
 ### Étape 3 : maker
-- [ ] À détailler au démarrage de l'étape
+Choix : une commande à nous plutôt que symfony/maker-bundle (son API se prête mal à l'extension par générateurs), disponible seulement en mode debug.
+
+- [ ] 3.1 `make:core:resource Product --field=name:string:120 --field=price:integer --field=category:relation:Category.name --sortable=name,price --search=name [--api]`. Sans `--field`, les champs sont demandés un par un. Types : string, text, integer, decimal, boolean, date, datetime, relation (ManyToOne). Suffixe `?` pour un champ facultatif.
+- [ ] 3.2 Générateurs tagués (`ResourceFileGeneratorInterface`) : entité (UUID v7, contraintes, index sur chaque colonne triable ou recherchée), FormType (liste blanche explicite, `empty_data ''` sur les textes), définition, test fonctionnel (droits refusés et accordés, nombre de requêtes), traductions en/fr. Un projet ajoute un générateur en implémentant l'interface, en remplace un en le décorant, en saute un avec `--skip=test`.
+- [ ] 3.3 Squelettes PHP surchargeables dans `templates/bundles/TlenobleCoreBundle/maker/<nom>.tpl.php`. Les fichiers existants ne sont jamais écrasés.
+- [ ] 3.4 La commande affiche la suite : `doctrine:migrations:diff`, puis `migrate`.
+- [ ] 3.5 Démo : 3 resources générées (catégorie, produit avec `--api`, client), fixtures, phpunit dans la démo pour lancer les tests générés.
 
 ### Étape 4 : interface et composants
 - [ ] À détailler au démarrage de l'étape
