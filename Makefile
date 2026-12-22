@@ -22,7 +22,7 @@ COMPOSE_PROJECT_NAME := $(shell sh -c "grep -E '^COMPOSE_PROJECT_NAME=' .env 2>/
 
 .DEFAULT_GOAL := help
 .PHONY: help init ports up down restart rebuild destroy logs shell install update composer console \
-	demo-install demo-update demo-reset test test-unit test-functional coverage phpstan rector rector-fix cs cs-fix \
+	demo-install demo-update demo-test demo-fixtures demo-reset test test-unit test-functional coverage phpstan rector rector-fix cs cs-fix \
 	phpcs lint audit qa fix
 
 help: ## Show this help
@@ -97,6 +97,12 @@ demo-install: ## Install the demo app and create its schema
 
 demo-update: ## Refresh the demo after a change of the bundle dependencies
 	$(EXEC_DEMO) composer update tlenoble/core-bundle --with-dependencies
+
+demo-test: ## Run the tests of the demo app (generated resource tests included)
+	$(EXEC_DEMO) php vendor/bin/phpunit $(f)
+
+demo-fixtures: ## Add sample data to the demo (appends: existing accounts are kept)
+	$(DEMO) doctrine:fixtures:load --append --no-interaction
 
 demo-reset: ## Recreate the demo database
 	$(DEMO) doctrine:database:drop --force --if-exists
