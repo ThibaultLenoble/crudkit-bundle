@@ -1,0 +1,25 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block title %}{{ 'core.login.title'|trans({}, 'TlenobleCore') }}{% endblock %}
+
+{% block body %}
+    <main>
+        <h1>{{ 'core.login.title'|trans({}, 'TlenobleCore') }}</h1>
+
+        {% if error_key %}
+            <p role="alert">{{ error_key|trans({}, 'TlenobleCore') }}</p>
+        {% endif %}
+
+        <form method="post" action="{{ path('core_login') }}">
+            <label for="login-email">{{ 'core.login.email'|trans({}, 'TlenobleCore') }}</label>
+            <input type="email" id="login-email" name="_username" value="{{ last_email }}" autocomplete="username" maxlength="180" required autofocus>
+
+            <label for="login-password">{{ 'core.login.password'|trans({}, 'TlenobleCore') }}</label>
+            <input type="password" id="login-password" name="_password" autocomplete="current-password" maxlength="4096" required>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <button type="submit">{{ 'core.login.submit'|trans({}, 'TlenobleCore') }}</button>
+        </form>
+    </main>
+{% endblock %}

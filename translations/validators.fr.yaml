@@ -1,0 +1,4 @@
+core:
+    user:
+        email:
+            taken: Cette adresse e-mail est déjà utilisée.

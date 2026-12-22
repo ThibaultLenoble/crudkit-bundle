@@ -24,6 +24,7 @@ final class AbstractUserTest extends TestCase
         $user = $this->user();
 
         self::assertTrue($user->isEqualTo($this->sessionCopy($user)));
+        self::assertTrue($this->sessionCopy($user)->isEqualTo($user));
     }
 
     public function testPasswordChangeEndsTheSessions(): void
@@ -34,6 +35,7 @@ final class AbstractUserTest extends TestCase
         $user->setPassword('$2y$13$other');
 
         self::assertFalse($user->isEqualTo($session));
+        self::assertFalse($session->isEqualTo($user));
     }
 
     public function testDisablingEndsTheSessions(): void

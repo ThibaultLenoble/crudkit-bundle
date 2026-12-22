@@ -2,12 +2,20 @@
 
 declare(strict_types=1);
 
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Tlenoble\CoreBundle\Entity\AbstractUser;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
 use Tlenoble\CoreBundle\User\UserChecker;
 use Tlenoble\CoreBundle\User\UserProvider;
 
 return static function (ContainerConfigurator $container): void {
+    // Login throttling state in memory: it lives as long as the kernel (one test), and is not
+    // autoconfigured, so the reset between two requests of a test keeps it
+    $container->services()
+        ->set('test.login_throttling_cache', ArrayAdapter::class)
+        ->autoconfigure(false);
+
     $container->extension('framework', [
         'secret' => 'tests-only-secret',
         'test' => true,
@@ -15,6 +23,9 @@ return static function (ContainerConfigurator $container): void {
         'handle_all_throwables' => true,
         'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
         'router' => ['utf8' => true],
+        'csrf_protection' => true,
+        'default_locale' => 'en',
+        'translator' => ['fallbacks' => ['en']],
         'php_errors' => ['log' => true],
     ]);
 
@@ -51,7 +62,29 @@ return static function (ContainerConfigurator $container): void {
     ]);
 
     $container->extension('security', [
+        // Cheap hashing in tests only
+        'password_hashers' => [AbstractUser::class => ['algorithm' => 'auto', 'cost' => 4, 'time_cost' => 3, 'memory_cost' => 10]],
         'providers' => ['core' => ['id' => UserProvider::class]],
-        'firewalls' => ['main' => ['lazy' => true, 'provider' => 'core', 'user_checker' => UserChecker::class]],
+        'firewalls' => [
+            'main' => [
+                'lazy' => true,
+                'provider' => 'core',
+                'user_checker' => UserChecker::class,
+                'form_login' => [
+                    'login_path' => 'core_login',
+                    'check_path' => 'core_login',
+                    'default_target_path' => 'core_home',
+                    'enable_csrf' => true,
+                    'username_parameter' => '_username',
+                    'password_parameter' => '_password',
+                ],
+                'login_throttling' => ['max_attempts' => 5, 'interval' => '15 minutes', 'cache_pool' => 'test.login_throttling_cache'],
+                'logout' => ['path' => 'core_logout', 'target' => 'core_login', 'enable_csrf' => true],
+            ],
+        ],
+        'access_control' => [
+            ['path' => '^/admin/login$', 'roles' => 'PUBLIC_ACCESS'],
+            ['path' => '^/admin', 'roles' => 'ROLE_ADMIN'],
+        ],
     ]);
 };

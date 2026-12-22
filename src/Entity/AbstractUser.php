@@ -152,8 +152,8 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     }
 
     /**
-     * Called on each request with the user stored in the session: any change of password, e-mail,
-     * roles or status logs the user out everywhere.
+     * Compares the user stored in the session with the one reloaded on each request: any change
+     * of password, e-mail, roles or status logs the user out everywhere.
      */
     public function isEqualTo(UserInterface $user): bool
     {
@@ -170,6 +170,15 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
             && $user->email === $this->email
             && $user->enabled && $this->enabled
             && $sessionRoles === $roles
-            && hash_equals($user->password, hash('crc32c', $this->password));
+            && hash_equals(self::passwordChecksum($user->password), self::passwordChecksum($this->password));
+    }
+
+    /**
+     * Either side may be the session copy, which holds the checksum (8 hex characters, never
+     * the shape of a hash) instead of the hash.
+     */
+    private static function passwordChecksum(string $password): string
+    {
+        return 8 === \strlen($password) && ctype_xdigit($password) ? $password : hash('crc32c', $password);
     }
 }

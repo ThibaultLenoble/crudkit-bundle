@@ -1,0 +1,14 @@
+core:
+    app_name: Back-office
+    logout: Log out
+    home:
+        title: Back-office
+        signed_in_as: 'Signed in as %email%'
+    login:
+        title: Log in
+        email: E-mail
+        password: Password
+        submit: Log in
+        error:
+            invalid: Invalid e-mail or password.
+            throttled: Too many attempts. Try again in a few minutes.

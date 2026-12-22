@@ -59,5 +59,6 @@ final class Kernel extends BaseKernel
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         $routes->import(__DIR__ . '/Controller/', 'attribute');
+        $routes->import('@TlenobleCoreBundle/config/routes.php');
     }
 }

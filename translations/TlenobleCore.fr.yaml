@@ -1,0 +1,14 @@
+core:
+    app_name: Back-office
+    logout: Se déconnecter
+    home:
+        title: Back-office
+        signed_in_as: 'Connecté en tant que %email%'
+    login:
+        title: Connexion
+        email: E-mail
+        password: Mot de passe
+        submit: Se connecter
+        error:
+            invalid: E-mail ou mot de passe incorrect.
+            throttled: Trop de tentatives. Réessayez dans quelques minutes.

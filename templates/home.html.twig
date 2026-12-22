@@ -1,0 +1,9 @@
+{% extends '@TlenobleCore/base.html.twig' %}
+
+{% block body %}
+    <main>
+        <h1>{{ 'core.home.title'|trans({}, 'TlenobleCore') }}</h1>
+        <p>{{ 'core.home.signed_in_as'|trans({'%email%': app.user.userIdentifier}, 'TlenobleCore') }}</p>
+        <a href="{{ logout_path() }}">{{ 'core.logout'|trans({}, 'TlenobleCore') }}</a>
+    </main>
+{% endblock %}
