@@ -25,6 +25,7 @@ return static function (ContainerConfigurator $container): void {
         'router' => ['utf8' => true],
         'csrf_protection' => true,
         'default_locale' => 'en',
+        'enabled_locales' => ['en', 'fr'],
         'translator' => ['fallbacks' => ['en']],
         'php_errors' => ['log' => true],
     ]);

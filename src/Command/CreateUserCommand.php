@@ -36,6 +36,8 @@ final readonly class CreateUserCommand
         array $role = [],
         #[Option(description: 'Read the password from the first line of STDIN')]
         bool $passwordStdin = false,
+        #[Option(description: 'Interface language, e.g. fr (the application default when omitted)')]
+        ?string $locale = null,
     ): int {
         foreach ($role as $name) {
             if (1 !== preg_match(AbstractUser::ROLE_PATTERN, $name)) {
@@ -53,7 +55,7 @@ final readonly class CreateUserCommand
         }
 
         try {
-            $user = $this->userManager->create($email, $password, $role);
+            $user = $this->userManager->create($email, $password, $role, $locale);
         } catch (InvalidUserException $exception) {
             $io->error($exception->getMessage());
 

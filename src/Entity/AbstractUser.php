@@ -50,6 +50,13 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     #[ORM\Column(options: ['default' => true])]
     private bool $enabled = true;
 
+    /**
+     * Interface language; null follows the application default.
+     */
+    #[ORM\Column(length: 12, nullable: true)]
+    #[Assert\Locale]
+    private ?string $locale = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
@@ -129,6 +136,18 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     public function setEnabled(bool $enabled): static
     {
         $this->enabled = $enabled;
+
+        return $this;
+    }
+
+    public function getLocale(): ?string
+    {
+        return $this->locale;
+    }
+
+    public function setLocale(?string $locale): static
+    {
+        $this->locale = null === $locale || '' === $locale ? null : $locale;
 
         return $this;
     }

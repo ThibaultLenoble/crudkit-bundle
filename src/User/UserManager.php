@@ -33,10 +33,10 @@ class UserManager
      *
      * @throws InvalidUserException
      */
-    public function create(string $email, #[\SensitiveParameter] string $plainPassword, array $roles = []): AbstractUser
+    public function create(string $email, #[\SensitiveParameter] string $plainPassword, array $roles = [], ?string $locale = null): AbstractUser
     {
         $user = new $this->userClass();
-        $user->setEmail($email)->setRoles($roles);
+        $user->setEmail($email)->setRoles($roles)->setLocale($locale);
 
         $this->assertValid($this->validator->validate($user));
         $this->setPassword($user, $plainPassword);
