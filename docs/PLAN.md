@@ -52,15 +52,15 @@
 Légende : [x] fait, [~] en cours, [ ] à faire. Mis à jour à chaque étape terminée.
 
 ### Étape 1 : socle
-- [~] Git, remote GitLab, plan dans le dépôt
-- [ ] Docker (php-fpm 8.5, nginx, PostgreSQL 18, Mailpit, Adminer, Traefik)
-- [ ] Makefile
-- [ ] Squelette du bundle (composer.json, AbstractBundle, config)
-- [ ] Outils qualité (PHPStan 10, Rector, PHP-CS-Fixer, PHPCS, PHPUnit) au vert
-- [ ] Kernel de test `tests/App` et premier test
-- [ ] App de démo `demo/` sur `core.dev.localhost`
-- [ ] CLAUDE.md (règles sécurité, tests, qualité)
-- [ ] CI GitLab
+- [x] Git, remote GitLab, plan dans le dépôt
+- [x] Docker (php-fpm 8.5, nginx, PostgreSQL 18, Mailpit, Adminer, Traefik)
+- [x] Makefile
+- [x] Squelette du bundle (composer.json, AbstractBundle, config)
+- [x] Outils qualité (PHPStan 10, Rector, PHP-CS-Fixer, PHPCS, PHPUnit) au vert
+- [x] Kernel de test `tests/App` et premier test
+- [x] App de démo `demo/` sur `core.dev.localhost`
+- [x] CLAUDE.md (règles sécurité, tests, qualité)
+- [~] CI GitLab (`make qa` dans le pipeline) : en attente du premier pipeline de la MR
 
 ### Étape 2 : CRUD générique et sécurité
 - [ ] À détailler au démarrage de l'étape
