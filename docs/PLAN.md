@@ -101,9 +101,9 @@ Choix : CSS sur mesure en couches (`@layer reset, tokens, base, layout, componen
 - [x] 4.4 Emplacements de templates : `core_slot('crud.index.toolbar', context)` rend les contenus déclarés par `#[AsSlotContent(slot, template, priority)]` (un projet ou un bundle s'y branche sans surcharger le template), plus des blocs Twig dans chaque template.
 - [x] 4.5 Accueil en bento : cartes par groupe du menu, accès rapides.
 - [x] 4.6 Page « Mon compte » : langue, mot de passe (mot de passe actuel demandé, sessions fermées), lien vers la 2FA.
-- [ ] 4.7 Marque : `tlenoble_core.brand` (nom, logo, couleur principale) utilisée par l'interface et par un gabarit d'e-mail commun aux couleurs de l'interface (CSS inliné), appliqué à l'e-mail de réinitialisation.
+- [x] 4.7 Marque : `tlenoble_core.brand` (nom, logo, couleur principale) utilisée par l'interface et par un gabarit d'e-mail commun aux couleurs de l'interface (CSS inliné), appliqué à l'e-mail de réinitialisation.
   - Fait : la config `brand` (couleur validée en `#rrggbb`, logo en chemin d'asset simple) et son usage dans l'interface.
-  - Reste à faire : ajouter `twig/cssinliner-extra`, écrire `email/layout.html.twig` (tableaux et CSS inliné, logo, couleur) et y passer l'e-mail de réinitialisation.
+  - Fait : `twig/cssinliner-extra` (filtre `inline_css`), `email/layout.html.twig` (tableaux, CSS inliné, logo ou initiale, couleur, pied de page traduit) et `email/_button.html.twig` ; l'e-mail de réinitialisation l'utilise, dans la langue de l'utilisateur.
 - [x] 4.9 Retours sur l'interface :
   - plus de barre du haut : marque, compte, thème et déconnexion dans la barre latérale (panneau arrondi, repliable en colonne d'icônes, choix en cookie) ;
   - groupes du menu en accordéon exclusif (`<details name>`), entrée et groupe actifs mis en évidence, y compris sur les sous-pages (`activeRoutePrefix`) ;
@@ -118,7 +118,7 @@ Choix : CSS sur mesure en couches (`@layer reset, tokens, base, layout, componen
   - `SectionType` (inherit_data) : une carte par section, avec sa grille, les sections côte à côte via `width` ; plus de fond autour du formulaire, un formulaire sans section garde une carte ;
   - retour à la liste, Annuler et redirections après enregistrement ou suppression gardent page, tri et recherche (`ListState`, en session, revalidés par `ListQuery`) ;
   - suppression confirmée dans une modale centrée (`<dialog>` ouvert par `command="show-modal"`, repli en script), partout : listes, fiche, rôles.
-- [x] 4.8 Documentation de l'API dans le back-office (`/api-docs`, entrée « API » du menu Administration), rendue côté serveur depuis l'OpenAPI filtré par droits (Swagger UI injecte des styles inline, incompatibles avec la CSP stricte). Voter `core.api.docs` : rôle API et au moins une resource avec API. Par resource : tableau des champs (liste, fiche, modifiable), opérations dépliables (paramètres, corps, réponses, exemple curl) ; OpenAPI téléchargeable avec la session. Les champs de l'API restent à plat quelles que soient les sections du formulaire (`FormSections`).
+- [x] 4.8 Documentation de l'API dans le back-office (`/api-docs`, entrée « API » du menu Administration), rendue côté serveur depuis l'OpenAPI filtré par droits (Swagger UI injecte des styles inline, incompatibles avec la CSP stricte). Voter `core.api.docs` : rôle API et au moins une resource avec API. Par resource, les opérations dépliables : paramètres, schéma JSON du corps et des réponses (références résolues, comme Swagger UI), format d'erreur, exemple curl ; OpenAPI téléchargeable avec la session. Les champs de l'API restent à plat quelles que soient les sections du formulaire (`FormSections`).
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
