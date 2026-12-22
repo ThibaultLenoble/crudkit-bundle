@@ -11,6 +11,9 @@
                 {% endfor %}
             </ul>
         </nav>
+        {% if is_granted('core.security.manage') %}
+            <a href="{{ path('core_security_roles') }}">{{ 'core.security.title'|trans({}, 'TlenobleCore') }}</a>
+        {% endif %}
         <a href="{{ logout_path() }}">{{ 'core.logout'|trans({}, 'TlenobleCore') }}</a>
     </main>
 {% endblock %}
