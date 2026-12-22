@@ -1,0 +1,54 @@
+{
+    "name": "tlenoble/core-bundle",
+    "type": "symfony-bundle",
+    "description": "Secure, overridable CRUD foundation for Symfony applications.",
+    "keywords": ["symfony", "bundle", "crud", "admin", "security"],
+    "license": "MIT",
+    "require": {
+        "php": "^8.5",
+        "doctrine/doctrine-bundle": "^3.0",
+        "doctrine/orm": "^3.8",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-kernel": "^8.2",
+        "symfony/security-bundle": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/validator": "^8.2"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.90",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-doctrine": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpstan/phpstan-symfony": "^2.0",
+        "phpunit/phpunit": "^13.5",
+        "rector/rector": "^2.9",
+        "roave/security-advisories": "dev-latest",
+        "squizlabs/php_codesniffer": "^4.0",
+        "symfony/browser-kit": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/yaml": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Tlenoble\\CoreBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tlenoble\\CoreBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "phpstan/extension-installer": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

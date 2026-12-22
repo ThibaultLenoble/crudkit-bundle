@@ -1,0 +1,18 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Console of the tests kernel: used by `make lint` (lint:container, lint:twig, lint:yaml)
+
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Tlenoble\CoreBundle\Tests\App\Kernel;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$_SERVER['DATABASE_URL'] ??= 'postgresql://core:core@db:5432/core?serverVersion=18&charset=utf8';
+$_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'];
+
+$kernel = new Kernel('test', true);
+
+exit(new Application($kernel)->run());
