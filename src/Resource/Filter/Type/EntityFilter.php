@@ -86,7 +86,12 @@ final readonly class EntityFilter implements FilterTypeInterface
         $selected = $this->labels($filter, \is_array($value) ? $value : []);
 
         // The chosen items stay offered even past the first ones
-        return ['choices' => $selected + $this->labels($filter, $items), 'selected' => array_keys($selected)];
+        return [
+            'choices' => $selected + $this->labels($filter, $items),
+            'selected' => array_keys($selected),
+            // Every item is offered: the search can stay in the page
+            'complete' => \count($items) < self::MAX_CHOICES,
+        ];
     }
 
     public function openApi(FilterField $filter): array

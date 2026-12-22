@@ -13,6 +13,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Tlenoble\CoreBundle\Form\FormSections;
 use Tlenoble\CoreBundle\Resource\Action;
+use Tlenoble\CoreBundle\Resource\Autocompleter;
+use Tlenoble\CoreBundle\Resource\AutocompleteSources;
 use Tlenoble\CoreBundle\Resource\Field;
 use Tlenoble\CoreBundle\Resource\Filter\FilterTypes;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
@@ -49,6 +51,7 @@ final readonly class OpenApiFactory
         private ManagerRegistry $doctrine,
         private FormFactoryInterface $formFactory,
         private FilterTypes $filterTypes,
+        private AutocompleteSources $autocompleteSources,
     ) {
     }
 
@@ -98,6 +101,13 @@ final readonly class OpenApiFactory
                     : substr($this->urlGenerator->generate($route, ['id' => '1']), 0, -1) . '{id}';
                 $paths[$path][$operation['method']] = $operation['spec'];
             }
+
+            // Searchable associations: for whoever may list, create or edit the resource
+            if ($this->autocompleteSources->mayUse($definition)) {
+                foreach (array_keys($definition->getAutocompletes()) as $property) {
+                    $paths[$this->urlGenerator->generate('core_api_autocomplete', ['resource' => $name, 'property' => $property])]['get'] = self::autocomplete($name, $property);
+                }
+            }
         }
 
         return [
@@ -109,6 +119,24 @@ final readonly class OpenApiFactory
                 'securitySchemes' => ['bearer' => ['type' => 'http', 'scheme' => 'bearer']],
                 'schemas' => $schemas,
             ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function autocomplete(string $resource, string $property): array
+    {
+        $item = ['type' => 'object', 'properties' => ['id' => ['type' => 'string'], 'label' => ['type' => 'string']], 'required' => ['id', 'label']];
+
+        return [
+            'tags' => [$resource],
+            'summary' => 'Find the ' . $property . ' of a ' . $resource . ' by its label',
+            'parameters' => [['name' => 'q', 'in' => 'query', 'schema' => ['type' => 'string', 'maxLength' => Autocompleter::MAX_QUERY_LENGTH]]],
+            'responses' => ['200' => ['description' => 'At most ' . Autocompleter::MAX_RESULTS . ' items, by label', 'content' => ['application/json' => ['schema' => [
+                'type' => 'object',
+                'properties' => ['items' => ['type' => 'array', 'items' => $item], 'more' => ['type' => 'boolean', 'description' => 'Other items match too']],
+            ]]]]],
         ];
     }
 

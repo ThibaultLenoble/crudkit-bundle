@@ -102,6 +102,8 @@ final class TlenobleCoreBundle extends AbstractBundle
             'rate_limiter' => [
                 'tlenoble_core_api' => ['policy' => 'sliding_window', 'limit' => $apiRateLimit, 'interval' => '1 minute'],
                 'tlenoble_core_two_factor' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes'],
+                // Search as one types: a few requests per field, many fields a day
+                'tlenoble_core_autocomplete' => ['policy' => 'sliding_window', 'limit' => 120, 'interval' => '1 minute'],
             ],
         ]);
 

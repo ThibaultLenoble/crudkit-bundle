@@ -27,6 +27,8 @@ use Tlenoble\CoreBundle\Api\ApiNormalizer;
 use Tlenoble\CoreBundle\Api\OpenApiFactory;
 use Tlenoble\CoreBundle\Form\FormSections;
 use Tlenoble\CoreBundle\Resource\Action;
+use Tlenoble\CoreBundle\Resource\Autocompleter;
+use Tlenoble\CoreBundle\Resource\AutocompleteSources;
 use Tlenoble\CoreBundle\Resource\ListQuery;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceLister;
@@ -51,7 +53,21 @@ final class ApiController extends AbstractController
         private readonly OpenApiFactory $openApi,
         #[Autowire(param: 'tlenoble_core.api.role')]
         private readonly string $apiRole,
+        private readonly AutocompleteSources $autocompleteSources,
+        private readonly Autocompleter $autocompleter,
     ) {
+    }
+
+    /**
+     * Items of a searchable association of a resource with an API: identifier and label.
+     */
+    public function autocomplete(Request $request, string $resource, string $property): JsonResponse
+    {
+        $this->guard();
+        $source = $this->autocompleteSources->get($resource, $property, static fn (ResourceDefinition $definition): bool => $definition->hasApi());
+        $query = $request->query->get('q', '');
+
+        return $this->json($this->autocompleter->search($source, \is_string($query) ? $query : ''));
     }
 
     /**

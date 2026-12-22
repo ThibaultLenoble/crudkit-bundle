@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tlenoble\CoreBundle\Twig;
 
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Tlenoble\CoreBundle\Controller\CrudController;
@@ -33,13 +34,14 @@ final readonly class ResourceExtension
         private AuthorizationCheckerInterface $authorizationChecker,
         private ListState $listState,
         private FilterTypes $filterTypes,
+        private UrlGeneratorInterface $urlGenerator,
     ) {
     }
 
     /**
      * The filters of a list, ready for their templates: one entry per filter, active or not.
      *
-     * @return list<array{filter: FilterField, key: string, label: string, template: string, name: string, id: string, active: bool, value: mixed, query: string|array<string>, view: array<string, mixed>}>
+     * @return list<array{filter: FilterField, key: string, label: string, template: string, name: string, id: string, active: bool, value: mixed, query: string|array<string>, view: array<string, mixed>, autocomplete: ?string}>
      */
     #[AsTwigFunction('core_filters')]
     public function filters(ResourceDefinition $definition, ResourcePage $page): array
@@ -60,6 +62,10 @@ final readonly class ResourceExtension
                 'value' => $value,
                 'query' => $page->filterQuery[$filter->key()] ?? [],
                 'view' => $type->view($filter, $value),
+                // Searched as one types when the association is searchable
+                'autocomplete' => null !== $definition->getAutocomplete($filter->path)
+                    ? $this->urlGenerator->generate('core_autocomplete', ['resource' => $definition->getName(), 'property' => $filter->path])
+                    : null,
             ];
         }
 

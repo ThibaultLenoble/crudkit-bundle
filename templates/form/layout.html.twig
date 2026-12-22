@@ -75,6 +75,16 @@
     </div>
 {%- endblock choice_widget_expanded -%}
 
+{# Association found by its label: a select, searched as one types by autocomplete.js #}
+{%- block core_autocomplete_widget -%}
+    <select {{ block('widget_attributes') }} data-core-autocomplete="{{ url }}" data-empty="{{ 'core.autocomplete.empty'|trans({}, 'TlenobleCore') }}"{% if complete %} data-complete{% endif %}>
+        <option value="">{{ placeholder }}</option>
+        {%- for choice in choices %}
+            <option value="{{ choice.id }}"{% if choice.id == value %} selected{% endif %}>{{ choice.label }}</option>
+        {%- endfor %}
+    </select>
+{%- endblock core_autocomplete_widget -%}
+
 {%- block form_help -%}
     {%- if help is not empty -%}
         <p id="{{ id }}_help" class="c-field__help">{{ translation_domain is same as(false) or help_translation_parameters is empty and help is not iterable ? help|trans(help_translation_parameters, translation_domain) : help }}</p>

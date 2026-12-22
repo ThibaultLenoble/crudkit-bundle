@@ -14,7 +14,8 @@ namespace Tlenoble\CoreBundle\Resource\Attribute;
  *     private bool $active;
  *
  *     #[ORM\ManyToOne]
- *     #[Filter(path: 'name')]        // the items are listed by their name
+ *     #[Filter(path: 'name')]        // the items are found by their name as one types
+ *                                    // (autocomplete: false for a plain list)
  *     private Category $category;
  *
  * Read at compile time only.
@@ -23,14 +24,16 @@ namespace Tlenoble\CoreBundle\Resource\Attribute;
 final readonly class Filter
 {
     /**
-     * @param string|null $type  name of a filter type; inferred when null
-     * @param string|null $label translation key or text; the field label when null
-     * @param string|null $path  on an association: the field of the target that names its items
+     * @param string|null $type         name of a filter type; inferred when null
+     * @param string|null $label        translation key or text; the field label when null
+     * @param string|null $path         on an association: the text field of the target that names its items
+     * @param bool        $autocomplete on an association with a path: its items are searched as one types
      */
     public function __construct(
         public ?string $type = null,
         public ?string $label = null,
         public ?string $path = null,
+        public bool $autocomplete = true,
     ) {
     }
 }

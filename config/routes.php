@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Tlenoble\CoreBundle\Controller\AutocompleteController;
 use Tlenoble\CoreBundle\Controller\HomeController;
 use Tlenoble\CoreBundle\Controller\PasswordResetController;
 use Tlenoble\CoreBundle\Controller\SecurityController;
@@ -16,6 +17,12 @@ use Tlenoble\CoreBundle\Routing\ResourceRouteLoader;
  */
 return static function (RoutingConfigurator $root): void {
     $routes = $root->collection()->prefix('%tlenoble_core.route_prefix%');
+
+    // Items of a searchable association, for its filter and its form field
+    $routes->add('core_autocomplete', '/autocomplete/{resource}/{property}')
+        ->controller(AutocompleteController::class)
+        ->requirements(['resource' => '[a-z][a-z0-9_]{0,63}', 'property' => '[A-Za-z][A-Za-z0-9_]{0,63}'])
+        ->methods(['GET']);
 
     $routes->add('core_home', '/')
         ->controller(HomeController::class)

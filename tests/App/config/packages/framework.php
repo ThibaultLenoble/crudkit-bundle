@@ -26,6 +26,8 @@ return static function (ContainerConfigurator $container): void {
         'router' => ['utf8' => true],
         'csrf_protection' => true,
         'mailer' => ['dsn' => 'null://null'],
+        // Low enough for a test to reach it
+        'rate_limiter' => ['tlenoble_core_autocomplete' => ['policy' => 'sliding_window', 'limit' => 15, 'interval' => '1 minute']],
         'default_locale' => 'en',
         'enabled_locales' => ['en', 'fr'],
         'translator' => ['fallbacks' => ['en']],

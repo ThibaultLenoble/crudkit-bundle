@@ -41,6 +41,9 @@ final class ResourceDefinition
     /** @var list<FilterField> */
     private array $filters = [];
 
+    /** @var array<string, array{class: class-string, label: string}> searchable associations: property => target and its label field */
+    private array $autocompletes = [];
+
     /** @var list<string> paths the list may be sorted by, besides the sortable list fields */
     private array $sortFields = [];
 
@@ -154,6 +157,37 @@ final class ResourceDefinition
         $clone->filters[] = new FilterField($path, $type, $label, $options);
 
         return $clone;
+    }
+
+    /**
+     * Items of a to-one association searched by their label, in filters and forms (better
+     * declared with #[Autocomplete] or #[Filter(path: ...)] on the entity).
+     *
+     * @param class-string $class target entity
+     */
+    public function autocomplete(string $property, string $class, string $label): self
+    {
+        new Field($property . '.' . $label);
+        $clone = clone $this;
+        $clone->autocompletes[$property] = ['class' => $class, 'label' => $label];
+
+        return $clone;
+    }
+
+    /**
+     * @return array{class: class-string, label: string}|null
+     */
+    public function getAutocomplete(string $property): ?array
+    {
+        return $this->autocompletes[$property] ?? null;
+    }
+
+    /**
+     * @return array<string, array{class: class-string, label: string}>
+     */
+    public function getAutocompletes(): array
+    {
+        return $this->autocompletes;
     }
 
     /**
@@ -441,6 +475,7 @@ final class ResourceDefinition
             'showFields' => array_map(static fn (Field $field): array => $field->toArray(), $this->showFields),
             'searchFields' => $this->searchFields,
             'sortFields' => $this->sortFields,
+            'autocompletes' => $this->autocompletes,
             'filters' => array_map(static fn (FilterField $filter): array => $filter->toArray(), $this->filters),
             'sortField' => $this->sortField,
             'sortDirection' => $this->sortDirection,
@@ -459,13 +494,14 @@ final class ResourceDefinition
      */
     public static function fromArray(array $data): self
     {
-        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: array<string, string>, sortFields: list<string>, filters: list<array{path: string, type: string, label: ?string, options: array<string, scalar|null>}>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, menu: array{group: string, order: int, icon: ?string, visible: bool}} $data */
+        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: array<string, string>, sortFields: list<string>, autocompletes: array<string, array{class: class-string, label: string}>, filters: list<array{path: string, type: string, label: ?string, options: array<string, scalar|null>}>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, menu: array{group: string, order: int, icon: ?string, visible: bool}} $data */
         $definition = new self($data['name'], $data['entityClass'], $data['defaultRole']);
         $definition->formType = $data['formType'];
         $definition->listFields = array_map(Field::fromArray(...), $data['listFields']);
         $definition->showFields = array_map(Field::fromArray(...), $data['showFields']);
         $definition->searchFields = $data['searchFields'];
         $definition->sortFields = $data['sortFields'];
+        $definition->autocompletes = $data['autocompletes'];
         $definition->filters = array_map(FilterField::fromArray(...), $data['filters']);
         $definition->sortField = $data['sortField'];
         $definition->sortDirection = $data['sortDirection'];

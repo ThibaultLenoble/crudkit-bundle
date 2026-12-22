@@ -22,7 +22,8 @@ final readonly class LayoutExtension
     public const array STYLESHEETS = [
         'layers', 'reset', 'tokens', 'base', 'layout',
         'components/icon', 'components/button', 'components/badge', 'components/card', 'components/page-header',
-        'components/flash', 'components/menu', 'components/sidebar', 'components/sidebar-folded', 'components/table', 'components/filters', 'components/details',
+        'components/flash', 'components/menu', 'components/sidebar', 'components/sidebar-folded', 'components/table', 'components/filters',
+        'components/combo', 'components/details',
         'components/form', 'components/modal', 'components/empty', 'components/codes', 'components/api',
         'utilities',
     ];
@@ -91,6 +92,6 @@ final readonly class LayoutExtension
     #[AsTwigFunction('core_scripts')]
     public function scripts(): array
     {
-        return ['tlenoble_core/scripts/display.js'];
+        return ['tlenoble_core/scripts/display.js', 'tlenoble_core/scripts/autocomplete.js'];
     }
 }

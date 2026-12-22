@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Tlenoble\CoreBundle\Api\ApiTokenManager;
+use Tlenoble\CoreBundle\Tests\App\Entity\Category;
 use Tlenoble\CoreBundle\Tests\App\Entity\Product;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
 use Tlenoble\CoreBundle\User\UserManager;
@@ -98,13 +99,13 @@ final class ApiTest extends WebTestCase
         self::assertSame('3.1.0', $this->field($admin, 'openapi'));
         $paths = $this->field($admin, 'paths');
         self::assertIsArray($paths);
-        self::assertSame(['/admin/api/product', '/admin/api/product/{id}'], array_keys($paths));
+        self::assertSame(['/admin/api/product', '/admin/api/product/{id}', '/admin/api/autocomplete/product/category'], array_keys($paths));
         $item = $this->field($paths, '/admin/api/product/{id}');
         self::assertIsArray($item);
         // Deleting a product needs ROLE_SUPER_ADMIN: not described to an admin
         self::assertSame(['get', 'patch'], array_keys($item));
         // Category has no API: never described
-        self::assertStringNotContainsString('category', strtolower((string) json_encode(array_keys($paths))));
+        self::assertArrayNotHasKey('/admin/api/category', $paths);
 
         $superAdmin = $this->call('GET', '/admin/api/openapi.json', token: $this->token(['ROLE_SUPER_ADMIN', 'ROLE_API']));
         $paths = $this->field($superAdmin, 'paths');
@@ -177,6 +178,27 @@ final class ApiTest extends WebTestCase
         self::assertStringNotContainsString('f[featured]', $document);
     }
 
+    public function testAutocompleteNeedsATokenAndAnApiResource(): void
+    {
+        $this->entityManager()->persist(new Category('Garden'));
+        $this->entityManager()->flush();
+
+        $this->call('GET', '/admin/api/autocomplete/product/category?q=gar');
+        self::assertResponseStatusCodeSame(401);
+
+        $data = $this->call('GET', '/admin/api/autocomplete/product/category?q=gar', token: $this->token(['ROLE_ADMIN', 'ROLE_API']));
+        self::assertResponseIsSuccessful();
+        self::assertSame(['Garden'], array_column((array) $this->field($data, 'items'), 'label'));
+
+        // A token without the API role, a resource without API, an association that is not searchable
+        $this->call('GET', '/admin/api/autocomplete/product/category', token: $this->token(['ROLE_ADMIN']));
+        self::assertResponseStatusCodeSame(403);
+        $this->call('GET', '/admin/api/autocomplete/category/name', token: $this->token(['ROLE_ADMIN', 'ROLE_API']));
+        self::assertResponseStatusCodeSame(404);
+        $this->call('GET', '/admin/api/autocomplete/product/name', token: $this->token(['ROLE_ADMIN', 'ROLE_API']));
+        self::assertResponseStatusCodeSame(404);
+    }
+
     public function testItemIsCreatedWithValidation(): void
     {
         $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);
@@ -212,6 +234,22 @@ final class ApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame(0, $this->entityManager()->getRepository(Product::class)->count([]));
+    }
+
+    public function testAssociationIsSetByItsIdentifier(): void
+    {
+        $category = new Category('Garden');
+        $this->entityManager()->persist($category);
+        $this->entityManager()->flush();
+        $id = (string) $this->product('Lamp', 100)->getId();
+        $token = $this->token(['ROLE_ADMIN', 'ROLE_API']);
+
+        $data = $this->call('PATCH', '/admin/api/product/' . $id, ['category' => (string) $category->getId()], $token);
+        self::assertResponseIsSuccessful();
+        self::assertSame('Garden', $this->field($data, 'category_name'));
+
+        $this->call('PATCH', '/admin/api/product/' . $id, ['category' => '01890a5d-ac96-774b-bcce-b302099a8057'], $token);
+        self::assertResponseStatusCodeSame(422);
     }
 
     public function testPatchKeepsTheMissingFields(): void

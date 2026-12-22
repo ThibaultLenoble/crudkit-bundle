@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToOne;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
+use Tlenoble\CoreBundle\Resource\Attribute\Autocomplete;
 use Tlenoble\CoreBundle\Resource\Attribute\Filter;
 use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
 use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
@@ -39,6 +40,10 @@ final class ListAttributeReader
                 }
             }
 
+            foreach ($property->getAttributes(Autocomplete::class) as $attribute) {
+                $definition = self::autocomplete($definition, $property, $attribute->newInstance()->label, $fail);
+            }
+
             foreach ($property->getAttributes(Filter::class) as $attribute) {
                 $definition = self::filter($definition, $property, $attribute->newInstance(), $fail);
             }
@@ -57,6 +62,25 @@ final class ListAttributeReader
     }
 
     /**
+     * A searchable association: its label must be a text property of the target.
+     *
+     * @param \Closure(\ReflectionProperty, string): InvalidArgumentException $fail
+     */
+    private static function autocomplete(ResourceDefinition $definition, \ReflectionProperty $property, string $label, \Closure $fail): ResourceDefinition
+    {
+        $association = self::associationClass($property);
+        if (!$association instanceof \ReflectionClass) {
+            throw $fail($property, '#[Autocomplete] is only for an association to one entity.');
+        }
+        $type = $association->hasProperty($label) ? $association->getProperty($label)->getType() : null;
+        if (!$type instanceof \ReflectionNamedType || 'string' !== $type->getName()) {
+            throw $fail($property, \sprintf('the label "%s" of the autocompletion must be a string property of %s.', $label, $association->getName()));
+        }
+
+        return $definition->autocomplete($property->getName(), $association->getName(), $label);
+    }
+
+    /**
      * A filter, its type inferred from the property when not given.
      *
      * @param \Closure(\ReflectionProperty, string): InvalidArgumentException $fail
@@ -67,6 +91,10 @@ final class ListAttributeReader
         if ($association instanceof \ReflectionClass) {
             if (null !== $filter->path && !$association->hasProperty($filter->path)) {
                 throw $fail($property, \sprintf('%s has no property "%s".', $association->getName(), $filter->path));
+            }
+
+            if (null !== $filter->path && $filter->autocomplete && null === $definition->getAutocomplete($property->getName())) {
+                $definition = self::autocomplete($definition, $property, $filter->path, $fail);
             }
 
             return $definition->filter($property->getName(), $filter->type ?? 'entity', $filter->label, ['class' => $association->getName(), 'label' => $filter->path]);

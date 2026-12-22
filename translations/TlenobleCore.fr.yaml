@@ -89,6 +89,8 @@ core:
     email:
         footer: 'Vous recevez cet e-mail de %brand%.'
         link_fallback: 'Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :'
+    autocomplete:
+        empty: Aucun résultat
     filter:
         title: Recherche et filtres
         search: Recherche
