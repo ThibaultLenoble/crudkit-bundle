@@ -113,6 +113,11 @@ Choix : CSS sur mesure en couches (`@layer reset, tokens, base, layout, componen
   - barre d'enregistrement en haut des formulaires, collante.
 - [x] 4.10 Permissions éditées dans l'écran de chaque rôle (cartes par resource, pastilles), y compris pour les rôles déclarés en configuration ; la matrice est supprimée. Les applications déclarent leurs propres permissions avec `#[AsPermission('report.export', label:, group:, roles:)]`, vérifiées par `PermissionVoter` (refus par défaut).
 - [x] 4.11 Champs de formulaire : option `width` sur tout champ (`full`, `two_thirds`, `half`, `third`, `quarter`) sur une grille de 12 colonnes, une seule colonne sur mobile ; le maker met les champs courts en `half`. Style commun à tous les champs (texte, select, textarea, date, nombre, fichier, cases et radios), case à cocher seule rendue en interrupteur (`role="switch"`).
+- [x] 4.12 Retours suivants :
+  - menu replié réparé (ses styles passent dans la couche components) et replié sans rechargement : `assets/scripts/display.js` envoie les formulaires de repli et de thème en arrière-plan (réponse 204, jeton CSRF toujours vérifié), la page marche sans script ;
+  - `SectionType` (inherit_data) : une carte par section, avec sa grille, les sections côte à côte via `width` ; plus de fond autour du formulaire, un formulaire sans section garde une carte ;
+  - retour à la liste, Annuler et redirections après enregistrement ou suppression gardent page, tri et recherche (`ListState`, en session, revalidés par `ListQuery`) ;
+  - suppression confirmée dans une modale centrée (`<dialog>` ouvert par `command="show-modal"`, repli en script), partout : listes, fiche, rôles.
 - [ ] 4.8 Documentation de l'API dans le back-office, rendue côté serveur depuis l'OpenAPI filtré par droits (Swagger UI injecte des styles inline, incompatibles avec la CSP stricte).
 
 ## Dépôt, CI et langues
