@@ -52,8 +52,14 @@ final class ApiDocsTest extends WebTestCase
         self::assertCount(1, $crawler->filter('[data-operation="GET /admin/api/product"]'));
         self::assertCount(1, $crawler->filter('[data-operation="PATCH /admin/api/product/{id}"]'));
         self::assertCount(0, $crawler->filter('[data-operation^="DELETE"]'));
-        // Fields: name is in the list, the item and the input
-        self::assertContains('name', $crawler->filter('.c-api-fields td:first-child code')->each(static fn ($cell): string => $cell->text()));
+        // JSON schemas, references resolved: the rows of the list, the item, the body
+        $list = $crawler->filter('[data-operation="GET /admin/api/product"] [data-schema="200"]');
+        self::assertStringContainsString('"items": [{"id": string,', $this->flat($list->text()));
+        self::assertStringContainsString('"total": integer', $this->flat($list->text()));
+        $patch = $crawler->filter('[data-operation="PATCH /admin/api/product/{id}"]');
+        self::assertStringContainsString('"price": integer', $this->flat($patch->filter('[data-schema="body"]')->text()));
+        self::assertStringContainsString('"name": string', $this->flat($patch->filter('[data-schema="200"]')->text()));
+        self::assertStringContainsString('"violations": [{"field": string', $this->flat($patch->filter('[data-schema="error"]')->text()));
         // Category has no API
         self::assertCount(0, $crawler->filter('#api-category'));
     }
@@ -80,6 +86,11 @@ final class ApiDocsTest extends WebTestCase
         self::assertArrayHasKey('/admin/api/product', $document['paths']);
         self::assertIsArray($document['paths']['/admin/api/product/{id}'] ?? null);
         self::assertArrayNotHasKey('delete', $document['paths']['/admin/api/product/{id}']);
+    }
+
+    private function flat(string $text): string
+    {
+        return (string) preg_replace(['/\s+/', '/([\[{])\s/', '/\s([\]}])/'], [' ', '$1', '$1'], $text);
     }
 
     /**

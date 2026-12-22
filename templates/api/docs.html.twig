@@ -1,9 +1,11 @@
 {#
  # API documentation of the back-office, built from the OpenAPI document of the user: only the
  # resources and operations they may use. Variable: resources (ApiReference::resources()).
+ # Each operation shows the JSON schema of its body and responses, as Swagger UI does.
  # Blocks: page_header, authentication, resource.
  #}
 {% extends '@TlenobleCore/layout/admin.html.twig' %}
+{% import '@TlenobleCore/api/_schema.html.twig' as schema %}
 
 {% block title %}{{ 'core.api.title'|trans({}, 'TlenobleCore') }}{% endblock %}
 
@@ -36,34 +38,6 @@
             <section class="c-api-resource" id="api-{{ definition.name }}" aria-labelledby="api-{{ definition.name }}-title">
                 <h2 class="c-section-title" id="api-{{ definition.name }}-title">{{ core_resource_label(definition) }}</h2>
 
-                <div class="c-card c-card--flush">
-                    <table class="c-table c-api-fields">
-                        <caption class="visually-hidden">{{ 'core.api.fields'|trans({}, 'TlenobleCore') }}</caption>
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ 'core.api.field'|trans({}, 'TlenobleCore') }}</th>
-                                <th scope="col">{{ 'core.api.type'|trans({}, 'TlenobleCore') }}</th>
-                                <th scope="col">{{ 'core.api.in_list'|trans({}, 'TlenobleCore') }}</th>
-                                <th scope="col">{{ 'core.api.in_item'|trans({}, 'TlenobleCore') }}</th>
-                                <th scope="col">{{ 'core.api.writable'|trans({}, 'TlenobleCore') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for field in resource.fields %}
-                                <tr>
-                                    <td data-label="{{ 'core.api.field'|trans({}, 'TlenobleCore') }}"><code>{{ field.name }}</code></td>
-                                    <td data-label="{{ 'core.api.type'|trans({}, 'TlenobleCore') }}" class="c-api__type">{{ field.type }}</td>
-                                    {% for part in ['list', 'item', 'writable'] %}
-                                        <td data-label="{{ ('core.api.' ~ {list: 'in_list', item: 'in_item', writable: 'writable'}[part])|trans({}, 'TlenobleCore') }}">
-                                            {% if attribute(field, part) %}<twig:TlenobleCore:Icon name="check" label="{{ 'core.yes'|trans({}, 'TlenobleCore') }}" class="c-icon c-api__yes"/>{% else %}<span class="c-api__no" aria-label="{{ 'core.no'|trans({}, 'TlenobleCore') }}">—</span>{% endif %}
-                                        </td>
-                                    {% endfor %}
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-
                 <div class="c-api-operations">
                     {% for operation in resource.operations %}
                         <details class="c-card c-operation" data-operation="{{ operation.method|upper }} {{ operation.path }}">
@@ -90,13 +64,25 @@
                                 {% if operation.body %}
                                     <h3 class="c-operation__title">{{ 'core.api.body'|trans({}, 'TlenobleCore') }}</h3>
                                     <p class="c-api__text">{{ 'core.api.body_text'|trans({}, 'TlenobleCore') }}</p>
+                                    <div class="c-code c-schema" data-schema="body">{{ schema.node(operation.body) }}</div>
                                 {% endif %}
                                 <h3 class="c-operation__title">{{ 'core.api.responses'|trans({}, 'TlenobleCore') }}</h3>
                                 <ul class="c-api-responses">
                                     {% for response in operation.responses %}
-                                        <li><span class="c-status c-status--{{ response.status|first }}xx">{{ response.status }}</span> {{ response.description }}</li>
+                                        <li data-status="{{ response.status }}">
+                                            <span class="c-api-responses__line"><span class="c-status c-status--{{ response.status|first }}xx">{{ response.status }}</span> {{ response.description }}</span>
+                                            {# The body of a success; the error format is shown once, below #}
+                                            {% if response.schema and response.status starts with '2' %}
+                                                <div class="c-code c-schema" data-schema="{{ response.status }}">{{ schema.node(response.schema) }}</div>
+                                            {% endif %}
+                                        </li>
                                     {% endfor %}
                                 </ul>
+                                {% set error = operation.responses|filter(response => response.schema and not (response.status starts with '2'))|first %}
+                                {% if error %}
+                                    <h3 class="c-operation__title">{{ 'core.api.error_body'|trans({}, 'TlenobleCore') }}</h3>
+                                    <div class="c-code c-schema" data-schema="error">{{ schema.node(error.schema) }}</div>
+                                {% endif %}
                                 <h3 class="c-operation__title">{{ 'core.api.example'|trans({}, 'TlenobleCore') }}</h3>
                                 <pre class="c-code"><code>curl -X {{ operation.method|upper }} "{{ base }}{{ operation.path|replace({'{id}': '1'}) }}" \
   -H "Authorization: Bearer $TOKEN"{% if operation.body %} \

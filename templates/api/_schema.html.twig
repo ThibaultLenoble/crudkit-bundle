@@ -1,0 +1,19 @@
+{# JSON schema of a body or a response, printed as JSON: keys and their types (ApiReference nodes) #}
+{%- macro node(node) -%}
+    {%- import _self as schema -%}
+    {%- if node.kind == 'object' -%}
+        <span class="c-schema__punct">{</span>
+        {%- if node.properties is not empty -%}
+            <span class="c-schema__props">
+                {%- for name, child in node.properties -%}
+                    <span class="c-schema__prop"><span class="c-schema__key">"{{ name }}"</span><span class="c-schema__punct">: </span>{{ schema.node(child) }}{% if not loop.last %}<span class="c-schema__punct">,</span>{% endif %}</span>
+                {%- endfor -%}
+            </span>
+        {%- endif -%}
+        <span class="c-schema__punct">}</span>
+    {%- elseif node.kind == 'array' -%}
+        <span class="c-schema__punct">[</span><span class="c-schema__props"><span class="c-schema__prop">{{ schema.node(node.items) }}</span></span><span class="c-schema__punct">]</span>
+    {%- else -%}
+        <span class="c-schema__type">{{ node.type }}</span>
+    {%- endif -%}
+{%- endmacro -%}

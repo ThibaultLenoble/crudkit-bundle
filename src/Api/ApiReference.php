@@ -9,12 +9,17 @@ use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 
 /**
  * The OpenAPI document of the caller (OpenApiFactory: only what they may use), turned into
- * what the documentation page shows: per resource its fields and its operations.
+ * what the documentation page shows: per resource its operations, each with the JSON schema
+ * of its body and of its responses (references resolved), as Swagger UI shows them.
  *
+ * A schema node is what the page prints as JSON: an object (its properties), an array (its
+ * items) or a value (its type, "string (date-time)", "asc, desc"...).
+ *
+ * @phpstan-type Node array{kind: 'object'|'array'|'value', type: string, properties: array<string, mixed>, items: mixed}
  * @phpstan-type Parameter array{name: string, in: string, required: bool, type: string}
- * @phpstan-type Operation array{method: string, path: string, summary: string, parameters: list<Parameter>, body: bool, responses: list<array{status: string, description: string}>}
- * @phpstan-type FieldRow array{name: string, type: string, list: bool, item: bool, writable: bool}
- * @phpstan-type ResourceDoc array{definition: ResourceDefinition, fields: list<FieldRow>, operations: list<Operation>}
+ * @phpstan-type Response array{status: string, description: string, schema: ?Node}
+ * @phpstan-type Operation array{method: string, path: string, summary: string, parameters: list<Parameter>, body: ?Node, responses: list<Response>}
+ * @phpstan-type ResourceDoc array{definition: ResourceDefinition, operations: list<Operation>}
  */
 final readonly class ApiReference
 {
@@ -40,18 +45,14 @@ final readonly class ApiReference
                 if (!\is_string($tag)) {
                     continue;
                 }
-                $operations[$tag][] = self::operation((string) $path, (string) $method, $spec);
+                $operations[$tag][] = self::operation((string) $path, (string) $method, $spec, $schemas);
             }
         }
 
         $resources = [];
         foreach ($operations as $name => $list) {
             $definition = $this->registry->get($name);
-            $resources[] = [
-                'definition' => $definition,
-                'fields' => self::fields($schemas, $name),
-                'operations' => $list,
-            ];
+            $resources[] = ['definition' => $definition, 'operations' => $list];
         }
 
         return $resources;
@@ -59,10 +60,11 @@ final readonly class ApiReference
 
     /**
      * @param array<array-key, mixed> $spec
+     * @param array<array-key, mixed> $schemas
      *
      * @return Operation
      */
-    private static function operation(string $path, string $method, array $spec): array
+    private static function operation(string $path, string $method, array $spec, array $schemas): array
     {
         $parameters = [];
         foreach (self::list($spec['parameters'] ?? null) as $parameter) {
@@ -77,7 +79,12 @@ final readonly class ApiReference
 
         $responses = [];
         foreach (self::map($spec['responses'] ?? null) as $status => $response) {
-            $responses[] = ['status' => (string) $status, 'description' => self::string(self::map($response)['description'] ?? null)];
+            $response = self::map($response);
+            $responses[] = [
+                'status' => (string) $status,
+                'description' => self::string($response['description'] ?? null),
+                'schema' => self::contentSchema($response, $schemas),
+            ];
         }
 
         return [
@@ -85,36 +92,58 @@ final readonly class ApiReference
             'path' => $path,
             'summary' => self::string($spec['summary'] ?? null),
             'parameters' => $parameters,
-            'body' => isset($spec['requestBody']),
+            'body' => self::contentSchema(self::map($spec['requestBody'] ?? null), $schemas),
             'responses' => $responses,
         ];
     }
 
     /**
-     * Fields of the item, the list rows and the input of a resource, in one table.
+     * Schema of the first content type of a body or a response, null without content.
      *
+     * @param array<array-key, mixed> $part
      * @param array<array-key, mixed> $schemas
      *
-     * @return list<FieldRow>
+     * @return Node|null
      */
-    private static function fields(array $schemas, string $resource): array
+    private static function contentSchema(array $part, array $schemas): ?array
     {
-        $base = str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $resource)));
-        $parts = [];
-        foreach (['item' => 'Item', 'list' => 'Row', 'writable' => 'Input'] as $part => $suffix) {
-            $parts[$part] = self::map(self::map($schemas[$base . $suffix] ?? null)['properties'] ?? null);
+        $content = self::map($part['content'] ?? null);
+        $first = reset($content);
+        if (false === $first) {
+            return null;
         }
 
-        $rows = [];
-        foreach ($parts as $part => $properties) {
-            foreach ($properties as $name => $schema) {
-                $name = (string) $name;
-                $rows[$name] ??= ['name' => $name, 'type' => self::type(self::map($schema)), 'list' => false, 'item' => false, 'writable' => false];
-                $rows[$name][$part] = true;
+        return self::node(self::map(self::map($first)['schema'] ?? null), $schemas, 0);
+    }
+
+    /**
+     * @param array<array-key, mixed> $schema
+     * @param array<array-key, mixed> $schemas
+     *
+     * @return Node
+     */
+    private static function node(array $schema, array $schemas, int $depth): array
+    {
+        $ref = self::string($schema['$ref'] ?? null);
+        // Local references only, and a bounded depth: the document is ours, but stay safe
+        if (str_starts_with($ref, '#/components/schemas/') && $depth < 8) {
+            $schema = self::map($schemas[substr($ref, \strlen('#/components/schemas/'))] ?? null);
+        }
+
+        $type = $schema['type'] ?? null;
+        if ('object' === $type || isset($schema['properties'])) {
+            $properties = [];
+            foreach (self::map($schema['properties'] ?? null) as $name => $property) {
+                $properties[(string) $name] = self::node(self::map($property), $schemas, $depth + 1);
             }
+
+            return ['kind' => 'object', 'type' => 'object', 'properties' => $properties, 'items' => null];
+        }
+        if ('array' === $type) {
+            return ['kind' => 'array', 'type' => 'array', 'properties' => [], 'items' => self::node(self::map($schema['items'] ?? null), $schemas, $depth + 1)];
         }
 
-        return array_values($rows);
+        return ['kind' => 'value', 'type' => self::type($schema), 'properties' => [], 'items' => null];
     }
 
     /**
