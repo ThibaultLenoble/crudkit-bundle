@@ -71,6 +71,26 @@ core:
             ignore: 'Si vous n''êtes pas à l''origine de cette demande, ignorez cet e-mail : votre mot de passe ne change pas.'
     yes: Oui
     no: Non
+    api:
+        title: API
+        intro: 'L''API JSON des resources auxquelles vous avez accès : seules les opérations qui vous sont ouvertes sont listées.'
+        download: Télécharger l'OpenAPI
+        auth_title: Authentification
+        auth_text: 'Chaque appel porte un jeton personnel dans l''en-tête Authorization. Un jeton agit comme son utilisateur : mêmes rôles, mêmes permissions.'
+        token_text: 'Créez un jeton avec la console (il n''est affiché qu''une fois) :'
+        fields: Champs
+        field: Champ
+        type: Type
+        in_list: Dans la liste
+        in_item: Dans la fiche
+        writable: Modifiable
+        parameters: Paramètres
+        required: obligatoire
+        body: Corps JSON
+        body_text: 'Uniquement les champs modifiables ; tout autre champ est refusé. Un PATCH garde les champs absents.'
+        responses: Réponses
+        example: Exemple
+        none: Aucune resource de l'API ne vous est ouverte.
     crud:
         new: Créer
         edit: Modifier

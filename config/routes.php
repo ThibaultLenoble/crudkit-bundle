@@ -60,7 +60,7 @@ return static function (RoutingConfigurator $root): void {
         ->methods(['POST']);
 
     // Controllers routed by #[Route]
-    foreach (['AccountController', 'SecurityAdminController', 'ThemeController'] as $controller) {
+    foreach (['AccountController', 'ApiDocController', 'SecurityAdminController', 'ThemeController'] as $controller) {
         $root->import('../src/Controller/' . $controller . '.php', 'attribute')->prefix('%tlenoble_core.route_prefix%');
     }
 

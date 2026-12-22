@@ -27,7 +27,7 @@ final class LayoutTest extends WebTestCase
     {
         $pages = [
             '/admin/', '/admin/product', '/admin/product/new', '/admin/category', '/admin/account',
-            '/admin/security/roles', '/admin/security/roles/config/ROLE_ADMIN', '/admin/security/users', '/admin/login', '/admin/password/forgot',
+            '/admin/security/roles', '/admin/security/roles/config/ROLE_ADMIN', '/admin/security/users', '/admin/api-docs', '/admin/login', '/admin/password/forgot',
         ];
         foreach ($pages as $page) {
             yield $page => [$page];
