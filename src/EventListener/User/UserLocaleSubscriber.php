@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\EventListener\User;
+namespace CrudKit\Bundle\EventListener\User;
 
+use CrudKit\Bundle\Entity\User\AbstractUser;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 
 /**
  * Interface language of the logged-in user: read from the account at login, kept in the
@@ -17,7 +17,7 @@ use Tlenoble\CoreBundle\Entity\User\AbstractUser;
  */
 final readonly class UserLocaleSubscriber implements EventSubscriberInterface
 {
-    public const string SESSION_KEY = '_tlenoble_core_locale';
+    public const string SESSION_KEY = '_crud_kit_locale';
 
     /**
      * @param list<string> $enabledLocales framework.enabled_locales; empty accepts any valid locale

@@ -6,9 +6,9 @@ namespace App\Resource;
 
 use App\Entity\Product;
 use App\Form\ProductType;
-use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceInterface;
+use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceInterface;
 
 final class ProductResource implements ResourceInterface
 {

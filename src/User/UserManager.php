@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\User;
+namespace CrudKit\Bundle\User;
 
+use CrudKit\Bundle\Entity\User\AbstractUser;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 
 /**
  * Creates users and changes passwords: the only place a plain password is handled.

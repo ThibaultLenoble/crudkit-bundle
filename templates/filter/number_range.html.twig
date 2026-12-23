@@ -11,11 +11,11 @@
     <div class="c-field c-range" role="group" aria-labelledby="{{ id }}-label">
         <span class="c-field__label" id="{{ id }}-label">{{ label }}</span>
         <div class="c-range__inputs">
-            <label class="visually-hidden" for="{{ id }}-min">{{ label }} – {{ 'core.filter.min'|trans({}, 'TlenobleCore') }}</label>
-            <input type="number" step="any" id="{{ id }}-min" name="{{ name }}[min]" value="{{ query.min ?? '' }}" placeholder="{{ 'core.filter.min'|trans({}, 'TlenobleCore') }}">
+            <label class="visually-hidden" for="{{ id }}-min">{{ label }} – {{ 'core.filter.min'|trans({}, 'CrudKit') }}</label>
+            <input type="number" step="any" id="{{ id }}-min" name="{{ name }}[min]" value="{{ query.min ?? '' }}" placeholder="{{ 'core.filter.min'|trans({}, 'CrudKit') }}">
             <span class="c-range__dash" aria-hidden="true">–</span>
-            <label class="visually-hidden" for="{{ id }}-max">{{ label }} – {{ 'core.filter.max'|trans({}, 'TlenobleCore') }}</label>
-            <input type="number" step="any" id="{{ id }}-max" name="{{ name }}[max]" value="{{ query.max ?? '' }}" placeholder="{{ 'core.filter.max'|trans({}, 'TlenobleCore') }}">
+            <label class="visually-hidden" for="{{ id }}-max">{{ label }} – {{ 'core.filter.max'|trans({}, 'CrudKit') }}</label>
+            <input type="number" step="any" id="{{ id }}-max" name="{{ name }}[max]" value="{{ query.max ?? '' }}" placeholder="{{ 'core.filter.max'|trans({}, 'CrudKit') }}">
         </div>
     </div>
 {% endif %}

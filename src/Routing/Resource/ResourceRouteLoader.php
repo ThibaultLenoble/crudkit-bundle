@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Routing\Resource;
+namespace CrudKit\Bundle\Routing\Resource;
 
+use CrudKit\Bundle\Controller\Api\ApiController;
+use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\ResourceRegistry;
 use Symfony\Component\Config\Loader\Loader;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
-use Tlenoble\CoreBundle\Controller\Api\ApiController;
-use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 
 /**
  * Routes of every resource, imported under the back-office prefix by config/routes.php. For "product":
@@ -22,7 +22,7 @@ use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 #[AutoconfigureTag('routing.loader')]
 final class ResourceRouteLoader extends Loader
 {
-    public const string TYPE = 'tlenoble_core_resources';
+    public const string TYPE = 'crud_kit_resources';
 
     /**
      * Identifiers are UUIDs or integers: anything else never reaches the database.

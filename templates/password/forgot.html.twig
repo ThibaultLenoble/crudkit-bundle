@@ -1,14 +1,14 @@
-{% extends '@TlenobleCore/layout/auth.html.twig' %}
+{% extends '@CrudKit/layout/auth.html.twig' %}
 
-{% block title %}{{ 'core.password.forgot_title'|trans({}, 'TlenobleCore') }}{% endblock %}
+{% block title %}{{ 'core.password.forgot_title'|trans({}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
-    <p class="u-muted">{{ 'core.password.forgot_help'|trans({}, 'TlenobleCore') }}</p>
+    <p class="u-muted">{{ 'core.password.forgot_help'|trans({}, 'CrudKit') }}</p>
     {{ form_start(form) }}
         {{ form_widget(form) }}
         <div class="c-form__actions">
-            <twig:TlenobleCore:Button variant="primary">{{ 'core.password.send'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+            <twig:CrudKit:Button variant="primary">{{ 'core.password.send'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
         </div>
     {{ form_end(form) }}
-    <p class="u-small"><a href="{{ path('core_login') }}">{{ 'core.login.title'|trans({}, 'TlenobleCore') }}</a></p>
+    <p class="u-small"><a href="{{ path('core_login') }}">{{ 'core.login.title'|trans({}, 'CrudKit') }}</a></p>
 {% endblock %}

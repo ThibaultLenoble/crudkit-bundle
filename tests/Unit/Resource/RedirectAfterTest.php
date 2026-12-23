@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Resource;
+namespace CrudKit\Bundle\Tests\Unit\Resource;
 
+use CrudKit\Bundle\DependencyInjection\Resource\ResourcePass;
+use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceRegistry;
+use CrudKit\Bundle\Tests\App\Entity\Product;
+use CrudKit\Bundle\Tests\Unit\Resource\Fixture\RedirectToMissingPageResource;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Tlenoble\CoreBundle\DependencyInjection\Resource\ResourcePass;
-use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
-use Tlenoble\CoreBundle\Tests\Unit\Resource\Fixture\RedirectToMissingPageResource;
 
 final class RedirectAfterTest extends TestCase
 {

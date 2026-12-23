@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Maker;
+namespace CrudKit\Bundle\Maker;
 
 final readonly class GeneratedFile
 {

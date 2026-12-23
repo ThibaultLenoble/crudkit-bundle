@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\User;
+namespace CrudKit\Bundle\User;
 
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 

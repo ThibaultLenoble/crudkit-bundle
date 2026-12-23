@@ -1,29 +1,29 @@
-{% extends '@TlenobleCore/layout/auth.html.twig' %}
+{% extends '@CrudKit/layout/auth.html.twig' %}
 
-{% block title %}{{ 'core.login.title'|trans({}, 'TlenobleCore') }}{% endblock %}
+{% block title %}{{ 'core.login.title'|trans({}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
     {% if error_key %}
-        <twig:TlenobleCore:Alert type="error">{{ error_key|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Alert>
+        <twig:CrudKit:Alert type="error">{{ error_key|trans({}, 'CrudKit') }}</twig:CrudKit:Alert>
     {% endif %}
 
     <form method="post" action="{{ path('core_login') }}" class="c-form">
         <div class="c-field">
-            <label class="c-field__label" for="login-email">{{ 'core.login.email'|trans({}, 'TlenobleCore') }}</label>
+            <label class="c-field__label" for="login-email">{{ 'core.login.email'|trans({}, 'CrudKit') }}</label>
             <input class="c-input" type="email" id="login-email" name="_username" value="{{ last_email }}" autocomplete="username" maxlength="180" required autofocus>
         </div>
         <div class="c-field">
-            <label class="c-field__label" for="login-password">{{ 'core.login.password'|trans({}, 'TlenobleCore') }}</label>
+            <label class="c-field__label" for="login-password">{{ 'core.login.password'|trans({}, 'CrudKit') }}</label>
             <input class="c-input" type="password" id="login-password" name="_password" autocomplete="current-password" maxlength="4096" required>
         </div>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
         {{ core_slot('login.form.bottom') }}
         <div class="c-form__actions">
-            <twig:TlenobleCore:Button variant="primary">{{ 'core.login.submit'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+            <twig:CrudKit:Button variant="primary">{{ 'core.login.submit'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
         </div>
     </form>
 
     {% if password_reset_enabled %}
-        <p class="u-small"><a href="{{ path('core_password_forgot') }}">{{ 'core.password.forgot_link'|trans({}, 'TlenobleCore') }}</a></p>
+        <p class="u-small"><a href="{{ path('core_password_forgot') }}">{{ 'core.password.forgot_link'|trans({}, 'CrudKit') }}</a></p>
     {% endif %}
 {% endblock %}

@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Security\User;
+namespace CrudKit\Bundle\Security\User;
 
+use CrudKit\Bundle\Entity\User\AbstractUser;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
@@ -11,10 +12,9 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 
 /**
- * Security user provider of the core (`providers: {core: {id: Tlenoble\CoreBundle\Security\User\UserProvider}}`).
+ * Security user provider of the core (`providers: {core: {id: CrudKit\Bundle\Security\User\UserProvider}}`).
  * Rehashes passwords on login when the hasher settings got stronger.
  *
  * @implements UserProviderInterface<AbstractUser>

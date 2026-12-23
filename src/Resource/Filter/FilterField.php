@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource\Filter;
+namespace CrudKit\Bundle\Resource\Filter;
 
-use Tlenoble\CoreBundle\Resource\Field;
+use CrudKit\Bundle\Resource\Field;
 
 /**
  * A filter of a list: the field it applies to, its type (a FilterTypeInterface service) and

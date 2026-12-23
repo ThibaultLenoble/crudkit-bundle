@@ -1,12 +1,12 @@
-{% extends '@TlenobleCore/layout/auth.html.twig' %}
+{% extends '@CrudKit/layout/auth.html.twig' %}
 
-{% block title %}{{ 'core.two_factor.title'|trans({}, 'TlenobleCore') }}{% endblock %}
-{% block heading %}{{ 'core.two_factor.enabled_title'|trans({}, 'TlenobleCore') }}{% endblock %}
+{% block title %}{{ 'core.two_factor.title'|trans({}, 'CrudKit') }}{% endblock %}
+{% block heading %}{{ 'core.two_factor.enabled_title'|trans({}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
-    <twig:TlenobleCore:Alert type="warning">{{ 'core.two_factor.codes_help'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Alert>
+    <twig:CrudKit:Alert type="warning">{{ 'core.two_factor.codes_help'|trans({}, 'CrudKit') }}</twig:CrudKit:Alert>
     <ul class="c-codes">
         {% for code in codes %}<li><code data-backup-code>{{ code }}</code></li>{% endfor %}
     </ul>
-    <twig:TlenobleCore:Button variant="primary" href="{{ path('core_login') }}">{{ 'core.login.title'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+    <twig:CrudKit:Button variant="primary" href="{{ path('core_login') }}">{{ 'core.login.title'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
 {% endblock %}

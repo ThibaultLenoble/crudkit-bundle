@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Security\Api;
+namespace CrudKit\Bundle\Security\Api;
 
+use CrudKit\Bundle\Api\ApiTokenManager;
+use CrudKit\Bundle\Entity\User\AbstractUser;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\Security\Http\AccessToken\AccessTokenHandlerInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
-use Tlenoble\CoreBundle\Api\ApiTokenManager;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 
 /**
- * Firewall handler of the API (`access_token: {token_handler: Tlenoble\CoreBundle\Security\Api\ApiTokenHandler}`).
+ * Firewall handler of the API (`access_token: {token_handler: CrudKit\Bundle\Security\Api\ApiTokenHandler}`).
  */
 final readonly class ApiTokenHandler implements AccessTokenHandlerInterface
 {

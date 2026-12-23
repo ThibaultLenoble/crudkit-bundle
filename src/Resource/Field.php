@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource;
+namespace CrudKit\Bundle\Resource;
 
 /**
  * A column of the list or a line of the detail page. The path is a property of the entity, or

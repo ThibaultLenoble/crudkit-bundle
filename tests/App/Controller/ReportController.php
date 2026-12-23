@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\App\Controller;
+namespace CrudKit\Bundle\Tests\App\Controller;
 
+use CrudKit\Bundle\Access\AsPermission;
+use CrudKit\Bundle\Ui\Menu\AsMenuItem;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Tlenoble\CoreBundle\Access\AsPermission;
-use Tlenoble\CoreBundle\Ui\Menu\AsMenuItem;
 
 #[Route('/admin/reports', name: 'test_reports_')]
 final class ReportController extends AbstractController

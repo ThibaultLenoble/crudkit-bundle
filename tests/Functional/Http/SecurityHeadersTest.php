@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Http;
+namespace CrudKit\Bundle\Tests\Functional\Http;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 

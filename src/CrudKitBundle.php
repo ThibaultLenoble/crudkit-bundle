@@ -2,8 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle;
+namespace CrudKit\Bundle;
 
+use CrudKit\Bundle\Access\AsPermission;
+use CrudKit\Bundle\Access\SecurityModel;
+use CrudKit\Bundle\DependencyInjection\Access\PermissionPass;
+use CrudKit\Bundle\DependencyInjection\Access\RoleHierarchyPass;
+use CrudKit\Bundle\DependencyInjection\Resource\ResourcePass;
+use CrudKit\Bundle\DependencyInjection\Ui\MenuPass;
+use CrudKit\Bundle\DependencyInjection\Ui\SlotPass;
+use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\EventListener\Http\SecurityHeadersSubscriber;
+use CrudKit\Bundle\Resource\Filter\AsFilterType;
+use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
+use CrudKit\Bundle\Resource\ResourceInterface;
+use CrudKit\Bundle\Security\Http\ContentSecurityPolicy;
+use CrudKit\Bundle\Ui\Menu\AsMenuItem;
+use CrudKit\Bundle\Ui\Slot\AsSlotContent;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -12,26 +27,11 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
-use Tlenoble\CoreBundle\Access\AsPermission;
-use Tlenoble\CoreBundle\Access\SecurityModel;
-use Tlenoble\CoreBundle\DependencyInjection\Access\PermissionPass;
-use Tlenoble\CoreBundle\DependencyInjection\Access\RoleHierarchyPass;
-use Tlenoble\CoreBundle\DependencyInjection\Resource\ResourcePass;
-use Tlenoble\CoreBundle\DependencyInjection\Ui\MenuPass;
-use Tlenoble\CoreBundle\DependencyInjection\Ui\SlotPass;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\EventListener\Http\SecurityHeadersSubscriber;
-use Tlenoble\CoreBundle\Resource\Filter\AsFilterType;
-use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
-use Tlenoble\CoreBundle\Resource\ResourceInterface;
-use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
-use Tlenoble\CoreBundle\Ui\Menu\AsMenuItem;
-use Tlenoble\CoreBundle\Ui\Slot\AsSlotContent;
 
-final class TlenobleCoreBundle extends AbstractBundle
+final class CrudKitBundle extends AbstractBundle
 {
     #[\Override]
-    protected string $extensionAlias = 'tlenoble_core';
+    protected string $extensionAlias = 'crud_kit';
 
     public function build(ContainerBuilder $container): void
     {
@@ -56,11 +56,11 @@ final class TlenobleCoreBundle extends AbstractBundle
         $builder->prependExtensionConfig('doctrine', [
             'orm' => [
                 'mappings' => [
-                    'TlenobleCoreBundle' => [
+                    'CrudKitBundle' => [
                         'type' => 'attribute',
                         'is_bundle' => false,
                         'dir' => __DIR__ . '/Entity',
-                        'prefix' => 'Tlenoble\\CoreBundle\\Entity',
+                        'prefix' => 'CrudKit\\Bundle\\Entity',
                     ],
                 ],
             ],
@@ -81,36 +81,36 @@ final class TlenobleCoreBundle extends AbstractBundle
             $builder->prependExtensionConfig('doctrine', ['orm' => ['resolve_target_entities' => [AbstractUser::class => $userClass]]]);
         }
 
-        $builder->prependExtensionConfig('twig', ['form_themes' => ['@TlenobleCore/form/layout.html.twig']]);
+        $builder->prependExtensionConfig('twig', ['form_themes' => ['@CrudKit/form/layout.html.twig']]);
 
-        // Anonymous components of the bundle: <twig:TlenobleCore:Button>, from templates/components/
+        // Anonymous components of the bundle: <twig:CrudKit:Button>, from templates/components/
         if ($builder->hasExtension('twig_component')) {
             $builder->prependExtensionConfig('twig_component', [
                 'anonymous_template_directory' => 'components/',
-                'defaults' => ['Tlenoble\\CoreBundle\\Twig\\Component\\' => '@TlenobleCore/components/'],
+                'defaults' => ['CrudKit\\Bundle\\Twig\\Component\\' => '@CrudKit/components/'],
             ]);
         }
 
         // Stylesheets and icons of the bundle, served by AssetMapper (no build step)
         $builder->prependExtensionConfig('framework', [
-            'asset_mapper' => ['paths' => [__DIR__ . '/../assets' => 'tlenoble_core']],
+            'asset_mapper' => ['paths' => [__DIR__ . '/../assets' => 'crud_kit']],
         ]);
 
         $builder->prependExtensionConfig('framework', [
             // Roles and permissions of the back-office, read on every request
             'cache' => ['pools' => [SecurityModel::CACHE_POOL => ['adapter' => 'cache.app']]],
             'rate_limiter' => [
-                'tlenoble_core_api' => ['policy' => 'sliding_window', 'limit' => $apiRateLimit, 'interval' => '1 minute'],
-                'tlenoble_core_two_factor' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes'],
+                'crud_kit_api' => ['policy' => 'sliding_window', 'limit' => $apiRateLimit, 'interval' => '1 minute'],
+                'crud_kit_two_factor' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes'],
                 // Search as one types: a few requests per field, many fields a day
-                'tlenoble_core_autocomplete' => ['policy' => 'sliding_window', 'limit' => 120, 'interval' => '1 minute'],
+                'crud_kit_autocomplete' => ['policy' => 'sliding_window', 'limit' => 120, 'interval' => '1 minute'],
             ],
         ]);
 
         if ($builder->hasExtension('scheb_two_factor')) {
             $builder->prependExtensionConfig('scheb_two_factor', [
                 'security_tokens' => [UsernamePasswordToken::class, PostAuthenticationToken::class],
-                'totp' => ['enabled' => true, 'leeway' => 10, 'template' => '@TlenobleCore/security/two_factor.html.twig'],
+                'totp' => ['enabled' => true, 'leeway' => 10, 'template' => '@CrudKit/security/two_factor.html.twig'],
                 'backup_codes' => ['enabled' => true],
             ]);
         }
@@ -118,8 +118,8 @@ final class TlenobleCoreBundle extends AbstractBundle
         // Password reset requests: per address (no mail bombing of one inbox) and per client IP
         $builder->prependExtensionConfig('framework', [
             'rate_limiter' => [
-                'tlenoble_core_password_reset_email' => ['policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'],
-                'tlenoble_core_password_reset_ip' => ['policy' => 'sliding_window', 'limit' => 20, 'interval' => '1 hour'],
+                'crud_kit_password_reset_email' => ['policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'],
+                'crud_kit_password_reset_ip' => ['policy' => 'sliding_window', 'limit' => 20, 'interval' => '1 hour'],
             ],
         ]);
 
@@ -150,30 +150,30 @@ final class TlenobleCoreBundle extends AbstractBundle
         });
 
         $container->parameters()
-            ->set('tlenoble_core.route_prefix', self::string($config, 'route_prefix'))
-            ->set('tlenoble_core.user_class', self::string($config, 'user_class'));
+            ->set('crud_kit.route_prefix', self::string($config, 'route_prefix'))
+            ->set('crud_kit.user_class', self::string($config, 'user_class'));
 
         $reset = self::array($config, 'password_reset');
         $container->parameters()
-            ->set('tlenoble_core.password_reset.enabled', true === ($reset['enabled'] ?? null))
-            ->set('tlenoble_core.password_reset.from_email', \is_string($reset['from_email'] ?? null) ? $reset['from_email'] : '')
-            ->set('tlenoble_core.password_reset.from_name', $reset['from_name'] ?? '')
-            ->set('tlenoble_core.password_reset.lifetime', $reset['lifetime'] ?? 3600);
+            ->set('crud_kit.password_reset.enabled', true === ($reset['enabled'] ?? null))
+            ->set('crud_kit.password_reset.from_email', \is_string($reset['from_email'] ?? null) ? $reset['from_email'] : '')
+            ->set('crud_kit.password_reset.from_name', $reset['from_name'] ?? '')
+            ->set('crud_kit.password_reset.lifetime', $reset['lifetime'] ?? 3600);
 
         $brand = self::array($config, 'brand');
-        $container->parameters()->set('tlenoble_core.brand', [
+        $container->parameters()->set('crud_kit.brand', [
             'name' => \is_string($brand['name'] ?? null) ? $brand['name'] : 'Back-office',
             'logo' => \is_string($brand['logo'] ?? null) ? $brand['logo'] : null,
             'color' => \is_string($brand['color'] ?? null) ? strtolower($brand['color']) : '#4f46e5',
         ]);
 
         $api = self::array($config, 'api');
-        $container->parameters()->set('tlenoble_core.api.role', \is_string($api['role'] ?? null) ? $api['role'] : 'ROLE_API');
+        $container->parameters()->set('crud_kit.api.role', \is_string($api['role'] ?? null) ? $api['role'] : 'ROLE_API');
 
         $twoFactor = self::array($config, 'two_factor');
         $container->parameters()
-            ->set('tlenoble_core.two_factor.enabled', true === ($twoFactor['enabled'] ?? null))
-            ->set('tlenoble_core.two_factor.issuer', \is_string($twoFactor['issuer'] ?? null) ? $twoFactor['issuer'] : 'Back-office');
+            ->set('crud_kit.two_factor.enabled', true === ($twoFactor['enabled'] ?? null))
+            ->set('crud_kit.two_factor.issuer', \is_string($twoFactor['issuer'] ?? null) ? $twoFactor['issuer'] : 'Back-office');
 
         $headers = self::array($config, 'security_headers');
         if (true !== ($headers['enabled'] ?? null)) {
@@ -191,7 +191,7 @@ final class TlenobleCoreBundle extends AbstractBundle
     {
         $value = $config[$key] ?? null;
         if (!\is_string($value)) {
-            throw new \LogicException(\sprintf('The "tlenoble_core.%s" option must be a string.', $key));
+            throw new \LogicException(\sprintf('The "crud_kit.%s" option must be a string.', $key));
         }
 
         return $value;
@@ -206,7 +206,7 @@ final class TlenobleCoreBundle extends AbstractBundle
     {
         $value = $config[$key] ?? null;
         if (!\is_array($value)) {
-            throw new \LogicException(\sprintf('The "tlenoble_core.%s" option must be an array.', $key));
+            throw new \LogicException(\sprintf('The "crud_kit.%s" option must be an array.', $key));
         }
 
         return $value;

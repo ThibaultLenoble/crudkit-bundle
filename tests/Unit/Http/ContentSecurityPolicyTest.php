@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Http;
+namespace CrudKit\Bundle\Tests\Unit\Http;
 
+use CrudKit\Bundle\Security\Http\ContentSecurityPolicy;
 use PHPUnit\Framework\TestCase;
-use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
 
 final class ContentSecurityPolicyTest extends TestCase
 {

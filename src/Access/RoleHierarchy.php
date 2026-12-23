@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Access;
+namespace CrudKit\Bundle\Access;
 
+use CrudKit\Bundle\Resource\ResourceRegistry;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 
 /**
  * Hierarchy of the configuration (security.role_hierarchy) plus the one set in the

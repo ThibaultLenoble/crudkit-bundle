@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\User;
+namespace CrudKit\Bundle\Tests\Functional\User;
 
+use CrudKit\Bundle\User\InvalidUserException;
+use CrudKit\Bundle\User\UserManager;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Tlenoble\CoreBundle\User\InvalidUserException;
-use Tlenoble\CoreBundle\User\UserManager;
 
 final class UserLocaleTest extends WebTestCase
 {

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource\Filter\Type;
+namespace CrudKit\Bundle\Resource\Filter\Type;
 
+use CrudKit\Bundle\Resource\Filter\AsFilterType;
+use CrudKit\Bundle\Resource\Filter\FilterField;
+use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
 use Doctrine\ORM\QueryBuilder;
-use Tlenoble\CoreBundle\Resource\Filter\AsFilterType;
-use Tlenoble\CoreBundle\Resource\Filter\FilterField;
-use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
 
 /**
  * Text that contains the value, case-insensitive: f[reference]=ab12.
@@ -41,7 +41,7 @@ final class TextFilter implements FilterTypeInterface
 
     public function template(): string
     {
-        return '@TlenobleCore/filter/text.html.twig';
+        return '@CrudKit/filter/text.html.twig';
     }
 
     public function view(FilterField $filter, mixed $value): array

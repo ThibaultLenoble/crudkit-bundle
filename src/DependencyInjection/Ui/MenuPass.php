@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\DependencyInjection\Ui;
+namespace CrudKit\Bundle\DependencyInjection\Ui;
 
+use CrudKit\Bundle\Ui\Menu\MenuBuilder;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Tlenoble\CoreBundle\Ui\Menu\MenuBuilder;
 
 /**
  * Hands the entries tagged from #[AsMenuItem] to the menu builder, as plain arrays.
  */
 final class MenuPass implements CompilerPassInterface
 {
-    public const string TAG = 'tlenoble_core.menu_item';
+    public const string TAG = 'crud_kit.menu_item';
 
     public function process(ContainerBuilder $container): void
     {

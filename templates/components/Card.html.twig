@@ -1,9 +1,9 @@
-{# <twig:TlenobleCore:Card title="..." icon="box"> body <twig:block name="footer">...</twig:block></twig:TlenobleCore:Card> #}
+{# <twig:CrudKit:Card title="..." icon="box"> body <twig:block name="footer">...</twig:block></twig:CrudKit:Card> #}
 {% props title = null, icon = null, flush = false %}
 <section {{ attributes.defaults({class: 'c-card' ~ (flush ? ' c-card--flush' : '')}) }}>
     {% if title or icon %}
         <header class="c-card__header">
-            {% if icon %}<span class="c-tile-icon"><twig:TlenobleCore:Icon name="{{ icon }}"/></span>{% endif %}
+            {% if icon %}<span class="c-tile-icon"><twig:CrudKit:Icon name="{{ icon }}"/></span>{% endif %}
             {% if title %}<h2 class="c-card__title">{{ title }}</h2>{% endif %}
         </header>
     {% endif %}

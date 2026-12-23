@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Ui\Menu;
+namespace CrudKit\Bundle\Ui\Menu;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
@@ -13,7 +13,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag(self::TAG)]
 interface MenuProviderInterface
 {
-    public const string TAG = 'tlenoble_core.menu_provider';
+    public const string TAG = 'crud_kit.menu_provider';
 
     /**
      * @return iterable<MenuItem>

@@ -5,7 +5,7 @@
     <div class="c-field">
         <label class="c-field__label" for="{{ id }}">{{ label }}</label>
         <select id="{{ id }}" name="{{ name }}[]">
-            <option value="">{{ 'core.filter.any'|trans({}, 'TlenobleCore') }}</option>
+            <option value="">{{ 'core.filter.any'|trans({}, 'CrudKit') }}</option>
             {% for value, text in view.choices %}
                 <option value="{{ value }}"{% if value in view.selected %} selected{% endif %}>{{ text }}</option>
             {% endfor %}

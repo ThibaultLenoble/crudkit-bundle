@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller\Ui;
+namespace CrudKit\Bundle\Controller\Ui;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,7 +14,7 @@ final class HomeController extends AbstractController
 {
     public function __invoke(): Response
     {
-        $response = $this->render('@TlenobleCore/home.html.twig');
+        $response = $this->render('@CrudKit/home.html.twig');
         $response->setPrivate();
 
         return $response;

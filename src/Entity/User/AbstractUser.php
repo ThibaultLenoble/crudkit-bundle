@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Entity\User;
+namespace CrudKit\Bundle\Entity\User;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -20,7 +20,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Base of the application's user entity: `class User extends AbstractUser` with `#[ORM\Entity]`,
- * then `tlenoble_core.user_class: App\Entity\User`. Add fields there, not here.
+ * then `crud_kit.user_class: App\Entity\User`. Add fields there, not here.
  *
  * Identifiers are UUID v7: not guessable from one another (no enumeration through URLs) and
  * still ordered in time, so the primary key index stays compact.

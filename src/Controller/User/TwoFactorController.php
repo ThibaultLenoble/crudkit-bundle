@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller\User;
+namespace CrudKit\Bundle\Controller\User;
 
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
+use CrudKit\Bundle\Entity\User\AbstractUser;
 use Doctrine\ORM\EntityManagerInterface;
 use OTPHP\TOTP;
 use Psr\Clock\ClockInterface;
@@ -17,7 +18,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 
 /**
  * Enrolment and removal of two-factor authentication (TOTP app + 10 backup codes) by the user.
@@ -25,14 +25,14 @@ use Tlenoble\CoreBundle\Entity\User\AbstractUser;
  */
 final class TwoFactorController extends AbstractController
 {
-    private const string SESSION_SECRET = '_tlenoble_core_pending_totp';
+    private const string SESSION_SECRET = '_crud_kit_pending_totp';
     private const int BACKUP_CODES = 10;
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        #[Autowire(param: 'tlenoble_core.two_factor.enabled')]
+        #[Autowire(param: 'crud_kit.two_factor.enabled')]
         private readonly bool $enabled,
-        #[Autowire(param: 'tlenoble_core.two_factor.issuer')]
+        #[Autowire(param: 'crud_kit.two_factor.issuer')]
         private readonly string $issuer,
         private readonly ClockInterface $clock,
     ) {
@@ -44,7 +44,7 @@ final class TwoFactorController extends AbstractController
         $session = $request->getSession();
 
         if ($user->isTotpAuthenticationEnabled()) {
-            return $this->noStore($this->render('@TlenobleCore/account/two_factor.html.twig', [
+            return $this->noStore($this->render('@CrudKit/account/two_factor.html.twig', [
                 'enabled' => true,
                 'backup_codes_left' => $user->countBackupCodes(),
             ]));
@@ -71,12 +71,12 @@ final class TwoFactorController extends AbstractController
                 $session->remove(self::SESSION_SECRET);
 
                 // Shown once; the session ends with the next request (security setting changed)
-                return $this->noStore($this->render('@TlenobleCore/account/two_factor_codes.html.twig', ['codes' => $codes]));
+                return $this->noStore($this->render('@CrudKit/account/two_factor_codes.html.twig', ['codes' => $codes]));
             }
             $error = true;
         }
 
-        return $this->noStore($this->render('@TlenobleCore/account/two_factor.html.twig', [
+        return $this->noStore($this->render('@CrudKit/account/two_factor.html.twig', [
             'enabled' => false,
             'secret' => $secret,
             'provisioning_uri' => $totp->getProvisioningUri(),

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\User;
+namespace CrudKit\Bundle\Tests\Functional\User;
 
+use CrudKit\Bundle\Tests\App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
 
 final class CreateUserCommandTest extends KernelTestCase
 {

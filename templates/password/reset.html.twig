@@ -1,12 +1,12 @@
-{% extends '@TlenobleCore/layout/auth.html.twig' %}
+{% extends '@CrudKit/layout/auth.html.twig' %}
 
-{% block title %}{{ 'core.password.reset_title'|trans({}, 'TlenobleCore') }}{% endblock %}
+{% block title %}{{ 'core.password.reset_title'|trans({}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
     {{ form_start(form) }}
         {{ form_widget(form) }}
         <div class="c-form__actions">
-            <twig:TlenobleCore:Button variant="primary">{{ 'core.password.change'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+            <twig:CrudKit:Button variant="primary">{{ 'core.password.change'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
         </div>
     {{ form_end(form) }}
 {% endblock %}

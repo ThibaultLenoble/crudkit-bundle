@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Resource;
+namespace CrudKit\Bundle\Tests\Functional\Resource;
 
+use CrudKit\Bundle\Tests\App\Entity\Category;
+use CrudKit\Bundle\Tests\App\Entity\Product;
+use CrudKit\Bundle\Tests\App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Tlenoble\CoreBundle\Tests\App\Entity\Category;
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
 
 abstract class CrudTestCase extends WebTestCase
 {

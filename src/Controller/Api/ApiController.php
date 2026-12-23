@@ -2,8 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller\Api;
+namespace CrudKit\Bundle\Controller\Api;
 
+use CrudKit\Bundle\Api\ApiNormalizer;
+use CrudKit\Bundle\Api\OpenApiFactory;
+use CrudKit\Bundle\EventListener\Api\ApiExceptionSubscriber;
+use CrudKit\Bundle\Form\Ui\FormSections;
+use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\Autocompleter;
+use CrudKit\Bundle\Resource\AutocompleteSources;
+use CrudKit\Bundle\Resource\ListQuery;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceLister;
+use CrudKit\Bundle\Resource\ResourceRegistry;
+use CrudKit\Bundle\Resource\ResourceSubject;
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
@@ -22,18 +34,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
-use Tlenoble\CoreBundle\Api\ApiNormalizer;
-use Tlenoble\CoreBundle\Api\OpenApiFactory;
-use Tlenoble\CoreBundle\EventListener\Api\ApiExceptionSubscriber;
-use Tlenoble\CoreBundle\Form\Ui\FormSections;
-use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Resource\Autocompleter;
-use Tlenoble\CoreBundle\Resource\AutocompleteSources;
-use Tlenoble\CoreBundle\Resource\ListQuery;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceLister;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
-use Tlenoble\CoreBundle\Resource\ResourceSubject;
 
 /**
  * JSON API of the resources with ->api(): same voters, lister and form (so the same field
@@ -48,10 +48,10 @@ final class ApiController extends AbstractController
         private readonly ResourceLister $lister,
         private readonly ApiNormalizer $normalizer,
         private readonly ManagerRegistry $doctrine,
-        #[Target('tlenoble_core_api.limiter')]
+        #[Target('crud_kit_api.limiter')]
         private readonly RateLimiterFactoryInterface $limiter,
         private readonly OpenApiFactory $openApi,
-        #[Autowire(param: 'tlenoble_core.api.role')]
+        #[Autowire(param: 'crud_kit.api.role')]
         private readonly string $apiRole,
         private readonly AutocompleteSources $autocompleteSources,
         private readonly Autocompleter $autocompleter,

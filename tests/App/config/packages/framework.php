@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\Security\Api\ApiTokenHandler;
+use CrudKit\Bundle\Security\User\UserChecker;
+use CrudKit\Bundle\Security\User\UserProvider;
+use CrudKit\Bundle\Tests\App\Entity\User;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\Security\Api\ApiTokenHandler;
-use Tlenoble\CoreBundle\Security\User\UserChecker;
-use Tlenoble\CoreBundle\Security\User\UserProvider;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
 
 return static function (ContainerConfigurator $container): void {
     // Login throttling state in memory: it lives as long as the kernel (one test), and is not
@@ -27,7 +27,7 @@ return static function (ContainerConfigurator $container): void {
         'csrf_protection' => true,
         'mailer' => ['dsn' => 'null://null'],
         // Low enough for a test to reach it
-        'rate_limiter' => ['tlenoble_core_autocomplete' => ['policy' => 'sliding_window', 'limit' => 15, 'interval' => '1 minute']],
+        'rate_limiter' => ['crud_kit_autocomplete' => ['policy' => 'sliding_window', 'limit' => 15, 'interval' => '1 minute']],
         'default_locale' => 'en',
         'enabled_locales' => ['en', 'fr'],
         'translator' => ['fallbacks' => ['en']],
@@ -49,13 +49,13 @@ return static function (ContainerConfigurator $container): void {
                     'type' => 'attribute',
                     'is_bundle' => false,
                     'dir' => dirname(__DIR__, 2) . '/Entity',
-                    'prefix' => 'Tlenoble\\CoreBundle\\Tests\\App\\Entity',
+                    'prefix' => 'CrudKit\\Bundle\\Tests\\App\\Entity',
                 ],
             ],
         ],
     ]);
 
-    $container->extension('tlenoble_core', [
+    $container->extension('crud_kit', [
         'user_class' => User::class,
         'password_reset' => ['from_email' => 'no-reply@example.com'],
         'api' => ['rate_limit' => 30],

@@ -1,5 +1,5 @@
 {
-    "name": "tlenoble/core-bundle",
+    "name": "crudkit/crudkit-bundle",
     "type": "symfony-bundle",
     "description": "Secure, overridable CRUD foundation for Symfony applications.",
     "keywords": ["symfony", "bundle", "crud", "admin", "security"],
@@ -58,12 +58,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Tlenoble\\CoreBundle\\": "src/"
+            "CrudKit\\Bundle\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Tlenoble\\CoreBundle\\Tests\\": "tests/"
+            "CrudKit\\Bundle\\Tests\\": "tests/"
         }
     },
     "config": {

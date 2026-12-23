@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Form\User;
+namespace CrudKit\Bundle\Form\User;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -38,6 +38,6 @@ final class AccountPreferencesType extends AbstractType
     {
         $resolver->setRequired('locales');
         $resolver->setAllowedTypes('locales', 'string[]');
-        $resolver->setDefaults(['translation_domain' => 'TlenobleCore']);
+        $resolver->setDefaults(['translation_domain' => 'CrudKit']);
     }
 }

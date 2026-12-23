@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Api;
+namespace CrudKit\Bundle\Tests\Functional\Api;
 
+use CrudKit\Bundle\Api\ApiTokenManager;
+use CrudKit\Bundle\Tests\App\Entity\Category;
+use CrudKit\Bundle\Tests\App\Entity\Product;
+use CrudKit\Bundle\Tests\App\Entity\User;
+use CrudKit\Bundle\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Tlenoble\CoreBundle\Api\ApiTokenManager;
-use Tlenoble\CoreBundle\Tests\App\Entity\Category;
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
-use Tlenoble\CoreBundle\User\UserManager;
 
 final class ApiTest extends WebTestCase
 {

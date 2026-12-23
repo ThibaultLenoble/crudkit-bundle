@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\App\Menu;
+namespace CrudKit\Bundle\Tests\App\Menu;
 
-use Tlenoble\CoreBundle\Ui\Menu\MenuItem;
-use Tlenoble\CoreBundle\Ui\Menu\MenuProviderInterface;
+use CrudKit\Bundle\Ui\Menu\MenuItem;
+use CrudKit\Bundle\Ui\Menu\MenuProviderInterface;
 
 final class HelpMenuProvider implements MenuProviderInterface
 {

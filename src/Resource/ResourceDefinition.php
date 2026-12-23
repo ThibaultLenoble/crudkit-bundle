@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource;
+namespace CrudKit\Bundle\Resource;
 
-use Tlenoble\CoreBundle\Controller\Resource\CrudController;
-use Tlenoble\CoreBundle\Resource\Filter\FilterField;
+use CrudKit\Bundle\Controller\Resource\CrudController;
+use CrudKit\Bundle\Resource\Filter\FilterField;
 
 /**
  * Immutable description of a resource. Built once at compile time by ResourceInterface::definition(),
@@ -493,7 +493,7 @@ final class ResourceDefinition
 
     public function getTemplate(Action $action): string
     {
-        return $this->templates[$action->value] ?? '@TlenobleCore/crud/' . $action->value . '.html.twig';
+        return $this->templates[$action->value] ?? '@CrudKit/crud/' . $action->value . '.html.twig';
     }
 
     public function routeName(Action $action): string

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Security\Api;
+namespace CrudKit\Bundle\Security\Api;
 
+use CrudKit\Bundle\Access\SecurityModel;
+use CrudKit\Bundle\Resource\ResourceRegistry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
-use Tlenoble\CoreBundle\Access\SecurityModel;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 
 /**
  * "core.api.docs": the API documentation page of the back-office. Needs the API role (as any
@@ -25,7 +25,7 @@ final class ApiDocsVoter extends Voter
     public function __construct(
         private readonly AccessDecisionManagerInterface $accessDecisionManager,
         private readonly ResourceRegistry $registry,
-        #[Autowire(param: 'tlenoble_core.api.role')]
+        #[Autowire(param: 'crud_kit.api.role')]
         private readonly string $apiRole,
     ) {
     }

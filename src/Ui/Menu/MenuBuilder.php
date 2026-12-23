@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Ui\Menu;
+namespace CrudKit\Bundle\Ui\Menu;
 
+use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\ResourceRegistry;
+use CrudKit\Bundle\Resource\ResourceSubject;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
-use Tlenoble\CoreBundle\Resource\ResourceSubject;
 
 /**
  * The admin menu of the current user: every resource, the #[AsMenuItem] actions (compiled by

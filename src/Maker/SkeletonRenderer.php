@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Maker;
+namespace CrudKit\Bundle\Maker;
 
 /**
  * Renders the PHP skeletons of the generated files. An application overrides one by copying it
- * to templates/bundles/TlenobleCoreBundle/maker/<name>.tpl.php.
+ * to templates/bundles/CrudKitBundle/maker/<name>.tpl.php.
  */
 final readonly class SkeletonRenderer
 {
@@ -24,7 +24,7 @@ final readonly class SkeletonRenderer
             throw new \InvalidArgumentException(\sprintf('Invalid skeleton name "%s".', $name));
         }
 
-        $override = $this->projectDir . '/templates/bundles/TlenobleCoreBundle/maker/' . $name . '.tpl.php';
+        $override = $this->projectDir . '/templates/bundles/CrudKitBundle/maker/' . $name . '.tpl.php';
         $file = is_file($override) ? $override : \dirname(__DIR__, 2) . '/skeleton/' . $name . '.tpl.php';
         if (!is_file($file)) {
             throw new \LogicException(\sprintf('No skeleton "%s".', $name));

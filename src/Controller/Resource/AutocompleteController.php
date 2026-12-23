@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller\Resource;
+namespace CrudKit\Bundle\Controller\Resource;
 
+use CrudKit\Bundle\Resource\Autocompleter;
+use CrudKit\Bundle\Resource\AutocompleteSources;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
-use Tlenoble\CoreBundle\Resource\Autocompleter;
-use Tlenoble\CoreBundle\Resource\AutocompleteSources;
 
 /**
  * Items of a searchable association of a resource, for its filter and its form field:
@@ -23,7 +23,7 @@ final class AutocompleteController extends AbstractController
     public function __construct(
         private readonly AutocompleteSources $sources,
         private readonly Autocompleter $autocompleter,
-        #[Target('tlenoble_core_autocomplete.limiter')]
+        #[Target('crud_kit_autocomplete.limiter')]
         private readonly RateLimiterFactoryInterface $limiter,
     ) {
     }

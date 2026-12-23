@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Ui\Menu;
+namespace CrudKit\Bundle\Ui\Menu;
 
 /**
  * One entry of the admin menu. Shown only when the user is granted $permission (with $subject),

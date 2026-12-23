@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource\Filter;
+namespace CrudKit\Bundle\Resource\Filter;
 
 /**
  * Registers a FilterTypeInterface service under a name, used by #[Filter(type: 'name')]:

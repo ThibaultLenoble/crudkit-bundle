@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource;
+namespace CrudKit\Bundle\Resource;
 
+use CrudKit\Bundle\Resource\Filter\FilterTypes;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
-use Tlenoble\CoreBundle\Resource\Filter\FilterTypes;
 
 /**
  * Lists a resource with at most two queries (rows, then count when needed), whatever the

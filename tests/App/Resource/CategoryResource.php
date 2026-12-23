@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\App\Resource;
+namespace CrudKit\Bundle\Tests\App\Resource;
 
-use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceInterface;
-use Tlenoble\CoreBundle\Tests\App\Entity\Category;
+use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceInterface;
+use CrudKit\Bundle\Tests\App\Entity\Category;
 
 /**
  * Read only, and open to ROLE_EDITOR (below ROLE_ADMIN in the hierarchy of the tests kernel).

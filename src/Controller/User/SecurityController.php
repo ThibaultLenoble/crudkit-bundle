@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller\User;
+namespace CrudKit\Bundle\Controller\User;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -20,7 +20,7 @@ final class SecurityController extends AbstractController
 {
     public function login(
         AuthenticationUtils $authenticationUtils,
-        #[Autowire(param: 'tlenoble_core.password_reset.enabled')]
+        #[Autowire(param: 'crud_kit.password_reset.enabled')]
         bool $passwordResetEnabled,
     ): Response {
         if ($this->getUser() instanceof UserInterface) {
@@ -37,7 +37,7 @@ final class SecurityController extends AbstractController
             default => 'core.login.error.invalid',
         };
 
-        $response = $this->render('@TlenobleCore/security/login.html.twig', [
+        $response = $this->render('@CrudKit/security/login.html.twig', [
             'last_email' => $authenticationUtils->getLastUsername(),
             'error_key' => $errorKey,
             'password_reset_enabled' => $passwordResetEnabled,

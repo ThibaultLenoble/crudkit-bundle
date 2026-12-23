@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\User;
+namespace CrudKit\Bundle\Tests\Functional\User;
 
+use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\Tests\App\Entity\User;
+use CrudKit\Bundle\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Mime\Email;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
-use Tlenoble\CoreBundle\User\UserManager;
 
 final class PasswordResetTest extends WebTestCase
 {

@@ -2,8 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller\Resource;
+namespace CrudKit\Bundle\Controller\Resource;
 
+use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\ListQuery;
+use CrudKit\Bundle\Resource\ListState;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceLister;
+use CrudKit\Bundle\Resource\ResourceRegistry;
+use CrudKit\Bundle\Resource\ResourceSubject;
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
@@ -13,13 +20,6 @@ use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Resource\ListQuery;
-use Tlenoble\CoreBundle\Resource\ListState;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceLister;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
-use Tlenoble\CoreBundle\Resource\ResourceSubject;
 
 /**
  * Generic list, detail, creation, edition and deletion of every resource. To change one

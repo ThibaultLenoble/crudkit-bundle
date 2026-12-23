@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Resource;
+namespace CrudKit\Bundle\Tests\Functional\Resource;
 
-use Tlenoble\CoreBundle\Tests\App\Doctrine\QueryCounter;
+use CrudKit\Bundle\Tests\App\Doctrine\QueryCounter;
 
 final class CrudListTest extends CrudTestCase
 {

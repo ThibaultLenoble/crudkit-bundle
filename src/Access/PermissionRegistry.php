@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Access;
+namespace CrudKit\Bundle\Access;
 
 /**
  * Permissions declared with #[AsPermission], compiled by PermissionPass.

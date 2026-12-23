@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\App\Resource;
+namespace CrudKit\Bundle\Tests\App\Resource;
 
-use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceInterface;
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
-use Tlenoble\CoreBundle\Tests\App\Form\ProductType;
+use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceInterface;
+use CrudKit\Bundle\Tests\App\Entity\Product;
+use CrudKit\Bundle\Tests\App\Form\ProductType;
 
 final class ProductResource implements ResourceInterface
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Form\User;
+namespace CrudKit\Bundle\Form\User;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -18,7 +18,7 @@ final class ForgotPasswordType extends AbstractType
     {
         $builder->add('email', EmailType::class, [
             'label' => 'core.login.email',
-            'translation_domain' => 'TlenobleCore',
+            'translation_domain' => 'CrudKit',
             'empty_data' => '',
             'attr' => ['autocomplete' => 'username', 'maxlength' => 180],
             'constraints' => [new Assert\NotBlank(), new Assert\Email(), new Assert\Length(max: 180)],

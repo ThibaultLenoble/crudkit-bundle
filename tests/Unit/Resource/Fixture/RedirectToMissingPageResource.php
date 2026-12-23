@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Resource\Fixture;
+namespace CrudKit\Bundle\Tests\Unit\Resource\Fixture;
 
-use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceInterface;
-use Tlenoble\CoreBundle\Tests\App\Entity\Category;
+use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceInterface;
+use CrudKit\Bundle\Tests\App\Entity\Category;
 
 /**
  * Creates items, then sends to an edit form it does not have.

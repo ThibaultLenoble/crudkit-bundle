@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource\Filter\Type;
+namespace CrudKit\Bundle\Resource\Filter\Type;
 
+use CrudKit\Bundle\Resource\Filter\AsFilterType;
+use CrudKit\Bundle\Resource\Filter\FilterField;
+use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\QueryBuilder;
-use Tlenoble\CoreBundle\Resource\Filter\AsFilterType;
-use Tlenoble\CoreBundle\Resource\Filter\FilterField;
-use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
 
 /**
  * Yes / no / any: f[active]=1 or 0.
@@ -37,7 +37,7 @@ final class BooleanFilter implements FilterTypeInterface
 
     public function template(): string
     {
-        return '@TlenobleCore/filter/boolean.html.twig';
+        return '@CrudKit/filter/boolean.html.twig';
     }
 
     public function view(FilterField $filter, mixed $value): array

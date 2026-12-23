@@ -1,7 +1,7 @@
 {
-    "name": "tlenoble/core-bundle-demo",
+    "name": "crudkit/crudkit-bundle-demo",
     "type": "project",
-    "description": "Demo application of tlenoble/core-bundle (not published).",
+    "description": "Demo application of crudkit/crudkit-bundle (not published).",
     "license": "MIT",
     "repositories": [
         {
@@ -10,7 +10,7 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "tlenoble/core-bundle": "dev-main"
+                    "crudkit/crudkit-bundle": "dev-main"
                 }
             }
         }
@@ -21,7 +21,7 @@
         "symfony/dotenv": "^8.2",
         "symfony/runtime": "^8.2",
         "symfony/yaml": "^8.2",
-        "tlenoble/core-bundle": "dev-main"
+        "crudkit/crudkit-bundle": "dev-main"
     },
     "require-dev": {
         "dama/doctrine-test-bundle": "^8.8",

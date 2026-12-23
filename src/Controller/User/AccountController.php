@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller\User;
+namespace CrudKit\Bundle\Controller\User;
 
+use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\EventListener\User\UserLocaleSubscriber;
+use CrudKit\Bundle\Form\User\AccountPreferencesType;
+use CrudKit\Bundle\Form\User\ChangePasswordType;
+use CrudKit\Bundle\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -11,11 +16,6 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\EventListener\User\UserLocaleSubscriber;
-use Tlenoble\CoreBundle\Form\User\AccountPreferencesType;
-use Tlenoble\CoreBundle\Form\User\ChangePasswordType;
-use Tlenoble\CoreBundle\User\UserManager;
 
 /**
  * The account of the logged-in user: interface language, password, two-factor authentication.
@@ -32,7 +32,7 @@ final class AccountController extends AbstractController
         private readonly FormFactoryInterface $formFactory,
         #[Autowire(param: 'kernel.enabled_locales')]
         private readonly array $enabledLocales,
-        #[Autowire(param: 'tlenoble_core.two_factor.enabled')]
+        #[Autowire(param: 'crud_kit.two_factor.enabled')]
         private readonly bool $twoFactor,
     ) {
     }
@@ -78,7 +78,7 @@ final class AccountController extends AbstractController
         }
 
         $invalid = ($preferences->isSubmitted() && !$preferences->isValid()) || ($password->isSubmitted() && !$password->isValid());
-        $response = $this->render('@TlenobleCore/account/index.html.twig', [
+        $response = $this->render('@CrudKit/account/index.html.twig', [
             'preferences' => $preferences->createView(),
             'password' => $password->createView(),
             'two_factor' => $this->twoFactor,

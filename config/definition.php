@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
+use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\Security\Http\ContentSecurityPolicy;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
 
 return static function (DefinitionConfigurator $definition): void {
     $definition->rootNode()
         ->children()
             ->scalarNode('user_class')
-                ->info('The application user entity, extending Tlenoble\\CoreBundle\\Entity\\User\\AbstractUser.')
+                ->info('The application user entity, extending CrudKit\\Bundle\\Entity\\User\\AbstractUser.')
                 ->isRequired()
                 ->cannotBeEmpty()
                 ->validate()

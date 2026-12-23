@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Resource\Filter;
+namespace CrudKit\Bundle\Tests\Unit\Resource\Filter;
 
+use CrudKit\Bundle\DependencyInjection\Resource\ListAttributeReader;
+use CrudKit\Bundle\Resource\Attribute\Filter;
+use CrudKit\Bundle\Resource\Filter\FilterField;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\SearchMode;
+use CrudKit\Bundle\Tests\App\Entity\Category;
+use CrudKit\Bundle\Tests\App\Entity\Product;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Tlenoble\CoreBundle\DependencyInjection\Resource\ListAttributeReader;
-use Tlenoble\CoreBundle\Resource\Attribute\Filter;
-use Tlenoble\CoreBundle\Resource\Filter\FilterField;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\SearchMode;
-use Tlenoble\CoreBundle\Tests\App\Entity\Category;
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
 
 final class FilterInferenceTest extends TestCase
 {

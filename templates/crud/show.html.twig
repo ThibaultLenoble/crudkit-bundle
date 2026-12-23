@@ -1,26 +1,26 @@
 {#
  # Details of an item. Blocks: page_header, item_actions, details. Slot: crud.show.after (definition, item).
  #}
-{% extends '@TlenobleCore/layout/admin.html.twig' %}
+{% extends '@CrudKit/layout/admin.html.twig' %}
 
-{% set Action = enum('Tlenoble\\CoreBundle\\Resource\\Action') %}
+{% set Action = enum('CrudKit\\Bundle\\Resource\\Action') %}
 
 {% block title %}{{ core_resource_label(definition) }}{% endblock %}
 
 {% block content %}
     {% block page_header %}
-        <twig:TlenobleCore:PageHeader title="{{ core_resource_label(definition) }}" back="{{ core_list_url(definition) }}">
+        <twig:CrudKit:PageHeader title="{{ core_resource_label(definition) }}" back="{{ core_list_url(definition) }}">
             <twig:block name="actions">
                 {% block item_actions %}
                     {% if core_can(definition, 'edit', item) %}
-                        <twig:TlenobleCore:Button icon="edit" href="{{ path(definition.routeName(Action.Edit), {id: id}) }}">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+                        <twig:CrudKit:Button icon="edit" href="{{ path(definition.routeName(Action.Edit), {id: id}) }}">{{ 'core.crud.edit'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
                     {% endif %}
                     {% if core_can(definition, 'delete', item) %}
-                        <twig:TlenobleCore:ConfirmDelete variant="button" action="{{ path(definition.routeName(Action.Delete), {id: id}) }}" tokenId="{{ core_delete_token_id(definition, id) }}"/>
+                        <twig:CrudKit:ConfirmDelete variant="button" action="{{ path(definition.routeName(Action.Delete), {id: id}) }}" tokenId="{{ core_delete_token_id(definition, id) }}"/>
                     {% endif %}
                 {% endblock %}
             </twig:block>
-        </twig:TlenobleCore:PageHeader>
+        </twig:CrudKit:PageHeader>
     {% endblock %}
 
     {% block details %}

@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Maker\Generator;
+namespace CrudKit\Bundle\Maker\Generator;
 
+use CrudKit\Bundle\Maker\FieldSpec;
+use CrudKit\Bundle\Maker\GeneratedFile;
+use CrudKit\Bundle\Maker\ResourceBlueprint;
+use CrudKit\Bundle\Maker\ResourceFileGeneratorInterface;
+use CrudKit\Bundle\Maker\SkeletonRenderer;
+use CrudKit\Bundle\Resource\Attribute\Autocomplete;
+use CrudKit\Bundle\Resource\Attribute\Filter;
+use CrudKit\Bundle\Resource\Attribute\Searchable;
+use CrudKit\Bundle\Resource\Attribute\Sortable;
 use Doctrine\DBAL\Types\Types;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
-use Tlenoble\CoreBundle\Maker\FieldSpec;
-use Tlenoble\CoreBundle\Maker\GeneratedFile;
-use Tlenoble\CoreBundle\Maker\ResourceBlueprint;
-use Tlenoble\CoreBundle\Maker\ResourceFileGeneratorInterface;
-use Tlenoble\CoreBundle\Maker\SkeletonRenderer;
-use Tlenoble\CoreBundle\Resource\Attribute\Autocomplete;
-use Tlenoble\CoreBundle\Resource\Attribute\Filter;
-use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
-use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
 
 /**
  * Doctrine entity: UUID v7 id, validation constraints, #[Sortable], #[Searchable] and #[Filter]

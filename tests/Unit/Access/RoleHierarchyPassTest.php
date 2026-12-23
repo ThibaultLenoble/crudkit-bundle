@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Access;
+namespace CrudKit\Bundle\Tests\Unit\Access;
 
+use CrudKit\Bundle\Access\RoleHierarchy;
+use CrudKit\Bundle\DependencyInjection\Access\RoleHierarchyPass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -11,8 +13,6 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Security\Core\Authorization\Voter\RoleHierarchyVoter;
 use Symfony\Component\Security\Core\Authorization\Voter\RoleVoter;
 use Symfony\Component\Security\Core\Role\RoleHierarchy as SymfonyRoleHierarchy;
-use Tlenoble\CoreBundle\Access\RoleHierarchy;
-use Tlenoble\CoreBundle\DependencyInjection\Access\RoleHierarchyPass;
 
 final class RoleHierarchyPassTest extends TestCase
 {
@@ -37,7 +37,7 @@ final class RoleHierarchyPassTest extends TestCase
     {
         $container = new ContainerBuilder();
         $container->setParameter('security.role_hierarchy.roles', ['ROLE_ADMIN' => ['ROLE_EDITOR']]);
-        $container->setParameter('tlenoble_core.api.role', 'ROLE_API');
+        $container->setParameter('crud_kit.api.role', 'ROLE_API');
         $container->setDefinition('security.role_hierarchy', new Definition(SymfonyRoleHierarchy::class));
         $container->setDefinition('security.access.role_hierarchy_voter', new Definition(RoleHierarchyVoter::class));
         $container->setDefinition(RoleHierarchy::class, new Definition(RoleHierarchy::class));

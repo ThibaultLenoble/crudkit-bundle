@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\DependencyInjection\Resource;
+namespace CrudKit\Bundle\DependencyInjection\Resource;
 
+use CrudKit\Bundle\Controller\Resource\CrudController;
+use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\Field;
+use CrudKit\Bundle\Resource\Filter\FilterField;
+use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceInterface;
+use CrudKit\Bundle\Resource\ResourceRegistry;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\Form\FormTypeInterface;
-use Tlenoble\CoreBundle\Controller\Resource\CrudController;
-use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Resource\Field;
-use Tlenoble\CoreBundle\Resource\Filter\FilterField;
-use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceInterface;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 
 /**
  * Calls ResourceInterface::definition() once, at compile time, checks it and stores the result
@@ -23,7 +23,7 @@ use Tlenoble\CoreBundle\Resource\ResourceRegistry;
  */
 final class ResourcePass implements CompilerPassInterface
 {
-    public const string TAG = 'tlenoble_core.resource';
+    public const string TAG = 'crud_kit.resource';
 
     /**
      * Names used by the core routes under the same prefix.

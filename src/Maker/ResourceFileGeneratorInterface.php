@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Maker;
+namespace CrudKit\Bundle\Maker;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
@@ -13,7 +13,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag(self::TAG)]
 interface ResourceFileGeneratorInterface
 {
-    public const string TAG = 'tlenoble_core.resource_generator';
+    public const string TAG = 'crud_kit.resource_generator';
 
     /**
      * Short name, for --skip.

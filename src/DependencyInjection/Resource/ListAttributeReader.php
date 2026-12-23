@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\DependencyInjection\Resource;
+namespace CrudKit\Bundle\DependencyInjection\Resource;
 
+use CrudKit\Bundle\Resource\Attribute\Autocomplete;
+use CrudKit\Bundle\Resource\Attribute\Filter;
+use CrudKit\Bundle\Resource\Attribute\Searchable;
+use CrudKit\Bundle\Resource\Attribute\Sortable;
+use CrudKit\Bundle\Resource\ResourceDefinition;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToOne;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Tlenoble\CoreBundle\Resource\Attribute\Autocomplete;
-use Tlenoble\CoreBundle\Resource\Attribute\Filter;
-use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
-use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 
 /**
  * Adds to a definition, at compile time, the #[Sortable], #[Searchable] and #[Filter]

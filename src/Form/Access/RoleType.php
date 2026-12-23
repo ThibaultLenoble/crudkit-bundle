@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Form\Access;
+namespace CrudKit\Bundle\Form\Access;
 
+use CrudKit\Bundle\Entity\Access\Role;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Tlenoble\CoreBundle\Entity\Access\Role;
 
 /**
  * @extends AbstractType<Role>
@@ -51,7 +51,7 @@ final class RoleType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => Role::class, 'is_new' => true, 'translation_domain' => 'TlenobleCore', 'permission_options' => [], 'granted' => []]);
+        $resolver->setDefaults(['data_class' => Role::class, 'is_new' => true, 'translation_domain' => 'CrudKit', 'permission_options' => [], 'granted' => []]);
         $resolver->setAllowedTypes('permission_options', 'array');
         $resolver->setAllowedTypes('granted', 'string[]');
         $resolver->setRequired('roles');

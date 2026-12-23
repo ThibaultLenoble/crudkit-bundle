@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Twig\Resource;
+namespace CrudKit\Bundle\Twig\Resource;
 
+use CrudKit\Bundle\Controller\Resource\CrudController;
+use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\Field;
+use CrudKit\Bundle\Resource\Filter\FilterField;
+use CrudKit\Bundle\Resource\Filter\FilterTypes;
+use CrudKit\Bundle\Resource\ListState;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourcePage;
+use CrudKit\Bundle\Resource\ResourceRegistry;
+use CrudKit\Bundle\Resource\ResourceSubject;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Tlenoble\CoreBundle\Controller\Resource\CrudController;
-use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Resource\Field;
-use Tlenoble\CoreBundle\Resource\Filter\FilterField;
-use Tlenoble\CoreBundle\Resource\Filter\FilterTypes;
-use Tlenoble\CoreBundle\Resource\ListState;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourcePage;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
-use Tlenoble\CoreBundle\Resource\ResourceSubject;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 
@@ -154,7 +154,7 @@ final readonly class ResourceExtension
     {
         return match (true) {
             null === $value, '' === $value => '—',
-            \is_bool($value) => $this->translator->trans($value ? 'core.yes' : 'core.no', [], 'TlenobleCore'),
+            \is_bool($value) => $this->translator->trans($value ? 'core.yes' : 'core.no', [], 'CrudKit'),
             // A date without time (a date column) shows the day only
             $value instanceof \DateTimeInterface => '00:00:00' === $value->format('H:i:s') ? $value->format('Y-m-d') : $value->format('Y-m-d H:i'),
             $value instanceof \BackedEnum => (string) $value->value,

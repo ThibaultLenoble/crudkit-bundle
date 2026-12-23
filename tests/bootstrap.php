@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use CrudKit\Bundle\Tests\App\Kernel;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Tlenoble\CoreBundle\Tests\App\Kernel;
 
 require __DIR__ . '/../vendor/autoload.php';
 

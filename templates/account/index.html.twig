@@ -1,37 +1,37 @@
-{% extends '@TlenobleCore/layout/admin.html.twig' %}
+{% extends '@CrudKit/layout/admin.html.twig' %}
 
-{% block title %}{{ 'core.account.title'|trans({}, 'TlenobleCore') }}{% endblock %}
+{% block title %}{{ 'core.account.title'|trans({}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
-    <twig:TlenobleCore:PageHeader title="{{ 'core.account.title'|trans({}, 'TlenobleCore') }}" subtitle="{{ 'core.account.subtitle'|trans({'%email%': app.user.userIdentifier}, 'TlenobleCore') }}"/>
+    <twig:CrudKit:PageHeader title="{{ 'core.account.title'|trans({}, 'CrudKit') }}" subtitle="{{ 'core.account.subtitle'|trans({'%email%': app.user.userIdentifier}, 'CrudKit') }}"/>
 
     <div class="c-bento">
         <section class="c-card" id="preferences">
-            <header class="c-card__header"><span class="c-tile-icon"><twig:TlenobleCore:Icon name="settings"/></span><h2 class="c-card__title">{{ 'core.account.preferences'|trans({}, 'TlenobleCore') }}</h2></header>
+            <header class="c-card__header"><span class="c-tile-icon"><twig:CrudKit:Icon name="settings"/></span><h2 class="c-card__title">{{ 'core.account.preferences'|trans({}, 'CrudKit') }}</h2></header>
             {{ form_start(preferences) }}
                 {{ form_widget(preferences) }}
-                <div class="c-form__actions"><twig:TlenobleCore:Button variant="primary">{{ 'core.account.save'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button></div>
+                <div class="c-form__actions"><twig:CrudKit:Button variant="primary">{{ 'core.account.save'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
             {{ form_end(preferences) }}
         </section>
 
         <section class="c-card" id="password">
-            <header class="c-card__header"><span class="c-tile-icon"><twig:TlenobleCore:Icon name="key"/></span><h2 class="c-card__title">{{ 'core.account.password'|trans({}, 'TlenobleCore') }}</h2></header>
+            <header class="c-card__header"><span class="c-tile-icon"><twig:CrudKit:Icon name="key"/></span><h2 class="c-card__title">{{ 'core.account.password'|trans({}, 'CrudKit') }}</h2></header>
             {{ form_start(password) }}
                 {{ form_widget(password) }}
-                <div class="c-form__actions"><twig:TlenobleCore:Button variant="primary">{{ 'core.account.change_password'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button></div>
+                <div class="c-form__actions"><twig:CrudKit:Button variant="primary">{{ 'core.account.change_password'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
             {{ form_end(password) }}
         </section>
 
         {% if two_factor %}
             <section class="c-card" id="two-factor">
-                <header class="c-card__header"><span class="c-tile-icon"><twig:TlenobleCore:Icon name="shield"/></span><h2 class="c-card__title">{{ 'core.account.two_factor'|trans({}, 'TlenobleCore') }}</h2></header>
-                <p class="u-muted">{{ 'core.account.two_factor_help'|trans({}, 'TlenobleCore') }}</p>
+                <header class="c-card__header"><span class="c-tile-icon"><twig:CrudKit:Icon name="shield"/></span><h2 class="c-card__title">{{ 'core.account.two_factor'|trans({}, 'CrudKit') }}</h2></header>
+                <p class="u-muted">{{ 'core.account.two_factor_help'|trans({}, 'CrudKit') }}</p>
                 {% if app.user.totpAuthenticationEnabled %}
-                    <twig:TlenobleCore:Badge variant="success">{{ 'core.account.two_factor_on'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Badge>
+                    <twig:CrudKit:Badge variant="success">{{ 'core.account.two_factor_on'|trans({}, 'CrudKit') }}</twig:CrudKit:Badge>
                 {% else %}
-                    <twig:TlenobleCore:Badge>{{ 'core.account.two_factor_off'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Badge>
+                    <twig:CrudKit:Badge>{{ 'core.account.two_factor_off'|trans({}, 'CrudKit') }}</twig:CrudKit:Badge>
                 {% endif %}
-                <div class="c-card__footer"><twig:TlenobleCore:Button href="{{ path('core_account_two_factor') }}">{{ 'core.account.two_factor_manage'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button></div>
+                <div class="c-card__footer"><twig:CrudKit:Button href="{{ path('core_account_two_factor') }}">{{ 'core.account.two_factor_manage'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
             </section>
         {% endif %}
 

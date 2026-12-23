@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Resource\Filter;
+namespace CrudKit\Bundle\Tests\Unit\Resource\Filter;
 
+use CrudKit\Bundle\Resource\Filter\FilterField;
+use CrudKit\Bundle\Resource\Filter\Type\BooleanFilter;
+use CrudKit\Bundle\Resource\Filter\Type\ChoiceFilter;
+use CrudKit\Bundle\Resource\Filter\Type\DateRangeFilter;
+use CrudKit\Bundle\Resource\Filter\Type\NumberRangeFilter;
+use CrudKit\Bundle\Resource\Filter\Type\TextFilter;
+use CrudKit\Bundle\Resource\ListQuery;
+use CrudKit\Bundle\Resource\SearchMode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Tlenoble\CoreBundle\Resource\Filter\FilterField;
-use Tlenoble\CoreBundle\Resource\Filter\Type\BooleanFilter;
-use Tlenoble\CoreBundle\Resource\Filter\Type\ChoiceFilter;
-use Tlenoble\CoreBundle\Resource\Filter\Type\DateRangeFilter;
-use Tlenoble\CoreBundle\Resource\Filter\Type\NumberRangeFilter;
-use Tlenoble\CoreBundle\Resource\Filter\Type\TextFilter;
-use Tlenoble\CoreBundle\Resource\ListQuery;
-use Tlenoble\CoreBundle\Resource\SearchMode;
 
 /**
  * A value that is not exactly what the type expects deactivates the filter: it never reaches the query.

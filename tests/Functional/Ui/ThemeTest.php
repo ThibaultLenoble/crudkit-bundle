@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Ui;
+namespace CrudKit\Bundle\Tests\Functional\Ui;
 
+use CrudKit\Bundle\Tests\App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
 
 final class ThemeTest extends WebTestCase
 {

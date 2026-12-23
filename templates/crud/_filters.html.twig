@@ -7,10 +7,10 @@
 {% set count = active|length + (page.search ? 1 : 0) %}
 <details class="c-filters"{% if page.isFiltered %} open{% endif %}>
     <summary class="c-filters__summary">
-        <twig:TlenobleCore:Icon name="search"/>
-        <span class="c-filters__title">{{ (filters is empty ? 'core.filter.search' : 'core.filter.title')|trans({}, 'TlenobleCore') }}</span>
+        <twig:CrudKit:Icon name="search"/>
+        <span class="c-filters__title">{{ (filters is empty ? 'core.filter.search' : 'core.filter.title')|trans({}, 'CrudKit') }}</span>
         {% if count > 0 %}<span class="c-filters__count">{{ count }}</span>{% endif %}
-        <twig:TlenobleCore:Icon name="chevron-down" class="c-icon c-filters__chevron"/>
+        <twig:CrudKit:Icon name="chevron-down" class="c-icon c-filters__chevron"/>
     </summary>
     <form method="get" action="{{ path(route) }}" class="c-filters__form" role="search" data-core-filters>
         {% if page.sort %}
@@ -20,8 +20,8 @@
         <div class="c-filters__grid">
             {% if definition.searchFields is not empty %}
                 <div class="c-field c-filters__search">
-                    <label class="c-field__label" for="core-search">{{ 'core.crud.search'|trans({}, 'TlenobleCore') }}</label>
-                    <input type="search" id="core-search" name="q" value="{{ page.search }}" maxlength="100" placeholder="{{ 'core.crud.search'|trans({}, 'TlenobleCore') }}…">
+                    <label class="c-field__label" for="core-search">{{ 'core.crud.search'|trans({}, 'CrudKit') }}</label>
+                    <input type="search" id="core-search" name="q" value="{{ page.search }}" maxlength="100" placeholder="{{ 'core.crud.search'|trans({}, 'CrudKit') }}…">
                 </div>
             {% endif %}
             {% for f in filters %}
@@ -29,28 +29,28 @@
             {% endfor %}
         </div>
         <div class="c-filters__actions">
-            <twig:TlenobleCore:Button variant="primary" icon="search">{{ 'core.filter.apply'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+            <twig:CrudKit:Button variant="primary" icon="search">{{ 'core.filter.apply'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
             {% if page.isFiltered %}
-                <twig:TlenobleCore:Button variant="ghost" href="{{ path(route, page.sort ? {sort: page.sort, direction: page.direction} : {}) }}">{{ 'core.filter.reset'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+                <twig:CrudKit:Button variant="ghost" href="{{ path(route, page.sort ? {sort: page.sort, direction: page.direction} : {}) }}">{{ 'core.filter.reset'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
             {% endif %}
         </div>
     </form>
 </details>
 {% if count > 0 %}
-    <ul class="c-filter-tags" aria-label="{{ 'core.filter.active'|trans({}, 'TlenobleCore') }}">
+    <ul class="c-filter-tags" aria-label="{{ 'core.filter.active'|trans({}, 'CrudKit') }}">
         {% if page.search %}
             <li>
-                <a class="c-filter-tag" href="{{ path(route, page.query|filter((v, k) => k != 'q')) }}" title="{{ 'core.filter.remove'|trans({}, 'TlenobleCore') }}">
-                    <span class="c-filter-tag__label">{{ 'core.crud.search'|trans({}, 'TlenobleCore') }}</span> {{ page.search }}
-                    <span class="c-filter-tag__x" aria-hidden="true">×</span><span class="visually-hidden">{{ 'core.filter.remove'|trans({}, 'TlenobleCore') }}</span>
+                <a class="c-filter-tag" href="{{ path(route, page.query|filter((v, k) => k != 'q')) }}" title="{{ 'core.filter.remove'|trans({}, 'CrudKit') }}">
+                    <span class="c-filter-tag__label">{{ 'core.crud.search'|trans({}, 'CrudKit') }}</span> {{ page.search }}
+                    <span class="c-filter-tag__x" aria-hidden="true">×</span><span class="visually-hidden">{{ 'core.filter.remove'|trans({}, 'CrudKit') }}</span>
                 </a>
             </li>
         {% endif %}
         {% for f in active %}
             <li>
-                <a class="c-filter-tag" href="{{ path(route, page.query|merge({f: page.filterQuery|filter((v, k) => k != f.key)})) }}" title="{{ 'core.filter.remove'|trans({}, 'TlenobleCore') }}">
+                <a class="c-filter-tag" href="{{ path(route, page.query|merge({f: page.filterQuery|filter((v, k) => k != f.key)})) }}" title="{{ 'core.filter.remove'|trans({}, 'CrudKit') }}">
                     <span class="c-filter-tag__label">{{ f.label }}</span> {{ include(f.template, f|merge({mode: 'chip'}), with_context = false) }}
-                    <span class="c-filter-tag__x" aria-hidden="true">×</span><span class="visually-hidden">{{ 'core.filter.remove'|trans({}, 'TlenobleCore') }}</span>
+                    <span class="c-filter-tag__x" aria-hidden="true">×</span><span class="visually-hidden">{{ 'core.filter.remove'|trans({}, 'CrudKit') }}</span>
                 </a>
             </li>
         {% endfor %}

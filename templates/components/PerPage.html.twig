@@ -1,18 +1,18 @@
 {#
  # Number of items per page of a list: a GET form that keeps sort, search and filters, back to
  # the first page. Sent on change by display.js, with its button otherwise.
- # <twig:TlenobleCore:PerPage page="{{ page }}" choices="{{ definition.perPageChoices }}" route="core_product_index"/>
+ # <twig:CrudKit:PerPage page="{{ page }}" choices="{{ definition.perPageChoices }}" route="core_product_index"/>
  #}
 {% props page, choices, route %}
 <form method="get" action="{{ path(route) }}" {{ attributes.defaults({class: 'c-per-page'}) }} data-core-autosubmit>
     {% for field in page.hiddenFields(['perPage']) %}
         <input type="hidden" name="{{ field.name }}" value="{{ field.value }}">
     {% endfor %}
-    <label for="core-per-page">{{ 'core.crud.per_page'|trans({}, 'TlenobleCore') }}</label>
+    <label for="core-per-page">{{ 'core.crud.per_page'|trans({}, 'CrudKit') }}</label>
     <select id="core-per-page" name="perPage" class="c-input">
         {% for choice in choices %}
             <option value="{{ choice }}"{% if choice == page.perPage %} selected{% endif %}>{{ choice }}</option>
         {% endfor %}
     </select>
-    <twig:TlenobleCore:Button variant="secondary" size="small">{{ 'core.filter.apply'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+    <twig:CrudKit:Button variant="secondary" size="small">{{ 'core.filter.apply'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
 </form>

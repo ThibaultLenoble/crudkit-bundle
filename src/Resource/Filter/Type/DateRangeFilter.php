@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource\Filter\Type;
+namespace CrudKit\Bundle\Resource\Filter\Type;
 
+use CrudKit\Bundle\Resource\Filter\AsFilterType;
+use CrudKit\Bundle\Resource\Filter\FilterField;
+use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
-use Tlenoble\CoreBundle\Resource\Filter\AsFilterType;
-use Tlenoble\CoreBundle\Resource\Filter\FilterField;
-use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
 
 /**
  * Between two days, both optional and included: f[createdAt][from]=2026-01-01&f[createdAt][to]=2026-01-31.
@@ -71,7 +71,7 @@ final class DateRangeFilter implements FilterTypeInterface
 
     public function template(): string
     {
-        return '@TlenobleCore/filter/date_range.html.twig';
+        return '@CrudKit/filter/date_range.html.twig';
     }
 
     public function view(FilterField $filter, mixed $value): array

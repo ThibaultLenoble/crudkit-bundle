@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Resource;
+namespace CrudKit\Bundle\Tests\Functional\Resource;
 
 final class CrudListStateTest extends CrudTestCase
 {

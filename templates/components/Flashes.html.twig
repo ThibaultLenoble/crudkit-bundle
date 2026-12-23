@@ -1,12 +1,12 @@
-{# Flash messages of the session (translation keys of the TlenobleCore domain, or plain text) #}
-{% props domain = 'TlenobleCore' %}
+{# Flash messages of the session (translation keys of the CrudKit domain, or plain text) #}
+{% props domain = 'CrudKit' %}
 {% set flashes = app.flashes %}
 {% if flashes is not empty %}
     <div {{ attributes.defaults({class: 'c-flashes'}) }}>
         {% for type, messages in flashes %}
             {% for message in messages %}
                 <p class="c-flash c-flash--{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}" data-flash="{{ type }}">
-                    <twig:TlenobleCore:Icon name="{{ type == 'success' ? 'check' : (type == 'error' ? 'alert' : 'info') }}"/>
+                    <twig:CrudKit:Icon name="{{ type == 'success' ? 'check' : (type == 'error' ? 'alert' : 'info') }}"/>
                     <span>{{ message|trans({}, domain) }}</span>
                 </p>
             {% endfor %}

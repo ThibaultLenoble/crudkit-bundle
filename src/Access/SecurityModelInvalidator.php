@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Access;
+namespace CrudKit\Bundle\Access;
 
+use CrudKit\Bundle\Entity\Access\Permission;
+use CrudKit\Bundle\Entity\Access\Role;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
-use Tlenoble\CoreBundle\Entity\Access\Permission;
-use Tlenoble\CoreBundle\Entity\Access\Role;
 
 /**
  * Drops the cached roles and permissions after any flush that changed one.

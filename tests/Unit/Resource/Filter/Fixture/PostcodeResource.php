@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Resource\Filter\Fixture;
+namespace CrudKit\Bundle\Tests\Unit\Resource\Filter\Fixture;
 
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceInterface;
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceInterface;
+use CrudKit\Bundle\Tests\App\Entity\Product;
 
 /**
  * Filters by a type that only some tests declare.

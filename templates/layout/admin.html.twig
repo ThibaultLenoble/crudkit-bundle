@@ -3,7 +3,7 @@
  # without script, and the content. Pages fill the block "content"; "sidebar", "brand",
  # "menu" and "sidebar_footer" can be replaced too.
  #}
-{% extends '@TlenobleCore/base.html.twig' %}
+{% extends '@CrudKit/base.html.twig' %}
 
 {% block body %}
     {% set folded = core_menu_folded() %}
@@ -11,31 +11,31 @@
         <input type="checkbox" id="core-nav" class="l-nav-toggle" aria-hidden="true" tabindex="-1">
         <header class="l-mobilebar">
             <label for="core-nav" class="l-nav-button" aria-controls="core-sidebar">
-                <twig:TlenobleCore:Icon name="menu"/>
-                <span class="visually-hidden">{{ 'core.layout.menu'|trans({}, 'TlenobleCore') }}</span>
+                <twig:CrudKit:Icon name="menu"/>
+                <span class="visually-hidden">{{ 'core.layout.menu'|trans({}, 'CrudKit') }}</span>
             </label>
-            {{ include('@TlenobleCore/layout/_brand.html.twig') }}
+            {{ include('@CrudKit/layout/_brand.html.twig') }}
         </header>
         <label for="core-nav" class="l-backdrop" aria-hidden="true"></label>
         <aside class="l-sidebar" id="core-sidebar">
             {% block sidebar %}
                 <div class="l-sidebar__head">
-                    {% block brand %}{{ include('@TlenobleCore/layout/_brand.html.twig') }}{% endblock %}
-                    {{ include('@TlenobleCore/layout/_fold.html.twig', {folded: folded}) }}
+                    {% block brand %}{{ include('@CrudKit/layout/_brand.html.twig') }}{% endblock %}
+                    {{ include('@CrudKit/layout/_fold.html.twig', {folded: folded}) }}
                 </div>
                 <div class="l-sidebar__menu">
-                    {% block menu %}{{ include('@TlenobleCore/layout/_menu.html.twig', {folded: folded}) }}{% endblock %}
+                    {% block menu %}{{ include('@CrudKit/layout/_menu.html.twig', {folded: folded}) }}{% endblock %}
                 </div>
                 <div class="l-sidebar__footer">
                     {% block sidebar_footer %}
                         {{ core_slot('layout.sidebar.bottom') }}
-                        {{ include('@TlenobleCore/layout/_user.html.twig') }}
+                        {{ include('@CrudKit/layout/_user.html.twig') }}
                     {% endblock %}
                 </div>
             {% endblock %}
         </aside>
         <main class="l-main" id="core-content">
-            <twig:TlenobleCore:Flashes/>
+            <twig:CrudKit:Flashes/>
             {% block content %}{% endblock %}
         </main>
     </div>

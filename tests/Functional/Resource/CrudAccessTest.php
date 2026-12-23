@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Resource;
+namespace CrudKit\Bundle\Tests\Functional\Resource;
 
+use CrudKit\Bundle\Tests\App\Entity\Product;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
 
 /**
  * Every refusal of the CRUD: deny by default, roles per action, CSRF, malformed identifiers.

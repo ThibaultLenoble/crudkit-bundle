@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Access;
+namespace CrudKit\Bundle\Access;
 
+use CrudKit\Bundle\Entity\Access\Permission;
+use CrudKit\Bundle\Entity\Access\Role;
+use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\Resource\ResourceRegistry;
+use CrudKit\Bundle\Security\Resource\ResourceVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
-use Tlenoble\CoreBundle\Entity\Access\Permission;
-use Tlenoble\CoreBundle\Entity\Access\Role;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
-use Tlenoble\CoreBundle\Security\Resource\ResourceVoter;
 
 /**
  * Every change of roles, permissions and user roles goes through here, with its safeguards:
@@ -33,7 +33,7 @@ final readonly class SecurityManager
         private ResourceRegistry $registry,
         private AccessDecisionManagerInterface $accessDecisionManager,
         private PermissionRegistry $permissions,
-        #[Autowire(param: 'tlenoble_core.user_class')]
+        #[Autowire(param: 'crud_kit.user_class')]
         private string $userClass,
     ) {
     }

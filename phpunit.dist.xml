@@ -20,7 +20,7 @@
         <ini name="display_errors" value="1"/>
         <ini name="error_reporting" value="-1"/>
         <server name="APP_ENV" value="test" force="true"/>
-        <server name="KERNEL_CLASS" value="Tlenoble\CoreBundle\Tests\App\Kernel"/>
+        <server name="KERNEL_CLASS" value="CrudKit\Bundle\Tests\App\Kernel"/>
         <server name="SHELL_VERBOSITY" value="-1"/>
         <!-- Overridden by the container environment (docker compose, CI service) -->
         <env name="DATABASE_URL" value="postgresql://core:core@db:5432/core?serverVersion=18&amp;charset=utf8"/>

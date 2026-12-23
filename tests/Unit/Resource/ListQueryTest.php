@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Resource;
+namespace CrudKit\Bundle\Tests\Unit\Resource;
 
+use CrudKit\Bundle\Resource\ListQuery;
 use PHPUnit\Framework\TestCase;
-use Tlenoble\CoreBundle\Resource\ListQuery;
 
 final class ListQueryTest extends TestCase
 {

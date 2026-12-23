@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\EventListener\User;
+namespace CrudKit\Bundle\EventListener\User;
 
 use Scheb\TwoFactorBundle\Security\TwoFactor\Event\TwoFactorAuthenticationEvent;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Event\TwoFactorAuthenticationEvents;
@@ -18,7 +18,7 @@ use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthentication
 final readonly class TwoFactorThrottleSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        #[Target('tlenoble_core_two_factor.limiter')]
+        #[Target('crud_kit_two_factor.limiter')]
         private RateLimiterFactoryInterface $limiter,
     ) {
     }

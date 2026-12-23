@@ -77,7 +77,7 @@
 
 {# Association found by its label: a select, searched as one types by autocomplete.js #}
 {%- block core_autocomplete_widget -%}
-    <select {{ block('widget_attributes') }} data-core-autocomplete="{{ url }}" data-empty="{{ 'core.autocomplete.empty'|trans({}, 'TlenobleCore') }}"{% if complete %} data-complete{% endif %}>
+    <select {{ block('widget_attributes') }} data-core-autocomplete="{{ url }}" data-empty="{{ 'core.autocomplete.empty'|trans({}, 'CrudKit') }}"{% if complete %} data-complete{% endif %}>
         <option value="">{{ placeholder }}</option>
         {%- for choice in choices %}
             <option value="{{ choice.id }}"{% if choice.id == value %} selected{% endif %}>{{ choice.label }}</option>

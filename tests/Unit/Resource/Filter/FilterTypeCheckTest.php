@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Resource\Filter;
+namespace CrudKit\Bundle\Tests\Unit\Resource\Filter;
 
+use CrudKit\Bundle\DependencyInjection\Resource\ResourcePass;
+use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
+use CrudKit\Bundle\Resource\Filter\Type\BooleanFilter;
+use CrudKit\Bundle\Resource\ResourceRegistry;
+use CrudKit\Bundle\Tests\Unit\Resource\Filter\Fixture\PostcodeResource;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Tlenoble\CoreBundle\DependencyInjection\Resource\ResourcePass;
-use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
-use Tlenoble\CoreBundle\Resource\Filter\Type\BooleanFilter;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
-use Tlenoble\CoreBundle\Tests\Unit\Resource\Filter\Fixture\PostcodeResource;
 
 /**
  * A filter whose type no service declares fails the build, not the first request.

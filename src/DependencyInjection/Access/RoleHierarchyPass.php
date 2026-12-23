@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\DependencyInjection\Access;
+namespace CrudKit\Bundle\DependencyInjection\Access;
 
+use CrudKit\Bundle\Access\RoleHierarchy;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Security\Core\Authorization\Voter\RoleHierarchyVoter;
-use Tlenoble\CoreBundle\Access\RoleHierarchy;
 
 /**
  * Roles of the back-office can inherit others even when security.yaml sets no hierarchy:
@@ -28,7 +28,7 @@ final class RoleHierarchyPass implements CompilerPassInterface
         }
 
         $roles = ['ROLE_ADMIN'];
-        if ($container->hasParameter('tlenoble_core.api.role') && \is_string($apiRole = $container->getParameter('tlenoble_core.api.role'))) {
+        if ($container->hasParameter('crud_kit.api.role') && \is_string($apiRole = $container->getParameter('crud_kit.api.role'))) {
             $roles[] = $apiRole;
         }
         foreach (\is_array($configured) ? $configured : [] as $role => $children) {

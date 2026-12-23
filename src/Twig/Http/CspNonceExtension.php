@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Twig\Http;
+namespace CrudKit\Bundle\Twig\Http;
 
-use Tlenoble\CoreBundle\Security\Http\CspNonce;
+use CrudKit\Bundle\Security\Http\CspNonce;
 use Twig\Attribute\AsTwigFunction;
 
 final readonly class CspNonceExtension

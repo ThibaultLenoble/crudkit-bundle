@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Security\Access;
+namespace CrudKit\Bundle\Security\Access;
 
+use CrudKit\Bundle\Access\PermissionRegistry;
+use CrudKit\Bundle\Access\SecurityModel;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
-use Tlenoble\CoreBundle\Access\PermissionRegistry;
-use Tlenoble\CoreBundle\Access\SecurityModel;
 
 /**
  * Grants a #[AsPermission] permission to ROLE_SUPER_ADMIN and to the roles given in the

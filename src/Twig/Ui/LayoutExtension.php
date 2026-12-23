@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Twig\Ui;
+namespace CrudKit\Bundle\Twig\Ui;
 
+use CrudKit\Bundle\Controller\Ui\ThemeController;
+use CrudKit\Bundle\Ui\Menu\MenuBuilder;
+use CrudKit\Bundle\Ui\Menu\MenuGroup;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Tlenoble\CoreBundle\Controller\Ui\ThemeController;
-use Tlenoble\CoreBundle\Ui\Menu\MenuBuilder;
-use Tlenoble\CoreBundle\Ui\Menu\MenuGroup;
 use Twig\Attribute\AsTwigFunction;
 
 /**
@@ -34,7 +34,7 @@ final readonly class LayoutExtension
     public function __construct(
         private MenuBuilder $menu,
         private RequestStack $requestStack,
-        #[Autowire(param: 'tlenoble_core.brand')]
+        #[Autowire(param: 'crud_kit.brand')]
         private array $brand,
     ) {
     }
@@ -83,7 +83,7 @@ final readonly class LayoutExtension
     #[AsTwigFunction('core_stylesheets')]
     public function stylesheets(): array
     {
-        return array_map(static fn (string $name): string => 'tlenoble_core/styles/' . $name . '.css', self::STYLESHEETS);
+        return array_map(static fn (string $name): string => 'crud_kit/styles/' . $name . '.css', self::STYLESHEETS);
     }
 
     /**
@@ -92,6 +92,6 @@ final readonly class LayoutExtension
     #[AsTwigFunction('core_scripts')]
     public function scripts(): array
     {
-        return ['tlenoble_core/scripts/display.js', 'tlenoble_core/scripts/autocomplete.js'];
+        return ['crud_kit/scripts/display.js', 'crud_kit/scripts/autocomplete.js'];
     }
 }

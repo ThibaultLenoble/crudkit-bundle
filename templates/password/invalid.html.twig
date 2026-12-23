@@ -1,8 +1,8 @@
-{% extends '@TlenobleCore/layout/auth.html.twig' %}
+{% extends '@CrudKit/layout/auth.html.twig' %}
 
-{% block title %}{{ 'core.password.reset_title'|trans({}, 'TlenobleCore') }}{% endblock %}
+{% block title %}{{ 'core.password.reset_title'|trans({}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
-    <twig:TlenobleCore:Alert type="error">{{ 'core.password.invalid_link'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Alert>
-    <twig:TlenobleCore:Button href="{{ path('core_password_forgot') }}">{{ 'core.password.forgot_title'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+    <twig:CrudKit:Alert type="error">{{ 'core.password.invalid_link'|trans({}, 'CrudKit') }}</twig:CrudKit:Alert>
+    <twig:CrudKit:Button href="{{ path('core_password_forgot') }}">{{ 'core.password.forgot_title'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
 {% endblock %}

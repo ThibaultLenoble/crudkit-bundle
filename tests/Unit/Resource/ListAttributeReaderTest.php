@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Resource;
+namespace CrudKit\Bundle\Tests\Unit\Resource;
 
+use CrudKit\Bundle\DependencyInjection\Resource\ListAttributeReader;
+use CrudKit\Bundle\Resource\Attribute\Searchable;
+use CrudKit\Bundle\Resource\Attribute\Sortable;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\SearchMode;
+use CrudKit\Bundle\Tests\App\Entity\Category;
+use CrudKit\Bundle\Tests\App\Entity\Product;
 use Doctrine\ORM\Mapping as ORM;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Tlenoble\CoreBundle\DependencyInjection\Resource\ListAttributeReader;
-use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
-use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\SearchMode;
-use Tlenoble\CoreBundle\Tests\App\Entity\Category;
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
 
 final class ListAttributeReaderTest extends TestCase
 {

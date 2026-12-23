@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Command\User;
+namespace CrudKit\Bundle\Command\User;
 
+use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\User\InvalidUserException;
+use CrudKit\Bundle\User\UserManager;
 use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\User\InvalidUserException;
-use Tlenoble\CoreBundle\User\UserManager;
 
 /**
  * The password is asked interactively (hidden) or read from STDIN with --password-stdin:

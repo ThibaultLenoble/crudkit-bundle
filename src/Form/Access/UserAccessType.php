@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Form\Access;
+namespace CrudKit\Bundle\Form\Access;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -36,6 +36,6 @@ final class UserAccessType extends AbstractType
     {
         $resolver->setRequired('roles');
         $resolver->setAllowedTypes('roles', 'string[]');
-        $resolver->setDefaults(['translation_domain' => 'TlenobleCore']);
+        $resolver->setDefaults(['translation_domain' => 'CrudKit']);
     }
 }

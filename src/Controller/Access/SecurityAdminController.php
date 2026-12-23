@@ -2,8 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller\Access;
+namespace CrudKit\Bundle\Controller\Access;
 
+use CrudKit\Bundle\Access\PermissionRegistry;
+use CrudKit\Bundle\Access\SecurityChangeException;
+use CrudKit\Bundle\Access\SecurityManager;
+use CrudKit\Bundle\Access\SecurityModel;
+use CrudKit\Bundle\Entity\Access\Role;
+use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\Form\Access\RoleType;
+use CrudKit\Bundle\Form\Access\UserAccessType;
+use CrudKit\Bundle\Resource\ListQuery;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceLister;
+use CrudKit\Bundle\Resource\ResourceRegistry;
+use CrudKit\Bundle\Security\Resource\ResourceVoter;
+use CrudKit\Bundle\Ui\Menu\AsMenuItem;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -16,20 +30,6 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Tlenoble\CoreBundle\Access\PermissionRegistry;
-use Tlenoble\CoreBundle\Access\SecurityChangeException;
-use Tlenoble\CoreBundle\Access\SecurityManager;
-use Tlenoble\CoreBundle\Access\SecurityModel;
-use Tlenoble\CoreBundle\Entity\Access\Role;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\Form\Access\RoleType;
-use Tlenoble\CoreBundle\Form\Access\UserAccessType;
-use Tlenoble\CoreBundle\Resource\ListQuery;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceLister;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
-use Tlenoble\CoreBundle\Security\Resource\ResourceVoter;
-use Tlenoble\CoreBundle\Ui\Menu\AsMenuItem;
 
 /**
  * Roles with their permissions, and user roles. Only for "core.security.manage".
@@ -48,7 +48,7 @@ final class SecurityAdminController extends AbstractController
         private readonly ResourceLister $lister,
         private readonly TokenStorageInterface $tokenStorage,
         private readonly PermissionRegistry $permissions,
-        #[Autowire(param: 'tlenoble_core.user_class')]
+        #[Autowire(param: 'crud_kit.user_class')]
         private readonly string $userClass,
     ) {
     }
@@ -60,7 +60,7 @@ final class SecurityAdminController extends AbstractController
         order: 900,
         icon: 'shield',
         permission: SecurityModel::MANAGE,
-        translationDomain: 'TlenobleCore',
+        translationDomain: 'CrudKit',
         activeRoutePrefix: 'core_security_role',
     )]
     public function roles(): Response
@@ -70,7 +70,7 @@ final class SecurityAdminController extends AbstractController
         $codes = array_map(static fn (Role $role): string => $role->getCode(), $roles);
         $configRoles = array_values(array_diff($this->manager->assignableRoles(), $codes));
 
-        return $this->noStore($this->render('@TlenobleCore/security_admin/roles.html.twig', ['roles' => $roles, 'config_roles' => $configRoles]));
+        return $this->noStore($this->render('@CrudKit/security_admin/roles.html.twig', ['roles' => $roles, 'config_roles' => $configRoles]));
     }
 
     #[Route('/roles/new', name: 'role_new', methods: ['GET', 'POST'])]
@@ -112,7 +112,7 @@ final class SecurityAdminController extends AbstractController
         }
 
         // Unmapped field: its current value is given as data, like in the role form
-        $form = $this->createFormBuilder(null, ['translation_domain' => 'TlenobleCore'])
+        $form = $this->createFormBuilder(null, ['translation_domain' => 'CrudKit'])
             ->add('permissions', ChoiceType::class, [...$this->permissionOptions(), 'data' => $this->manager->permissionsOf($code)])
             ->getForm();
         $form->handleRequest($request);
@@ -132,7 +132,7 @@ final class SecurityAdminController extends AbstractController
         }
 
         return $this->noStore($this->render(
-            '@TlenobleCore/security_admin/config_role.html.twig',
+            '@CrudKit/security_admin/config_role.html.twig',
             ['code' => $code, 'form' => $form, 'permission_groups' => $this->permissionGroups()],
             new Response(status: $status),
         ));
@@ -145,7 +145,7 @@ final class SecurityAdminController extends AbstractController
         order: 920,
         icon: 'users',
         permission: SecurityModel::MANAGE,
-        translationDomain: 'TlenobleCore',
+        translationDomain: 'CrudKit',
         activeRoutePrefix: 'core_security_user',
     )]
     public function users(Request $request): Response
@@ -157,7 +157,7 @@ final class SecurityAdminController extends AbstractController
             ->search('email')
             ->sortBy('email');
 
-        return $this->noStore($this->render('@TlenobleCore/security_admin/users.html.twig', [
+        return $this->noStore($this->render('@CrudKit/security_admin/users.html.twig', [
             'page' => $this->lister->list($definition, ListQuery::fromRequest($request)),
         ]));
     }
@@ -194,7 +194,7 @@ final class SecurityAdminController extends AbstractController
             }
         }
 
-        return $this->noStore($this->render('@TlenobleCore/security_admin/user_form.html.twig', ['user' => $user, 'form' => $form], new Response(status: $status)));
+        return $this->noStore($this->render('@CrudKit/security_admin/user_form.html.twig', ['user' => $user, 'form' => $form], new Response(status: $status)));
     }
 
     private function roleForm(Request $request, Role $role, bool $isNew): Response
@@ -223,7 +223,7 @@ final class SecurityAdminController extends AbstractController
         }
 
         return $this->noStore($this->render(
-            '@TlenobleCore/security_admin/role_form.html.twig',
+            '@CrudKit/security_admin/role_form.html.twig',
             ['role' => $role, 'form' => $form, 'is_new' => $isNew, 'permission_groups' => $this->permissionGroups()],
             new Response(status: $status),
         ));

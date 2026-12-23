@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Access;
+namespace CrudKit\Bundle\Access;
 
+use CrudKit\Bundle\Entity\Access\Permission;
+use CrudKit\Bundle\Entity\Access\Role;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Service\ResetInterface;
-use Tlenoble\CoreBundle\Entity\Access\Permission;
-use Tlenoble\CoreBundle\Entity\Access\Role;
 
 /**
  * Roles and permissions set from the back-office, read on every request: kept in the cache
@@ -21,7 +21,7 @@ final class SecurityModel implements ResetInterface
 {
     public const string SUPER_ADMIN = 'ROLE_SUPER_ADMIN';
     public const string MANAGE = 'core.security.manage';
-    public const string CACHE_POOL = 'tlenoble_core.security_cache';
+    public const string CACHE_POOL = 'crud_kit.security_cache';
     private const string CACHE_KEY = 'model';
 
     /** @var Snapshot|null */

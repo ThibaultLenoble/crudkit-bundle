@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Api;
+namespace CrudKit\Bundle\Tests\Functional\Api;
 
+use CrudKit\Bundle\Tests\App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
 
 final class ApiDocsTest extends WebTestCase
 {

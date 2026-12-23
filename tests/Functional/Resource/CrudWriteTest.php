@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Resource;
+namespace CrudKit\Bundle\Tests\Functional\Resource;
 
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
+use CrudKit\Bundle\Tests\App\Entity\Product;
 
 final class CrudWriteTest extends CrudTestCase
 {

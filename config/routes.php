@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
+use CrudKit\Bundle\Controller\Resource\AutocompleteController;
+use CrudKit\Bundle\Controller\Ui\HomeController;
+use CrudKit\Bundle\Controller\User\PasswordResetController;
+use CrudKit\Bundle\Controller\User\SecurityController;
+use CrudKit\Bundle\Controller\User\TwoFactorController;
+use CrudKit\Bundle\Routing\Resource\ResourceRouteLoader;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
-use Tlenoble\CoreBundle\Controller\Resource\AutocompleteController;
-use Tlenoble\CoreBundle\Controller\Ui\HomeController;
-use Tlenoble\CoreBundle\Controller\User\PasswordResetController;
-use Tlenoble\CoreBundle\Controller\User\SecurityController;
-use Tlenoble\CoreBundle\Controller\User\TwoFactorController;
-use Tlenoble\CoreBundle\Routing\Resource\ResourceRouteLoader;
 
 /*
- * Import in the application: config/routes/tlenoble_core.yaml
- *     tlenoble_core:
- *         resource: '@TlenobleCoreBundle/config/routes.php'
+ * Import in the application: config/routes/crud_kit.yaml
+ *     crud_kit:
+ *         resource: '@CrudKitBundle/config/routes.php'
  */
 return static function (RoutingConfigurator $root): void {
-    $routes = $root->collection()->prefix('%tlenoble_core.route_prefix%');
+    $routes = $root->collection()->prefix('%crud_kit.route_prefix%');
 
     // Items of a searchable association, for its filter and its form field
     $routes->add('core_autocomplete', '/autocomplete/{resource}/{property}')
@@ -36,7 +36,7 @@ return static function (RoutingConfigurator $root): void {
         ->controller([SecurityController::class, 'logout'])
         ->methods(['GET']);
 
-    // The controller answers 404 when tlenoble_core.password_reset is disabled
+    // The controller answers 404 when crud_kit.password_reset is disabled
     $routes->add('core_password_forgot', '/password/forgot')
         ->controller([PasswordResetController::class, 'forgot'])
         ->methods(['GET', 'POST']);
@@ -68,8 +68,8 @@ return static function (RoutingConfigurator $root): void {
 
     // Controllers routed by #[Route]
     foreach (['User/AccountController', 'Api/ApiDocController', 'Access/SecurityAdminController', 'Ui/ThemeController'] as $controller) {
-        $root->import('../src/Controller/' . $controller . '.php', 'attribute')->prefix('%tlenoble_core.route_prefix%');
+        $root->import('../src/Controller/' . $controller . '.php', 'attribute')->prefix('%crud_kit.route_prefix%');
     }
 
-    $root->import('.', ResourceRouteLoader::TYPE)->prefix('%tlenoble_core.route_prefix%');
+    $root->import('.', ResourceRouteLoader::TYPE)->prefix('%crud_kit.route_prefix%');
 };

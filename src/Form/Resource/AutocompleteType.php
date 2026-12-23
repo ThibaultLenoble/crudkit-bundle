@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Form\Resource;
+namespace CrudKit\Bundle\Form\Resource;
 
+use CrudKit\Bundle\Resource\Autocompleter;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceRegistry;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Exception\TransformationFailedException;
@@ -14,9 +17,6 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Tlenoble\CoreBundle\Resource\Autocompleter;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 
 /**
  * A to-one association found by its label as one types, from the same endpoint as the filter

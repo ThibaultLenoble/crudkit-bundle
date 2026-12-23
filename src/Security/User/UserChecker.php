@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Security\User;
+namespace CrudKit\Bundle\Security\User;
 
+use CrudKit\Bundle\Entity\User\AbstractUser;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 
 /**
- * Firewall user checker (`user_checker: Tlenoble\CoreBundle\Security\User\UserChecker`): a disabled
+ * Firewall user checker (`user_checker: CrudKit\Bundle\Security\User\UserChecker`): a disabled
  * account cannot log in. Open sessions end through AbstractUser::isEqualTo().
  */
 final class UserChecker implements UserCheckerInterface

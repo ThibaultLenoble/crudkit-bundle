@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource\Attribute;
+namespace CrudKit\Bundle\Resource\Attribute;
 
-use Tlenoble\CoreBundle\Resource\SearchMode;
+use CrudKit\Bundle\Resource\SearchMode;
 
 /**
  * The search box of the lists looks in this text property. On a to-one association, "path"

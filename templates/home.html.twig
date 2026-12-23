@@ -2,12 +2,12 @@
  # Dashboard: one tile per visible menu entry, grouped like the menu. Add content with the
  # "dashboard.top" and "dashboard.tiles" slots (#[AsSlotContent('dashboard.tiles', template: ...)]).
  #}
-{% extends '@TlenobleCore/layout/admin.html.twig' %}
+{% extends '@CrudKit/layout/admin.html.twig' %}
 
-{% block title %}{{ 'core.home.title'|trans({}, 'TlenobleCore') }}{% endblock %}
+{% block title %}{{ 'core.home.title'|trans({}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
-    <twig:TlenobleCore:PageHeader title="{{ 'core.home.welcome'|trans({}, 'TlenobleCore') }}" subtitle="{{ 'core.home.signed_in_as'|trans({'%email%': app.user.userIdentifier}, 'TlenobleCore') }}"/>
+    <twig:CrudKit:PageHeader title="{{ 'core.home.welcome'|trans({}, 'CrudKit') }}" subtitle="{{ 'core.home.signed_in_as'|trans({'%email%': app.user.userIdentifier}, 'CrudKit') }}"/>
 
     {{ core_slot('dashboard.top') }}
 
@@ -18,19 +18,19 @@
                 {% for entry in group.entries %}
                     <article class="c-card c-card--link c-tile">
                         <div class="c-card__header">
-                            <span class="c-tile-icon"><twig:TlenobleCore:Icon name="{{ entry.item.icon ?? 'list' }}"/></span>
-                            <span class="c-card__go"><twig:TlenobleCore:Icon name="chevron-right"/></span>
+                            <span class="c-tile-icon"><twig:CrudKit:Icon name="{{ entry.item.icon ?? 'list' }}"/></span>
+                            <span class="c-card__go"><twig:CrudKit:Icon name="chevron-right"/></span>
                         </div>
                         <div>
                             <h3 class="c-tile__label"><a href="{{ entry.url }}">{{ entry.label }}</a></h3>
-                            <p class="c-tile__hint">{{ 'core.dashboard.open'|trans({}, 'TlenobleCore') }}</p>
+                            <p class="c-tile__hint">{{ 'core.dashboard.open'|trans({}, 'CrudKit') }}</p>
                         </div>
                     </article>
                 {% endfor %}
             </div>
         </section>
     {% else %}
-        <twig:TlenobleCore:EmptyState/>
+        <twig:CrudKit:EmptyState/>
     {% endfor %}
 
     {{ core_slot('dashboard.tiles') }}

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Ui;
+namespace CrudKit\Bundle\Tests\Unit\Ui;
 
+use CrudKit\Bundle\Form\Ui\FormSections;
+use CrudKit\Bundle\Form\Ui\SectionType;
+use CrudKit\Bundle\Tests\App\Entity\Product;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\Forms;
-use Tlenoble\CoreBundle\Form\Ui\FormSections;
-use Tlenoble\CoreBundle\Form\Ui\SectionType;
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
 
 final class FormSectionsTest extends TestCase
 {

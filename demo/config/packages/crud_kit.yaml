@@ -1,4 +1,4 @@
-tlenoble_core:
+crud_kit:
     user_class: App\Entity\User
     brand:
         name: Core demo

@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\DependencyInjection\Ui;
+namespace CrudKit\Bundle\DependencyInjection\Ui;
 
+use CrudKit\Bundle\Ui\Slot\SlotContentInterface;
+use CrudKit\Bundle\Ui\Slot\SlotRenderer;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
-use Tlenoble\CoreBundle\Ui\Slot\SlotContentInterface;
-use Tlenoble\CoreBundle\Ui\Slot\SlotRenderer;
 
 /**
  * Groups the #[AsSlotContent] services by slot and priority, behind a service locator.
  */
 final class SlotPass implements CompilerPassInterface
 {
-    public const string TAG = 'tlenoble_core.slot_content';
+    public const string TAG = 'crud_kit.slot_content';
 
     public function process(ContainerBuilder $container): void
     {

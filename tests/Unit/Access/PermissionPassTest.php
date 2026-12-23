@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Access;
+namespace CrudKit\Bundle\Tests\Unit\Access;
 
+use CrudKit\Bundle\Access\PermissionRegistry;
+use CrudKit\Bundle\DependencyInjection\Access\PermissionPass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
-use Tlenoble\CoreBundle\Access\PermissionRegistry;
-use Tlenoble\CoreBundle\DependencyInjection\Access\PermissionPass;
 
 final class PermissionPassTest extends TestCase
 {

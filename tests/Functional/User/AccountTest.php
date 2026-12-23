@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\User;
+namespace CrudKit\Bundle\Tests\Functional\User;
 
+use CrudKit\Bundle\Tests\App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
 
 final class AccountTest extends WebTestCase
 {

@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Access;
+namespace CrudKit\Bundle\Tests\Functional\Access;
 
+use CrudKit\Bundle\Access\SecurityChangeException;
+use CrudKit\Bundle\Access\SecurityManager;
+use CrudKit\Bundle\Access\SecurityModel;
+use CrudKit\Bundle\Entity\Access\Permission;
+use CrudKit\Bundle\Entity\Access\Role;
+use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\Tests\App\Entity\Product;
+use CrudKit\Bundle\Tests\App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Contracts\Cache\CacheInterface;
-use Tlenoble\CoreBundle\Access\SecurityChangeException;
-use Tlenoble\CoreBundle\Access\SecurityManager;
-use Tlenoble\CoreBundle\Access\SecurityModel;
-use Tlenoble\CoreBundle\Entity\Access\Permission;
-use Tlenoble\CoreBundle\Entity\Access\Role;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
 
 final class SecurityAdminTest extends WebTestCase
 {

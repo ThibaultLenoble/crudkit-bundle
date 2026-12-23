@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller\Api;
+namespace CrudKit\Bundle\Controller\Api;
 
+use CrudKit\Bundle\Api\ApiReference;
+use CrudKit\Bundle\Api\OpenApiFactory;
+use CrudKit\Bundle\Security\Api\ApiDocsVoter;
+use CrudKit\Bundle\Ui\Menu\AsMenuItem;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Tlenoble\CoreBundle\Api\ApiReference;
-use Tlenoble\CoreBundle\Api\OpenApiFactory;
-use Tlenoble\CoreBundle\Security\Api\ApiDocsVoter;
-use Tlenoble\CoreBundle\Ui\Menu\AsMenuItem;
 
 /**
  * Documentation of the API in the back-office, rendered on the server (Swagger UI needs inline
@@ -30,12 +30,12 @@ final class ApiDocController extends AbstractController
         order: 50,
         icon: 'code',
         permission: ApiDocsVoter::ATTRIBUTE,
-        translationDomain: 'TlenobleCore',
+        translationDomain: 'CrudKit',
         activeRoutePrefix: 'core_api_docs',
     )]
     public function index(ApiReference $reference): Response
     {
-        $response = $this->render('@TlenobleCore/api/docs.html.twig', ['resources' => $reference->resources()]);
+        $response = $this->render('@CrudKit/api/docs.html.twig', ['resources' => $reference->resources()]);
         $response->setPrivate();
         $response->headers->addCacheControlDirective('no-store');
 

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Form\User;
+namespace CrudKit\Bundle\Form\User;
 
+use CrudKit\Bundle\User\UserManager;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
-use Tlenoble\CoreBundle\User\UserManager;
 
 /**
  * The current password is asked first: an open session alone cannot change it.
@@ -38,6 +38,6 @@ final class ChangePasswordType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['translation_domain' => 'TlenobleCore']);
+        $resolver->setDefaults(['translation_domain' => 'CrudKit']);
     }
 }

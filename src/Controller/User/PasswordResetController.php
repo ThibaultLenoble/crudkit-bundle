@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller\User;
+namespace CrudKit\Bundle\Controller\User;
 
+use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\Form\User\ForgotPasswordType;
+use CrudKit\Bundle\Form\User\ResetPasswordType;
+use CrudKit\Bundle\User\PasswordResetManager;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -16,10 +20,6 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\Form\User\ForgotPasswordType;
-use Tlenoble\CoreBundle\Form\User\ResetPasswordType;
-use Tlenoble\CoreBundle\User\PasswordResetManager;
 
 /**
  * "Forgot your password?" flow. The answer never tells whether an account exists, both the
@@ -27,21 +27,21 @@ use Tlenoble\CoreBundle\User\PasswordResetManager;
  */
 final class PasswordResetController extends AbstractController
 {
-    private const string SESSION_TOKEN = '_tlenoble_core_reset_token';
+    private const string SESSION_TOKEN = '_crud_kit_reset_token';
 
     public function __construct(
         private readonly PasswordResetManager $passwordResetManager,
         private readonly MailerInterface $mailer,
         private readonly TranslatorInterface $translator,
-        #[Target('tlenoble_core_password_reset_email.limiter')]
+        #[Target('crud_kit_password_reset_email.limiter')]
         private readonly RateLimiterFactoryInterface $emailLimiter,
-        #[Target('tlenoble_core_password_reset_ip.limiter')]
+        #[Target('crud_kit_password_reset_ip.limiter')]
         private readonly RateLimiterFactoryInterface $ipLimiter,
-        #[Autowire(param: 'tlenoble_core.password_reset.from_email')]
+        #[Autowire(param: 'crud_kit.password_reset.from_email')]
         private readonly string $fromEmail,
-        #[Autowire(param: 'tlenoble_core.password_reset.from_name')]
+        #[Autowire(param: 'crud_kit.password_reset.from_name')]
         private readonly string $fromName,
-        #[Autowire(param: 'tlenoble_core.password_reset.enabled')]
+        #[Autowire(param: 'crud_kit.password_reset.enabled')]
         private readonly bool $enabled,
     ) {
     }
@@ -64,7 +64,7 @@ final class PasswordResetController extends AbstractController
             return $this->redirectToRoute('core_password_forgot', status: Response::HTTP_SEE_OTHER);
         }
 
-        return $this->noStore($this->render('@TlenobleCore/password/forgot.html.twig', ['form' => $form], $form->isSubmitted() ? new Response(status: 422) : null));
+        return $this->noStore($this->render('@CrudKit/password/forgot.html.twig', ['form' => $form], $form->isSubmitted() ? new Response(status: 422) : null));
     }
 
     /**
@@ -88,7 +88,7 @@ final class PasswordResetController extends AbstractController
         if (!$user instanceof AbstractUser) {
             $session->remove(self::SESSION_TOKEN);
 
-            return $this->noStore($this->render('@TlenobleCore/password/invalid.html.twig', [], new Response(status: Response::HTTP_BAD_REQUEST)));
+            return $this->noStore($this->render('@CrudKit/password/invalid.html.twig', [], new Response(status: Response::HTTP_BAD_REQUEST)));
         }
 
         $form = $this->createForm(ResetPasswordType::class);
@@ -105,7 +105,7 @@ final class PasswordResetController extends AbstractController
             }
         }
 
-        return $this->noStore($this->render('@TlenobleCore/password/reset.html.twig', ['form' => $form], $form->isSubmitted() ? new Response(status: 422) : null));
+        return $this->noStore($this->render('@CrudKit/password/reset.html.twig', ['form' => $form], $form->isSubmitted() ? new Response(status: 422) : null));
     }
 
     private function sendLink(string $email, string $ip): void
@@ -126,9 +126,9 @@ final class PasswordResetController extends AbstractController
         $message = new TemplatedEmail()
             ->from(new Address($this->fromEmail, $this->fromName))
             ->to($user->getEmail())
-            ->subject($this->translator->trans('core.password.email.subject', [], 'TlenobleCore', $locale))
-            ->htmlTemplate('@TlenobleCore/email/password_reset.html.twig')
-            ->textTemplate('@TlenobleCore/email/password_reset.txt.twig')
+            ->subject($this->translator->trans('core.password.email.subject', [], 'CrudKit', $locale))
+            ->htmlTemplate('@CrudKit/email/password_reset.html.twig')
+            ->textTemplate('@CrudKit/email/password_reset.txt.twig')
             ->context([
                 'url' => $this->generateUrl('core_password_reset_token', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL),
                 'minutes' => intdiv($this->passwordResetManager->lifetime(), 60),

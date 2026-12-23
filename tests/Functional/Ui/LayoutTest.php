@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Ui;
+namespace CrudKit\Bundle\Tests\Functional\Ui;
 
+use CrudKit\Bundle\Tests\App\Entity\Product;
+use CrudKit\Bundle\Tests\App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
 
 final class LayoutTest extends WebTestCase
 {
@@ -55,7 +55,7 @@ final class LayoutTest extends WebTestCase
         }
         self::assertCount(1, $crawler->filter('h1'));
         self::assertSelectorExists('meta[name="viewport"]');
-        self::assertSelectorExists('link[rel="stylesheet"][href*="tlenoble_core/styles/layers"]');
+        self::assertSelectorExists('link[rel="stylesheet"][href*="crud_kit/styles/layers"]');
     }
 
     public function testBrandColourIsSetByAStyleWithTheNonce(): void

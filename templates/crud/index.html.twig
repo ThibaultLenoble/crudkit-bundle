@@ -2,30 +2,30 @@
  # List of a resource. Blocks to override: page_header, toolbar, filters, list_info, table,
  # table_head, row, row_actions, pagination. Slots: crud.index.actions, crud.index.toolbar (context: definition, page).
  #}
-{% extends '@TlenobleCore/layout/admin.html.twig' %}
+{% extends '@CrudKit/layout/admin.html.twig' %}
 
-{% set Action = enum('Tlenoble\\CoreBundle\\Resource\\Action') %}
+{% set Action = enum('CrudKit\\Bundle\\Resource\\Action') %}
 {% set route = app.request.attributes.get('_route') %}
 
 {% block title %}{{ core_resource_label(definition) }}{% endblock %}
 
 {% block content %}
     {% block page_header %}
-        <twig:TlenobleCore:PageHeader title="{{ core_resource_label(definition) }}">
+        <twig:CrudKit:PageHeader title="{{ core_resource_label(definition) }}">
             <twig:block name="actions">
                 {{ core_slot('crud.index.actions', {definition: definition, page: page}) }}
                 {% if core_can(definition, 'new') %}
-                    <twig:TlenobleCore:Button variant="primary" icon="plus" href="{{ path(definition.routeName(Action.New)) }}">{{ 'core.crud.new'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+                    <twig:CrudKit:Button variant="primary" icon="plus" href="{{ path(definition.routeName(Action.New)) }}">{{ 'core.crud.new'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
                 {% endif %}
             </twig:block>
-        </twig:TlenobleCore:PageHeader>
+        </twig:CrudKit:PageHeader>
     {% endblock %}
 
     {% block toolbar %}
         {% set filters = core_filters(definition, page) %}
         {% if definition.searchFields is not empty or filters is not empty %}
             {% block filters %}
-                {{ include('@TlenobleCore/crud/_filters.html.twig') }}
+                {{ include('@CrudKit/crud/_filters.html.twig') }}
             {% endblock %}
         {% endif %}
         {{ core_slot('crud.index.toolbar', {definition: definition, page: page}) }}
@@ -34,9 +34,9 @@
     {% block list_info %}
         {# Number of items and size of the pages, above the table #}
         <div class="c-list-info">
-            <span class="c-list-info__total">{{ 'core.crud.total'|trans({'%count%': page.total}, 'TlenobleCore') }}</span>
+            <span class="c-list-info__total">{{ 'core.crud.total'|trans({'%count%': page.total}, 'CrudKit') }}</span>
             {% if definition.perPageChoices|length > 1 and page.total > definition.perPageChoices|first %}
-                <twig:TlenobleCore:PerPage page="{{ page }}" choices="{{ definition.perPageChoices }}" route="{{ route }}"/>
+                <twig:CrudKit:PerPage page="{{ page }}" choices="{{ definition.perPageChoices }}" route="{{ route }}"/>
             {% endif %}
         </div>
     {% endblock %}
@@ -55,14 +55,14 @@
                                             <a href="{{ path(route, page.query|merge({sort: field.path, direction: direction})) }}"
                                                {% if page.sort == field.path %}aria-sort="{{ page.direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
                                                 {{ core_field_label(definition, field) }}
-                                                {% if page.sort == field.path %}<twig:TlenobleCore:Icon name="{{ page.direction == 'asc' ? 'chevron-up' : 'chevron-down' }}"/>{% endif %}
+                                                {% if page.sort == field.path %}<twig:CrudKit:Icon name="{{ page.direction == 'asc' ? 'chevron-up' : 'chevron-down' }}"/>{% endif %}
                                             </a>
                                         {% else %}
                                             {{ core_field_label(definition, field) }}
                                         {% endif %}
                                     </th>
                                 {% endfor %}
-                                <th scope="col" class="c-table__actions"><span class="visually-hidden">{{ 'core.crud.actions'|trans({}, 'TlenobleCore') }}</span></th>
+                                <th scope="col" class="c-table__actions"><span class="visually-hidden">{{ 'core.crud.actions'|trans({}, 'CrudKit') }}</span></th>
                             {% endblock %}
                         </tr>
                     </thead>
@@ -79,9 +79,9 @@
                                             {%- if loop.first and can.show -%}
                                                 <a class="c-table__main" href="{{ path(definition.routeName(Action.Show), {id: row.__id}) }}">{{ text }}</a>
                                             {%- elseif value is same as(true) -%}
-                                                <twig:TlenobleCore:Badge variant="success">{{ text }}</twig:TlenobleCore:Badge>
+                                                <twig:CrudKit:Badge variant="success">{{ text }}</twig:CrudKit:Badge>
                                             {%- elseif value is same as(false) -%}
-                                                <twig:TlenobleCore:Badge>{{ text }}</twig:TlenobleCore:Badge>
+                                                <twig:CrudKit:Badge>{{ text }}</twig:CrudKit:Badge>
                                             {%- else -%}
                                                 {{ text }}
                                             {%- endif -%}
@@ -91,13 +91,13 @@
                                         {% block row_actions %}
                                             <div class="c-row-actions">
                                                 {% if can.show %}
-                                                    <a class="c-icon-button" href="{{ path(definition.routeName(Action.Show), {id: row.__id}) }}" title="{{ 'core.crud.show'|trans({}, 'TlenobleCore') }}"><twig:TlenobleCore:Icon name="eye"/><span class="visually-hidden">{{ 'core.crud.show'|trans({}, 'TlenobleCore') }}</span></a>
+                                                    <a class="c-icon-button" href="{{ path(definition.routeName(Action.Show), {id: row.__id}) }}" title="{{ 'core.crud.show'|trans({}, 'CrudKit') }}"><twig:CrudKit:Icon name="eye"/><span class="visually-hidden">{{ 'core.crud.show'|trans({}, 'CrudKit') }}</span></a>
                                                 {% endif %}
                                                 {% if can.edit %}
-                                                    <a class="c-icon-button" href="{{ path(definition.routeName(Action.Edit), {id: row.__id}) }}" title="{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}"><twig:TlenobleCore:Icon name="edit"/><span class="visually-hidden">{{ 'core.crud.edit'|trans({}, 'TlenobleCore') }}</span></a>
+                                                    <a class="c-icon-button" href="{{ path(definition.routeName(Action.Edit), {id: row.__id}) }}" title="{{ 'core.crud.edit'|trans({}, 'CrudKit') }}"><twig:CrudKit:Icon name="edit"/><span class="visually-hidden">{{ 'core.crud.edit'|trans({}, 'CrudKit') }}</span></a>
                                                 {% endif %}
                                                 {% if can.delete %}
-                                                    <twig:TlenobleCore:ConfirmDelete action="{{ path(definition.routeName(Action.Delete), {id: row.__id}) }}" tokenId="{{ core_delete_token_id(definition, row.__id) }}"/>
+                                                    <twig:CrudKit:ConfirmDelete action="{{ path(definition.routeName(Action.Delete), {id: row.__id}) }}" tokenId="{{ core_delete_token_id(definition, row.__id) }}"/>
                                                 {% endif %}
                                             </div>
                                         {% endblock %}
@@ -105,7 +105,7 @@
                                 </tr>
                             {% endblock %}
                         {% else %}
-                            <tr><td class="c-table__empty" colspan="{{ definition.listFields|length + 1 }}"><twig:TlenobleCore:EmptyState/></td></tr>
+                            <tr><td class="c-table__empty" colspan="{{ definition.listFields|length + 1 }}"><twig:CrudKit:EmptyState/></td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -115,7 +115,7 @@
 
     {% block pagination %}
         {% if page.pageCount > 1 %}
-            <twig:TlenobleCore:Pagination page="{{ page }}" route="{{ route }}" total="{{ false }}"/>
+            <twig:CrudKit:Pagination page="{{ page }}" route="{{ route }}" total="{{ false }}"/>
         {% endif %}
     {% endblock %}
 {% endblock %}

@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-`tlenoble/core-bundle` (namespace `Tlenoble\CoreBundle`) is a Symfony 8.2 / PHP 8.5 bundle that gives applications a secure, overridable CRUD base: users and auth, generic CRUD controllers, an optional JSON API per resource, a `make:core:resource` maker, and a custom CSS component library.
+`crudkit/crudkit-bundle` (namespace `CrudKit\Bundle`) is a Symfony 8.2 / PHP 8.5 bundle that gives applications a secure, overridable CRUD base: users and auth, generic CRUD controllers, an optional JSON API per resource, a `make:core:resource` maker, and a custom CSS component library.
 
 ## Plan and progress
 
@@ -57,7 +57,7 @@ Everything runs in Docker. Never run `php` or `composer` on the host (the host P
 
 ## Architecture rules
 
-- Overridable, but not a framework of its own. Extension points: inherit the generic controller, replace a single service (`#[AsAlias]`, decoration), override templates in `templates/bundles/TlenobleCoreBundle/`. No event soup, and no option without a real use case.
+- Overridable, but not a framework of its own. Extension points: inherit the generic controller, replace a single service (`#[AsAlias]`, decoration), override templates in `templates/bundles/CrudKitBundle/`. No event soup, and no option without a real use case.
 - Keep the core generic. Nothing in it may be specific to one application.
 - Use Symfony features (attributes, autowiring, Form, Validator, Serializer, Security voters, RateLimiter) before writing infrastructure.
 - PHP attributes first. Wire services with Symfony's own (`#[AsCommand]`, `#[Route]`, `#[AsDecorator]`, `#[AsAlias]`, `#[Autowire]`, `#[Target]`, `#[AutoconfigureTag]`, `#[AsEventListener]`, `#[AsDoctrineListener]`, `#[AsTwigFunction]`…) rather than config files. The bundle's own extension points are declared with attributes too (`#[AsMenuItem]`…). They are read at compile time (autoconfiguration, compiler passes), never on the request path.

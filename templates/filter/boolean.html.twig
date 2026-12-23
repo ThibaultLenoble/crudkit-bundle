@@ -1,13 +1,13 @@
 {# Boolean filter: any / yes / no. Variables: see core_filters(); mode "field" or "chip" #}
 {% if mode == 'chip' %}
-    {{- (query == '1' ? 'core.yes' : 'core.no')|trans({}, 'TlenobleCore') -}}
+    {{- (query == '1' ? 'core.yes' : 'core.no')|trans({}, 'CrudKit') -}}
 {% else %}
     <div class="c-field">
         <label class="c-field__label" for="{{ id }}">{{ label }}</label>
         <select id="{{ id }}" name="{{ name }}">
-            <option value="">{{ 'core.filter.any'|trans({}, 'TlenobleCore') }}</option>
-            <option value="1"{% if query == '1' %} selected{% endif %}>{{ 'core.yes'|trans({}, 'TlenobleCore') }}</option>
-            <option value="0"{% if query == '0' %} selected{% endif %}>{{ 'core.no'|trans({}, 'TlenobleCore') }}</option>
+            <option value="">{{ 'core.filter.any'|trans({}, 'CrudKit') }}</option>
+            <option value="1"{% if query == '1' %} selected{% endif %}>{{ 'core.yes'|trans({}, 'CrudKit') }}</option>
+            <option value="0"{% if query == '0' %} selected{% endif %}>{{ 'core.no'|trans({}, 'CrudKit') }}</option>
         </select>
     </div>
 {% endif %}

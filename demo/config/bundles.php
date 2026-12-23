@@ -14,5 +14,5 @@ return [
     DAMA\DoctrineTestBundle\DAMADoctrineTestBundle::class => ['test' => true],
     Symfony\UX\TwigComponent\TwigComponentBundle::class => ['all' => true],
     Scheb\TwoFactorBundle\SchebTwoFactorBundle::class => ['all' => true],
-    Tlenoble\CoreBundle\TlenobleCoreBundle::class => ['all' => true],
+    CrudKit\Bundle\CrudKitBundle::class => ['all' => true],
 ];

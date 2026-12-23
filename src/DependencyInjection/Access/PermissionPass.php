@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\DependencyInjection\Access;
+namespace CrudKit\Bundle\DependencyInjection\Access;
 
+use CrudKit\Bundle\Access\PermissionRegistry;
+use CrudKit\Bundle\Access\SecurityModel;
+use CrudKit\Bundle\Resource\Action;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Tlenoble\CoreBundle\Access\PermissionRegistry;
-use Tlenoble\CoreBundle\Access\SecurityModel;
-use Tlenoble\CoreBundle\Resource\Action;
 
 /**
  * Collects the #[AsPermission] declarations into the permission registry.
  */
 final class PermissionPass implements CompilerPassInterface
 {
-    public const string TAG = 'tlenoble_core.permission';
+    public const string TAG = 'crud_kit.permission';
     private const string NAME = '/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/';
 
     public function process(ContainerBuilder $container): void
