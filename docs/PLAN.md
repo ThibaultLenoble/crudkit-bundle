@@ -179,6 +179,13 @@ class Product
 - Le journal d'activité enregistre chaque élément modifié ou supprimé.
 - Tests : sans jeton, sans droit sur un élément, champ hors liste, action inconnue, plus de 100 identifiants, GET refusés ; nombre de requêtes de la suppression groupée.
 
+#### 6.5 Utilisateurs (branche `step-6-users`, partie de `step-6-bulk`)
+- Désactivation : déjà là (interrupteur « actif » de la page utilisateur, déconnexion à la requête suivante, connexion et lien de réinitialisation refusés). Rien à ajouter.
+- Invitation : bouton « Inviter » de la page Utilisateurs (droit de gérer la sécurité, mêmes règles d'attribution des rôles) et commande `core:user:invite`. Le compte est créé sans mot de passe utilisable ; l'e-mail aux couleurs de l'interface porte un lien valable 7 jours vers la page « choisir un mot de passe » (même mécanisme que la réinitialisation : jeton haché, usage unique). Disponible quand `password_reset` est activé (il faut l'expéditeur).
+- Mots de passe fuités : `NotCompromisedPassword` dans les règles communes de mot de passe (k-anonymat : seuls 5 caractères du SHA-1 partent vers Have I Been Pwned). Désactivable par `framework.validation.not_compromised_password.enabled: false` (réseau fermé). Tests sans réseau : client HTTP simulé.
+- Page « Mon compte » : la liste de mes jetons d'API (nom, création, expiration) avec révocation, et « Déconnecter mes autres sessions » : un tampon de session dans l'utilisateur, comparé à chaque requête ; le renouveler déconnecte partout sauf ici. POST et CSRF, seulement mes propres jetons.
+- Tests : invitation (e-mail, lien, mot de passe choisi, rôle non attribuable refusé, sans droit refusé), mot de passe fuité refusé partout où un mot de passe se choisit, jeton d'un autre utilisateur non révocable, autres sessions déconnectées et la mienne gardée.
+
 #### 6.3 Journal d'activité
 - Entité `AuditEntry` (table `core_audit_log`, id UUID v7) : date, action (`create`, `update`, `delete`, `login`, `login_failure`), auteur (identifiant de l'utilisateur au moment des faits, pas de clé étrangère pour survivre à sa suppression ; vide pour la console), type et id de l'élément, libellé de l'élément au moment des faits, changements (JSON `champ => {old, new}`, ajouts et retraits pour les collections), IP. Index sur la date, l'action, l'auteur et (type, id).
 - Écritures : un listener Doctrine relève en `onFlush` les créations, modifications et suppressions (une suppression garde les dernières valeurs), puis écrit les lignes en `postFlush` par une seule requête DBAL paramétrée. Entités suivies : celles des resources (`->audit(false)` pour en sortir une), l'utilisateur, les rôles, les permissions et les jetons d'API. La liste est compilée dans le conteneur, sans réflexion à l'exécution.
