@@ -1,0 +1,25 @@
+{#
+ # The first items of a list. Variables: label, definition, rows, url (the full list), link (route
+ # name of an item page, or null), title and detail (aliases of the columns shown).
+ # DashboardData::latest() gives them.
+ #}
+<section class="c-card c-latest">
+    <header class="c-card__header">
+        <span class="c-tile-icon"><twig:CrudKit:Icon name="{{ definition.getMenu().icon ?? 'list' }}"/></span>
+        <h2 class="c-card__title">{{ label|trans }}</h2>
+        <a class="c-latest__all" href="{{ url }}">{{ 'core.dashboard.see_all'|trans({}, 'CrudKit') }}</a>
+    </header>
+    {% if rows is empty %}
+        <p class="u-muted">{{ 'core.dashboard.nothing'|trans({}, 'CrudKit') }}</p>
+    {% else %}
+        <ul class="c-latest__list">
+            {% for row in rows %}
+                {% set text = row[title]|core_format %}
+                <li class="c-latest__item">
+                    {% if link %}<a href="{{ path(link, {id: row.__id}) }}">{{ text }}</a>{% else %}<span>{{ text }}</span>{% endif %}
+                    {% if detail %}<span class="u-muted">{{ row[detail]|core_format }}</span>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>

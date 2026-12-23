@@ -64,4 +64,19 @@
     .c-token-list__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--core-space-2) var(--core-space-3); }
     .c-token-list__item + .c-token-list__item { padding-block-start: var(--core-space-2); border-top: 1px solid color-mix(in oklab, var(--core-border) 60%, transparent); }
     .c-token-list__item div { display: grid; font-size: var(--core-text-sm); }
+
+    /* Dashboard widgets: the tile fills its cell of the grid */
+    /* Each tile keeps its own height: a number does not stretch to the list beside it */
+    .c-dashboard { align-items: start; margin-block-end: var(--core-space-6); }
+    .c-dashboard__tile { display: grid; }
+    .c-stat__value { font-size: 2rem; font-weight: 750; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .c-stat__label { font-size: var(--core-text-sm); font-weight: 550; color: var(--core-text-muted); }
+    .c-latest__all { margin-inline-start: auto; font-size: var(--core-text-sm); color: var(--core-text-muted); text-decoration: none; }
+    .c-latest__all:hover { color: var(--_ink, var(--core-primary)); }
+    .c-latest__list { display: grid; padding: 0; list-style: none; }
+    .c-latest__item { display: flex; align-items: baseline; justify-content: space-between; gap: var(--core-space-3); padding-block: var(--core-space-2); font-size: var(--core-text-sm); }
+    .c-latest__item + .c-latest__item { border-top: 1px solid color-mix(in oklab, var(--core-border) 60%, transparent); }
+    .c-latest__item a { overflow: hidden; color: var(--core-text); font-weight: 550; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+    .c-latest__item a:hover { color: var(--_ink, var(--core-primary)); }
+    .c-latest__item .u-muted { flex: none; }
 }

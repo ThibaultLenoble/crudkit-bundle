@@ -1,6 +1,6 @@
 {#
- # Dashboard: one tile per visible menu entry, grouped like the menu. Add content with the
- # "dashboard.top" and "dashboard.tiles" slots (#[AsSlotContent('dashboard.tiles', template: ...)]).
+ # Dashboard: the #[AsDashboardWidget] tiles, then one tile per visible menu entry, grouped like
+ # the menu. Free content goes in the "dashboard.top" and "dashboard.tiles" slots.
  #}
 {% extends '@CrudKit/layout/admin.html.twig' %}
 
@@ -10,6 +10,8 @@
     <twig:CrudKit:PageHeader title="{{ 'core.home.welcome'|trans({}, 'CrudKit') }}" subtitle="{{ 'core.home.signed_in_as'|trans({'%email%': app.user.userIdentifier}, 'CrudKit') }}"/>
 
     {{ core_slot('dashboard.top') }}
+
+    {{ core_dashboard() }}
 
     {% for group in core_menu() %}
         <section aria-labelledby="dashboard-{{ group.name }}" class="u-stack">

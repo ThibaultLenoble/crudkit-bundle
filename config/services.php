@@ -25,6 +25,7 @@ return static function (ContainerConfigurator $container): void {
             '../src/Access/SecurityChangeException.php',
             '../src/Ui/Menu/{AsMenuItem,MenuItem,MenuGroup}.php',
             '../src/Ui/Slot/AsSlotContent.php',
+            '../src/Ui/Dashboard/AsDashboardWidget.php',
             '../src/Access/AsPermission.php',
             '../src/DependencyInjection/',
             // Debug only: see config/maker.php
