@@ -10,6 +10,7 @@ use CrudKit\Bundle\Entity\Access\Permission;
 use CrudKit\Bundle\Entity\Access\Role;
 use CrudKit\Bundle\Entity\Api\ApiToken;
 use CrudKit\Bundle\EventListener\Audit\AuditListener;
+use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -32,9 +33,13 @@ final class AuditPass implements CompilerPassInterface
         /** @var array<string, string> $entities entity class => name in the log */
         $entities = [];
         $definitions = $container->hasDefinition(ResourceRegistry::class) ? $container->getDefinition(ResourceRegistry::class)->getArgument('$definitions') : [];
-        foreach (\is_array($definitions) ? $definitions : [] as $name => $definition) {
-            if (\is_array($definition) && true === ($definition['audited'] ?? null) && \is_string($definition['entityClass'] ?? null)) {
-                $entities[$definition['entityClass']] ??= (string) $name;
+        /** @var array<string, array<string, mixed>> $compiled written by ResourcePass, with toArray() */
+        $compiled = \is_array($definitions) ? $definitions : [];
+        foreach ($compiled as $data) {
+            // Read through the definition, as at runtime, not through the keys of its array
+            $definition = ResourceDefinition::fromArray($data);
+            if ($definition->isAudited()) {
+                $entities[$definition->getEntityClass()] ??= $definition->getName();
             }
         }
         $userClass = $container->getParameterBag()->resolveValue('%crud_kit.user_class%');
