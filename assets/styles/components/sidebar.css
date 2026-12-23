@@ -26,6 +26,9 @@
         font-size: var(--core-text-lg);
     }
 
+    /* Menu button of the phone bar (layout.css): a larger, bolder icon */
+    .l-nav-button .c-icon { inline-size: 1.5rem; block-size: 1.5rem; stroke-width: 2.25; }
+
     .c-avatar {
         display: inline-grid;
         place-items: center;

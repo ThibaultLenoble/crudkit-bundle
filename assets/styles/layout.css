@@ -28,11 +28,13 @@
         inline-size: var(--core-tap);
         block-size: var(--core-tap);
         border-radius: var(--core-radius-control);
-        background: color-mix(in oklab, var(--core-surface) 70%, transparent);
+        border: 1px solid var(--core-border);
+        background: var(--core-surface);
         color: var(--core-text);
+        box-shadow: var(--core-shadow);
         cursor: pointer;
     }
-    .l-nav-button:hover { background: var(--core-surface); }
+    .l-nav-button:hover { border-color: var(--core-border-strong); }
     .l-nav-toggle:focus-visible ~ .l-mobilebar .l-nav-button { outline: 3px solid var(--core-focus); }
 
     /* Rail of the menu: a drawer on small screens, always shown on wide ones */
