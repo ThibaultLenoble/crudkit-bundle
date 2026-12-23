@@ -16,8 +16,19 @@
     }
 
     /* Section: a card of fields; the page itself has no background around the form */
-    .c-form-section { display: grid; gap: var(--core-space-5); align-content: start; min-inline-size: 0; }
-    .c-form-section__title { font-family: var(--core-font-heading); font-size: var(--core-text-lg); font-weight: 700; letter-spacing: -.01em; }
+    .c-form-section { display: grid; gap: var(--core-space-4); align-content: start; min-inline-size: 0; }
+    /* Section title: a short accent bar before it */
+    .c-form-section__title { display: flex; align-items: center; gap: .625rem; font-family: var(--core-font-heading); font-size: var(--core-text-md); font-weight: 700; letter-spacing: -.01em; }
+    .c-form-section__title::before { content: ""; flex: none; inline-size: .25rem; block-size: 1.125rem; border-radius: 999px; background: var(--core-primary); }
+    /* In a card: a header band, set apart from the fields by a line across the card */
+    .c-card.c-form-section > .c-form-section__title {
+        margin: calc(-1 * var(--core-space-5)) calc(-1 * var(--core-space-5)) 0;
+        padding: var(--core-space-4) var(--core-space-5);
+        border-block-end: 1px solid var(--core-border);
+        border-start-start-radius: inherit;
+        border-start-end-radius: inherit;
+        background: var(--core-surface-2);
+    }
     .c-form-section__title + .c-field__help { margin-block-start: calc(-1 * var(--core-space-3)); }
     .c-grid:has(> .c-form-section) { gap: var(--core-space-6); }
 
