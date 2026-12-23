@@ -116,7 +116,8 @@ core:
     autocomplete:
         empty: No match
     filter:
-        all: Filters
+        all: '+ %count% filters'
+        in_use: '%count% in use'
         more: '+ %count% more'
         clear: Clear
         clear_all: Clear all

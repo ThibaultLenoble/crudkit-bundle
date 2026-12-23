@@ -116,7 +116,8 @@ core:
     autocomplete:
         empty: Aucun résultat
     filter:
-        all: Filtres
+        all: '+ %count% filtres'
+        in_use: '%count% actif(s)'
         more: '+ %count% autres'
         clear: Effacer
         clear_all: Tout effacer

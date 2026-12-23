@@ -2,7 +2,7 @@
  # Search and filters of a list, in one row: the search, a pill per primary filter (or filter in
  # use), "+ N more" for the others, and "Clear all". A pill opens the fields of its filter in a
  # panel (popover: a click outside or Escape closes it). On a phone the pills give way to one
- # "Filters" button that lists them all. One GET form: it works without script.
+ # "+ N filters" button that lists them all. One GET form: it works without script.
  # Context: definition, page, filters (core_filters()), route.
  #}
 {% set primary = filters|filter(f => f.primary) %}
@@ -38,10 +38,9 @@
     {% endif %}
     {% if filters is not empty %}
         {# Phones: every filter behind one button #}
-        <button type="button" class="c-pill c-pill--all{{ active_count ? ' is-active' }}" popovertarget="core-filters-all">
-            {{- 'core.filter.all'|trans({}, 'CrudKit') -}}
-            {%- if active_count %} · <strong>{{ active_count }}</strong>{% endif -%}
-            <twig:CrudKit:Icon name="chevron-down"/>
+        <button type="button" class="c-pill c-pill--more c-pill--all" popovertarget="core-filters-all">
+            {{- 'core.filter.all'|trans({'%count%': filters|length}, 'CrudKit') -}}
+            {%- if active_count %} · <strong>{{ 'core.filter.in_use'|trans({'%count%': active_count}, 'CrudKit') }}</strong>{% endif -%}
         </button>
         <div class="c-filters__more" id="core-filters-all" popover>
             {% for f in filters %}

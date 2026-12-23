@@ -69,6 +69,7 @@
     .c-pill.is-active { border-color: transparent; background: var(--core-primary-soft); color: var(--core-primary-ink); }
     .c-pill--more { border-color: transparent; background: none; color: var(--core-text-muted); }
     .c-pill--more:hover { color: var(--core-text); }
+    .c-pill--more strong { color: var(--core-primary-ink); }
     .c-filters__clear { margin-inline-start: auto; padding: 0 var(--core-space-4); font-size: var(--core-text-sm); font-weight: 700; color: var(--core-primary-ink); text-decoration: none; white-space: nowrap; }
     .c-filters__clear:hover { text-decoration: underline; }
 
@@ -122,7 +123,7 @@
     .c-range__dash { color: var(--core-text-muted); }
     .c-filters__panel:has(.c-range--dates) { inline-size: min(26rem, calc(100vw - 2rem)); }
 
-    /* Phones: the search across the card, then one centred "Filters" button (and "Clear all");
+    /* Phones: the search across the card, then one centred "+ N filters" (and "Clear all");
        a panel is a sheet at the bottom of the screen, over a dimmed page */
     @media (max-width: 47.99rem) {
         .c-filters { justify-content: center; }

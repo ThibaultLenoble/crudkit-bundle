@@ -121,7 +121,7 @@ final class CrudFilterTest extends CrudTestCase
         $all = $crawler->filter('#core-filters-all [data-filter]')->each(static fn ($item): string => (string) $item->attr('data-filter'));
         self::assertSame(['category', 'price', 'active'], $all);
         self::assertCount(1, $crawler->filter('.c-pill--all[popovertarget="core-filters-all"]'));
-        self::assertStringContainsString('1', $crawler->filter('.c-pill--more')->text());
+        self::assertStringContainsString('1', $crawler->filter('.c-pill--more:not(.c-pill--all)')->text());
         self::assertCount(0, $crawler->filter('.c-pill.is-active'));
         self::assertCount(0, $crawler->filter('.c-filters__clear'));
         // Every pill opens the panel of its fields, all in the one GET form
@@ -137,7 +137,7 @@ final class CrudFilterTest extends CrudTestCase
         $crawler = $this->client->request('GET', '/admin/product?f[active]=1&q=de');
         $pills = $crawler->filter('.c-filters > .c-pill[data-filter]')->each(static fn ($pill): string => (string) $pill->attr('data-filter'));
         self::assertSame(['category', 'price', 'active'], $pills);
-        self::assertCount(0, $crawler->filter('.c-pill--more'));
+        self::assertCount(0, $crawler->filter('.c-pill--more:not(.c-pill--all)'));
         self::assertStringContainsString('Yes', $crawler->filter('.c-pill.is-active')->text());
         self::assertSame('de', $crawler->filter('input[name="q"]')->attr('value'));
         self::assertSame('1', $crawler->filter('select[name="f[active]"] option[selected]')->attr('value'));
