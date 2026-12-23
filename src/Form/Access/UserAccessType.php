@@ -26,7 +26,6 @@ final class UserAccessType extends AbstractType
                 'choices' => array_combine($roles, $roles),
                 'choice_translation_domain' => false,
                 'multiple' => true,
-                'expanded' => true,
                 'required' => false,
             ])
             ->add('enabled', CheckboxType::class, ['label' => 'core.security.user.enabled', 'required' => false]);

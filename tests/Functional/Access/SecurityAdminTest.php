@@ -300,10 +300,26 @@ final class SecurityAdminTest extends WebTestCase
             }
         }
 
-        // Through the screen, the choice is not even offered
+        // Through the screen, the choice is not even offered (neither a box nor an option)
         $this->logIn(['ROLE_SECURITY']);
         $crawler = $this->client->request('GET', '/admin/security/users/' . $other->getId());
-        self::assertCount(0, $crawler->filter('input[value="ROLE_SUPER_ADMIN"]'));
+        self::assertCount(1, $crawler->filter('select[name="user_access[roles][]"]'));
+        self::assertCount(0, $crawler->filter('[value="ROLE_SUPER_ADMIN"]'));
+    }
+
+    public function testRolesOfAUserAreChosenAsTags(): void
+    {
+        $other = $this->account(['ROLE_ADMIN']);
+        $this->logIn(['ROLE_SUPER_ADMIN']);
+
+        $crawler = $this->client->request('GET', '/admin/security/users/' . $other->getId());
+
+        $select = $crawler->filter('select[name="user_access[roles][]"]');
+        self::assertNotNull($select->attr('multiple'));
+        self::assertSame('', $select->attr('data-core-tags'));
+        // A super admin is offered the super admin role; the roles held are chosen
+        self::assertCount(1, $select->filter('option[value="ROLE_SUPER_ADMIN"]'));
+        self::assertSame(['ROLE_ADMIN'], $select->filter('option[selected]')->each(static fn ($option): string => (string) $option->attr('value')));
     }
 
     public function testLastManagerCannotLockEveryoneOut(): void
