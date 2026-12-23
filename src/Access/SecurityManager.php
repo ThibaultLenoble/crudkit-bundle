@@ -9,6 +9,7 @@ use CrudKit\Bundle\Entity\Access\Role;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Security\Resource\ResourceVoter;
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -296,16 +297,27 @@ final class SecurityManager
     }
 
     /**
-     * Loads every user: fine for a rare change made by hand, never on the request path.
+     * Users holding the role. The roles of every user are read as plain arrays, one row at a time,
+     * and only the users concerned are loaded: deleting a role stays cheap with many accounts.
      *
-     * @return iterable<AbstractUser>
+     * @return list<AbstractUser>
      */
-    private function usersWithRole(string $code): iterable
+    private function usersWithRole(string $code): array
     {
-        foreach ($this->entityManager->getRepository($this->userClass)->findAll() as $user) {
-            if (\in_array($code, $user->getRoles(), true)) {
-                yield $user;
+        $ids = [];
+        $rows = $this->entityManager->createQuery('SELECT u.id, u.roles FROM ' . $this->userClass . ' u')->toIterable([], AbstractQuery::HYDRATE_ARRAY);
+        foreach ($rows as $row) {
+            if (\is_array($row) && isset($row['id']) && \is_array($row['roles'] ?? null) && \in_array($code, $row['roles'], true)) {
+                $ids[] = $row['id'];
             }
         }
+        if ([] === $ids) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $this->entityManager->getRepository($this->userClass)->findBy(['id' => $ids]),
+            static fn (object $user): bool => $user instanceof AbstractUser,
+        ));
     }
 }

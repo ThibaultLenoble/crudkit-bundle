@@ -336,6 +336,24 @@ final class SecurityAdminTest extends WebTestCase
         $this->findRole('ROLE_SECURITY');
     }
 
+    public function testDeletingARoleLoadsOnlyTheUsersHoldingIt(): void
+    {
+        $this->user(['ROLE_SUPER_ADMIN']);
+        foreach (range(1, 5) as $i) {
+            $this->user(['ROLE_ADMIN']);
+        }
+        $holder = $this->user(['ROLE_GONE']);
+        $this->role('ROLE_GONE', []);
+        // Nothing in memory before the deletion
+        $this->entityManager()->clear();
+        $role = $this->findRole('ROLE_GONE');
+
+        $this->manager()->deleteRole($role);
+
+        $loaded = $this->entityManager()->getUnitOfWork()->getIdentityMap()[User::class] ?? [];
+        self::assertSame([(string) $holder->getId()], array_map(strval(...), array_keys($loaded)));
+    }
+
     public function testDeletedRoleIsTakenFromUsersAndPermissions(): void
     {
         $this->user(['ROLE_SUPER_ADMIN']);
