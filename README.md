@@ -189,7 +189,6 @@ Other definition methods: `actions()` (enabled actions), `search()`/`searchField
 ## Going further
 
 - [Extension guide](docs/extending.md): attributes, overriding templates and services, slots, dashboard, bulk actions, filter types, permissions.
-- The `demo/` folder of the repository is a complete application that uses the bundle.
 
 ## Licence
 
