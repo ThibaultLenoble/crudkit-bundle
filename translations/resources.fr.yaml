@@ -2,3 +2,14 @@ menu:
     group:
         content: Contenu
         administration: Administration
+resource:
+    audit_log:
+        label: Journal d'activité
+        field:
+            occurredAt: Date
+            action: Action
+            actor: Par
+            ip: Adresse IP
+            entityType: Type
+            entityId: Identifiant
+            entityLabel: Élément

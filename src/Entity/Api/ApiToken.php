@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Entity\Api;
 
+use CrudKit\Bundle\Audit\Attribute\Sensitive;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -32,6 +33,7 @@ class ApiToken
         #[ORM\Column(length: 100)]
         private string $name,
         #[ORM\Column(length: 64, unique: true)]
+        #[Sensitive]
         private string $tokenHash,
         #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
         private ?\DateTimeImmutable $expiresAt = null,

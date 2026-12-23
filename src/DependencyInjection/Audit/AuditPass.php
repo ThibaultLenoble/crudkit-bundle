@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CrudKit\Bundle\DependencyInjection\Audit;
+
+use CrudKit\Bundle\Audit\Attribute\Sensitive;
+use CrudKit\Bundle\DependencyInjection\Resource\ListAttributeReader;
+use CrudKit\Bundle\Entity\Access\Permission;
+use CrudKit\Bundle\Entity\Access\Role;
+use CrudKit\Bundle\Entity\Api\ApiToken;
+use CrudKit\Bundle\EventListener\Audit\AuditListener;
+use CrudKit\Bundle\Resource\ResourceRegistry;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+
+/**
+ * Entities of the activity log, compiled once: those of the resources that keep audit() on,
+ * the user, the roles, the permissions and the API tokens. For each one, its name in the log
+ * and its #[Sensitive] properties. Runs after ResourcePass, which compiles the definitions.
+ */
+final class AuditPass implements CompilerPassInterface
+{
+    private const array CORE_ENTITIES = [Role::class => 'role', Permission::class => 'permission', ApiToken::class => 'api_token'];
+
+    public function process(ContainerBuilder $container): void
+    {
+        if (!$container->hasDefinition(AuditListener::class)) {
+            return;
+        }
+
+        /** @var array<string, string> $entities entity class => name in the log */
+        $entities = [];
+        $definitions = $container->hasDefinition(ResourceRegistry::class) ? $container->getDefinition(ResourceRegistry::class)->getArgument('$definitions') : [];
+        foreach (\is_array($definitions) ? $definitions : [] as $name => $definition) {
+            if (\is_array($definition) && true === ($definition['audited'] ?? null) && \is_string($definition['entityClass'] ?? null)) {
+                $entities[$definition['entityClass']] ??= (string) $name;
+            }
+        }
+        $userClass = $container->getParameterBag()->resolveValue('%crud_kit.user_class%');
+        if (\is_string($userClass)) {
+            $entities[$userClass] ??= 'user';
+        }
+        foreach (self::CORE_ENTITIES as $class => $name) {
+            $entities[$class] ??= $name;
+        }
+
+        $audited = [];
+        foreach ($entities as $class => $name) {
+            $reflection = $container->getReflectionClass($class);
+            if (!$reflection instanceof \ReflectionClass) {
+                continue;
+            }
+            $sensitive = [];
+            foreach (ListAttributeReader::properties($reflection) as $property) {
+                if ([] !== $property->getAttributes(Sensitive::class)) {
+                    $sensitive[] = $property->getName();
+                }
+            }
+            $audited[$reflection->getName()] = ['type' => $name, 'sensitive' => $sensitive];
+        }
+        ksort($audited);
+
+        $container->getDefinition(AuditListener::class)->setArgument('$audited', $audited);
+    }
+}

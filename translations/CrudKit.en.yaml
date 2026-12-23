@@ -1,4 +1,17 @@
 core:
+    audit:
+        changes: Changes
+        field: Field
+        before: Before
+        after: After
+        masked: Changed (value not recorded)
+        see_item: See the item
+        action:
+            create: Creation
+            update: Change
+            delete: Deletion
+            login: Login
+            login_failure: Failed login
     security:
         title: Security
         roles: Roles

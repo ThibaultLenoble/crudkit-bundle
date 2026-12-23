@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Entity\User;
 
+use CrudKit\Bundle\Audit\Attribute\Sensitive;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Scheb\TwoFactorBundle\Model\BackupCodeInterface;
@@ -48,6 +49,7 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     #[Assert\All([new Assert\Regex(self::ROLE_PATTERN)])]
     private array $roles = [];
 
+    #[Sensitive]
     #[ORM\Column]
     private string $password = '';
 
@@ -67,6 +69,7 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     /**
      * SHA-256 of the pending password reset token: the token itself is only in the e-mail.
      */
+    #[Sensitive]
     #[ORM\Column(length: 64, unique: true, nullable: true)]
     private ?string $passwordResetHash = null;
 
@@ -76,6 +79,7 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     /**
      * TOTP secret (base32) once two-factor authentication is enabled.
      */
+    #[Sensitive]
     #[ORM\Column(length: 128, nullable: true)]
     private ?string $totpSecret = null;
 
@@ -84,6 +88,7 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
      *
      * @var list<string>
      */
+    #[Sensitive]
     #[ORM\Column(type: Types::JSON, options: ['default' => '[]'])]
     private array $backupCodeHashes = [];
 

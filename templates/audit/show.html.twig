@@ -1,0 +1,54 @@
+{#
+ # Detail of a line of the activity log: the generic detail, then what changed.
+ #}
+{% extends '@CrudKit/crud/show.html.twig' %}
+
+{% block page_header %}
+    {% set item_url = core_audit_item_url(item) %}
+    <twig:CrudKit:PageHeader title="{{ core_resource_label(definition) }}" back="{{ core_list_url(definition) }}">
+        <twig:block name="actions">
+            {% if item_url %}
+                <twig:CrudKit:Button icon="eye" href="{{ item_url }}">{{ 'core.audit.see_item'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+            {% endif %}
+        </twig:block>
+    </twig:CrudKit:PageHeader>
+{% endblock %}
+
+{% block details %}
+    {{ parent() }}
+
+    {% if item.changes is not empty %}
+        <div class="c-card">
+            <h2 class="c-card__title">{{ 'core.audit.changes'|trans({}, 'CrudKit') }}</h2>
+            <div class="c-table-wrap">
+                <table class="c-table c-audit-changes">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ 'core.audit.field'|trans({}, 'CrudKit') }}</th>
+                            <th scope="col">{{ 'core.audit.before'|trans({}, 'CrudKit') }}</th>
+                            <th scope="col">{{ 'core.audit.after'|trans({}, 'CrudKit') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set before = 'core.audit.before'|trans({}, 'CrudKit') %}
+                        {% set after = 'core.audit.after'|trans({}, 'CrudKit') %}
+                        {% for field, change in item.changes %}
+                            <tr>
+                                <td>{{ field }}</td>
+                                {% if change.masked is defined %}
+                                    <td colspan="2" class="c-table__empty"><twig:CrudKit:Badge>{{ 'core.audit.masked'|trans({}, 'CrudKit') }}</twig:CrudKit:Badge></td>
+                                {% elseif change.added is defined %}
+                                    <td data-label="{{ before }}">{% for value in change.removed %}<del>{{ value|core_audit_value }}</del>{{ not loop.last ? ', ' }}{% else %}—{% endfor %}</td>
+                                    <td data-label="{{ after }}">{% for value in change.added %}<ins>{{ value|core_audit_value }}</ins>{{ not loop.last ? ', ' }}{% else %}—{% endfor %}</td>
+                                {% else %}
+                                    <td data-label="{{ before }}">{{ change.old is defined ? change.old|core_audit_value : '—' }}</td>
+                                    <td data-label="{{ after }}">{{ change.new is defined ? change.new|core_audit_value : '—' }}</td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

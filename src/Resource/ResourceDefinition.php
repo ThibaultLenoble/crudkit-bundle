@@ -74,6 +74,8 @@ final class ResourceDefinition
     /** @var array{group: string, order: int, icon: ?string, visible: bool} */
     private array $menu = ['group' => 'content', 'order' => 0, 'icon' => null, 'visible' => true];
 
+    private bool $audited = true;
+
     /**
      * @param class-string $entityClass
      */
@@ -363,6 +365,23 @@ final class ResourceDefinition
     }
 
     /**
+     * Creations, changes and deletions of the items go to the activity log (the default).
+     * audit(false) leaves them out, for a resource written too often to keep a trace of.
+     */
+    public function audit(bool $enabled = true): self
+    {
+        $clone = clone $this;
+        $clone->audited = $enabled;
+
+        return $clone;
+    }
+
+    public function isAudited(): bool
+    {
+        return $this->audited;
+    }
+
+    /**
      * @return array{group: string, order: int, icon: ?string, visible: bool}
      */
     public function getMenu(): array
@@ -535,6 +554,7 @@ final class ResourceDefinition
             'api' => $this->api,
             'redirects' => $this->redirects,
             'menu' => $this->menu,
+            'audited' => $this->audited,
         ];
     }
 
@@ -543,7 +563,7 @@ final class ResourceDefinition
      */
     public static function fromArray(array $data): self
     {
-        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: array<string, string>, sortFields: list<string>, autocompletes: array<string, array{class: class-string, label: string}>, filters: list<array{path: string, type: string, label: ?string, options: array<string, scalar|null>}>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, redirects: array{new: string, edit: string}, menu: array{group: string, order: int, icon: ?string, visible: bool}} $data */
+        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: array<string, string>, sortFields: list<string>, autocompletes: array<string, array{class: class-string, label: string}>, filters: list<array{path: string, type: string, label: ?string, options: array<string, scalar|null>}>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, redirects: array{new: string, edit: string}, menu: array{group: string, order: int, icon: ?string, visible: bool}, audited: bool} $data */
         $definition = new self($data['name'], $data['entityClass'], $data['defaultRole']);
         $definition->formType = $data['formType'];
         $definition->listFields = array_map(Field::fromArray(...), $data['listFields']);
@@ -562,6 +582,7 @@ final class ResourceDefinition
         $definition->api = $data['api'];
         $definition->redirects = $data['redirects'];
         $definition->menu = $data['menu'];
+        $definition->audited = $data['audited'];
 
         return $definition;
     }

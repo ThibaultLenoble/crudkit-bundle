@@ -8,6 +8,7 @@ use CrudKit\Bundle\Access\AsPermission;
 use CrudKit\Bundle\Access\SecurityModel;
 use CrudKit\Bundle\DependencyInjection\Access\PermissionPass;
 use CrudKit\Bundle\DependencyInjection\Access\RoleHierarchyPass;
+use CrudKit\Bundle\DependencyInjection\Audit\AuditPass;
 use CrudKit\Bundle\DependencyInjection\Resource\ResourcePass;
 use CrudKit\Bundle\DependencyInjection\Ui\MenuPass;
 use CrudKit\Bundle\DependencyInjection\Ui\SlotPass;
@@ -36,6 +37,8 @@ final class CrudKitBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new ResourcePass());
+        // After ResourcePass: reads the compiled definitions
+        $container->addCompilerPass(new AuditPass());
         $container->addCompilerPass(new RoleHierarchyPass());
         $container->addCompilerPass(new MenuPass());
         $container->addCompilerPass(new SlotPass());

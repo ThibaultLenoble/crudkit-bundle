@@ -7,6 +7,8 @@ namespace CrudKit\Bundle\Tests\App\Entity;
 use CrudKit\Bundle\Resource\Attribute\Filter;
 use CrudKit\Bundle\Resource\Attribute\Searchable;
 use CrudKit\Bundle\Resource\Attribute\Sortable;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
@@ -51,8 +53,14 @@ class Product
     #[ORM\Column]
     private bool $featured = false;
 
+    /** @var Collection<int, Category> to-many association: its changes go to the activity log */
+    #[ORM\ManyToMany(targetEntity: Category::class)]
+    #[ORM\JoinTable(name: 'product_tag')]
+    private Collection $tags;
+
     public function __construct()
     {
+        $this->tags = new ArrayCollection();
         $this->id = Uuid::v7();
     }
 
@@ -117,6 +125,22 @@ class Product
     public function setFeatured(bool $featured): self
     {
         $this->featured = $featured;
+
+        return $this;
+    }
+
+    public function addTag(Category $tag): static
+    {
+        if (!$this->tags->contains($tag)) {
+            $this->tags->add($tag);
+        }
+
+        return $this;
+    }
+
+    public function removeTag(Category $tag): static
+    {
+        $this->tags->removeElement($tag);
 
         return $this;
     }

@@ -136,7 +136,7 @@ final class ListAttributeReader
      *
      * @return list<\ReflectionProperty>
      */
-    private static function properties(\ReflectionClass $class): array
+    public static function properties(\ReflectionClass $class): array
     {
         $properties = [];
         for ($current = $class; false !== $current; $current = $current->getParentClass()) {

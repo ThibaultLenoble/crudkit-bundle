@@ -17,6 +17,7 @@ use CrudKit\Bundle\Resource\ResourceSubject;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
@@ -157,6 +158,7 @@ final readonly class ResourceExtension
             \is_bool($value) => $this->translator->trans($value ? 'core.yes' : 'core.no', [], 'CrudKit'),
             // A date without time (a date column) shows the day only
             $value instanceof \DateTimeInterface => '00:00:00' === $value->format('H:i:s') ? $value->format('Y-m-d') : $value->format('Y-m-d H:i'),
+            $value instanceof TranslatableInterface => $value->trans($this->translator),
             $value instanceof \BackedEnum => (string) $value->value,
             $value instanceof \UnitEnum => $value->name,
             \is_scalar($value), $value instanceof \Stringable => (string) $value,
