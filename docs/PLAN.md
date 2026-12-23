@@ -180,6 +180,12 @@ class Product
 - Le journal d'activité enregistre chaque élément modifié ou supprimé.
 - Tests : sans jeton, sans droit sur un élément, champ hors liste, action inconnue, plus de 100 identifiants, GET refusés ; nombre de requêtes de la suppression groupée.
 
+#### 6.7 Documentation (branche `step-6-docs`)
+- `README.md` (livré dans le paquet) : ce que fait le bundle, installation (utilisateur, configuration, sécurité, base, premier compte), une resource, les commandes.
+- `docs/extending.md` : quel point d'extension pour quel besoin, gabarits (blocs par page), contrôleur (méthodes protégées), droits, menu, slots, tableau de bord, actions groupées, types de filtre, journal, maker, traductions.
+- Recette Flex dans `recipe/` (à proposer à symfony/recipes-contrib avec la publication, 6.8) : configuration, routes, entité utilisateur ; la sécurité est à recopier depuis le README (une recette ne modifie pas un fichier existant).
+- Corrigé en écrivant : le bloc `item_actions` de la page détail ne se surchargeait pas (dans un composant), test à l'appui.
+
 #### 6.6 Tableau de bord (branche `step-6-dashboard`)
 - `#[AsDashboardWidget(template:, order:, wide:, permission:)]` sur une classe qui implémente `DashboardWidgetInterface::context(): ?array` (null : tuile cachée). Lu à la compilation (tag), rendu en tuiles bento en tête de l'accueil, avant les raccourcis du menu, qui restent.
 - Aide `DashboardData` pour les cas courants, en passant par le moteur des listes (colonnes affichées seulement, filtres de la liste blanche) et le voter de la resource (pas le droit de lister : null, la tuile se cache) :
