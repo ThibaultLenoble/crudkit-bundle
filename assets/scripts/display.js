@@ -104,7 +104,6 @@ for (const form of document.querySelectorAll('form[data-core-bulk]')) {
     const update = () => {
         const checked = boxes.filter((box) => box.checked).length;
         count.textContent = String(checked);
-        count.hidden = 0 === checked;
         submit.disabled = 0 === checked;
         if (all) {
             all.checked = checked > 0 && checked === boxes.length;

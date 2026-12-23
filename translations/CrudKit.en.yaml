@@ -129,6 +129,7 @@ core:
         until: 'until %date%'
     crud:
         bulk:
+            selected: 'selected'
             action: Action on the checked items
             apply: Apply
             delete: Delete

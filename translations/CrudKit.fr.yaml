@@ -129,6 +129,7 @@ core:
         until: "jusqu'au %date%"
     crud:
         bulk:
+            selected: 'sélectionné(s)'
             action: Action sur les éléments cochés
             apply: Appliquer
             delete: Supprimer
