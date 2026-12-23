@@ -75,6 +75,14 @@ final class SecurityManager
         return $roles;
     }
 
+    /**
+     * Whether the role is stored in the database (created in the back-office), from the cached model.
+     */
+    public function isDatabaseRole(string $code): bool
+    {
+        return isset($this->model->roles()[$code]);
+    }
+
     public function saveRole(Role $role): void
     {
         if (\in_array($role->getCode(), Role::RESERVED, true)) {

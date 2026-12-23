@@ -113,8 +113,8 @@ final class SecurityAdminController extends AbstractController
     #[Route('/roles/config/{code}', name: 'role_config', requirements: ['code' => 'ROLE_[A-Z0-9_]{1,50}'], methods: ['GET', 'POST'])]
     public function configRole(Request $request, string $code): Response
     {
-        $codes = array_map(static fn (Role $role): string => $role->getCode(), $this->entityManager->getRepository(Role::class)->findAll());
-        if (!\in_array($code, $this->manager->assignableRoles(), true) || \in_array($code, $codes, true)) {
+        // A role of the configuration only: those of the database have their own screen
+        if (!\in_array($code, $this->manager->assignableRoles(), true) || $this->manager->isDatabaseRole($code)) {
             throw $this->createNotFoundException();
         }
 

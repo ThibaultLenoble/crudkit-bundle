@@ -106,18 +106,31 @@ final class SecurityModel implements ResetInterface
      */
     private function load(): array
     {
+        // Plain arrays: the snapshot goes to the cache, the entities need not be tracked
         $roles = [];
         $parents = [];
-        foreach ($this->entityManager->getRepository(Role::class)->findAll() as $role) {
-            $roles[$role->getCode()] = $role->getLabel();
-            $parents[$role->getCode()] = $role->getParents();
+        /** @var list<array{code: string, label: string, parents: mixed}> $rows */
+        $rows = $this->entityManager->createQuery('SELECT r.code, r.label, r.parents FROM ' . Role::class . ' r')->getArrayResult();
+        foreach ($rows as $row) {
+            $roles[$row['code']] = $row['label'];
+            $parents[$row['code']] = self::strings($row['parents']);
         }
 
         $permissions = [];
-        foreach ($this->entityManager->getRepository(Permission::class)->findAll() as $permission) {
-            $permissions[$permission->getAttribute()] = $permission->getRoles();
+        /** @var list<array{attribute: string, roles: mixed}> $rows */
+        $rows = $this->entityManager->createQuery('SELECT p.attribute, p.roles FROM ' . Permission::class . ' p')->getArrayResult();
+        foreach ($rows as $row) {
+            $permissions[$row['attribute']] = self::strings($row['roles']);
         }
 
         return ['roles' => $roles, 'parents' => $parents, 'permissions' => $permissions];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function strings(mixed $values): array
+    {
+        return \is_array($values) ? array_values(array_filter($values, \is_string(...))) : [];
     }
 }
