@@ -47,7 +47,7 @@
                         <option value="{{ name }}">{{ label }}</option>
                     {% endfor %}
                 </select>
-                <twig:CrudKit:Button size="small">{{ 'core.crud.bulk.apply'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+                <twig:CrudKit:Button variant="primary" size="small">{{ 'core.crud.bulk.apply'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
             </form>
         {% endif %}
     {% endblock %}
