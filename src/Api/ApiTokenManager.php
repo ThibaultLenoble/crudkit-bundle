@@ -10,14 +10,14 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
-final readonly class ApiTokenManager
+final class ApiTokenManager
 {
     public const string PREFIX = 'core_';
     private const string TOKEN_PATTERN = '/^core_[A-Za-z0-9_-]{43}$/';
 
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private ClockInterface $clock,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ClockInterface $clock,
     ) {
     }
 

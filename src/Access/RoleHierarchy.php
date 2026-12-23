@@ -8,16 +8,27 @@ use CrudKit\Bundle\Resource\ResourceRegistry;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Hierarchy of the configuration (security.role_hierarchy) plus the one set in the
  * back-office. ROLE_SUPER_ADMIN reaches every known role.
  */
 #[AsDecorator('security.role_hierarchy')]
-final class RoleHierarchy implements RoleHierarchyInterface
+final class RoleHierarchy implements RoleHierarchyInterface, ResetInterface
 {
     /** @var list<string>|null */
     private ?array $codeRoles = null;
+
+    /**
+     * Reachable roles by set of roles, for the version of the model they were computed with: the
+     * voters ask for the same token many times a page.
+     *
+     * @var array<string, list<string>>
+     */
+    private array $reachable = [];
+
+    private int $version = -1;
 
     /**
      * @param list<string> $staticRoles roles of the configured hierarchy, set by RoleHierarchyPass
@@ -32,6 +43,22 @@ final class RoleHierarchy implements RoleHierarchyInterface
     }
 
     public function getReachableRoleNames(array $roles): array
+    {
+        if ($this->version !== $this->model->version()) {
+            $this->version = $this->model->version();
+            $this->reachable = [];
+        }
+        $key = implode(',', $roles);
+
+        return $this->reachable[$key] ??= $this->reach($roles);
+    }
+
+    /**
+     * @param array<string> $roles
+     *
+     * @return list<string>
+     */
+    private function reach(array $roles): array
     {
         $reached = [];
         $queue = $roles;
@@ -53,6 +80,11 @@ final class RoleHierarchy implements RoleHierarchyInterface
         }
 
         return array_keys($reached);
+    }
+
+    public function reset(): void
+    {
+        $this->reachable = [];
     }
 
     /**

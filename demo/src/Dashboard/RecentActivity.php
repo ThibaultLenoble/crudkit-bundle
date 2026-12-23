@@ -14,9 +14,9 @@ use Symfony\Component\Translation\TranslatableMessage;
  * checks its voter.
  */
 #[AsDashboardWidget(template: '@CrudKit/dashboard/latest.html.twig', order: 40)]
-final readonly class RecentActivity implements DashboardWidgetInterface
+final class RecentActivity implements DashboardWidgetInterface
 {
-    public function __construct(private DashboardData $data)
+    public function __construct(private readonly DashboardData $data)
     {
     }
 

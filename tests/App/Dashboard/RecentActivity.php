@@ -12,9 +12,9 @@ use CrudKit\Bundle\Ui\Dashboard\DashboardWidgetInterface;
  * On the activity log, which only super admins may list: no permission in the attribute.
  */
 #[AsDashboardWidget(template: '@CrudKit/dashboard/latest.html.twig', order: 40)]
-final readonly class RecentActivity implements DashboardWidgetInterface
+final class RecentActivity implements DashboardWidgetInterface
 {
-    public function __construct(private DashboardData $data)
+    public function __construct(private readonly DashboardData $data)
     {
     }
 

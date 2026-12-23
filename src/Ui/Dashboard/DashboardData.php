@@ -19,15 +19,15 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  * filters (by filter key, the f[...] of the list URL) and its voter. Without the right to list the
  * resource, every method returns null: the tile hides.
  */
-final readonly class DashboardData
+final class DashboardData
 {
     public const int MAX_LATEST = 20;
 
     public function __construct(
-        private ResourceRegistry $registry,
-        private ResourceLister $lister,
-        private AuthorizationCheckerInterface $authorizationChecker,
-        private UrlGeneratorInterface $urlGenerator,
+        private readonly ResourceRegistry $registry,
+        private readonly ResourceLister $lister,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
+        private readonly UrlGeneratorInterface $urlGenerator,
     ) {
     }
 
@@ -115,9 +115,6 @@ final readonly class DashboardData
 
     private function listable(string $resource): ?ResourceDefinition
     {
-        if (!$this->registry->has($resource)) {
-            throw new \LogicException(\sprintf('A dashboard widget uses "%s", but no resource has this name.', $resource));
-        }
         $definition = $this->registry->get($resource);
 
         return $this->can($definition, Action::Index) ? $definition : null;

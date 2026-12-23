@@ -13,6 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity]
 #[ORM\Index(fields: ['name'])]
@@ -143,5 +144,16 @@ class Product
         $this->tags->removeElement($tag);
 
         return $this;
+    }
+
+    /**
+     * Spans two fields: a bulk edit of one can break it on some items only.
+     */
+    #[Assert\Callback]
+    public function validatePrice(ExecutionContextInterface $context): void
+    {
+        if ($this->active && $this->price <= 0) {
+            $context->buildViolation('An active product needs a price.')->atPath('active')->addViolation();
+        }
     }
 }

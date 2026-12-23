@@ -6,13 +6,14 @@ namespace CrudKit\Bundle\Tests\Functional\Resource;
 
 use CrudKit\Bundle\Tests\App\Entity\Category;
 use CrudKit\Bundle\Tests\App\Entity\Product;
-use CrudKit\Bundle\Tests\App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
+use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 abstract class CrudTestCase extends WebTestCase
 {
+    use TestHelpers;
+
     protected KernelBrowser $client;
 
     protected function setUp(): void
@@ -25,11 +26,7 @@ abstract class CrudTestCase extends WebTestCase
      */
     protected function logIn(array $roles = ['ROLE_ADMIN']): void
     {
-        $user = new User()->setEmail(bin2hex(random_bytes(4)) . '@example.com')->setRoles($roles)->setPassword('not-used');
-        $this->entityManager()->persist($user);
-        $this->entityManager()->flush();
-
-        $this->client->loginUser($user);
+        $this->client->loginUser($this->account($roles));
     }
 
     protected function product(string $name, int $price = 100, ?Category $category = null): Product
@@ -48,14 +45,6 @@ abstract class CrudTestCase extends WebTestCase
         $this->entityManager()->flush();
 
         return $category;
-    }
-
-    protected function entityManager(): EntityManagerInterface
-    {
-        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-
-        return $entityManager;
     }
 
     /**

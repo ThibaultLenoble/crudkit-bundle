@@ -16,19 +16,19 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Invitation e-mail of a new user: a link, valid a week, to choose the password (the page of a
  * password reset). Needs crud_kit.password_reset, which gives the sender.
  */
-final readonly class UserInvitation
+final class UserInvitation
 {
     public function __construct(
-        private PasswordResetManager $passwordResetManager,
-        private MailerInterface $mailer,
-        private TranslatorInterface $translator,
-        private UrlGeneratorInterface $urlGenerator,
+        private readonly PasswordResetManager $passwordResetManager,
+        private readonly MailerInterface $mailer,
+        private readonly TranslatorInterface $translator,
+        private readonly UrlGeneratorInterface $urlGenerator,
         #[Autowire(param: 'crud_kit.password_reset.from_email')]
-        private string $fromEmail,
+        private readonly string $fromEmail,
         #[Autowire(param: 'crud_kit.password_reset.from_name')]
-        private string $fromName,
+        private readonly string $fromName,
         #[Autowire(param: 'crud_kit.password_reset.enabled')]
-        private bool $enabled,
+        private readonly bool $enabled,
     ) {
     }
 

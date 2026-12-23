@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Tests\Functional\Ui;
 
-use CrudKit\Bundle\Tests\App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
+use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -13,18 +12,15 @@ use Symfony\Component\BrowserKit\Cookie;
 
 final class ThemeTest extends WebTestCase
 {
+    use TestHelpers;
+
     private KernelBrowser $client;
 
     protected function setUp(): void
     {
         $this->client = self::createClient();
         // The switches are in the sidebar of the back-office
-        $user = new User()->setEmail(bin2hex(random_bytes(5)) . '@example.com')->setRoles(['ROLE_ADMIN'])->setPassword('not-used');
-        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-        $entityManager->persist($user);
-        $entityManager->flush();
-        $this->client->loginUser($user);
+        $this->client->loginUser($this->account(['ROLE_ADMIN']));
     }
 
     public function testAnonymousVisitorCannotUseTheSwitch(): void

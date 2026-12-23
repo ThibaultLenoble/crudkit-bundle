@@ -8,10 +8,10 @@ namespace CrudKit\Bundle\Maker;
  * Renders the PHP skeletons of the generated files. An application overrides one by copying it
  * to templates/bundles/CrudKitBundle/maker/<name>.tpl.php.
  */
-final readonly class SkeletonRenderer
+final class SkeletonRenderer
 {
     public function __construct(
-        private string $projectDir,
+        private readonly string $projectDir,
     ) {
     }
 

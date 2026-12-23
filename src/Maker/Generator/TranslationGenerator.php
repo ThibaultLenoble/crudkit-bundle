@@ -14,16 +14,16 @@ use Symfony\Component\Yaml\Yaml;
  * Labels of the resource and its fields in translations/resources.<locale>.yaml, one file per
  * enabled locale. Existing keys are kept: a label already translated is never overwritten.
  */
-final readonly class TranslationGenerator implements ResourceFileGeneratorInterface
+final class TranslationGenerator implements ResourceFileGeneratorInterface
 {
     /**
      * @param list<string> $locales
      */
     public function __construct(
         #[Autowire(param: 'kernel.project_dir')]
-        private string $projectDir,
+        private readonly string $projectDir,
         #[Autowire(param: 'kernel.enabled_locales')]
-        private array $locales,
+        private readonly array $locales,
     ) {
     }
 

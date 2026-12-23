@@ -82,16 +82,13 @@ final class AccountController extends AbstractController
         }
 
         $invalid = ($preferences->isSubmitted() && !$preferences->isValid()) || ($password->isSubmitted() && !$password->isValid());
-        $response = $this->render('@CrudKit/account/index.html.twig', [
+
+        return $this->render('@CrudKit/account/index.html.twig', [
             'preferences' => $preferences->createView(),
             'password' => $password->createView(),
             'two_factor' => $this->twoFactor,
             'tokens' => $this->tokens->forUser($user),
         ], new Response(status: $invalid ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
-
-        return $response;
     }
 
     /**

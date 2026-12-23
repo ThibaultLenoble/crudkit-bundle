@@ -14,7 +14,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * Adds the security headers to every main response. A header the controller already set is
  * kept, so a single page can loosen or tighten its own policy.
  */
-final readonly class SecurityHeadersSubscriber implements EventSubscriberInterface
+final class SecurityHeadersSubscriber implements EventSubscriberInterface
 {
     private const array STATIC_HEADERS = [
         'X-Content-Type-Options' => 'nosniff',
@@ -26,9 +26,9 @@ final readonly class SecurityHeadersSubscriber implements EventSubscriberInterfa
     ];
 
     public function __construct(
-        private ContentSecurityPolicy $contentSecurityPolicy,
-        private CspNonce $cspNonce,
-        private int $hstsMaxAge,
+        private readonly ContentSecurityPolicy $contentSecurityPolicy,
+        private readonly CspNonce $cspNonce,
+        private readonly int $hstsMaxAge,
     ) {
     }
 

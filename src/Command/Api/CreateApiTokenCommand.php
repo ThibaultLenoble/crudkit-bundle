@@ -14,11 +14,11 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 
 #[AsCommand(name: 'core:api-token:create', description: 'Create a personal API token (shown once)')]
-final readonly class CreateApiTokenCommand
+final class CreateApiTokenCommand
 {
     public function __construct(
-        private UserProvider $users,
-        private ApiTokenManager $tokens,
+        private readonly UserProvider $users,
+        private readonly ApiTokenManager $tokens,
     ) {
     }
 

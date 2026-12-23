@@ -16,14 +16,14 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 
-final readonly class AuditExtension
+final class AuditExtension
 {
     public function __construct(
-        private ResourceRegistry $registry,
-        private EntityManagerInterface $entityManager,
-        private AuthorizationCheckerInterface $authorizationChecker,
-        private UrlGeneratorInterface $urlGenerator,
-        private TranslatorInterface $translator,
+        private readonly ResourceRegistry $registry,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 

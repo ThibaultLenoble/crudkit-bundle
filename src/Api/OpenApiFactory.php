@@ -25,7 +25,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  * OpenAPI 3.1 description of the API, built for the caller: a resource or an operation the
  * caller may not use is left out, so the document reveals nothing beyond their rights.
  */
-final readonly class OpenApiFactory
+final class OpenApiFactory
 {
     /** Doctrine type => JSON schema */
     private const array TYPES = [
@@ -45,13 +45,13 @@ final readonly class OpenApiFactory
     private const array PROBLEM = ['$ref' => '#/components/schemas/Problem'];
 
     public function __construct(
-        private ResourceRegistry $registry,
-        private AuthorizationCheckerInterface $authorizationChecker,
-        private UrlGeneratorInterface $urlGenerator,
-        private ManagerRegistry $doctrine,
-        private FormFactoryInterface $formFactory,
-        private FilterTypes $filterTypes,
-        private AutocompleteSources $autocompleteSources,
+        private readonly ResourceRegistry $registry,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly ManagerRegistry $doctrine,
+        private readonly FormFactoryInterface $formFactory,
+        private readonly FilterTypes $filterTypes,
+        private readonly AutocompleteSources $autocompleteSources,
     ) {
     }
 

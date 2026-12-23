@@ -77,7 +77,7 @@ final class SecurityAdminController extends AbstractController
         $codes = array_map(static fn (Role $role): string => $role->getCode(), $roles);
         $configRoles = array_values(array_diff($this->manager->assignableRoles(), $codes));
 
-        return $this->noStore($this->render('@CrudKit/security_admin/roles.html.twig', ['roles' => $roles, 'config_roles' => $configRoles]));
+        return $this->render('@CrudKit/security_admin/roles.html.twig', ['roles' => $roles, 'config_roles' => $configRoles]);
     }
 
     #[Route('/roles/new', name: 'role_new', methods: ['GET', 'POST'])]
@@ -113,8 +113,8 @@ final class SecurityAdminController extends AbstractController
     #[Route('/roles/config/{code}', name: 'role_config', requirements: ['code' => 'ROLE_[A-Z0-9_]{1,50}'], methods: ['GET', 'POST'])]
     public function configRole(Request $request, string $code): Response
     {
-        $codes = array_map(static fn (Role $role): string => $role->getCode(), $this->entityManager->getRepository(Role::class)->findAll());
-        if (!\in_array($code, $this->manager->assignableRoles(), true) || \in_array($code, $codes, true)) {
+        // A role of the configuration only: those of the database have their own screen
+        if (!\in_array($code, $this->manager->assignableRoles(), true) || $this->manager->isDatabaseRole($code)) {
             throw $this->createNotFoundException();
         }
 
@@ -138,11 +138,11 @@ final class SecurityAdminController extends AbstractController
             }
         }
 
-        return $this->noStore($this->render(
+        return $this->render(
             '@CrudKit/security_admin/config_role.html.twig',
             ['code' => $code, 'form' => $form, 'permission_groups' => $this->permissionGroups()],
             new Response(status: $status),
-        ));
+        );
     }
 
     #[Route('/users', name: 'users', methods: ['GET'])]
@@ -164,10 +164,10 @@ final class SecurityAdminController extends AbstractController
             ->search('email')
             ->sortBy('email');
 
-        return $this->noStore($this->render('@CrudKit/security_admin/users.html.twig', [
+        return $this->render('@CrudKit/security_admin/users.html.twig', [
             'page' => $this->lister->list($definition, ListQuery::fromRequest($request)),
             'can_invite' => $this->invitation->isEnabled(),
-        ]));
+        ]);
     }
 
     /**
@@ -211,7 +211,7 @@ final class SecurityAdminController extends AbstractController
             }
         }
 
-        return $this->noStore($this->render('@CrudKit/security_admin/user_invite.html.twig', ['form' => $form], new Response(status: $status)));
+        return $this->render('@CrudKit/security_admin/user_invite.html.twig', ['form' => $form], new Response(status: $status));
     }
 
     #[Route('/users/{id}', name: 'user_edit', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
@@ -246,7 +246,7 @@ final class SecurityAdminController extends AbstractController
             }
         }
 
-        return $this->noStore($this->render('@CrudKit/security_admin/user_form.html.twig', ['user' => $user, 'form' => $form], new Response(status: $status)));
+        return $this->render('@CrudKit/security_admin/user_form.html.twig', ['user' => $user, 'form' => $form], new Response(status: $status));
     }
 
     private function roleForm(Request $request, Role $role, bool $isNew): Response
@@ -274,11 +274,11 @@ final class SecurityAdminController extends AbstractController
             }
         }
 
-        return $this->noStore($this->render(
+        return $this->render(
             '@CrudKit/security_admin/role_form.html.twig',
             ['role' => $role, 'form' => $form, 'is_new' => $isNew, 'permission_groups' => $this->permissionGroups()],
             new Response(status: $status),
-        ));
+        );
     }
 
     private function role(string $id): Role
@@ -366,13 +366,5 @@ final class SecurityAdminController extends AbstractController
     private static function selected(mixed $data): array
     {
         return \is_array($data) ? array_values(array_filter($data, \is_string(...))) : [];
-    }
-
-    private function noStore(Response $response): Response
-    {
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
-
-        return $response;
     }
 }

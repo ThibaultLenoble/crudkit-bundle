@@ -10,9 +10,9 @@ use CrudKit\Bundle\Ui\Dashboard\DashboardWidgetInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 
 #[AsDashboardWidget(template: '@CrudKit/dashboard/stat.html.twig', order: 10)]
-final readonly class ActiveProducts implements DashboardWidgetInterface
+final class ActiveProducts implements DashboardWidgetInterface
 {
-    public function __construct(private DashboardData $data)
+    public function __construct(private readonly DashboardData $data)
     {
     }
 

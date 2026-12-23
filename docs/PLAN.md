@@ -168,7 +168,7 @@ class Product
 - [x] 6.5 Utilisateurs : invitation par e-mail (lien pour choisir son mot de passe), désactivation d'un compte, refus des mots de passe fuités (`NotCompromisedPassword`), page « mes jetons d'API et mes sessions » avec révocation.
 - [x] 6.6 Tableau de bord : tuiles bento déclarées par `#[AsDashboardWidget]` (compteurs, derniers éléments, raccourcis), visibles selon les droits.
 - [x] 6.7 Documentation : README, guide des points d'extension, recette Symfony Flex.
-- [ ] 6.7 bis Revue qualité globale : chercher et corriger les usines à gaz, les optimisations possibles et les anti-patterns, dans tout le projet (code, gabarits, CSS, JS, tests, outillage).
+- [x] 6.7 bis Revue qualité globale : chercher et corriger les usines à gaz, les optimisations possibles et les anti-patterns, dans tout le projet (code, gabarits, CSS, JS, tests, outillage).
 - [ ] 6.8 Versionnage : CHANGELOG, 0.1.0, miroir GitHub vers Packagist (plus tard).
 
 #### 6.4 Actions groupées (branche `step-6-bulk`, partie de `step-6-audit`)
@@ -179,6 +179,25 @@ class Product
 - Actions de l'application : `#[AsBulkAction(resource: 'product', name: 'feature', label: '…', requires: Action::Edit)]` sur un service `BulkActionInterface::execute(ResourceDefinition, list<object>)`, le core vérifie les droits, confirme et flush. Compilé dans la définition.
 - Le journal d'activité enregistre chaque élément modifié ou supprimé.
 - Tests : sans jeton, sans droit sur un élément, champ hors liste, action inconnue, plus de 100 identifiants, GET refusés ; nombre de requêtes de la suppression groupée.
+
+#### 6.7 bis Revue qualité (branche `step-6-review`)
+Constats de la revue, corrigés un par un (un commit chacun) :
+1. Performance : la hiérarchie des rôles est recalculée à chaque vote (des dizaines par page). Mémoïsée par jeu de rôles, invalidée quand le modèle de sécurité change.
+2. Couplage : le registre des resources lance une exception HTTP (404) alors qu'il sert aussi au tableau de bord, au journal et aux commandes. `InvalidArgumentException` : un nom inconnu y est une erreur de programmation.
+3. Performance : la modification groupée crée un PropertyAccessor sans cache à chaque fois. Le service du framework (en cache) à la place.
+4. Intégrité : une modification groupée refusée laisse les valeurs posées sur les entités chargées ; un flush ultérieur dans la requête les enregistrerait. Les éléments sont rechargés en cas d'échec.
+5. Duplication : `setPrivate()` + `no-store` recopiés dans 12 endroits, déjà incohérents (accueil sans no-store, redirections et erreurs sans rien). Un seul écouteur de réponse sur le préfixe du back-office.
+6. Règle CLAUDE.md : une vingtaine de services en `final readonly class`, réservé aux DTO et objets valeur. `final class` avec propriétés `readonly`.
+7. Montée en charge : supprimer un rôle hydrate tous les utilisateurs. Lecture des seuls identifiants et rôles en tableaux, puis chargement des seuls concernés.
+8. Mémoire : le modèle de sécurité (cache manqué) et l'écran de rôle de configuration hydratent des entités pour lire des codes. Lecture en tableaux / depuis le modèle en cache.
+9. Lisibilité : deux blocs de limiteurs de débit préfixés séparément dans le bundle ; fusionnés. Le paramètre `password_reset.lifetime` vérifié comme les autres.
+10. CSS : la case à cocher des listes et le petit select recopiés à la main ; une classe partagée chacun.
+11. Tests : `entityManager()`, `logIn()`, `user()` recopiés dans jusqu'à 9 classes ; un trait commun.
+12. CI : installeur Composer exécuté sans vérifier sa signature ; vérifié (SHA-384). La clé de cache sur `composer.json` est la bonne : un bundle ne versionne pas son `composer.lock`.
+13. Journal : les données d'une suppression sont copiées avant de savoir si l'entité est journalisée ; vérification d'abord.
+14. Couplage : `AuditPass` lit la clé brute `audited` au lieu de passer par la définition (`isAudited()` jamais appelé).
+Tous corrigés, avec un test qui échoue sans le correctif pour 1, 4, 5 et 7. Rector n'impose plus `readonly` sur les classes (règle `ReadOnlyClassRector` écartée).
+Rien à retirer côté JS ; pas de code mort (les méthodes sans appel direct sont des actions, fonctions Twig ou callbacks du framework).
 
 #### 6.7 Documentation (branche `step-6-docs`)
 - `README.md` (livré dans le paquet) : ce que fait le bundle, installation (utilisateur, configuration, sécurité, base, premier compte), une resource, les commandes.

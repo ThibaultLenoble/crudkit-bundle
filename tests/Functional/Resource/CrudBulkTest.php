@@ -176,6 +176,27 @@ final class CrudBulkTest extends CrudTestCase
         self::assertCount(2, $updates);
     }
 
+    public function testRefusedBulkEditLeavesNothingToSave(): void
+    {
+        $free = $this->product('Sample', 0)->setActive(false);
+        $paid = $this->product('Desk', 200)->setActive(false);
+        $this->entityManager()->flush();
+        $this->logIn(['ROLE_ADMIN']);
+
+        $crawler = $this->bulk('edit', [$this->id($free), $this->id($paid)]);
+        $values = $crawler->selectButton('Apply')->form()->getPhpValues();
+        $values['apply'] = ['active'];
+        $values['product'] = ['active' => '1', '_token' => $this->formToken($values)];
+        $this->client->request('POST', '/admin/product/bulk', $values);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('main', 'An active product needs a price.');
+        // A later flush of the same request (a listener, say) must not save the refused values
+        $this->entityManager()->flush();
+        self::assertFalse($this->reload($free)->isActive());
+        self::assertFalse($this->reload($paid)->isActive());
+    }
+
     public function testBulkEditCannotReachAFieldOutsideTheList(): void
     {
         $lamp = $this->product('Lamp');

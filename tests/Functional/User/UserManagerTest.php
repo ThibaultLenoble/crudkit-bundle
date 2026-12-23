@@ -6,15 +6,17 @@ namespace CrudKit\Bundle\Tests\Functional\User;
 
 use CrudKit\Bundle\Security\User\UserProvider;
 use CrudKit\Bundle\Tests\App\Entity\User;
+use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use CrudKit\Bundle\User\InvalidUserException;
 use CrudKit\Bundle\User\UserManager;
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class UserManagerTest extends KernelTestCase
 {
+    use TestHelpers;
+
     private const string STRONG_PASSWORD = 'correct horse battery staple 42';
 
     public function testCreatedUserIsStoredWithAHashedPassword(): void
@@ -89,14 +91,6 @@ final class UserManagerTest extends KernelTestCase
         self::assertInstanceOf(UserManager::class, $manager);
 
         return $manager;
-    }
-
-    private function entityManager(): EntityManagerInterface
-    {
-        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-
-        return $entityManager;
     }
 
     private function hasher(): UserPasswordHasherInterface

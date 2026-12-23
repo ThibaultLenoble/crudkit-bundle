@@ -14,7 +14,7 @@ use Twig\Attribute\AsTwigFunction;
 /**
  * Helpers of the back-office layout.
  */
-final readonly class LayoutExtension
+final class LayoutExtension
 {
     /**
      * Stylesheets of the layout, in cascade order (the layers are declared by the first one).
@@ -32,10 +32,10 @@ final readonly class LayoutExtension
      * @param array{name: string, logo: ?string, color: string} $brand
      */
     public function __construct(
-        private MenuBuilder $menu,
-        private RequestStack $requestStack,
+        private readonly MenuBuilder $menu,
+        private readonly RequestStack $requestStack,
         #[Autowire(param: 'crud_kit.brand')]
-        private array $brand,
+        private readonly array $brand,
     ) {
     }
 

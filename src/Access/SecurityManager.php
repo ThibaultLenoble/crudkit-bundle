@@ -9,6 +9,7 @@ use CrudKit\Bundle\Entity\Access\Role;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Security\Resource\ResourceVoter;
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -21,20 +22,20 @@ use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface
  * - at least one enabled user can still manage security after the change (checked against the
  *   database inside the transaction, rolled back otherwise).
  */
-final readonly class SecurityManager
+final class SecurityManager
 {
     /**
      * @param class-string<AbstractUser> $userClass
      */
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private SecurityModel $model,
-        private RoleHierarchy $hierarchy,
-        private ResourceRegistry $registry,
-        private AccessDecisionManagerInterface $accessDecisionManager,
-        private PermissionRegistry $permissions,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly SecurityModel $model,
+        private readonly RoleHierarchy $hierarchy,
+        private readonly ResourceRegistry $registry,
+        private readonly AccessDecisionManagerInterface $accessDecisionManager,
+        private readonly PermissionRegistry $permissions,
         #[Autowire(param: 'crud_kit.user_class')]
-        private string $userClass,
+        private readonly string $userClass,
     ) {
     }
 
@@ -72,6 +73,14 @@ final readonly class SecurityManager
         sort($roles);
 
         return $roles;
+    }
+
+    /**
+     * Whether the role is stored in the database (created in the back-office), from the cached model.
+     */
+    public function isDatabaseRole(string $code): bool
+    {
+        return isset($this->model->roles()[$code]);
     }
 
     public function saveRole(Role $role): void
@@ -296,16 +305,27 @@ final readonly class SecurityManager
     }
 
     /**
-     * Loads every user: fine for a rare change made by hand, never on the request path.
+     * Users holding the role. The roles of every user are read as plain arrays, one row at a time,
+     * and only the users concerned are loaded: deleting a role stays cheap with many accounts.
      *
-     * @return iterable<AbstractUser>
+     * @return list<AbstractUser>
      */
-    private function usersWithRole(string $code): iterable
+    private function usersWithRole(string $code): array
     {
-        foreach ($this->entityManager->getRepository($this->userClass)->findAll() as $user) {
-            if (\in_array($code, $user->getRoles(), true)) {
-                yield $user;
+        $ids = [];
+        $rows = $this->entityManager->createQuery('SELECT u.id, u.roles FROM ' . $this->userClass . ' u')->toIterable([], AbstractQuery::HYDRATE_ARRAY);
+        foreach ($rows as $row) {
+            if (\is_array($row) && isset($row['id']) && \is_array($row['roles'] ?? null) && \in_array($code, $row['roles'], true)) {
+                $ids[] = $row['id'];
             }
         }
+        if ([] === $ids) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $this->entityManager->getRepository($this->userClass)->findBy(['id' => $ids]),
+            static fn (object $user): bool => $user instanceof AbstractUser,
+        ));
     }
 }

@@ -10,14 +10,14 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 /**
  * The #[AsBulkAction] services, by "<resource>.<name>": only the one run is created.
  */
-final readonly class BulkActions
+final class BulkActions
 {
     /**
      * @param ServiceLocator<BulkActionInterface> $actions
      */
     public function __construct(
         #[AutowireLocator(BulkActionInterface::TAG, indexAttribute: 'key')]
-        private ServiceLocator $actions,
+        private readonly ServiceLocator $actions,
     ) {
     }
 

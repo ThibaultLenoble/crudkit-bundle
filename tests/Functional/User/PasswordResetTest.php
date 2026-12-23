@@ -6,8 +6,8 @@ namespace CrudKit\Bundle\Tests\Functional\User;
 
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Tests\App\Entity\User;
+use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use CrudKit\Bundle\User\UserManager;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -15,6 +15,8 @@ use Symfony\Component\Mime\Email;
 
 final class PasswordResetTest extends WebTestCase
 {
+    use TestHelpers;
+
     private const string OLD_PASSWORD = 'correct horse battery staple 42';
     private const string NEW_PASSWORD = 'another long passphrase 2027!';
 
@@ -244,13 +246,5 @@ final class PasswordResetTest extends WebTestCase
         self::assertInstanceOf(User::class, $user);
 
         return $user;
-    }
-
-    private function entityManager(): EntityManagerInterface
-    {
-        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-
-        return $entityManager;
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace CrudKit\Bundle\Tests\Functional\User;
 
 use CrudKit\Bundle\Tests\App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
+use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
@@ -13,6 +13,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 final class CreateUserCommandTest extends KernelTestCase
 {
+    use TestHelpers;
+
     public function testCreatesAUserWithTheHiddenPassword(): void
     {
         $tester = $this->tester();
@@ -45,13 +47,5 @@ final class CreateUserCommandTest extends KernelTestCase
         $application = new Application(self::bootKernel());
 
         return new CommandTester($application->find('core:user:create'));
-    }
-
-    private function entityManager(): EntityManagerInterface
-    {
-        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-
-        return $entityManager;
     }
 }

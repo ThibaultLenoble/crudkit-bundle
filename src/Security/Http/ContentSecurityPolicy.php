@@ -8,7 +8,7 @@ namespace CrudKit\Bundle\Security\Http;
  * Builds the Content-Security-Policy header: strict defaults, the request nonce on scripts and
  * styles (no inline code without it), plus the sources an application adds per directive.
  */
-final readonly class ContentSecurityPolicy
+final class ContentSecurityPolicy
 {
     /**
      * Directives an application may extend.
@@ -40,7 +40,7 @@ final readonly class ContentSecurityPolicy
      * @param array<string, list<string>> $extraSources directive => sources added to the defaults
      */
     public function __construct(
-        private array $extraSources = [],
+        private readonly array $extraSources = [],
     ) {
     }
 

@@ -7,10 +7,10 @@ namespace CrudKit\Bundle\Twig\Http;
 use CrudKit\Bundle\Security\Http\CspNonce;
 use Twig\Attribute\AsTwigFunction;
 
-final readonly class CspNonceExtension
+final class CspNonceExtension
 {
     public function __construct(
-        private CspNonce $cspNonce,
+        private readonly CspNonce $cspNonce,
     ) {
     }
 

@@ -26,7 +26,7 @@
                 {% set field = core_form_field(form, name) %}
                 <div class="c-bulk-field">
                     <label class="c-bulk-field__apply">
-                        <input type="checkbox" name="apply[]" value="{{ name }}"{% if name in apply %} checked{% endif %}>
+                        <input type="checkbox" class="c-checkbox" name="apply[]" value="{{ name }}"{% if name in apply %} checked{% endif %}>
                         <span>{{ 'core.crud.bulk.change'|trans({}, 'CrudKit') }}</span>
                     </label>
                     <div class="c-bulk-field__input">{{ form_row(field, {required: false}) }}</div>

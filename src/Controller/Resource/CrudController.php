@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\PropertyAccess\PropertyAccess;
+use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -50,6 +50,7 @@ class CrudController extends AbstractController
             BulkActions::class,
             'validator' => ValidatorInterface::class,
             'translator' => TranslatorInterface::class,
+            'property_accessor' => PropertyAccessorInterface::class,
         ];
     }
 
@@ -62,10 +63,10 @@ class CrudController extends AbstractController
         $page = $this->service(ResourceLister::class)->list($definition, $query);
         $this->service(ListState::class)->remember($definition, $query);
 
-        return $this->privateResponse($this->render($definition->getTemplate(Action::Index), [
+        return $this->render($definition->getTemplate(Action::Index), [
             'definition' => $definition,
             'page' => $page,
-        ]));
+        ]);
     }
 
     public function show(Request $request, string $id): Response
@@ -74,11 +75,11 @@ class CrudController extends AbstractController
         $item = $this->find($definition, $id);
         $this->denyAccessUnlessGranted(Action::Show->attribute(), new ResourceSubject($definition, $item));
 
-        return $this->privateResponse($this->render($definition->getTemplate(Action::Show), [
+        return $this->render($definition->getTemplate(Action::Show), [
             'definition' => $definition,
             'item' => $item,
             'id' => $id,
-        ]));
+        ]);
     }
 
     public function new(Request $request): Response
@@ -97,10 +98,10 @@ class CrudController extends AbstractController
             return $this->redirectAfterSave($definition, $item, Action::New);
         }
 
-        return $this->privateResponse($this->render($definition->getTemplate(Action::New), [
+        return $this->render($definition->getTemplate(Action::New), [
             'definition' => $definition,
             'form' => $form,
-        ], $this->formStatus($form)));
+        ], $this->formStatus($form));
     }
 
     public function edit(Request $request, string $id): Response
@@ -119,12 +120,12 @@ class CrudController extends AbstractController
             return $this->redirectAfterSave($definition, $item, Action::Edit);
         }
 
-        return $this->privateResponse($this->render($definition->getTemplate(Action::Edit), [
+        return $this->render($definition->getTemplate(Action::Edit), [
             'definition' => $definition,
             'form' => $form,
             'item' => $item,
             'id' => $id,
-        ], $this->formStatus($form)));
+        ], $this->formStatus($form));
     }
 
     public function delete(Request $request, string $id): Response
@@ -172,13 +173,13 @@ class CrudController extends AbstractController
             return $this->bulkEdit($request, $definition, $items);
         }
         if (!$payload->getBoolean('confirm')) {
-            return $this->privateResponse($this->render('@CrudKit/crud/bulk_confirm.html.twig', [
+            return $this->render('@CrudKit/crud/bulk_confirm.html.twig', [
                 'definition' => $definition,
                 'name' => $name,
                 'bulk' => $bulk,
                 'items' => $items,
                 'ids' => $this->ids($definition, $items),
-            ]));
+            ]);
         }
 
         if ('delete' === $name) {
@@ -390,19 +391,24 @@ class CrudController extends AbstractController
 
                     return $this->redirect($this->service(ListState::class)->url($definition), Response::HTTP_SEE_OTHER);
                 }
+                // The values were set on managed items: a later flush must not save them
+                $entityManager = $this->entityManager($definition);
+                foreach ($items as $item) {
+                    $entityManager->refresh($item);
+                }
                 foreach ($errors as $error) {
                     $form->addError(new FormError($error));
                 }
             }
         }
 
-        return $this->privateResponse($this->render('@CrudKit/crud/bulk_edit.html.twig', [
+        return $this->render('@CrudKit/crud/bulk_edit.html.twig', [
             'definition' => $definition,
             'form' => $form,
             'items' => $items,
             'ids' => $this->ids($definition, $items),
             'apply' => $apply,
-        ], $form->isSubmitted() ? new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY) : null));
+        ], $form->isSubmitted() ? new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY) : null);
     }
 
     /**
@@ -437,7 +443,8 @@ class CrudController extends AbstractController
      */
     private function applyBulkEdit(ResourceDefinition $definition, array $items, array $fields): array
     {
-        $accessor = PropertyAccess::createPropertyAccessor();
+        // The framework one: its property paths are cached
+        $accessor = $this->service(PropertyAccessorInterface::class, 'property_accessor');
         $validator = $this->service(ValidatorInterface::class, 'validator');
         $ids = $this->ids($definition, $items);
         $errors = [];
@@ -545,16 +552,5 @@ class CrudController extends AbstractController
     private function formStatus(FormInterface $form): ?Response
     {
         return $form->isSubmitted() ? new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY) : null;
-    }
-
-    /**
-     * Back-office pages hold private data: never stored by a shared cache nor the browser history.
-     */
-    private function privateResponse(Response $response): Response
-    {
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
-
-        return $response;
     }
 }

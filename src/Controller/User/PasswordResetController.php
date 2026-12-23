@@ -64,7 +64,7 @@ final class PasswordResetController extends AbstractController
             return $this->redirectToRoute('core_password_forgot', status: Response::HTTP_SEE_OTHER);
         }
 
-        return $this->noStore($this->render('@CrudKit/password/forgot.html.twig', ['form' => $form], $form->isSubmitted() ? new Response(status: 422) : null));
+        return $this->render('@CrudKit/password/forgot.html.twig', ['form' => $form], $form->isSubmitted() ? new Response(status: 422) : null);
     }
 
     /**
@@ -88,7 +88,7 @@ final class PasswordResetController extends AbstractController
         if (!$user instanceof AbstractUser) {
             $session->remove(self::SESSION_TOKEN);
 
-            return $this->noStore($this->render('@CrudKit/password/invalid.html.twig', [], new Response(status: Response::HTTP_BAD_REQUEST)));
+            return $this->render('@CrudKit/password/invalid.html.twig', [], new Response(status: Response::HTTP_BAD_REQUEST));
         }
 
         $form = $this->createForm(ResetPasswordType::class);
@@ -105,7 +105,7 @@ final class PasswordResetController extends AbstractController
             }
         }
 
-        return $this->noStore($this->render('@CrudKit/password/reset.html.twig', ['form' => $form], $form->isSubmitted() ? new Response(status: 422) : null));
+        return $this->render('@CrudKit/password/reset.html.twig', ['form' => $form], $form->isSubmitted() ? new Response(status: 422) : null);
     }
 
     private function sendLink(string $email, string $ip): void
@@ -145,14 +145,5 @@ final class PasswordResetController extends AbstractController
         if (!$this->enabled) {
             throw $this->createNotFoundException('The password reset is disabled.');
         }
-    }
-
-    private function noStore(Response $response): Response
-    {
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
-        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
-
-        return $response;
     }
 }

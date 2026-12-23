@@ -16,14 +16,14 @@ use Doctrine\Persistence\ManagerRegistry;
  * entity hydration), and each association is joined once. Sort, search and filter fields come
  * from the definition, never from the request.
  */
-final readonly class ResourceLister
+final class ResourceLister
 {
     private const string ID_ALIAS = '__id';
     private const array SEARCHABLE_TYPES = ['string', 'text', 'ascii_string'];
 
     public function __construct(
-        private ManagerRegistry $doctrine,
-        private FilterTypes $filterTypes,
+        private readonly ManagerRegistry $doctrine,
+        private readonly FilterTypes $filterTypes,
     ) {
     }
 

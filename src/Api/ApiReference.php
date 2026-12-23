@@ -21,11 +21,11 @@ use CrudKit\Bundle\Resource\ResourceRegistry;
  * @phpstan-type Operation array{method: string, path: string, summary: string, parameters: list<Parameter>, body: ?Node, responses: list<Response>}
  * @phpstan-type ResourceDoc array{definition: ResourceDefinition, operations: list<Operation>}
  */
-final readonly class ApiReference
+final class ApiReference
 {
     public function __construct(
-        private OpenApiFactory $openApi,
-        private ResourceRegistry $registry,
+        private readonly OpenApiFactory $openApi,
+        private readonly ResourceRegistry $registry,
     ) {
     }
 

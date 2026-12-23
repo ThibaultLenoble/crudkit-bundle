@@ -19,14 +19,14 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
  *
  * @implements UserProviderInterface<AbstractUser>
  */
-final readonly class UserProvider implements UserProviderInterface, PasswordUpgraderInterface
+final class UserProvider implements UserProviderInterface, PasswordUpgraderInterface
 {
     /**
      * @param class-string<AbstractUser> $userClass
      */
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private string $userClass,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly string $userClass,
     ) {
     }
 

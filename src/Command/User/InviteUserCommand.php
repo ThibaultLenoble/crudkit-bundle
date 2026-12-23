@@ -20,12 +20,12 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * absolute URL of the site: router.request_context (default_uri) from the console.
  */
 #[AsCommand(name: 'core:user:invite', description: 'Invite a user: the person chooses the password')]
-final readonly class InviteUserCommand
+final class InviteUserCommand
 {
     public function __construct(
-        private UserManager $userManager,
-        private UserInvitation $invitation,
-        private EntityManagerInterface $entityManager,
+        private readonly UserManager $userManager,
+        private readonly UserInvitation $invitation,
+        private readonly EntityManagerInterface $entityManager,
     ) {
     }
 

@@ -44,8 +44,6 @@ final class SecurityController extends AbstractController
         ]);
 
         // A login page is never cached nor indexed
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
         if ($error instanceof AuthenticationException) {

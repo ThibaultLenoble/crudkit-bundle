@@ -38,10 +38,7 @@ final class AutocompleteController extends AbstractController
         $source = $this->sources->get($resource, $property);
 
         $query = $request->query->get('q', '');
-        $response = new JsonResponse($this->autocompleter->search($source, \is_string($query) ? $query : ''));
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
 
-        return $response;
+        return new JsonResponse($this->autocompleter->search($source, \is_string($query) ? $query : ''));
     }
 }

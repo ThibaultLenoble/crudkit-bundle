@@ -128,9 +128,9 @@ The home page shows the widgets, then a shortcut per menu entry. A widget is a b
 
 ```php
 #[AsDashboardWidget(template: '@CrudKit/dashboard/stat.html.twig', order: 10)]
-final readonly class ActiveProducts implements DashboardWidgetInterface
+final class ActiveProducts implements DashboardWidgetInterface
 {
-    public function __construct(private DashboardData $data) {}
+    public function __construct(private readonly DashboardData $data) {}
 
     public function context(): ?array
     {

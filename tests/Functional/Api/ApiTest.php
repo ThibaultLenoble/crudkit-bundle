@@ -7,15 +7,16 @@ namespace CrudKit\Bundle\Tests\Functional\Api;
 use CrudKit\Bundle\Api\ApiTokenManager;
 use CrudKit\Bundle\Tests\App\Entity\Category;
 use CrudKit\Bundle\Tests\App\Entity\Product;
-use CrudKit\Bundle\Tests\App\Entity\User;
+use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use CrudKit\Bundle\User\UserManager;
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class ApiTest extends WebTestCase
 {
+    use TestHelpers;
+
     private KernelBrowser $client;
 
     protected function setUp(): void
@@ -375,25 +376,13 @@ final class ApiTest extends WebTestCase
      */
     private function token(array $roles, ?\DateTimeImmutable $expiresAt = null, bool $disabled = false): string
     {
-        $user = $this->user($roles)->setEnabled(!$disabled);
+        $user = $this->account($roles)->setEnabled(!$disabled);
         $this->entityManager()->flush();
 
         $manager = self::getContainer()->get(ApiTokenManager::class);
         self::assertInstanceOf(ApiTokenManager::class, $manager);
 
         return $manager->create($user, 'tests', $expiresAt)[1];
-    }
-
-    /**
-     * @param list<string> $roles
-     */
-    private function user(array $roles): User
-    {
-        $user = new User()->setEmail(bin2hex(random_bytes(4)) . '@example.com')->setRoles($roles)->setPassword('not-used');
-        $this->entityManager()->persist($user);
-        $this->entityManager()->flush();
-
-        return $user;
     }
 
     private function product(string $name, int $price = 100): Product
@@ -403,13 +392,5 @@ final class ApiTest extends WebTestCase
         $this->entityManager()->flush();
 
         return $product;
-    }
-
-    private function entityManager(): EntityManagerInterface
-    {
-        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-
-        return $entityManager;
     }
 }
