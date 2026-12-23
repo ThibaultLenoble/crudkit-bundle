@@ -4,6 +4,14 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- `multiple` option of `#[Filter]` (and `'multiple' => true` in the options of `filter()`): a choice or an association filter takes several values at once, chosen as tags with a search; with `path`, the items are searched on the server. The filter of the actions of the activity log uses it.
+
+### Fixed
+
+- In debug, a change of `#[Filter]`, `#[Sortable]`, `#[Searchable]` or `#[Sensitive]` on an entity rebuilds the container. These attributes sit on private properties, which the container did not watch: the change waited for a `cache:clear`, and a field just marked sensitive could reach the activity log unmasked.
+
 ## [0.1.4] - 2026-12-24
 
 ### Fixed

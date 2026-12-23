@@ -170,8 +170,14 @@ class Product
     #[ORM\ManyToOne]
     #[Filter(path: 'name')]                 // a select with autocompletion
     private ?Category $category = null;
+
+    #[ORM\Column(enumType: Status::class)]
+    #[Filter(multiple: true)]               // several statuses at once, as tags
+    private Status $status = Status::Draft;
 }
 ```
+
+`multiple: true` lets the user pick several values of a choice (an enum) or of an association, shown as tags with a search; the list keeps the items matching any of them. With `path`, the items are searched on the server as one types. It means nothing to the other filters, and the build refuses it there. In a definition: `->filter('status', 'choice', options: ['enum' => Status::class, 'multiple' => true])`.
 
 The list shows the search, then one pill per filter: the first four declared, or those of `->primaryFilters('category', 'price')` in that order. The other filters wait behind "+ N more", and a filter in use always joins the row.
 
