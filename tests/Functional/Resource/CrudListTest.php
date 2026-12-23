@@ -31,6 +31,22 @@ final class CrudListTest extends CrudTestCase
         self::assertSame(['Dear', 'Cheap'], $this->column(0));
     }
 
+    public function testOnlySortableColumnsShowASortMark(): void
+    {
+        $this->product('Lamp', 10);
+        $this->logIn();
+
+        $crawler = $this->client->request('GET', '/admin/product?sort=price&direction=desc');
+
+        // name, price and category.name are sortable, active is not
+        self::assertCount(3, $crawler->filter('thead a.c-table__sort'));
+        $active = $crawler->filter('thead th')->eq(2);
+        self::assertCount(0, $active->filter('a, .c-icon'));
+        // The sorted column shows its direction, the others the up-down mark
+        self::assertSame('descending', $crawler->filter('thead a[aria-sort]')->attr('aria-sort'));
+        self::assertCount(2, $crawler->filter('thead a.c-table__sort use[href$="#chevrons-up-down"]'));
+    }
+
     public function testSortOnAFieldOutsideTheWhitelistIsIgnored(): void
     {
         $this->product('Desk');

@@ -67,10 +67,11 @@
                                         {% endif %}
                                         {% if definition.isSortable(field.path) %}
                                             {% set direction = page.sort == field.path and page.direction == 'asc' ? 'desc' : 'asc' %}
-                                            <a href="{{ path(route, page.query|merge({sort: field.path, direction: direction})) }}"
+                                            <a class="c-table__sort" href="{{ path(route, page.query|merge({sort: field.path, direction: direction})) }}"
                                                {% if page.sort == field.path %}aria-sort="{{ page.direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
                                                 {{ core_field_label(definition, field) }}
-                                                {% if page.sort == field.path %}<twig:CrudKit:Icon name="{{ page.direction == 'asc' ? 'chevron-up' : 'chevron-down' }}"/>{% endif %}
+                                                {# The current sort shows its direction, any other sortable column a quiet up-down mark #}
+                                                <twig:CrudKit:Icon name="{{ page.sort != field.path ? 'chevrons-up-down' : (page.direction == 'asc' ? 'chevron-up' : 'chevron-down') }}"/>
                                             </a>
                                         {% else %}
                                             {{ core_field_label(definition, field) }}
