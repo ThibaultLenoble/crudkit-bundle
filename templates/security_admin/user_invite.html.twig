@@ -1,0 +1,16 @@
+{% extends '@CrudKit/layout/admin.html.twig' %}
+
+{% set title = 'core.invitation.title'|trans({}, 'CrudKit') %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <twig:CrudKit:PageHeader title="{{ title }}" back="{{ path('core_security_users') }}"/>
+    {{ include('@CrudKit/security_admin/_nav.html.twig') }}
+    <twig:CrudKit:Alert>{{ 'core.invitation.help'|trans({'%days%': 7}, 'CrudKit') }}</twig:CrudKit:Alert>
+
+    {{ form_start(form) }}
+        {{ include('@CrudKit/form/_actions.html.twig', {back: path('core_security_users'), title: title, label: 'core.invitation.send'|trans({}, 'CrudKit')}) }}
+        <div class="c-card">{{ form_widget(form) }}</div>
+    {{ form_end(form) }}
+{% endblock %}

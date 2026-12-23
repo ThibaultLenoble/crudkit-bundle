@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Controller\User;
 
+use CrudKit\Bundle\Api\ApiTokenManager;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\EventListener\User\UserLocaleSubscriber;
 use CrudKit\Bundle\Form\User\AccountPreferencesType;
@@ -13,9 +14,11 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 
 /**
  * The account of the logged-in user: interface language, password, two-factor authentication.
@@ -29,6 +32,7 @@ final class AccountController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly UserManager $userManager,
+        private readonly ApiTokenManager $tokens,
         private readonly FormFactoryInterface $formFactory,
         #[Autowire(param: 'kernel.enabled_locales')]
         private readonly array $enabledLocales,
@@ -82,10 +86,54 @@ final class AccountController extends AbstractController
             'preferences' => $preferences->createView(),
             'password' => $password->createView(),
             'two_factor' => $this->twoFactor,
+            'tokens' => $this->tokens->forUser($user),
         ], new Response(status: $invalid ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
         $response->setPrivate();
         $response->headers->addCacheControlDirective('no-store');
 
         return $response;
+    }
+
+    /**
+     * Revokes one of my API tokens: a token of someone else is not found.
+     */
+    #[Route('/tokens/{id}/revoke', name: '_token_revoke', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    public function revokeToken(Request $request, string $id): RedirectResponse
+    {
+        $user = $this->currentUser();
+        $token = $this->tokens->findOwned($user, $id) ?? throw $this->createNotFoundException();
+        if (!$this->isCsrfTokenValid('core-token-revoke-' . $id, $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $this->tokens->revoke($token);
+        $this->addFlash('success', 'core.account.token_revoked');
+
+        return $this->redirectToRoute('core_account', status: Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * Logs me out of my other sessions: they hold the previous stamp, this one the new.
+     */
+    #[Route('/sessions/close-others', name: '_sessions_close', methods: ['POST'])]
+    public function closeOtherSessions(Request $request): RedirectResponse
+    {
+        $user = $this->currentUser();
+        if (!$this->isCsrfTokenValid('core-sessions-close', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $user->renewSessionStamp();
+        $this->entityManager->flush();
+        $this->addFlash('success', 'core.account.sessions_closed');
+
+        return $this->redirectToRoute('core_account', status: Response::HTTP_SEE_OTHER);
+    }
+
+    private function currentUser(): AbstractUser
+    {
+        $user = $this->getUser();
+
+        return $user instanceof AbstractUser ? $user : throw $this->createAccessDeniedException();
     }
 }

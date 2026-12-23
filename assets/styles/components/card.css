@@ -58,4 +58,10 @@
     .c-tile > * + * { margin: 0; }
     .c-tile__label { font-size: var(--core-text-lg); font-weight: 700; letter-spacing: -.015em; }
     .c-tile__hint { font-size: var(--core-text-sm); color: var(--core-text-muted); }
+
+    /* Items of a card with an action each (API tokens of the account page) */
+    .c-token-list { display: grid; gap: var(--core-space-2); padding: 0; list-style: none; }
+    .c-token-list__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--core-space-2) var(--core-space-3); }
+    .c-token-list__item + .c-token-list__item { padding-block-start: var(--core-space-2); border-top: 1px solid color-mix(in oklab, var(--core-border) 60%, transparent); }
+    .c-token-list__item div { display: grid; font-size: var(--core-text-sm); }
 }

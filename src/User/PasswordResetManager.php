@@ -15,6 +15,8 @@ use Psr\Clock\ClockInterface;
  */
 final readonly class PasswordResetManager
 {
+    public const int INVITATION_LIFETIME = 7 * 86400;
+
     private const string TOKEN_PATTERN = '/^[A-Za-z0-9_-]{43}$/';
 
     /**
@@ -39,11 +41,19 @@ final readonly class PasswordResetManager
             return null;
         }
 
-        $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-        $user->startPasswordReset(self::hash($token), $this->clock->now()->modify(\sprintf('+%d seconds', $this->lifetime)));
-        $this->entityManager->flush();
+        $token = $this->start($user, $this->lifetime);
 
         return [$user, $token];
+    }
+
+    /**
+     * Link of an invitation e-mail: the same token as a reset, valid for a week.
+     *
+     * @return string the plain token
+     */
+    public function startInvitation(AbstractUser $user): string
+    {
+        return $this->start($user, self::INVITATION_LIFETIME);
     }
 
     public function findUser(#[\SensitiveParameter] string $token): ?AbstractUser
@@ -68,6 +78,15 @@ final readonly class PasswordResetManager
     public function lifetime(): int
     {
         return $this->lifetime;
+    }
+
+    private function start(AbstractUser $user, int $lifetime): string
+    {
+        $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        $user->startPasswordReset(self::hash($token), $this->clock->now()->modify(\sprintf('+%d seconds', $lifetime)));
+        $this->entityManager->flush();
+
+        return $token;
     }
 
     private static function hash(string $token): string

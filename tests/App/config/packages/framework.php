@@ -7,6 +7,7 @@ use CrudKit\Bundle\Security\Api\ApiTokenHandler;
 use CrudKit\Bundle\Security\User\UserChecker;
 use CrudKit\Bundle\Security\User\UserProvider;
 use CrudKit\Bundle\Tests\App\Entity\User;
+use CrudKit\Bundle\Tests\App\HttpClient\LeakedPasswords;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
@@ -26,6 +27,10 @@ return static function (ContainerConfigurator $container): void {
         'router' => ['utf8' => true],
         'csrf_protection' => true,
         'mailer' => ['dsn' => 'null://null'],
+        // No network: the breached password service answers from LeakedPasswords
+        'http_client' => ['mock_response_factory' => LeakedPasswords::class],
+        // Off by default under framework.test: on, to prove the refusal
+        'validation' => ['not_compromised_password' => ['enabled' => true]],
         // Low enough for a test to reach it
         'rate_limiter' => ['crud_kit_autocomplete' => ['policy' => 'sliding_window', 'limit' => 15, 'interval' => '1 minute']],
         'default_locale' => 'en',

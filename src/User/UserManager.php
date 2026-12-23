@@ -48,6 +48,23 @@ class UserManager
     }
 
     /**
+     * A new user without a usable password, checked but not saved: an invitation lets the
+     * person choose the password (UserInvitation).
+     *
+     * @param list<string> $roles
+     *
+     * @throws InvalidUserException
+     */
+    public function prepare(string $email, array $roles = [], ?string $locale = null): AbstractUser
+    {
+        $user = new $this->userClass();
+        $user->setEmail($email)->setRoles($roles)->setLocale($locale);
+        $this->assertValid($this->validator->validate($user));
+
+        return $user;
+    }
+
+    /**
      * @throws InvalidUserException
      */
     public function changePassword(AbstractUser $user, #[\SensitiveParameter] string $plainPassword): void
@@ -68,7 +85,9 @@ class UserManager
     }
 
     /**
-     * Rules of every password set through the core: long, and strong for its length.
+     * Rules of every password set through the core: long, strong for its length, and not in a
+     * known data breach (Have I Been Pwned, by k-anonymity: only the first 5 characters of its
+     * SHA-1 leave the server; off with framework.validation.not_compromised_password.enabled).
      * The 4096 limit keeps hashing cheap against very long inputs (denial of service).
      *
      * @return list<Constraint>
@@ -79,6 +98,7 @@ class UserManager
             new Assert\NotBlank(),
             new Assert\Length(min: 12, max: 4096),
             new Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_MEDIUM),
+            new Assert\NotCompromisedPassword(),
         ];
     }
 

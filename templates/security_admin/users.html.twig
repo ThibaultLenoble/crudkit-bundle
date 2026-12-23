@@ -3,7 +3,13 @@
 {% block title %}{{ 'core.security.users'|trans({}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
-    <twig:CrudKit:PageHeader title="{{ 'core.security.users'|trans({}, 'CrudKit') }}"/>
+    <twig:CrudKit:PageHeader title="{{ 'core.security.users'|trans({}, 'CrudKit') }}">
+        <twig:block name="actions">
+            {% if can_invite %}
+                <twig:CrudKit:Button variant="primary" icon="plus" href="{{ path('core_security_user_invite') }}">{{ 'core.invitation.title'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+            {% endif %}
+        </twig:block>
+    </twig:CrudKit:PageHeader>
     {{ include('@CrudKit/security_admin/_nav.html.twig') }}
 
     <div class="c-toolbar"><twig:CrudKit:SearchForm value="{{ page.search }}"/></div>

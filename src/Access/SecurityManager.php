@@ -159,6 +159,42 @@ final readonly class SecurityManager
      */
     public function saveUser(AbstractUser $user, array $roles, bool $enabled, TokenInterface $actor): void
     {
+        $roles = $this->assertAssignable($user, $roles, $actor);
+
+        $this->commit(static function () use ($user, $roles, $enabled): void {
+            // Roles are part of the session check: the user is logged out on the next request
+            $user->setRoles($roles)->setEnabled($enabled);
+        });
+    }
+
+    /**
+     * Saves a new user (an invitation) with its roles, under the same rules as saveUser().
+     *
+     * @param list<string> $roles
+     *
+     * @throws SecurityChangeException
+     */
+    public function addUser(AbstractUser $user, array $roles, TokenInterface $actor): void
+    {
+        $roles = $this->assertAssignable($user, $roles, $actor);
+
+        $this->commit(function () use ($user, $roles): void {
+            $user->setRoles($roles);
+            $this->entityManager->persist($user);
+        });
+    }
+
+    /**
+     * Roles the actor may give the user: known ones, ROLE_SUPER_ADMIN by a super admin only.
+     *
+     * @param list<string> $roles
+     *
+     * @return list<string>
+     *
+     * @throws SecurityChangeException
+     */
+    private function assertAssignable(AbstractUser $user, array $roles, TokenInterface $actor): array
+    {
         $roles = array_values(array_unique(array_diff($roles, ['ROLE_USER'])));
         $allowed = [...$this->assignableRoles(), SecurityModel::SUPER_ADMIN];
         if ([] !== array_diff($roles, $allowed)) {
@@ -171,10 +207,7 @@ final readonly class SecurityManager
             throw new SecurityChangeException('core.security.super_admin_only');
         }
 
-        $this->commit(static function () use ($user, $roles, $enabled): void {
-            // Roles are part of the session check: the user is logged out on the next request
-            $user->setRoles($roles)->setEnabled($enabled);
-        });
+        return $roles;
     }
 
     /**

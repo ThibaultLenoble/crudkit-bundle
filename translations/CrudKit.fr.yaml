@@ -64,6 +64,17 @@ core:
         is_enabled: '{0} Activée. Plus aucun code de secours.|{1} Activée. 1 code de secours restant.|]1,Inf[ Activée. %count% codes de secours restants.'
         disable: Désactiver
         disabled: Double authentification désactivée. Reconnectez-vous.
+    invitation:
+        title: Inviter un utilisateur
+        help: 'La personne reçoit un e-mail avec un lien pour choisir son mot de passe, valable %days% jours. Le compte est inutilisable d''ici là.'
+        send: Envoyer l'invitation
+        sent: Invitation envoyée.
+        email:
+            subject: Vous êtes invité sur le back-office
+            intro: 'Un compte a été créé pour %email%. Choisissez votre mot de passe pour vous connecter.'
+            action: Choisir mon mot de passe
+            expiry: 'Ce lien fonctionne %days% jours, une seule fois.'
+            ignore: Si vous n'attendiez pas cette invitation, ignorez cet e-mail.
     password:
         forgot_link: Mot de passe oublié ?
         forgot_title: Réinitialiser le mot de passe
@@ -182,6 +193,16 @@ core:
         theme_light: Thème clair
         theme_dark: Thème sombre
     account:
+        sessions: Sessions
+        sessions_help: 'Connecté sur un appareil que vous n''utilisez plus, ou perdu ? Déconnectez toutes les autres sessions : celle-ci reste ouverte.'
+        sessions_close: Déconnecter mes autres sessions
+        sessions_closed: Vos autres sessions sont déconnectées.
+        tokens: Mes jetons d'API
+        token_created: 'créé le %date%'
+        token_expires: 'expire le %date%'
+        token_no_expiry: sans expiration
+        token_revoke: Révoquer
+        token_revoked: Jeton révoqué. Les applications qui l'utilisent sont refusées dès maintenant.
         title: Mon compte
         subtitle: 'Connecté en tant que %email%'
         preferences: Préférences
