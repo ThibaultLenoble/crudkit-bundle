@@ -43,14 +43,10 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
      */
     public static function problem(int $status, array $headers = [], array $extra = []): JsonResponse
     {
-        $response = new JsonResponse(
+        return new JsonResponse(
             ['type' => 'about:blank', 'title' => Response::$statusTexts[$status] ?? 'Error', 'status' => $status, ...$extra],
             $status,
             [...$headers, 'Content-Type' => 'application/problem+json'],
         );
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
-
-        return $response;
     }
 }

@@ -155,11 +155,7 @@ final class ApiController extends AbstractController
      */
     protected function json(mixed $data, int $status = 200, array $headers = [], array $context = []): JsonResponse
     {
-        $response = new JsonResponse($data, $status, $headers);
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
-
-        return $response;
+        return new JsonResponse($data, $status, $headers);
     }
 
     private function definition(Request $request): ResourceDefinition

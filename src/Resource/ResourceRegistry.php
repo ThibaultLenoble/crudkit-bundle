@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Resource;
 
-
 /**
  * Definitions of every resource, compiled into the container by ResourcePass.
  */

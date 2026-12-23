@@ -35,11 +35,7 @@ final class ApiDocController extends AbstractController
     )]
     public function index(ApiReference $reference): Response
     {
-        $response = $this->render('@CrudKit/api/docs.html.twig', ['resources' => $reference->resources()]);
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
-
-        return $response;
+        return $this->render('@CrudKit/api/docs.html.twig', ['resources' => $reference->resources()]);
     }
 
     /**
@@ -49,8 +45,6 @@ final class ApiDocController extends AbstractController
     public function document(OpenApiFactory $openApi): JsonResponse
     {
         $response = $this->json($openApi->create());
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
         $response->headers->set('Content-Disposition', 'attachment; filename="openapi.json"');
 
         return $response;

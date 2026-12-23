@@ -14,9 +14,6 @@ final class HomeController extends AbstractController
 {
     public function __invoke(): Response
     {
-        $response = $this->render('@CrudKit/home.html.twig');
-        $response->setPrivate();
-
-        return $response;
+        return $this->render('@CrudKit/home.html.twig');
     }
 }

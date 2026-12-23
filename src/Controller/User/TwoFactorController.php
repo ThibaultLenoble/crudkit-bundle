@@ -44,10 +44,10 @@ final class TwoFactorController extends AbstractController
         $session = $request->getSession();
 
         if ($user->isTotpAuthenticationEnabled()) {
-            return $this->noStore($this->render('@CrudKit/account/two_factor.html.twig', [
+            return $this->render('@CrudKit/account/two_factor.html.twig', [
                 'enabled' => true,
                 'backup_codes_left' => $user->countBackupCodes(),
-            ]));
+            ]);
         }
 
         $secret = $session->get(self::SESSION_SECRET);
@@ -71,18 +71,18 @@ final class TwoFactorController extends AbstractController
                 $session->remove(self::SESSION_SECRET);
 
                 // Shown once; the session ends with the next request (security setting changed)
-                return $this->noStore($this->render('@CrudKit/account/two_factor_codes.html.twig', ['codes' => $codes]));
+                return $this->render('@CrudKit/account/two_factor_codes.html.twig', ['codes' => $codes]);
             }
             $error = true;
         }
 
-        return $this->noStore($this->render('@CrudKit/account/two_factor.html.twig', [
+        return $this->render('@CrudKit/account/two_factor.html.twig', [
             'enabled' => false,
             'secret' => $secret,
             'provisioning_uri' => $totp->getProvisioningUri(),
             'qr_code' => self::qrCode($totp->getProvisioningUri()),
             'error' => $error,
-        ], $error ? new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY) : null));
+        ], $error ? new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY) : null);
     }
 
     public function disable(Request $request): RedirectResponse
@@ -171,13 +171,5 @@ final class TwoFactorController extends AbstractController
         }
 
         return $codes;
-    }
-
-    private function noStore(Response $response): Response
-    {
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
-
-        return $response;
     }
 }

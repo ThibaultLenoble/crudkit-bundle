@@ -63,10 +63,10 @@ class CrudController extends AbstractController
         $page = $this->service(ResourceLister::class)->list($definition, $query);
         $this->service(ListState::class)->remember($definition, $query);
 
-        return $this->privateResponse($this->render($definition->getTemplate(Action::Index), [
+        return $this->render($definition->getTemplate(Action::Index), [
             'definition' => $definition,
             'page' => $page,
-        ]));
+        ]);
     }
 
     public function show(Request $request, string $id): Response
@@ -75,11 +75,11 @@ class CrudController extends AbstractController
         $item = $this->find($definition, $id);
         $this->denyAccessUnlessGranted(Action::Show->attribute(), new ResourceSubject($definition, $item));
 
-        return $this->privateResponse($this->render($definition->getTemplate(Action::Show), [
+        return $this->render($definition->getTemplate(Action::Show), [
             'definition' => $definition,
             'item' => $item,
             'id' => $id,
-        ]));
+        ]);
     }
 
     public function new(Request $request): Response
@@ -98,10 +98,10 @@ class CrudController extends AbstractController
             return $this->redirectAfterSave($definition, $item, Action::New);
         }
 
-        return $this->privateResponse($this->render($definition->getTemplate(Action::New), [
+        return $this->render($definition->getTemplate(Action::New), [
             'definition' => $definition,
             'form' => $form,
-        ], $this->formStatus($form)));
+        ], $this->formStatus($form));
     }
 
     public function edit(Request $request, string $id): Response
@@ -120,12 +120,12 @@ class CrudController extends AbstractController
             return $this->redirectAfterSave($definition, $item, Action::Edit);
         }
 
-        return $this->privateResponse($this->render($definition->getTemplate(Action::Edit), [
+        return $this->render($definition->getTemplate(Action::Edit), [
             'definition' => $definition,
             'form' => $form,
             'item' => $item,
             'id' => $id,
-        ], $this->formStatus($form)));
+        ], $this->formStatus($form));
     }
 
     public function delete(Request $request, string $id): Response
@@ -173,13 +173,13 @@ class CrudController extends AbstractController
             return $this->bulkEdit($request, $definition, $items);
         }
         if (!$payload->getBoolean('confirm')) {
-            return $this->privateResponse($this->render('@CrudKit/crud/bulk_confirm.html.twig', [
+            return $this->render('@CrudKit/crud/bulk_confirm.html.twig', [
                 'definition' => $definition,
                 'name' => $name,
                 'bulk' => $bulk,
                 'items' => $items,
                 'ids' => $this->ids($definition, $items),
-            ]));
+            ]);
         }
 
         if ('delete' === $name) {
@@ -402,13 +402,13 @@ class CrudController extends AbstractController
             }
         }
 
-        return $this->privateResponse($this->render('@CrudKit/crud/bulk_edit.html.twig', [
+        return $this->render('@CrudKit/crud/bulk_edit.html.twig', [
             'definition' => $definition,
             'form' => $form,
             'items' => $items,
             'ids' => $this->ids($definition, $items),
             'apply' => $apply,
-        ], $form->isSubmitted() ? new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY) : null));
+        ], $form->isSubmitted() ? new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY) : null);
     }
 
     /**
@@ -552,16 +552,5 @@ class CrudController extends AbstractController
     private function formStatus(FormInterface $form): ?Response
     {
         return $form->isSubmitted() ? new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY) : null;
-    }
-
-    /**
-     * Back-office pages hold private data: never stored by a shared cache nor the browser history.
-     */
-    private function privateResponse(Response $response): Response
-    {
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
-
-        return $response;
     }
 }
