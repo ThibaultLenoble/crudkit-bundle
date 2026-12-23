@@ -180,6 +180,24 @@ class Product
 - Le journal d'activité enregistre chaque élément modifié ou supprimé.
 - Tests : sans jeton, sans droit sur un élément, champ hors liste, action inconnue, plus de 100 identifiants, GET refusés ; nombre de requêtes de la suppression groupée.
 
+#### 6.7 bis Revue qualité (branche `step-6-review`)
+Constats de la revue, corrigés un par un (un commit chacun) :
+1. Performance : la hiérarchie des rôles est recalculée à chaque vote (des dizaines par page). Mémoïsée par jeu de rôles, invalidée quand le modèle de sécurité change.
+2. Couplage : le registre des resources lance une exception HTTP (404) alors qu'il sert aussi au tableau de bord, au journal et aux commandes. `LogicException` : un nom inconnu y est une erreur de programmation.
+3. Performance : la modification groupée crée un PropertyAccessor sans cache à chaque fois. Le service du framework (en cache) à la place.
+4. Intégrité : une modification groupée refusée laisse les valeurs posées sur les entités chargées ; un flush ultérieur dans la requête les enregistrerait. Les éléments sont rechargés en cas d'échec.
+5. Duplication : `setPrivate()` + `no-store` recopiés dans 12 endroits, déjà incohérents (accueil sans no-store, redirections et erreurs sans rien). Un seul écouteur de réponse sur le préfixe du back-office.
+6. Règle CLAUDE.md : une vingtaine de services en `final readonly class`, réservé aux DTO et objets valeur. `final class` avec propriétés `readonly`.
+7. Montée en charge : supprimer un rôle hydrate tous les utilisateurs. Lecture des seuls identifiants et rôles en tableaux, puis chargement des seuls concernés.
+8. Mémoire : le modèle de sécurité (cache manqué) et l'écran de rôle de configuration hydratent des entités pour lire des codes. Lecture en tableaux / depuis le modèle en cache.
+9. Lisibilité : deux blocs de limiteurs de débit préfixés séparément dans le bundle ; fusionnés. Le paramètre `password_reset.lifetime` vérifié comme les autres.
+10. CSS : la case à cocher des listes et le petit select recopiés à la main ; une classe partagée chacun.
+11. Tests : `entityManager()`, `logIn()`, `user()` recopiés dans jusqu'à 9 classes ; un trait commun.
+12. CI : clé de cache sur `composer.json` au lieu de `composer.lock` ; installeur Composer exécuté sans vérifier sa signature.
+13. Journal : les données d'une suppression sont copiées avant de savoir si l'entité est journalisée ; vérification d'abord.
+14. Couplage : `AuditPass` lit la clé brute `audited` au lieu de passer par la définition (`isAudited()` jamais appelé).
+Rien à retirer côté JS ; pas de code mort (les méthodes sans appel direct sont des actions, fonctions Twig ou callbacks du framework).
+
 #### 6.7 Documentation (branche `step-6-docs`)
 - `README.md` (livré dans le paquet) : ce que fait le bundle, installation (utilisateur, configuration, sécurité, base, premier compte), une resource, les commandes.
 - `docs/extending.md` : quel point d'extension pour quel besoin, gabarits (blocs par page), contrôleur (méthodes protégées), droits, menu, slots, tableau de bord, actions groupées, types de filtre, journal, maker, traductions.
