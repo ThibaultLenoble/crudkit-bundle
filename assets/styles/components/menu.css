@@ -36,7 +36,7 @@
     .c-rail__tile .c-icon { inline-size: 1.15rem; block-size: 1.15rem; }
     .c-rail__group:hover { color: var(--core-text); }
     .c-rail__group:hover .c-rail__tile { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--core-tone-ink, var(--core-text)) 35%, transparent); }
-    .c-rail__group.is-active { color: var(--core-text); font-weight: 800; }
+    .c-rail__group.is-active { color: var(--core-text); }
     .c-rail__group.is-active .c-rail__tile { background: var(--core-tone-vivid, var(--core-primary)); color: var(--core-on-vivid); }
 
     /* Column of a group, over the page next to the rail */
