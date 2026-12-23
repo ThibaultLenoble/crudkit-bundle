@@ -1,0 +1,8 @@
+{# The visible widgets, in order: each one includes its own template with only its variables #}
+<div class="c-bento c-dashboard">
+    {% for tile in tiles %}
+        <div class="c-dashboard__tile{{ tile.wide ? ' c-bento__wide' }}">
+            {{ include(tile.template, tile.context, with_context = false) }}
+        </div>
+    {% endfor %}
+</div>

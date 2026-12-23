@@ -29,6 +29,58 @@ final readonly class ResourceLister
 
     public function list(ResourceDefinition $definition, ListQuery $query): ResourcePage
     {
+        [$builder, $countBuilder, $metadata, $sort, $direction, $search, $filters, $filterQuery] = $this->prepare($definition, $query);
+
+        // Only a size offered by the definition: no huge page from the URL
+        $perPage = \in_array($query->perPage, $definition->getPerPageChoices(), true) ? $query->perPage : $definition->getPerPage();
+        /** @var list<array<string, mixed>> $rows */
+        $rows = $builder->setFirstResult(($query->page - 1) * $perPage)->setMaxResults($perPage)->getQuery()->getArrayResult();
+
+        // First page not full: the count is known without asking the database
+        $total = 1 === $query->page && \count($rows) < $perPage
+            ? \count($rows)
+            : $this->count($countBuilder, $metadata);
+
+        $chosenPerPage = $perPage !== $definition->getPerPage() ? $perPage : null;
+
+        return new ResourcePage($rows, $total, $query->page, $perPage, $sort ?? '', $direction, $search, $filters, $filterQuery, $chosenPerPage);
+    }
+
+    /**
+     * The first rows of the list, in its order or the one asked: one query, no count (a dashboard
+     * preview). The limit comes from code, never from the request.
+     *
+     * @return list<array<string, mixed>> rows like those of list()
+     */
+    public function first(ResourceDefinition $definition, ListQuery $query, int $limit): array
+    {
+        if ($limit < 1 || $limit > ResourceDefinition::MAX_PER_PAGE) {
+            throw new \InvalidArgumentException(\sprintf('The limit must be between 1 and %d, %d given.', ResourceDefinition::MAX_PER_PAGE, $limit));
+        }
+        [$builder] = $this->prepare($definition, $query);
+        /** @var list<array<string, mixed>> $rows */
+        $rows = $builder->setMaxResults($limit)->getQuery()->getArrayResult();
+
+        return $rows;
+    }
+
+    /**
+     * Number of items matching the search and filters of the query: one COUNT query.
+     */
+    public function total(ResourceDefinition $definition, ListQuery $query): int
+    {
+        [, $countBuilder, $metadata] = $this->prepare($definition, $query);
+
+        return $this->count($countBuilder, $metadata);
+    }
+
+    /**
+     * Rows query (with its order) and count query of a list, from the whitelists of the definition.
+     *
+     * @return array{QueryBuilder, QueryBuilder, ClassMetadata<object>, ?string, string, string, array<string, mixed>, array<string, string|array<string>>}
+     */
+    private function prepare(ResourceDefinition $definition, ListQuery $query): array
+    {
         $entityManager = $this->entityManager($definition);
         $metadata = $entityManager->getClassMetadata($definition->getEntityClass());
 
@@ -95,19 +147,7 @@ final readonly class ResourceLister
         // Stable order between pages, even on equal sort values
         $builder->addOrderBy('e.' . $metadata->getSingleIdentifierFieldName(), $order);
 
-        // Only a size offered by the definition: no huge page from the URL
-        $perPage = \in_array($query->perPage, $definition->getPerPageChoices(), true) ? $query->perPage : $definition->getPerPage();
-        /** @var list<array<string, mixed>> $rows */
-        $rows = $builder->setFirstResult(($query->page - 1) * $perPage)->setMaxResults($perPage)->getQuery()->getArrayResult();
-
-        // First page not full: the count is known without asking the database
-        $total = 1 === $query->page && \count($rows) < $perPage
-            ? \count($rows)
-            : $this->count($countBuilder, $metadata);
-
-        $chosenPerPage = $perPage !== $definition->getPerPage() ? $perPage : null;
-
-        return new ResourcePage($rows, $total, $query->page, $perPage, $sort ?? '', $direction, $search, $filters, $filterQuery, $chosenPerPage);
+        return [$builder, $countBuilder, $metadata, $sort, $direction, $search, $filters, $filterQuery];
     }
 
     /**

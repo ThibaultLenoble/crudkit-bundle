@@ -1,0 +1,16 @@
+{#
+ # A number, linked to its list. Variables: label (string or translatable), value, url, icon.
+ # DashboardData::stat() gives them.
+ #}
+<article class="c-card{{ url is defined and url ? ' c-card--link' }} c-stat">
+    <div class="c-card__header">
+        <span class="c-tile-icon"><twig:CrudKit:Icon name="{{ icon ?? 'list' }}"/></span>
+        {% if url is defined and url %}<span class="c-card__go"><twig:CrudKit:Icon name="chevron-right"/></span>{% endif %}
+    </div>
+    <div>
+        <p class="c-stat__value">{{ value|core_format }}</p>
+        <h2 class="c-stat__label">
+            {%- if url is defined and url -%}<a href="{{ url }}">{{ label|trans }}</a>{%- else -%}{{ label|trans }}{%- endif -%}
+        </h2>
+    </div>
+</article>

@@ -220,6 +220,8 @@ core:
         two_factor_on: Enabled
         two_factor_off: Disabled
     dashboard:
+        see_all: See all
+        nothing: Nothing yet.
         resources: Resources
         open: Open the list
         administration: Administration

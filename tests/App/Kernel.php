@@ -55,7 +55,7 @@ final class Kernel extends BaseKernel
     {
         $container->import(__DIR__ . '/config/packages/*.php');
         $services = $container->services()->defaults()->autowire()->autoconfigure();
-        foreach (['Bulk', 'Controller', 'Doctrine', 'Form', 'HttpClient', 'Menu', 'Resource', 'Slot'] as $namespace) {
+        foreach (['Bulk', 'Controller', 'Dashboard', 'Doctrine', 'Form', 'HttpClient', 'Menu', 'Resource', 'Slot'] as $namespace) {
             $services->load('CrudKit\\Bundle\\Tests\\App\\' . $namespace . '\\', __DIR__ . '/' . $namespace . '/');
         }
     }

@@ -10,6 +10,7 @@ use CrudKit\Bundle\DependencyInjection\Access\PermissionPass;
 use CrudKit\Bundle\DependencyInjection\Access\RoleHierarchyPass;
 use CrudKit\Bundle\DependencyInjection\Audit\AuditPass;
 use CrudKit\Bundle\DependencyInjection\Resource\ResourcePass;
+use CrudKit\Bundle\DependencyInjection\Ui\DashboardPass;
 use CrudKit\Bundle\DependencyInjection\Ui\MenuPass;
 use CrudKit\Bundle\DependencyInjection\Ui\SlotPass;
 use CrudKit\Bundle\Entity\User\AbstractUser;
@@ -20,6 +21,7 @@ use CrudKit\Bundle\Resource\Filter\AsFilterType;
 use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
 use CrudKit\Bundle\Resource\ResourceInterface;
 use CrudKit\Bundle\Security\Http\ContentSecurityPolicy;
+use CrudKit\Bundle\Ui\Dashboard\AsDashboardWidget;
 use CrudKit\Bundle\Ui\Menu\AsMenuItem;
 use CrudKit\Bundle\Ui\Slot\AsSlotContent;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -44,6 +46,7 @@ final class CrudKitBundle extends AbstractBundle
         $container->addCompilerPass(new RoleHierarchyPass());
         $container->addCompilerPass(new MenuPass());
         $container->addCompilerPass(new SlotPass());
+        $container->addCompilerPass(new DashboardPass());
         $container->addCompilerPass(new PermissionPass());
     }
 
@@ -161,6 +164,9 @@ final class CrudKitBundle extends AbstractBundle
                 'requires' => $action->requires->value,
                 'translationDomain' => $action->translationDomain,
             ]);
+        });
+        $builder->registerAttributeForAutoconfiguration(AsDashboardWidget::class, static function (ChildDefinition $definition, AsDashboardWidget $widget): void {
+            $definition->addTag(DashboardPass::TAG, ['template' => $widget->template, 'order' => $widget->order, 'wide' => $widget->wide, 'permission' => $widget->permission]);
         });
         $builder->registerAttributeForAutoconfiguration(AsSlotContent::class, static function (ChildDefinition $definition, AsSlotContent $content): void {
             $definition->addTag(SlotPass::TAG, ['slot' => $content->slot, 'template' => $content->template, 'priority' => $content->priority]);
