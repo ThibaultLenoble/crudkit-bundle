@@ -27,6 +27,8 @@ final class ProductResource implements ResourceInterface
             ->redirectAfter(edit: Action::Index)
             // Changed on many products at once from the list
             ->bulkEdit('active', 'category')
-            ->role(Action::Delete, 'ROLE_SUPER_ADMIN');
+            ->role(Action::Delete, 'ROLE_SUPER_ADMIN')
+            // Adds a button beside the edit and delete ones
+            ->template(Action::Show, 'product/show.html.twig');
     }
 }
