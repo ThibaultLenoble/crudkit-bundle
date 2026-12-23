@@ -1,58 +1,52 @@
 {#
- # Search and filters of a list: an accordion, closed by default and open while a value is set,
- # then the active values as chips that each remove one. A GET form: it works without script.
+ # Search and filters of a list, in one row: the search, a pill per primary filter (or filter in
+ # use), "+ N more" for the others, and "Clear all". A pill opens the fields of its filter in a
+ # panel (popover: a click outside or Escape closes it). One GET form: it works without script.
  # Context: definition, page, filters (core_filters()), route.
  #}
-{% set active = filters|filter(f => f.active) %}
-{% set count = active|length + (page.search ? 1 : 0) %}
-<details class="c-filters"{% if page.isFiltered %} open{% endif %}>
-    <summary class="c-filters__summary">
-        <twig:CrudKit:Icon name="search"/>
-        <span class="c-filters__title">{{ (filters is empty ? 'core.filter.search' : 'core.filter.title')|trans({}, 'CrudKit') }}</span>
-        {% if count > 0 %}<span class="c-filters__count">{{ count }}</span>{% endif %}
-        <twig:CrudKit:Icon name="chevron-down" class="c-icon c-filters__chevron"/>
-    </summary>
-    <form method="get" action="{{ path(route) }}" class="c-filters__form" role="search" data-core-filters>
-        {% if page.sort %}
-            <input type="hidden" name="sort" value="{{ page.sort }}">
-            <input type="hidden" name="direction" value="{{ page.direction }}">
-        {% endif %}
-        <div class="c-filters__grid">
-            {% if definition.searchFields is not empty %}
-                <div class="c-field c-filters__search">
-                    <label class="c-field__label" for="core-search">{{ 'core.crud.search'|trans({}, 'CrudKit') }}</label>
-                    <input type="search" id="core-search" name="q" value="{{ page.search }}" maxlength="100" placeholder="{{ 'core.crud.search'|trans({}, 'CrudKit') }}…">
-                </div>
-            {% endif %}
-            {% for f in filters %}
-                {{ include(f.template, f|merge({mode: 'field'}), with_context = false) }}
+{% set primary = filters|filter(f => f.primary) %}
+{% set others = filters|filter(f => not f.primary) %}
+{% set apply_label = 'core.filter.apply'|trans({}, 'CrudKit') %}
+<form method="get" action="{{ path(route) }}" class="c-filters" role="search" data-core-filters>
+    {% if page.sort %}
+        <input type="hidden" name="sort" value="{{ page.sort }}">
+        <input type="hidden" name="direction" value="{{ page.direction }}">
+    {% endif %}
+    {% if definition.searchFields is not empty %}
+        <label class="c-filters__search">
+            <twig:CrudKit:Icon name="search"/>
+            <span class="visually-hidden">{{ 'core.crud.search'|trans({}, 'CrudKit') }}</span>
+            <input type="search" name="q" value="{{ page.search }}" maxlength="100" placeholder="{{ 'core.crud.search'|trans({}, 'CrudKit') }}">
+        </label>
+    {% endif %}
+    {% for f in primary %}
+        <button type="button" class="c-pill{{ f.active ? ' is-active' }}" popovertarget="{{ f.id }}-panel" data-filter="{{ f.key }}">
+            {{- f.label -}}
+            {%- if f.active %} · <strong>{{ include(f.template, f|merge({mode: 'chip'}), with_context = false)|trim }}</strong>{% endif -%}
+            <twig:CrudKit:Icon name="chevron-down"/>
+        </button>
+    {% endfor %}
+    {% if others is not empty %}
+        <button type="button" class="c-pill c-pill--more" popovertarget="core-filters-more">{{ 'core.filter.more'|trans({'%count%': others|length}, 'CrudKit') }}</button>
+        <div class="c-filters__more" id="core-filters-more" popover>
+            {% for f in others %}
+                <button type="button" class="c-filters__more-item" popovertarget="{{ f.id }}-panel" data-filter="{{ f.key }}">{{ f.label }}</button>
             {% endfor %}
         </div>
-        <div class="c-filters__actions">
-            <twig:CrudKit:Button variant="primary" icon="search">{{ 'core.filter.apply'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
-            {% if page.isFiltered %}
-                <twig:CrudKit:Button variant="ghost" href="{{ path(route, page.sort ? {sort: page.sort, direction: page.direction} : {}) }}">{{ 'core.filter.reset'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
-            {% endif %}
+    {% endif %}
+    {% if page.isFiltered %}
+        <a class="c-filters__clear" href="{{ path(route, page.sort ? {sort: page.sort, direction: page.direction} : {}) }}">{{ 'core.filter.clear_all'|trans({}, 'CrudKit') }}</a>
+    {% endif %}
+    {# The fields of each filter, in its panel #}
+    {% for f in filters %}
+        <div class="c-filters__panel" id="{{ f.id }}-panel" popover>
+            {{ include(f.template, f|merge({mode: 'field'}), with_context = false) }}
+            <div class="c-filters__actions">
+                {% if f.active %}
+                    <a href="{{ path(route, page.query|merge({f: page.filterQuery|filter((v, k) => k != f.key)})) }}">{{ 'core.filter.clear'|trans({}, 'CrudKit') }}</a>
+                {% endif %}
+                <twig:CrudKit:Button variant="primary" size="small">{{ apply_label }}</twig:CrudKit:Button>
+            </div>
         </div>
-    </form>
-</details>
-{% if count > 0 %}
-    <ul class="c-filter-tags" aria-label="{{ 'core.filter.active'|trans({}, 'CrudKit') }}">
-        {% if page.search %}
-            <li>
-                <a class="c-filter-tag" href="{{ path(route, page.query|filter((v, k) => k != 'q')) }}" title="{{ 'core.filter.remove'|trans({}, 'CrudKit') }}">
-                    <span class="c-filter-tag__label">{{ 'core.crud.search'|trans({}, 'CrudKit') }}</span> {{ page.search }}
-                    <span class="c-filter-tag__x" aria-hidden="true">×</span><span class="visually-hidden">{{ 'core.filter.remove'|trans({}, 'CrudKit') }}</span>
-                </a>
-            </li>
-        {% endif %}
-        {% for f in active %}
-            <li>
-                <a class="c-filter-tag" href="{{ path(route, page.query|merge({f: page.filterQuery|filter((v, k) => k != f.key)})) }}" title="{{ 'core.filter.remove'|trans({}, 'CrudKit') }}">
-                    <span class="c-filter-tag__label">{{ f.label }}</span> {{ include(f.template, f|merge({mode: 'chip'}), with_context = false) }}
-                    <span class="c-filter-tag__x" aria-hidden="true">×</span><span class="visually-hidden">{{ 'core.filter.remove'|trans({}, 'CrudKit') }}</span>
-                </a>
-            </li>
-        {% endfor %}
-    </ul>
-{% endif %}
+    {% endfor %}
+</form>

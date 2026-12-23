@@ -116,12 +116,10 @@ core:
     autocomplete:
         empty: Aucun résultat
     filter:
-        title: Recherche et filtres
-        search: Recherche
+        more: '+ %count% autres'
+        clear: Effacer
+        clear_all: Tout effacer
         apply: Appliquer
-        reset: Réinitialiser
-        active: Filtres actifs
-        remove: Retirer ce filtre
         any: Indifférent
         min: Min
         max: Max

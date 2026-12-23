@@ -107,41 +107,52 @@ final class CrudFilterTest extends CrudTestCase
         self::assertCount(4, QueryCounter::$queries, implode("\n", QueryCounter::$queries));
     }
 
-    public function testAccordionIsClosedUntilAValueIsSet(): void
+    public function testPrimaryFiltersAreInTheRowAndTheOthersBehindMore(): void
     {
         $this->product('Desk', category: $this->category('Office'));
         $this->logIn();
 
         $crawler = $this->client->request('GET', '/admin/product');
-        self::assertCount(1, $crawler->filter('details.c-filters:not([open])'));
-        self::assertCount(0, $crawler->filter('.c-filter-tags'));
-        // One field per declared filter, none for the others
+        // primaryFilters('category', 'price'), in this order; "active" behind "more"
+        self::assertSame(['category', 'price'], $crawler->filter('.c-filters > .c-pill[data-filter]')->each(static fn ($pill): string => (string) $pill->attr('data-filter')));
+        self::assertSame(['active'], $crawler->filter('.c-filters__more [data-filter]')->each(static fn ($item): string => (string) $item->attr('data-filter')));
+        self::assertStringContainsString('1', $crawler->filter('.c-pill--more')->text());
+        self::assertCount(0, $crawler->filter('.c-pill.is-active'));
+        self::assertCount(0, $crawler->filter('.c-filters__clear'));
+        // Every pill opens the panel of its fields, all in the one GET form
         foreach (['f[active]', 'f[price][min]', 'f[price][max]', 'f[category][]', 'q'] as $name) {
-            self::assertGreaterThan(0, $crawler->filter('details.c-filters [name="' . $name . '"]')->count(), $name);
+            self::assertGreaterThan(0, $crawler->filter('form.c-filters[method="get"] [name="' . $name . '"]')->count(), $name);
+        }
+        foreach ($crawler->filter('[popovertarget$="-panel"]')->each(static fn ($button): string => (string) $button->attr('popovertarget')) as $panel) {
+            self::assertCount(1, $crawler->filter('#' . $panel . '.c-filters__panel[popover]'), $panel);
         }
         self::assertCount(0, $crawler->filter('[name^="f[featured]"]'));
 
+        // A filter in use joins the row, with its value
         $crawler = $this->client->request('GET', '/admin/product?f[active]=1&q=de');
-        self::assertCount(1, $crawler->filter('details.c-filters[open]'));
-        self::assertSame('2', trim($crawler->filter('.c-filters__count')->text()));
+        $pills = $crawler->filter('.c-filters > .c-pill[data-filter]')->each(static fn ($pill): string => (string) $pill->attr('data-filter'));
+        self::assertSame(['category', 'price', 'active'], $pills);
+        self::assertCount(0, $crawler->filter('.c-pill--more'));
+        self::assertStringContainsString('Yes', $crawler->filter('.c-pill.is-active')->text());
+        self::assertSame('de', $crawler->filter('input[name="q"]')->attr('value'));
         self::assertSame('1', $crawler->filter('select[name="f[active]"] option[selected]')->attr('value'));
-        self::assertCount(2, $crawler->filter('.c-filter-tag'));
     }
 
-    public function testChipRemovesOnlyItsFilterAndResetClearsAll(): void
+    public function testPanelClearRemovesOnlyItsFilterAndClearAllKeepsTheSort(): void
     {
         $this->product('Desk');
         $this->logIn();
 
         $crawler = $this->client->request('GET', '/admin/product?sort=price&direction=desc&q=de&f[active]=1&f[price][min]=5');
 
-        $links = $crawler->filter('.c-filter-tag')->each(static fn ($tag): string => (string) $tag->attr('href'));
-        self::assertCount(3, $links);
-        parse_str((string) parse_url($links[2], \PHP_URL_QUERY), $withoutActive);
+        $link = (string) $crawler->filter('#core-filter-active-panel .c-filters__actions a')->attr('href');
+        parse_str((string) parse_url($link, \PHP_URL_QUERY), $withoutActive);
         self::assertSame(['sort' => 'price', 'direction' => 'desc', 'q' => 'de', 'f' => ['price' => ['min' => '5']]], $withoutActive);
+        // A filter not in use has nothing to clear
+        self::assertCount(0, $crawler->filter('#core-filter-category-panel .c-filters__actions a'));
 
-        // Reset keeps the sort only
-        self::assertSame('/admin/product?sort=price&direction=desc', $crawler->filter('.c-filters__actions a')->attr('href'));
+        // Clear all keeps the sort only
+        self::assertSame('/admin/product?sort=price&direction=desc', $crawler->filter('.c-filters__clear')->attr('href'));
     }
 
     public function testSortLinksAndPagesKeepTheFilters(): void

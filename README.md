@@ -172,6 +172,8 @@ class Product
 }
 ```
 
+The list shows the search, then one pill per filter: the first four declared, or those of `->primaryFilters('category', 'price')` in that order. The other filters wait behind "+ N more", and a filter in use always joins the row.
+
 Other definition methods: `actions()` (enabled actions), `search()`/`searchField()`, `filter()`, `sortBy()`, `perPage()`, `redirectAfter()`, `controller()`, `template()`, `autocomplete()`, `audit(false)`. Each one is documented in `ResourceDefinition`.
 
 ## Commands

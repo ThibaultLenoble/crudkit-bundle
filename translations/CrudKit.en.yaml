@@ -116,12 +116,10 @@ core:
     autocomplete:
         empty: No match
     filter:
-        title: Search and filters
-        search: Search
+        more: '+ %count% more'
+        clear: Clear
+        clear_all: Clear all
         apply: Apply
-        reset: Reset
-        active: Active filters
-        remove: Remove this filter
         any: Any
         min: Min
         max: Max
