@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Maker\Generator;
+namespace CrudKit\Bundle\Maker\Generator;
 
+use CrudKit\Bundle\Form\Resource\AutocompleteType;
+use CrudKit\Bundle\Maker\FieldSpec;
+use CrudKit\Bundle\Maker\GeneratedFile;
+use CrudKit\Bundle\Maker\ResourceBlueprint;
+use CrudKit\Bundle\Maker\ResourceFileGeneratorInterface;
+use CrudKit\Bundle\Maker\SkeletonRenderer;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Tlenoble\CoreBundle\Maker\FieldSpec;
-use Tlenoble\CoreBundle\Maker\GeneratedFile;
-use Tlenoble\CoreBundle\Maker\ResourceBlueprint;
-use Tlenoble\CoreBundle\Maker\ResourceFileGeneratorInterface;
-use Tlenoble\CoreBundle\Maker\SkeletonRenderer;
 
 final readonly class FormGenerator implements ResourceFileGeneratorInterface
 {
@@ -48,7 +49,7 @@ final readonly class FormGenerator implements ResourceFileGeneratorInterface
         $fields = [];
         foreach ($blueprint->fields as $field) {
             $type = self::TYPES[$field->type] ?? throw new \LogicException(\sprintf('Unknown type "%s".', $field->type));
-            $uses[] = ('AutocompleteType' === $type ? 'Tlenoble\CoreBundle\Form\Type\\' : 'Symfony\Component\Form\Extension\Core\Type\\') . $type;
+            $uses[] = 'AutocompleteType' === $type ? AutocompleteType::class : 'Symfony\Component\Form\Extension\Core\Type\\' . $type;
             $fields[] = ['name' => $field->name, 'type' => $type, 'options' => implode(', ', self::options($field))];
         }
 

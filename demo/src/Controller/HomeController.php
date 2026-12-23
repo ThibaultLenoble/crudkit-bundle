@@ -14,7 +14,7 @@ final class HomeController extends AbstractController
     public function __invoke(): Response
     {
         return $this->render('home.html.twig', [
-            'route_prefix' => $this->getParameter('tlenoble_core.route_prefix'),
+            'route_prefix' => $this->getParameter('crud_kit.route_prefix'),
         ]);
     }
 }

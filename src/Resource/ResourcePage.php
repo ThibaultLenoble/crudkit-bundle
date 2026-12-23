@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource;
+namespace CrudKit\Bundle\Resource;
 
 final readonly class ResourcePage
 {

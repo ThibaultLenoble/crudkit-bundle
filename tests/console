@@ -5,8 +5,8 @@ declare(strict_types=1);
 
 // Console of the tests kernel: used by `make lint` (lint:container, lint:twig, lint:yaml)
 
+use CrudKit\Bundle\Tests\App\Kernel;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
-use Tlenoble\CoreBundle\Tests\App\Kernel;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource\Filter;
+namespace CrudKit\Bundle\Resource\Filter;
 
 use Doctrine\ORM\QueryBuilder;
 
@@ -16,7 +16,7 @@ use Doctrine\ORM\QueryBuilder;
  */
 interface FilterTypeInterface
 {
-    public const string TAG = 'tlenoble_core.filter_type';
+    public const string TAG = 'crud_kit.filter_type';
 
     /**
      * The checked value, or null: the filter is then not active.

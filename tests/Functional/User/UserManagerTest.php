@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\User;
+namespace CrudKit\Bundle\Tests\Functional\User;
 
+use CrudKit\Bundle\Security\User\UserProvider;
+use CrudKit\Bundle\Tests\App\Entity\User;
+use CrudKit\Bundle\User\InvalidUserException;
+use CrudKit\Bundle\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
-use Tlenoble\CoreBundle\User\InvalidUserException;
-use Tlenoble\CoreBundle\User\UserManager;
-use Tlenoble\CoreBundle\User\UserProvider;
 
 final class UserManagerTest extends KernelTestCase
 {

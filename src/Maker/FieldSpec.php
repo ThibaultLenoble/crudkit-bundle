@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Maker;
+namespace CrudKit\Bundle\Maker;
 
 /**
  * One field of a generated resource, parsed from "name:type[:option][?]":

@@ -1,9 +1,9 @@
 {#
- # Layout of the e-mails, in the colours of the back-office (tlenoble_core.brand). Mail clients
+ # Layout of the e-mails, in the colours of the back-office (crud_kit.brand). Mail clients
  # ignore <style> and external sheets: the CSS below is inlined by the inline_css filter.
  # Blocks: preheader (preview text), content, footer. Button: include email/_button.html.twig.
- #   {% extends '@TlenobleCore/email/layout.html.twig' %}
- #   {% block content %}<p>…</p>{{ include('@TlenobleCore/email/_button.html.twig', {url: url, label: '…'}) }}{% endblock %}
+ #   {% extends '@CrudKit/email/layout.html.twig' %}
+ #   {% block content %}<p>…</p>{{ include('@CrudKit/email/_button.html.twig', {url: url, label: '…'}) }}{% endblock %}
  #}
 {% set brand = core_brand() %}
 {% apply inline_css %}
@@ -50,7 +50,7 @@
                         <td class="card">{% block content %}{% endblock %}</td>
                     </tr>
                     <tr>
-                        <td class="footer">{% block footer %}{{ 'core.email.footer'|trans({'%brand%': brand.name}, 'TlenobleCore') }}{% endblock %}</td>
+                        <td class="footer">{% block footer %}{{ 'core.email.footer'|trans({'%brand%': brand.name}, 'CrudKit') }}{% endblock %}</td>
                     </tr>
                 </table>
             </td>

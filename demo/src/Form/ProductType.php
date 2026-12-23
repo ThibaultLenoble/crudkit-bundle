@@ -13,8 +13,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Tlenoble\CoreBundle\Form\Type\AutocompleteType;
-use Tlenoble\CoreBundle\Form\Type\SectionType;
+use CrudKit\Bundle\Form\Resource\AutocompleteType;
+use CrudKit\Bundle\Form\Ui\SectionType;
 
 /**
  * Explicit whitelist of the editable fields: a field missing here can never be submitted.

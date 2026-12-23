@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Api;
+namespace CrudKit\Bundle\Api;
 
+use CrudKit\Bundle\Entity\Api\ApiToken;
+use CrudKit\Bundle\Entity\User\AbstractUser;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
-use Tlenoble\CoreBundle\Entity\AbstractUser;
-use Tlenoble\CoreBundle\Entity\ApiToken;
 
 final readonly class ApiTokenManager
 {

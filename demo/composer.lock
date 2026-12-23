@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1dd0b8c58c15ff1c86c7386f93cf88d4",
+    "content-hash": "a8638570a118d0d4ada57237656114cc",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -139,6 +139,93 @@
             ],
             "time": "2026-12-15T21:34:37+00:00",
             "published-time": "2026-12-15T21:35:17+00:00"
+        },
+        {
+            "name": "crudkit/crudkit-bundle",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "..",
+                "reference": "5c30391d542c0aeb00819cf2b924f00a6e5cf652"
+            },
+            "require": {
+                "bacon/bacon-qr-code": "^3.1",
+                "doctrine/doctrine-bundle": "^3.0",
+                "doctrine/orm": "^3.8",
+                "egulias/email-validator": "^4.0",
+                "php": "^8.5",
+                "scheb/2fa-backup-code": "^8.11",
+                "scheb/2fa-bundle": "^8.11",
+                "scheb/2fa-totp": "^8.11",
+                "symfony/asset": "^8.2",
+                "symfony/asset-mapper": "^8.2",
+                "symfony/clock": "^8.2",
+                "symfony/config": "^8.2",
+                "symfony/console": "^8.2",
+                "symfony/dependency-injection": "^8.2",
+                "symfony/form": "^8.2",
+                "symfony/framework-bundle": "^8.2",
+                "symfony/http-kernel": "^8.2",
+                "symfony/intl": "^8.2",
+                "symfony/lock": "^8.2",
+                "symfony/mailer": "^8.2",
+                "symfony/mime": "^8.2",
+                "symfony/password-hasher": "^8.2",
+                "symfony/polyfill-php86": "^1.37",
+                "symfony/property-access": "^8.2",
+                "symfony/rate-limiter": "^8.2",
+                "symfony/security-bundle": "^8.2",
+                "symfony/security-csrf": "^8.2",
+                "symfony/translation": "^8.2",
+                "symfony/twig-bundle": "^8.2",
+                "symfony/uid": "^8.2",
+                "symfony/ux-twig-component": "^3.9",
+                "symfony/validator": "^8.2",
+                "symfony/yaml": "^8.2",
+                "twig/cssinliner-extra": "^3.26"
+            },
+            "require-dev": {
+                "dama/doctrine-test-bundle": "^8.8",
+                "friendsofphp/php-cs-fixer": "^3.90",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.4",
+                "phpstan/phpstan-doctrine": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpstan/phpstan-symfony": "^2.0",
+                "phpunit/phpunit": "^13.5",
+                "rector/rector": "^2.9",
+                "roave/security-advisories": "dev-latest",
+                "squizlabs/php_codesniffer": "^4.0",
+                "symfony/browser-kit": "^8.2",
+                "symfony/css-selector": "^8.2"
+            },
+            "type": "symfony-bundle",
+            "autoload": {
+                "psr-4": {
+                    "CrudKit\\Bundle\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "CrudKit\\Bundle\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Secure, overridable CRUD foundation for Symfony applications.",
+            "keywords": [
+                "admin",
+                "bundle",
+                "crud",
+                "security",
+                "symfony"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "dasprid/enum",
@@ -7471,93 +7558,6 @@
             "published-time": "2025-12-11T21:29:16+00:00"
         },
         {
-            "name": "tlenoble/core-bundle",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "..",
-                "reference": "d5c9989323ee82db631b2550ffaab3f141558d3a"
-            },
-            "require": {
-                "bacon/bacon-qr-code": "^3.1",
-                "doctrine/doctrine-bundle": "^3.0",
-                "doctrine/orm": "^3.8",
-                "egulias/email-validator": "^4.0",
-                "php": "^8.5",
-                "scheb/2fa-backup-code": "^8.11",
-                "scheb/2fa-bundle": "^8.11",
-                "scheb/2fa-totp": "^8.11",
-                "symfony/asset": "^8.2",
-                "symfony/asset-mapper": "^8.2",
-                "symfony/clock": "^8.2",
-                "symfony/config": "^8.2",
-                "symfony/console": "^8.2",
-                "symfony/dependency-injection": "^8.2",
-                "symfony/form": "^8.2",
-                "symfony/framework-bundle": "^8.2",
-                "symfony/http-kernel": "^8.2",
-                "symfony/intl": "^8.2",
-                "symfony/lock": "^8.2",
-                "symfony/mailer": "^8.2",
-                "symfony/mime": "^8.2",
-                "symfony/password-hasher": "^8.2",
-                "symfony/polyfill-php86": "^1.37",
-                "symfony/property-access": "^8.2",
-                "symfony/rate-limiter": "^8.2",
-                "symfony/security-bundle": "^8.2",
-                "symfony/security-csrf": "^8.2",
-                "symfony/translation": "^8.2",
-                "symfony/twig-bundle": "^8.2",
-                "symfony/uid": "^8.2",
-                "symfony/ux-twig-component": "^3.9",
-                "symfony/validator": "^8.2",
-                "symfony/yaml": "^8.2",
-                "twig/cssinliner-extra": "^3.26"
-            },
-            "require-dev": {
-                "dama/doctrine-test-bundle": "^8.8",
-                "friendsofphp/php-cs-fixer": "^3.90",
-                "phpstan/extension-installer": "^1.4",
-                "phpstan/phpstan": "^2.4",
-                "phpstan/phpstan-doctrine": "^2.0",
-                "phpstan/phpstan-phpunit": "^2.0",
-                "phpstan/phpstan-strict-rules": "^2.0",
-                "phpstan/phpstan-symfony": "^2.0",
-                "phpunit/phpunit": "^13.5",
-                "rector/rector": "^2.9",
-                "roave/security-advisories": "dev-latest",
-                "squizlabs/php_codesniffer": "^4.0",
-                "symfony/browser-kit": "^8.2",
-                "symfony/css-selector": "^8.2"
-            },
-            "type": "symfony-bundle",
-            "autoload": {
-                "psr-4": {
-                    "Tlenoble\\CoreBundle\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Tlenoble\\CoreBundle\\Tests\\": "tests/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "Secure, overridable CRUD foundation for Symfony applications.",
-            "keywords": [
-                "admin",
-                "bundle",
-                "crud",
-                "security",
-                "symfony"
-            ],
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
-        },
-        {
             "name": "twig/cssinliner-extra",
             "version": "v3.26.0",
             "source": {
@@ -10224,7 +10224,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "tlenoble/core-bundle": 20
+        "crudkit/crudkit-bundle": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Api;
+namespace CrudKit\Bundle\Api;
 
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceRegistry;
 
 /**
  * The OpenAPI document of the caller (OpenApiFactory: only what they may use), turned into

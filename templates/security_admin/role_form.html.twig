@@ -1,20 +1,20 @@
-{% extends '@TlenobleCore/layout/admin.html.twig' %}
+{% extends '@CrudKit/layout/admin.html.twig' %}
 
-{% block title %}{{ (is_new ? 'core.security.role.new' : 'core.security.role.edit')|trans({}, 'TlenobleCore') }}{% endblock %}
+{% block title %}{{ (is_new ? 'core.security.role.new' : 'core.security.role.edit')|trans({}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
-    <twig:TlenobleCore:PageHeader title="{{ (is_new ? 'core.security.role.new' : 'core.security.role.edit')|trans({}, 'TlenobleCore') }}" back="{{ path('core_security_roles') }}"/>
+    <twig:CrudKit:PageHeader title="{{ (is_new ? 'core.security.role.new' : 'core.security.role.edit')|trans({}, 'CrudKit') }}" back="{{ path('core_security_roles') }}"/>
 
     {{ form_start(form) }}
-        {{ include('@TlenobleCore/form/_actions.html.twig', {back: path('core_security_roles'), title: is_new ? 'core.security.role.new'|trans({}, 'TlenobleCore') : role.code}) }}
+        {{ include('@CrudKit/form/_actions.html.twig', {back: path('core_security_roles'), title: is_new ? 'core.security.role.new'|trans({}, 'CrudKit') : role.code}) }}
         <section class="c-card c-form-section" aria-labelledby="role-identity">
-            <h2 class="c-form-section__title" id="role-identity">{{ 'core.security.role.identity'|trans({}, 'TlenobleCore') }}</h2>
+            <h2 class="c-form-section__title" id="role-identity">{{ 'core.security.role.identity'|trans({}, 'CrudKit') }}</h2>
             <div class="c-grid">
                 {{ form_row(form.code) }}
                 {{ form_row(form.label) }}
                 {{ form_row(form.parents) }}
             </div>
         </section>
-        {{ include('@TlenobleCore/security_admin/_permissions.html.twig', {field: form.permissions}) }}
+        {{ include('@CrudKit/security_admin/_permissions.html.twig', {field: form.permissions}) }}
     {{ form_end(form) }}
 {% endblock %}

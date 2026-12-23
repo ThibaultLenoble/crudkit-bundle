@@ -1,2 +1,0 @@
-tlenoble_core:
-    resource: '@TlenobleCoreBundle/config/routes.php'

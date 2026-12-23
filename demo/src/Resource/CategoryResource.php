@@ -6,8 +6,8 @@ namespace App\Resource;
 
 use App\Entity\Category;
 use App\Form\CategoryType;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceInterface;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceInterface;
 
 final class CategoryResource implements ResourceInterface
 {

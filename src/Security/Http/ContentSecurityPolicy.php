@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Security\Http;
+namespace CrudKit\Bundle\Security\Http;
 
 /**
  * Builds the Content-Security-Policy header: strict defaults, the request nonce on scripts and

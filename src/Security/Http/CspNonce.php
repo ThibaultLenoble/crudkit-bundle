@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Security\Http;
+namespace CrudKit\Bundle\Security\Http;
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
  */
 final readonly class CspNonce
 {
-    private const string ATTRIBUTE = '_tlenoble_core_csp_nonce';
+    private const string ATTRIBUTE = '_crud_kit_csp_nonce';
 
     public function __construct(
         private RequestStack $requestStack,

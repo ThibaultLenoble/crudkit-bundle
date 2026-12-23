@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\App\Entity;
+namespace CrudKit\Bundle\Tests\App\Entity;
 
+use CrudKit\Bundle\Resource\Attribute\Filter;
+use CrudKit\Bundle\Resource\Attribute\Searchable;
+use CrudKit\Bundle\Resource\Attribute\Sortable;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
-use Tlenoble\CoreBundle\Resource\Attribute\Filter;
-use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
-use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
 
 #[ORM\Entity]
 #[ORM\Index(fields: ['name'])]

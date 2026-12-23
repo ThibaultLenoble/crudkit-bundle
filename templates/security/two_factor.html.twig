@@ -1,24 +1,24 @@
-{% extends '@TlenobleCore/layout/auth.html.twig' %}
+{% extends '@CrudKit/layout/auth.html.twig' %}
 
-{% block title %}{{ 'core.two_factor.title'|trans({}, 'TlenobleCore') }}{% endblock %}
+{% block title %}{{ 'core.two_factor.title'|trans({}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
     {% if authenticationError %}
-        <twig:TlenobleCore:Alert type="error">{{ (authenticationError starts with 'Too many' ? 'core.login.error.throttled' : 'core.two_factor.invalid_code')|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Alert>
+        <twig:CrudKit:Alert type="error">{{ (authenticationError starts with 'Too many' ? 'core.login.error.throttled' : 'core.two_factor.invalid_code')|trans({}, 'CrudKit') }}</twig:CrudKit:Alert>
     {% endif %}
 
     <form method="post" action="{{ checkPathUrl ? checkPathUrl : path(checkPathRoute) }}" class="c-form">
         <div class="c-field">
-            <label class="c-field__label" for="two-factor-code">{{ 'core.two_factor.code'|trans({}, 'TlenobleCore') }}</label>
+            <label class="c-field__label" for="two-factor-code">{{ 'core.two_factor.code'|trans({}, 'CrudKit') }}</label>
             <input class="c-input" id="two-factor-code" name="{{ authCodeParameterName }}" autocomplete="one-time-code" inputmode="numeric" maxlength="12" required autofocus>
-            <p class="c-field__help">{{ 'core.two_factor.backup_hint'|trans({}, 'TlenobleCore') }}</p>
+            <p class="c-field__help">{{ 'core.two_factor.backup_hint'|trans({}, 'CrudKit') }}</p>
         </div>
         {% if isCsrfProtectionEnabled %}
             <input type="hidden" name="{{ csrfParameterName }}" value="{{ csrf_token(csrfTokenId) }}">
         {% endif %}
         <div class="c-form__actions">
-            <twig:TlenobleCore:Button variant="primary">{{ 'core.two_factor.verify'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
-            <twig:TlenobleCore:Button variant="ghost" href="{{ logoutPath }}">{{ 'core.logout'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+            <twig:CrudKit:Button variant="primary">{{ 'core.two_factor.verify'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+            <twig:CrudKit:Button variant="ghost" href="{{ logoutPath }}">{{ 'core.logout'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
         </div>
     </form>
 {% endblock %}

@@ -3,7 +3,7 @@
     :root {
         color-scheme: light;
 
-        /* Brand: --core-brand comes from tlenoble_core.brand.color */
+        /* Brand: --core-brand comes from crud_kit.brand.color */
         --core-primary: var(--core-brand, #4f46e5);
         --core-primary-strong: color-mix(in oklab, var(--core-primary) 82%, black);
         --core-primary-light: color-mix(in oklab, var(--core-primary) 70%, white);

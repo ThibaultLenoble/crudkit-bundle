@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Maker\Generator;
+namespace CrudKit\Bundle\Maker\Generator;
 
+use CrudKit\Bundle\Maker\FieldSpec;
+use CrudKit\Bundle\Maker\GeneratedFile;
+use CrudKit\Bundle\Maker\ResourceBlueprint;
+use CrudKit\Bundle\Maker\ResourceFileGeneratorInterface;
+use CrudKit\Bundle\Maker\SkeletonRenderer;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Tlenoble\CoreBundle\Maker\FieldSpec;
-use Tlenoble\CoreBundle\Maker\GeneratedFile;
-use Tlenoble\CoreBundle\Maker\ResourceBlueprint;
-use Tlenoble\CoreBundle\Maker\ResourceFileGeneratorInterface;
-use Tlenoble\CoreBundle\Maker\SkeletonRenderer;
 
 /**
  * Functional test of the resource: refused access first, then the allowed list and creation.
@@ -18,7 +18,7 @@ final readonly class TestGenerator implements ResourceFileGeneratorInterface
 {
     public function __construct(
         private SkeletonRenderer $renderer,
-        #[Autowire(param: 'tlenoble_core.user_class')]
+        #[Autowire(param: 'crud_kit.user_class')]
         private string $userClass,
     ) {
     }

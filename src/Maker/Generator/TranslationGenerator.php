@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Maker\Generator;
+namespace CrudKit\Bundle\Maker\Generator;
 
+use CrudKit\Bundle\Maker\GeneratedFile;
+use CrudKit\Bundle\Maker\ResourceBlueprint;
+use CrudKit\Bundle\Maker\ResourceFileGeneratorInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Yaml\Yaml;
-use Tlenoble\CoreBundle\Maker\GeneratedFile;
-use Tlenoble\CoreBundle\Maker\ResourceBlueprint;
-use Tlenoble\CoreBundle\Maker\ResourceFileGeneratorInterface;
 
 /**
  * Labels of the resource and its fields in translations/resources.<locale>.yaml, one file per

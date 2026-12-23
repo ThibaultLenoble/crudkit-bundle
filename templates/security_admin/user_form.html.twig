@@ -1,14 +1,14 @@
-{% extends '@TlenobleCore/layout/admin.html.twig' %}
+{% extends '@CrudKit/layout/admin.html.twig' %}
 
 {% block title %}{{ user.email }}{% endblock %}
 
 {% block content %}
-    <twig:TlenobleCore:PageHeader title="{{ user.email }}"/>
-    {{ include('@TlenobleCore/security_admin/_nav.html.twig') }}
-    <twig:TlenobleCore:Alert>{{ 'core.security.user.logout_notice'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Alert>
+    <twig:CrudKit:PageHeader title="{{ user.email }}"/>
+    {{ include('@CrudKit/security_admin/_nav.html.twig') }}
+    <twig:CrudKit:Alert>{{ 'core.security.user.logout_notice'|trans({}, 'CrudKit') }}</twig:CrudKit:Alert>
 
     {{ form_start(form) }}
-        {{ include('@TlenobleCore/form/_actions.html.twig', {back: path('core_security_users'), title: user.email}) }}
+        {{ include('@CrudKit/form/_actions.html.twig', {back: path('core_security_users'), title: user.email}) }}
         <div class="c-card">{{ form_widget(form) }}</div>
     {{ form_end(form) }}
 {% endblock %}

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource\Filter\Type;
+namespace CrudKit\Bundle\Resource\Filter\Type;
 
+use CrudKit\Bundle\Resource\Filter\AsFilterType;
+use CrudKit\Bundle\Resource\Filter\FilterField;
+use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
 use Doctrine\ORM\QueryBuilder;
-use Tlenoble\CoreBundle\Resource\Filter\AsFilterType;
-use Tlenoble\CoreBundle\Resource\Filter\FilterField;
-use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
 
 /**
  * One or several cases of a backed enum (option "enum"): f[status][]=draft&f[status][]=sent.
@@ -54,7 +54,7 @@ final class ChoiceFilter implements FilterTypeInterface
 
     public function template(): string
     {
-        return '@TlenobleCore/filter/choice.html.twig';
+        return '@CrudKit/filter/choice.html.twig';
     }
 
     public function view(FilterField $filter, mixed $value): array

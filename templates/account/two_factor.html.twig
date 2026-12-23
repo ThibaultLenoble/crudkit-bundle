@@ -1,34 +1,34 @@
-{% extends '@TlenobleCore/layout/admin.html.twig' %}
+{% extends '@CrudKit/layout/admin.html.twig' %}
 
-{% block title %}{{ 'core.two_factor.title'|trans({}, 'TlenobleCore') }}{% endblock %}
+{% block title %}{{ 'core.two_factor.title'|trans({}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
-    <twig:TlenobleCore:PageHeader title="{{ 'core.two_factor.title'|trans({}, 'TlenobleCore') }}" back="{{ path('core_account') }}" backLabel="{{ 'core.account.title'|trans({}, 'TlenobleCore') }}"/>
+    <twig:CrudKit:PageHeader title="{{ 'core.two_factor.title'|trans({}, 'CrudKit') }}" back="{{ path('core_account') }}" backLabel="{{ 'core.account.title'|trans({}, 'CrudKit') }}"/>
 
     <div class="c-card u-stack">
         {% if enabled %}
-            <p>{{ 'core.two_factor.is_enabled'|trans({'%count%': backup_codes_left}, 'TlenobleCore') }}</p>
+            <p>{{ 'core.two_factor.is_enabled'|trans({'%count%': backup_codes_left}, 'CrudKit') }}</p>
             <form method="post" action="{{ path('core_account_two_factor_disable') }}" class="c-form">
                 <div class="c-field">
-                    <label class="c-field__label" for="two-factor-disable-code">{{ 'core.two_factor.code'|trans({}, 'TlenobleCore') }}</label>
+                    <label class="c-field__label" for="two-factor-disable-code">{{ 'core.two_factor.code'|trans({}, 'CrudKit') }}</label>
                     <input class="c-input" id="two-factor-disable-code" name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" required>
                 </div>
                 <input type="hidden" name="_token" value="{{ csrf_token('core-2fa-disable') }}">
-                <div class="c-form__actions"><twig:TlenobleCore:Button variant="danger">{{ 'core.two_factor.disable'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button></div>
+                <div class="c-form__actions"><twig:CrudKit:Button variant="danger">{{ 'core.two_factor.disable'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
             </form>
         {% else %}
-            <p>{{ 'core.two_factor.setup_help'|trans({}, 'TlenobleCore') }}</p>
-            <img src="{{ qr_code }}" width="240" height="240" alt="{{ 'core.two_factor.qr_alt'|trans({}, 'TlenobleCore') }}" data-totp-qr>
-            <p><a href="{{ provisioning_uri }}">{{ 'core.two_factor.open_app'|trans({}, 'TlenobleCore') }}</a></p>
-            <p>{{ 'core.two_factor.secret'|trans({}, 'TlenobleCore') }} <code data-totp-secret>{{ secret }}</code></p>
-            {% if error %}<twig:TlenobleCore:Alert type="error">{{ 'core.two_factor.invalid_code'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Alert>{% endif %}
+            <p>{{ 'core.two_factor.setup_help'|trans({}, 'CrudKit') }}</p>
+            <img src="{{ qr_code }}" width="240" height="240" alt="{{ 'core.two_factor.qr_alt'|trans({}, 'CrudKit') }}" data-totp-qr>
+            <p><a href="{{ provisioning_uri }}">{{ 'core.two_factor.open_app'|trans({}, 'CrudKit') }}</a></p>
+            <p>{{ 'core.two_factor.secret'|trans({}, 'CrudKit') }} <code data-totp-secret>{{ secret }}</code></p>
+            {% if error %}<twig:CrudKit:Alert type="error">{{ 'core.two_factor.invalid_code'|trans({}, 'CrudKit') }}</twig:CrudKit:Alert>{% endif %}
             <form method="post" class="c-form">
                 <div class="c-field">
-                    <label class="c-field__label" for="two-factor-enable-code">{{ 'core.two_factor.code'|trans({}, 'TlenobleCore') }}</label>
+                    <label class="c-field__label" for="two-factor-enable-code">{{ 'core.two_factor.code'|trans({}, 'CrudKit') }}</label>
                     <input class="c-input" id="two-factor-enable-code" name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" required>
                 </div>
                 <input type="hidden" name="_token" value="{{ csrf_token('core-2fa-enable') }}">
-                <div class="c-form__actions"><twig:TlenobleCore:Button variant="primary">{{ 'core.two_factor.enable'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button></div>
+                <div class="c-form__actions"><twig:CrudKit:Button variant="primary">{{ 'core.two_factor.enable'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
             </form>
         {% endif %}
     </div>

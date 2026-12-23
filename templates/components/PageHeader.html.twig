@@ -1,12 +1,12 @@
 {#
  # Title of a page, with an optional back link, subtitle and actions:
- # <twig:TlenobleCore:PageHeader title="Products" back="{{ path(...) }}"><twig:block name="actions">...</twig:block></twig:TlenobleCore:PageHeader>
+ # <twig:CrudKit:PageHeader title="Products" back="{{ path(...) }}"><twig:block name="actions">...</twig:block></twig:CrudKit:PageHeader>
  #}
 {% props title, subtitle = null, back = null, backLabel = null %}
 <header {{ attributes.defaults({class: 'c-page-header'}) }}>
     <div class="c-page-header__text">
         {% if back %}
-            <a class="c-back" href="{{ back }}"><twig:TlenobleCore:Icon name="arrow-left"/>{{ backLabel ?? 'core.crud.back'|trans({}, 'TlenobleCore') }}</a>
+            <a class="c-back" href="{{ back }}"><twig:CrudKit:Icon name="arrow-left"/>{{ backLabel ?? 'core.crud.back'|trans({}, 'CrudKit') }}</a>
         {% endif %}
         <h1>{{ title }}</h1>
         {% if subtitle %}<p class="c-page-header__subtitle">{{ subtitle }}</p>{% endif %}

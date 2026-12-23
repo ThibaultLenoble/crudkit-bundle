@@ -1,7 +1,7 @@
 {% set current = app.request.attributes.get('_route') %}
-<nav class="u-cluster" aria-label="{{ 'core.security.title'|trans({}, 'TlenobleCore') }}">
+<nav class="u-cluster" aria-label="{{ 'core.security.title'|trans({}, 'CrudKit') }}">
     {% for route, label in {core_security_roles: 'core.security.roles', core_security_users: 'core.security.users'} %}
         {% set active = current == route or (route == 'core_security_roles' and (current starts with 'core_security_role_' or current == 'core_security_role_config')) or (route == 'core_security_users' and current == 'core_security_user_edit') %}
-        <a class="c-button c-button--small{{ active ? '' : ' c-button--ghost' }}" href="{{ path(route) }}"{% if active %} aria-current="page"{% endif %}>{{ label|trans({}, 'TlenobleCore') }}</a>
+        <a class="c-button c-button--small{{ active ? '' : ' c-button--ghost' }}" href="{{ path(route) }}"{% if active %} aria-current="page"{% endif %}>{{ label|trans({}, 'CrudKit') }}</a>
     {% endfor %}
 </nav>

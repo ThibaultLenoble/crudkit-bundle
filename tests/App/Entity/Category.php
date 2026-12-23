@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\App\Entity;
+namespace CrudKit\Bundle\Tests\App\Entity;
 
+use CrudKit\Bundle\Resource\Attribute\Searchable;
+use CrudKit\Bundle\Resource\Attribute\Sortable;
+use CrudKit\Bundle\Resource\SearchMode;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
-use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
-use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
-use Tlenoble\CoreBundle\Resource\SearchMode;
 
 #[ORM\Entity]
 class Category implements \Stringable

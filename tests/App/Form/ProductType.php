@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\App\Form;
+namespace CrudKit\Bundle\Tests\App\Form;
 
+use CrudKit\Bundle\Form\Resource\AutocompleteType;
+use CrudKit\Bundle\Tests\App\Entity\Product;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Tlenoble\CoreBundle\Form\Type\AutocompleteType;
-use Tlenoble\CoreBundle\Tests\App\Entity\Product;
 
 /**
  * @extends AbstractType<Product>

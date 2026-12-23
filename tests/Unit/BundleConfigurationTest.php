@@ -2,29 +2,29 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit;
+namespace CrudKit\Bundle\Tests\Unit;
 
+use CrudKit\Bundle\CrudKitBundle;
+use CrudKit\Bundle\EventListener\Http\SecurityHeadersSubscriber;
+use CrudKit\Bundle\Maker\MakeResourceCommand;
+use CrudKit\Bundle\Tests\App\Entity\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
-use Tlenoble\CoreBundle\Maker\MakeResourceCommand;
-use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
-use Tlenoble\CoreBundle\TlenobleCoreBundle;
 
 final class BundleConfigurationTest extends TestCase
 {
     public function testRoutePrefixDefaultsToAdmin(): void
     {
-        self::assertSame('/admin', $this->load([])->getParameter('tlenoble_core.route_prefix'));
+        self::assertSame('/admin', $this->load([])->getParameter('crud_kit.route_prefix'));
     }
 
     public function testRoutePrefixCanBeChanged(): void
     {
-        self::assertSame('/back-office/v2', $this->load(['route_prefix' => '/back-office/v2'])->getParameter('tlenoble_core.route_prefix'));
+        self::assertSame('/back-office/v2', $this->load(['route_prefix' => '/back-office/v2'])->getParameter('crud_kit.route_prefix'));
     }
 
     /**
@@ -88,7 +88,7 @@ final class BundleConfigurationTest extends TestCase
 
     public function testBrandIsReadFromTheConfiguration(): void
     {
-        $brand = $this->load(['brand' => ['name' => 'Acme', 'logo' => 'images/logo.svg', 'color' => '#0F766E']])->getParameter('tlenoble_core.brand');
+        $brand = $this->load(['brand' => ['name' => 'Acme', 'logo' => 'images/logo.svg', 'color' => '#0F766E']])->getParameter('crud_kit.brand');
 
         self::assertSame(['name' => 'Acme', 'logo' => 'images/logo.svg', 'color' => '#0f766e'], $brand);
     }
@@ -130,7 +130,7 @@ final class BundleConfigurationTest extends TestCase
     private function load(array $config, bool $debug = false): ContainerBuilder
     {
         $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.build_dir' => sys_get_temp_dir(), 'kernel.debug' => $debug]));
-        $bundle = new TlenobleCoreBundle();
+        $bundle = new CrudKitBundle();
         $extension = $bundle->getContainerExtension();
         self::assertInstanceOf(ExtensionInterface::class, $extension);
         $extension->load([['user_class' => User::class], $config], $container);

@@ -9,10 +9,10 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
-use Tlenoble\CoreBundle\Resource\Attribute\Filter;
-use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
-use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
-use Tlenoble\CoreBundle\Resource\SearchMode;
+use CrudKit\Bundle\Resource\Attribute\Filter;
+use CrudKit\Bundle\Resource\Attribute\Searchable;
+use CrudKit\Bundle\Resource\Attribute\Sortable;
+use CrudKit\Bundle\Resource\SearchMode;
 
 #[ORM\Entity]
 #[ORM\Index(fields: ['lastName'])]

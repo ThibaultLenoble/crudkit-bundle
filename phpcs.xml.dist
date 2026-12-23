@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="tlenoble/core-bundle">
+<ruleset name="crudkit/crudkit-bundle">
     <description>PSR-12 safety net; formatting itself is owned by PHP-CS-Fixer (@Symfony).</description>
 
     <arg name="extensions" value="php"/>

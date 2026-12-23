@@ -4,8 +4,8 @@
 {% else %}
     <div class="c-field">
         <label class="c-field__label" for="{{ id }}">{{ label }}</label>
-        <select id="{{ id }}" name="{{ name }}[]"{% if autocomplete %} data-core-autocomplete="{{ autocomplete }}" data-empty="{{ 'core.autocomplete.empty'|trans({}, 'TlenobleCore') }}"{% if view.complete %} data-complete{% endif %}{% endif %}>
-            <option value="">{{ 'core.filter.any'|trans({}, 'TlenobleCore') }}</option>
+        <select id="{{ id }}" name="{{ name }}[]"{% if autocomplete %} data-core-autocomplete="{{ autocomplete }}" data-empty="{{ 'core.autocomplete.empty'|trans({}, 'CrudKit') }}"{% if view.complete %} data-complete{% endif %}{% endif %}>
+            <option value="">{{ 'core.filter.any'|trans({}, 'CrudKit') }}</option>
             {% for value, text in view.choices %}
                 <option value="{{ value }}"{% if value in view.selected %} selected{% endif %}>{{ text }}</option>
             {% endfor %}

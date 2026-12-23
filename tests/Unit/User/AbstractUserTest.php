@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\User;
+namespace CrudKit\Bundle\Tests\Unit\User;
 
+use CrudKit\Bundle\Security\User\UserChecker;
+use CrudKit\Bundle\Tests\App\Entity\User;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Symfony\Component\Uid\UuidV7;
-use Tlenoble\CoreBundle\Tests\App\Entity\User;
-use Tlenoble\CoreBundle\User\UserChecker;
 
 final class AbstractUserTest extends TestCase
 {

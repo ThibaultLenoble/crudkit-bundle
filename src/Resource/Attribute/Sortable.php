@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource\Attribute;
+namespace CrudKit\Bundle\Resource\Attribute;
 
 /**
  * The lists of the entity may be sorted by this property (give it a database index).

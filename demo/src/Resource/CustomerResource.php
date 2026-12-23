@@ -6,8 +6,8 @@ namespace App\Resource;
 
 use App\Entity\Customer;
 use App\Form\CustomerType;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceInterface;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceInterface;
 
 final class CustomerResource implements ResourceInterface
 {

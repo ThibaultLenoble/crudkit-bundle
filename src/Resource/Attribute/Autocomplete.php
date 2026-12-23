@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource\Attribute;
+namespace CrudKit\Bundle\Resource\Attribute;
 
 /**
  * The items of this to-one association can be searched by their label: in the filter of the

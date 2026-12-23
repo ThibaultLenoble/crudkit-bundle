@@ -96,7 +96,7 @@ demo-install: ## Install the demo app and create its schema
 	$(DEMO) doctrine:migrations:migrate --no-interaction --allow-no-migration
 
 demo-update: ## Refresh the demo after a change of the bundle dependencies
-	$(EXEC_DEMO) composer update tlenoble/core-bundle --with-dependencies
+	$(EXEC_DEMO) composer update crudkit/crudkit-bundle --with-dependencies
 
 demo-test: ## Run the tests of the demo app (generated resource tests included)
 	$(EXEC_DEMO) php vendor/bin/phpunit $(f)

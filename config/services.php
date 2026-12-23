@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
+use CrudKit\Bundle\Security\User\UserProvider;
+use CrudKit\Bundle\User\PasswordResetManager;
+use CrudKit\Bundle\User\UserManager;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-use Tlenoble\CoreBundle\User\PasswordResetManager;
-use Tlenoble\CoreBundle\User\UserManager;
-use Tlenoble\CoreBundle\User\UserProvider;
 use Twig\Extra\CssInliner\CssInlinerExtension;
 
 return static function (ContainerConfigurator $container): void {
@@ -15,15 +15,15 @@ return static function (ContainerConfigurator $container): void {
             ->autoconfigure()
             ->private();
 
-    $services->load('Tlenoble\\CoreBundle\\', '../src/')
+    $services->load('CrudKit\\Bundle\\', '../src/')
         ->exclude([
-            '../src/TlenobleCoreBundle.php',
+            '../src/CrudKitBundle.php',
             '../src/Entity/',
             '../src/User/InvalidUserException.php',
-            '../src/Security/Permission/SecurityChangeException.php',
-            '../src/Menu/{AsMenuItem,MenuItem,MenuGroup}.php',
-            '../src/Slot/AsSlotContent.php',
-            '../src/Security/Permission/AsPermission.php',
+            '../src/Access/SecurityChangeException.php',
+            '../src/Ui/Menu/{AsMenuItem,MenuItem,MenuGroup}.php',
+            '../src/Ui/Slot/AsSlotContent.php',
+            '../src/Access/AsPermission.php',
             '../src/DependencyInjection/',
             // Debug only: see config/maker.php
             '../src/Maker/',
@@ -35,9 +35,9 @@ return static function (ContainerConfigurator $container): void {
     // inline_css filter of the e-mails; same id as twig/extra-bundle, so never registered twice
     $services->set('twig.extension.cssinliner', CssInlinerExtension::class);
 
-    $services->get(UserManager::class)->arg('$userClass', '%tlenoble_core.user_class%');
-    $services->get(UserProvider::class)->arg('$userClass', '%tlenoble_core.user_class%');
+    $services->get(UserManager::class)->arg('$userClass', '%crud_kit.user_class%');
+    $services->get(UserProvider::class)->arg('$userClass', '%crud_kit.user_class%');
     $services->get(PasswordResetManager::class)
-        ->arg('$userClass', '%tlenoble_core.user_class%')
-        ->arg('$lifetime', '%tlenoble_core.password_reset.lifetime%');
+        ->arg('$userClass', '%crud_kit.user_class%')
+        ->arg('$lifetime', '%crud_kit.password_reset.lifetime%');
 };

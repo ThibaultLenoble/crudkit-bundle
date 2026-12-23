@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource\Filter\Type;
+namespace CrudKit\Bundle\Resource\Filter\Type;
 
+use CrudKit\Bundle\Resource\Filter\AsFilterType;
+use CrudKit\Bundle\Resource\Filter\FilterField;
+use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
-use Tlenoble\CoreBundle\Resource\Filter\AsFilterType;
-use Tlenoble\CoreBundle\Resource\Filter\FilterField;
-use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
 
 /**
  * One or several items of a to-one association (option "class", the target; option "label",
@@ -70,7 +70,7 @@ final readonly class EntityFilter implements FilterTypeInterface
 
     public function template(): string
     {
-        return '@TlenobleCore/filter/entity.html.twig';
+        return '@CrudKit/filter/entity.html.twig';
     }
 
     public function view(FilterField $filter, mixed $value): array

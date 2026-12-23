@@ -2,8 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Api;
+namespace CrudKit\Bundle\Api;
 
+use CrudKit\Bundle\Form\Ui\FormSections;
+use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\Autocompleter;
+use CrudKit\Bundle\Resource\AutocompleteSources;
+use CrudKit\Bundle\Resource\Field;
+use CrudKit\Bundle\Resource\Filter\FilterTypes;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceRegistry;
+use CrudKit\Bundle\Resource\ResourceSubject;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ManagerRegistry;
@@ -11,15 +20,6 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
-use Tlenoble\CoreBundle\Form\FormSections;
-use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Resource\Autocompleter;
-use Tlenoble\CoreBundle\Resource\AutocompleteSources;
-use Tlenoble\CoreBundle\Resource\Field;
-use Tlenoble\CoreBundle\Resource\Filter\FilterTypes;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceRegistry;
-use Tlenoble\CoreBundle\Resource\ResourceSubject;
 
 /**
  * OpenAPI 3.1 description of the API, built for the caller: a resource or an operation the

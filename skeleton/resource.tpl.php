@@ -6,8 +6,8 @@ namespace <?= $v['namespace'] ?>\Resource;
 
 use <?= $v['namespace'] ?>\Entity\<?= $v['class'] ?>;
 use <?= $v['namespace'] ?>\Form\<?= $v['class'] ?>Type;
-use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Resource\ResourceInterface;
+use CrudKit\Bundle\Resource\ResourceDefinition;
+use CrudKit\Bundle\Resource\ResourceInterface;
 
 final class <?= $v['class'] ?>Resource implements ResourceInterface
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Resource\Attribute;
+namespace CrudKit\Bundle\Resource\Attribute;
 
 /**
  * The lists of the entity can be filtered on this property. The type of filter follows from

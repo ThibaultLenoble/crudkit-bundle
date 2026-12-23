@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Maker\Generator;
+namespace CrudKit\Bundle\Maker\Generator;
 
-use Tlenoble\CoreBundle\Maker\FieldSpec;
-use Tlenoble\CoreBundle\Maker\GeneratedFile;
-use Tlenoble\CoreBundle\Maker\ResourceBlueprint;
-use Tlenoble\CoreBundle\Maker\ResourceFileGeneratorInterface;
-use Tlenoble\CoreBundle\Maker\SkeletonRenderer;
+use CrudKit\Bundle\Maker\FieldSpec;
+use CrudKit\Bundle\Maker\GeneratedFile;
+use CrudKit\Bundle\Maker\ResourceBlueprint;
+use CrudKit\Bundle\Maker\ResourceFileGeneratorInterface;
+use CrudKit\Bundle\Maker\SkeletonRenderer;
 
 final readonly class DefinitionGenerator implements ResourceFileGeneratorInterface
 {

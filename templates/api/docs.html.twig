@@ -4,30 +4,30 @@
  # Each operation shows the JSON schema of its body and responses, as Swagger UI does.
  # Blocks: page_header, authentication, resource.
  #}
-{% extends '@TlenobleCore/layout/admin.html.twig' %}
-{% import '@TlenobleCore/api/_schema.html.twig' as schema %}
+{% extends '@CrudKit/layout/admin.html.twig' %}
+{% import '@CrudKit/api/_schema.html.twig' as schema %}
 
-{% block title %}{{ 'core.api.title'|trans({}, 'TlenobleCore') }}{% endblock %}
+{% block title %}{{ 'core.api.title'|trans({}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
     {% set base = app.request.schemeAndHttpHost %}
     {% block page_header %}
-        <twig:TlenobleCore:PageHeader title="{{ 'core.api.title'|trans({}, 'TlenobleCore') }}" subtitle="{{ 'core.api.intro'|trans({}, 'TlenobleCore') }}">
+        <twig:CrudKit:PageHeader title="{{ 'core.api.title'|trans({}, 'CrudKit') }}" subtitle="{{ 'core.api.intro'|trans({}, 'CrudKit') }}">
             <twig:block name="actions">
-                <twig:TlenobleCore:Button icon="code" href="{{ path('core_api_docs_json') }}">{{ 'core.api.download'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Button>
+                <twig:CrudKit:Button icon="code" href="{{ path('core_api_docs_json') }}">{{ 'core.api.download'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
             </twig:block>
-        </twig:TlenobleCore:PageHeader>
+        </twig:CrudKit:PageHeader>
     {% endblock %}
 
     {% block authentication %}
         <section class="c-card c-api-auth" aria-labelledby="api-auth">
             <div class="c-api-auth__head">
-                <span class="c-tile-icon"><twig:TlenobleCore:Icon name="key"/></span>
-                <h2 class="c-form-section__title" id="api-auth">{{ 'core.api.auth_title'|trans({}, 'TlenobleCore') }}</h2>
+                <span class="c-tile-icon"><twig:CrudKit:Icon name="key"/></span>
+                <h2 class="c-form-section__title" id="api-auth">{{ 'core.api.auth_title'|trans({}, 'CrudKit') }}</h2>
             </div>
-            <p class="c-api__text">{{ 'core.api.auth_text'|trans({}, 'TlenobleCore') }}</p>
+            <p class="c-api__text">{{ 'core.api.auth_text'|trans({}, 'CrudKit') }}</p>
             <pre class="c-code"><code>Authorization: Bearer &lt;token&gt;</code></pre>
-            <p class="c-api__text">{{ 'core.api.token_text'|trans({}, 'TlenobleCore') }}</p>
+            <p class="c-api__text">{{ 'core.api.token_text'|trans({}, 'CrudKit') }}</p>
             <pre class="c-code"><code>php bin/console core:api-token:create {{ app.user.userIdentifier }} --name="ERP sync" --days=90</code></pre>
         </section>
     {% endblock %}
@@ -45,28 +45,28 @@
                                 <span class="c-method c-method--{{ operation.method }}">{{ operation.method|upper }}</span>
                                 <code class="c-operation__path">{{ operation.path }}</code>
                                 <span class="c-operation__text">{{ operation.summary }}</span>
-                                <twig:TlenobleCore:Icon name="chevron-down"/>
+                                <twig:CrudKit:Icon name="chevron-down"/>
                             </summary>
                             <div class="c-operation__body">
                                 {% if operation.parameters is not empty %}
-                                    <h3 class="c-operation__title">{{ 'core.api.parameters'|trans({}, 'TlenobleCore') }}</h3>
+                                    <h3 class="c-operation__title">{{ 'core.api.parameters'|trans({}, 'CrudKit') }}</h3>
                                     <ul class="c-api-params">
                                         {% for parameter in operation.parameters %}
                                             <li>
                                                 <code>{{ parameter.name }}</code>
-                                                <twig:TlenobleCore:Badge>{{ parameter.in }}</twig:TlenobleCore:Badge>
-                                                {% if parameter.required %}<twig:TlenobleCore:Badge variant="primary">{{ 'core.api.required'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:Badge>{% endif %}
+                                                <twig:CrudKit:Badge>{{ parameter.in }}</twig:CrudKit:Badge>
+                                                {% if parameter.required %}<twig:CrudKit:Badge variant="primary">{{ 'core.api.required'|trans({}, 'CrudKit') }}</twig:CrudKit:Badge>{% endif %}
                                                 <span class="c-api__type">{{ parameter.type }}</span>
                                             </li>
                                         {% endfor %}
                                     </ul>
                                 {% endif %}
                                 {% if operation.body %}
-                                    <h3 class="c-operation__title">{{ 'core.api.body'|trans({}, 'TlenobleCore') }}</h3>
-                                    <p class="c-api__text">{{ 'core.api.body_text'|trans({}, 'TlenobleCore') }}</p>
+                                    <h3 class="c-operation__title">{{ 'core.api.body'|trans({}, 'CrudKit') }}</h3>
+                                    <p class="c-api__text">{{ 'core.api.body_text'|trans({}, 'CrudKit') }}</p>
                                     <div class="c-code c-schema" data-schema="body">{{ schema.node(operation.body) }}</div>
                                 {% endif %}
-                                <h3 class="c-operation__title">{{ 'core.api.responses'|trans({}, 'TlenobleCore') }}</h3>
+                                <h3 class="c-operation__title">{{ 'core.api.responses'|trans({}, 'CrudKit') }}</h3>
                                 <ul class="c-api-responses">
                                     {% for response in operation.responses %}
                                         <li data-status="{{ response.status }}">
@@ -80,10 +80,10 @@
                                 </ul>
                                 {% set error = operation.responses|filter(response => response.schema and not (response.status starts with '2'))|first %}
                                 {% if error %}
-                                    <h3 class="c-operation__title">{{ 'core.api.error_body'|trans({}, 'TlenobleCore') }}</h3>
+                                    <h3 class="c-operation__title">{{ 'core.api.error_body'|trans({}, 'CrudKit') }}</h3>
                                     <div class="c-code c-schema" data-schema="error">{{ schema.node(error.schema) }}</div>
                                 {% endif %}
-                                <h3 class="c-operation__title">{{ 'core.api.example'|trans({}, 'TlenobleCore') }}</h3>
+                                <h3 class="c-operation__title">{{ 'core.api.example'|trans({}, 'CrudKit') }}</h3>
                                 <pre class="c-code"><code>curl -X {{ operation.method|upper }} "{{ base }}{{ operation.path|replace({'{id}': '1'}) }}" \
   -H "Authorization: Bearer $TOKEN"{% if operation.body %} \
   -H "Content-Type: application/json" \
@@ -95,6 +95,6 @@
             </section>
         {% endblock %}
     {% else %}
-        <twig:TlenobleCore:EmptyState icon="code">{{ 'core.api.none'|trans({}, 'TlenobleCore') }}</twig:TlenobleCore:EmptyState>
+        <twig:CrudKit:EmptyState icon="code">{{ 'core.api.none'|trans({}, 'CrudKit') }}</twig:CrudKit:EmptyState>
     {% endfor %}
 {% endblock %}

@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\App;
+namespace CrudKit\Bundle\Tests\App;
 
+use CrudKit\Bundle\CrudKitBundle;
 use DAMA\DoctrineTestBundle\DAMADoctrineTestBundle;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Scheb\TwoFactorBundle\SchebTwoFactorBundle;
@@ -15,7 +16,6 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
-use Tlenoble\CoreBundle\TlenobleCoreBundle;
 
 /**
  * Minimal host application used by the functional tests (and `tests/console` for the linters).
@@ -33,7 +33,7 @@ final class Kernel extends BaseKernel
         yield new DAMADoctrineTestBundle();
         yield new SchebTwoFactorBundle();
         yield new TwigComponentBundle();
-        yield new TlenobleCoreBundle();
+        yield new CrudKitBundle();
     }
 
     public function getProjectDir(): string
@@ -56,13 +56,13 @@ final class Kernel extends BaseKernel
         $container->import(__DIR__ . '/config/packages/*.php');
         $services = $container->services()->defaults()->autowire()->autoconfigure();
         foreach (['Controller', 'Doctrine', 'Form', 'Menu', 'Resource', 'Slot'] as $namespace) {
-            $services->load('Tlenoble\\CoreBundle\\Tests\\App\\' . $namespace . '\\', __DIR__ . '/' . $namespace . '/');
+            $services->load('CrudKit\\Bundle\\Tests\\App\\' . $namespace . '\\', __DIR__ . '/' . $namespace . '/');
         }
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         $routes->import(__DIR__ . '/Controller/', 'attribute');
-        $routes->import('@TlenobleCoreBundle/config/routes.php');
+        $routes->import('@CrudKitBundle/config/routes.php');
     }
 }
