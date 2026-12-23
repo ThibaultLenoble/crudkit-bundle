@@ -27,6 +27,22 @@ final class TagsFieldTest extends WebTestCase
         self::assertSame(['red', 'blue'], $select->filter('option[selected]')->each(static fn (Crawler $option): string => (string) $option->attr('value')));
     }
 
+    public function testTheAttributesOfTheFieldWin(): void
+    {
+        $select = $this->render(['multiple' => true, 'attr' => ['data-placeholder' => 'Find a colour…']])->filter('select');
+
+        self::assertSame('Find a colour…', $select->attr('data-placeholder'));
+        self::assertSame('', $select->attr('data-core-tags'));
+    }
+
+    public function testTagsCanBeTurnedOffForAField(): void
+    {
+        $select = $this->render(['multiple' => true, 'attr' => ['data-core-tags' => false]])->filter('select');
+
+        self::assertNotNull($select->attr('multiple'));
+        self::assertNull($select->attr('data-core-tags'));
+    }
+
     public function testOtherChoiceFieldsAreLeftAlone(): void
     {
         self::assertCount(0, $this->render([])->filter('[data-core-tags]'));

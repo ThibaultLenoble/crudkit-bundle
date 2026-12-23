@@ -94,15 +94,17 @@
     </div>
 {%- endblock checkbox_row -%}
 
-{# Several choices in a select: tags.js turns it into tags and a search; the select stays the value #}
+{# Several choices in a select: tags.js turns it into tags and a search; the select stays the value.
+ # The attr of the field win: data-placeholder sets the text of the search, data-core-tags: false
+ # keeps the plain select. #}
 {%- block choice_widget_collapsed -%}
     {%- if multiple -%}
-        {%- set attr = attr|merge({
+        {%- set attr = {
             'data-core-tags': '',
             'data-placeholder': 'core.tags.placeholder'|trans({}, 'CrudKit'),
             'data-empty': 'core.autocomplete.empty'|trans({}, 'CrudKit'),
             'data-remove': 'core.tags.remove'|trans({}, 'CrudKit'),
-        }) -%}
+        }|merge(attr) -%}
     {%- endif -%}
     {{- parent() -}}
 {%- endblock choice_widget_collapsed -%}
