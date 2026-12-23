@@ -13,7 +13,7 @@ use Symfony\Component\Translation\TranslatableMessage;
  * Who did what, newest first. Hidden from who may not read the activity log: DashboardData
  * checks its voter.
  */
-#[AsDashboardWidget(template: '@CrudKit/dashboard/latest.html.twig', order: 40)]
+#[AsDashboardWidget(template: '@CrudKit/dashboard/latest.html.twig', order: 40, wide: true)]
 final class RecentActivity implements DashboardWidgetInterface
 {
     public function __construct(private readonly DashboardData $data)

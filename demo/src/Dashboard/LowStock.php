@@ -9,7 +9,7 @@ use CrudKit\Bundle\Ui\Dashboard\DashboardData;
 use CrudKit\Bundle\Ui\Dashboard\DashboardWidgetInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 
-#[AsDashboardWidget(template: '@CrudKit/dashboard/latest.html.twig', order: 30)]
+#[AsDashboardWidget(template: '@CrudKit/dashboard/latest.html.twig', order: 30, wide: true)]
 final class LowStock implements DashboardWidgetInterface
 {
     public function __construct(private readonly DashboardData $data)
