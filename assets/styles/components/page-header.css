@@ -18,7 +18,8 @@
     /* After a message: the band starts below it */
     .c-page-header:not(:first-child) { margin-block-start: var(--core-space-5); padding-block-start: var(--core-space-5); }
     .l-main > .c-page-header + * { position: relative; margin-block-start: calc(-1 * var(--_overlap, 3.25rem)); }
-    .c-page-header__text { flex: 1 1 18rem; min-width: 0; }
+    /* Narrow enough that a short action stays beside the title on a phone */
+    .c-page-header__text { flex: 1 1 10rem; min-width: 0; }
     .c-page-header__text > * + * { margin-block-start: var(--core-space-1); }
     .c-page-header__subtitle { color: var(--core-band-muted); }
     .c-page-header__actions { display: flex; flex-wrap: wrap; gap: var(--core-space-2); }

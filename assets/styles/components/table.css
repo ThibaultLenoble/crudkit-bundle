@@ -136,6 +136,12 @@
     }
     .c-table-footer__total { margin-inline-end: auto; }
     .c-table-footer .c-pagination { margin: 0; }
+    /* Phones: everything centred, the pages first in reach of the thumb */
+    @media (max-width: 47.99rem) {
+        .c-table-footer { flex-direction: column; gap: var(--core-space-3); text-align: center; }
+        .c-table-footer__total { margin: 0; }
+        .c-table-footer .c-pagination__pages { justify-content: center; }
+    }
     /* Number of items and size of the pages, above the table */
     /* Bulk actions on the checked rows */
     /* Actions on the checked rows: a card of its own, shown once a row is checked */
