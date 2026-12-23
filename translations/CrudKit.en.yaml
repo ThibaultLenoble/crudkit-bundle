@@ -119,6 +119,22 @@ core:
         since: 'since %date%'
         until: 'until %date%'
     crud:
+        bulk:
+            action: Action on the checked items
+            apply: Apply
+            delete: Delete
+            edit: Edit
+            edit_title: '{1}Edit 1 item|]1,Inf[ Edit %count% items'
+            edit_help: 'Check the fields to change: the others stay as they are on each item.'
+            change: Change
+            select: 'Select %item%'
+            select_all: Select every item of the page
+            confirm: '{1}%action%: this item?|]1,Inf[ %action%: these %count% items?'
+            none: Check at least one item.
+            nothing: Check at least one field to change.
+            deleted: '{1}1 item deleted.|]1,Inf[ %count% items deleted.'
+            updated: '{1}1 item updated.|]1,Inf[ %count% items updated.'
+            done: '{1}Done on 1 item.|]1,Inf[ Done on %count% items.'
         new: New
         edit: Edit
         show: View

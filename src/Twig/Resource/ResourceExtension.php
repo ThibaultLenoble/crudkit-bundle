@@ -14,6 +14,7 @@ use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourcePage;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Resource\ResourceSubject;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -121,6 +122,48 @@ final readonly class ResourceExtension
 
         return $definition->hasAction($action)
             && $this->authorizationChecker->isGranted($action->attribute(), ResourceSubject::anyItem($definition));
+    }
+
+    /**
+     * Bulk actions of the list the user may run, checked once for the page.
+     *
+     * @return array<string, string> name => translated label
+     */
+    #[AsTwigFunction('core_bulk_actions')]
+    public function bulkActions(ResourceDefinition $definition): array
+    {
+        $actions = [];
+        foreach ($definition->getBulkActions() as $name => $bulk) {
+            if ($this->authorizationChecker->isGranted($bulk['requires']->attribute(), ResourceSubject::anyItem($definition))) {
+                $actions[$name] = $this->translator->trans($bulk['label'], [], $bulk['translationDomain']);
+            }
+        }
+
+        return $actions;
+    }
+
+    #[AsTwigFunction('core_bulk_token_id')]
+    public function bulkTokenId(ResourceDefinition $definition): string
+    {
+        return CrudController::bulkTokenId($definition);
+    }
+
+    /**
+     * A field of a form view, inside a section or not.
+     */
+    #[AsTwigFunction('core_form_field')]
+    public function formField(FormView $form, string $name): ?FormView
+    {
+        if (isset($form->children[$name])) {
+            return $form->children[$name];
+        }
+        foreach ($form->children as $child) {
+            if ([] !== $child->children && ($found = $this->formField($child, $name)) instanceof FormView) {
+                return $found;
+            }
+        }
+
+        return null;
     }
 
     #[AsTwigFunction('core_resource_label')]

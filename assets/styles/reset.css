@@ -9,4 +9,6 @@
     button { cursor: pointer; }
     table { border-collapse: collapse; }
     p, h1, h2, h3, h4 { overflow-wrap: break-word; }
+    /* hidden wins over the display of any component: !important of the first layer */
+    [hidden] { display: none !important; }
 }

@@ -108,6 +108,21 @@
     .c-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-block-start: var(--core-space-4); gap: var(--core-space-3); font-size: var(--core-text-sm); color: var(--core-text-muted); }
     /* Number of items and size of the pages, above the table */
     .c-list-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--core-space-2) var(--core-space-4); margin-block-end: var(--core-space-3); font-size: var(--core-text-sm); color: var(--core-text-muted); }
+    /* Bulk actions on the checked rows */
+    .c-bulk { display: inline-flex; align-items: center; gap: var(--core-space-2); margin-inline-start: auto; }
+    .c-bulk select.c-input { inline-size: auto; min-block-size: 2.25rem; padding-block: .3rem; padding-inline: .75rem 2.25rem; font-size: var(--core-text-sm); background-position: right .6rem center; background-size: 1rem; }
+    .c-table__check { inline-size: 1rem; block-size: 1rem; margin-inline-end: var(--core-space-2); vertical-align: -.15rem; accent-color: var(--core-primary); cursor: pointer; }
+    .c-bulk-items { margin-block: var(--core-space-3); padding-inline-start: 1.25rem; max-block-size: 16rem; overflow-y: auto; font-size: var(--core-text-sm); }
+    .c-bulk-help { color: var(--core-text-muted); font-size: var(--core-text-sm); }
+    /* The box sits on the line of the control, under the label of the field */
+    .c-bulk-field { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--core-space-3); align-items: end; }
+    .c-bulk-field + .c-bulk-field { padding-block-start: var(--core-space-3); border-top: 1px solid color-mix(in oklab, var(--core-border) 60%, transparent); }
+    .c-bulk-field__apply { display: inline-flex; align-items: center; gap: .5rem; min-block-size: 2.75rem; font-size: var(--core-text-sm); font-weight: 550; cursor: pointer; }
+    .c-bulk-field__apply input { inline-size: 1rem; block-size: 1rem; accent-color: var(--core-primary); }
+    @media (max-width: 47.99rem) {
+        .c-bulk-field { grid-template-columns: minmax(0, 1fr); gap: 0; }
+        .c-bulk-field__apply { min-block-size: 2.25rem; }
+    }
     .c-per-page { display: inline-flex; align-items: center; gap: var(--core-space-2); }
     /* The shared select look (.c-input), smaller */
     .c-per-page select.c-input { inline-size: auto; min-block-size: 2.25rem; padding-block: .3rem; padding-inline: .75rem 2.25rem; font-size: var(--core-text-sm); background-position: right .6rem center; background-size: 1rem; }

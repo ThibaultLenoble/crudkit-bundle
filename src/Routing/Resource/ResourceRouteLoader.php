@@ -27,7 +27,7 @@ final class ResourceRouteLoader extends Loader
     /**
      * Identifiers are UUIDs or integers: anything else never reaches the database.
      */
-    private const string ID_REQUIREMENT = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[1-9][0-9]{0,18}';
+    public const string ID_REQUIREMENT = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[1-9][0-9]{0,18}';
 
     private const array PATHS = [
         'index' => ['', ['GET']],
@@ -78,6 +78,15 @@ final class ResourceRouteLoader extends Loader
                     methods: $methods,
                 );
                 $routes->add($definition->routeName($action), $route);
+            }
+
+            // Actions on the items checked in the list: POST only, the controller checks each item
+            if ([] !== $definition->getBulkActions()) {
+                $routes->add($definition->bulkRouteName(), new Route(
+                    '/' . $name . '/bulk',
+                    ['_controller' => $definition->getController() . '::bulk', '_core_resource' => $name],
+                    methods: ['POST'],
+                ));
             }
 
             if (!$definition->hasApi()) {

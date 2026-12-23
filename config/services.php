@@ -32,6 +32,7 @@ return static function (ContainerConfigurator $container): void {
             '../src/Resource/{Action,Field,ResourceDefinition,SearchMode}.php',
             '../src/Resource/Attribute/',
             '../src/Resource/Filter/{AsFilterType,FilterField}.php',
+            '../src/Resource/Bulk/AsBulkAction.php',
         ]);
 
     // inline_css filter of the e-mails; same id as twig/extra-bundle, so never registered twice

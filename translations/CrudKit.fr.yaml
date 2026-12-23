@@ -119,6 +119,22 @@ core:
         since: 'depuis le %date%'
         until: "jusqu'au %date%"
     crud:
+        bulk:
+            action: Action sur les éléments cochés
+            apply: Appliquer
+            delete: Supprimer
+            edit: Modifier
+            edit_title: '{1}Modifier 1 élément|]1,Inf[ Modifier %count% éléments'
+            edit_help: 'Cochez les champs à changer : les autres restent tels quels sur chaque élément.'
+            change: Changer
+            select: 'Sélectionner %item%'
+            select_all: Sélectionner tous les éléments de la page
+            confirm: '{1}%action% : cet élément ?|]1,Inf[ %action% : ces %count% éléments ?'
+            none: Cochez au moins un élément.
+            nothing: Cochez au moins un champ à changer.
+            deleted: '{1}1 élément supprimé.|]1,Inf[ %count% éléments supprimés.'
+            updated: '{1}1 élément modifié.|]1,Inf[ %count% éléments modifiés.'
+            done: '{1}Fait sur 1 élément.|]1,Inf[ Fait sur %count% éléments.'
         new: Créer
         edit: Modifier
         show: Voir

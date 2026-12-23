@@ -76,6 +76,12 @@ final class ResourceDefinition
 
     private bool $audited = true;
 
+    /** @var list<string> */
+    private array $bulkEditFields = [];
+
+    /** @var array<string, array{label: string, requires: string, translationDomain: string}> by name, from #[AsBulkAction] */
+    private array $bulkActions = [];
+
     /**
      * @param class-string $entityClass
      */
@@ -365,6 +371,72 @@ final class ResourceDefinition
     }
 
     /**
+     * Properties that may be changed on many items at once, from the list: ->bulkEdit('active',
+     * 'category'). Each one must be a field of the resource form. None by default.
+     */
+    public function bulkEdit(string ...$properties): self
+    {
+        foreach ($properties as $property) {
+            if (1 !== preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $property)) {
+                throw new \InvalidArgumentException(\sprintf('Invalid bulk edit property "%s": a property of the entity, not a path.', $property));
+            }
+        }
+
+        $clone = clone $this;
+        $clone->bulkEditFields = array_values(array_unique($properties));
+
+        return $clone;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getBulkEditFields(): array
+    {
+        return $this->bulkEditFields;
+    }
+
+    /**
+     * An action of the application on many items (#[AsBulkAction]), added at compile time.
+     *
+     * @internal
+     */
+    public function withBulkAction(string $name, string $label, Action $requires, string $translationDomain): self
+    {
+        $clone = clone $this;
+        $clone->bulkActions[$name] = ['label' => $label, 'requires' => $requires->value, 'translationDomain' => $translationDomain];
+
+        return $clone;
+    }
+
+    /**
+     * Actions on many items: "delete" with the delete action, "edit" with bulkEdit() and the edit
+     * action, then those of the application. Each one names the action its items require.
+     *
+     * @return array<string, array{label: string, requires: Action, translationDomain: string}>
+     */
+    public function getBulkActions(): array
+    {
+        $actions = [];
+        if ($this->hasAction(Action::Delete)) {
+            $actions['delete'] = ['label' => 'core.crud.bulk.delete', 'requires' => Action::Delete, 'translationDomain' => 'CrudKit'];
+        }
+        if ([] !== $this->bulkEditFields && $this->hasAction(Action::Edit)) {
+            $actions['edit'] = ['label' => 'core.crud.bulk.edit', 'requires' => Action::Edit, 'translationDomain' => 'CrudKit'];
+        }
+        foreach ($this->bulkActions as $name => $action) {
+            $actions[$name] = ['label' => $action['label'], 'requires' => Action::from($action['requires']), 'translationDomain' => $action['translationDomain']];
+        }
+
+        return $actions;
+    }
+
+    public function bulkRouteName(): string
+    {
+        return 'core_' . $this->name . '_bulk';
+    }
+
+    /**
      * Creations, changes and deletions of the items go to the activity log (the default).
      * audit(false) leaves them out, for a resource written too often to keep a trace of.
      */
@@ -555,6 +627,8 @@ final class ResourceDefinition
             'redirects' => $this->redirects,
             'menu' => $this->menu,
             'audited' => $this->audited,
+            'bulkEditFields' => $this->bulkEditFields,
+            'bulkActions' => $this->bulkActions,
         ];
     }
 
@@ -563,7 +637,7 @@ final class ResourceDefinition
      */
     public static function fromArray(array $data): self
     {
-        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: array<string, string>, sortFields: list<string>, autocompletes: array<string, array{class: class-string, label: string}>, filters: list<array{path: string, type: string, label: ?string, options: array<string, scalar|null>}>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, redirects: array{new: string, edit: string}, menu: array{group: string, order: int, icon: ?string, visible: bool}, audited: bool} $data */
+        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: array<string, string>, sortFields: list<string>, autocompletes: array<string, array{class: class-string, label: string}>, filters: list<array{path: string, type: string, label: ?string, options: array<string, scalar|null>}>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, redirects: array{new: string, edit: string}, menu: array{group: string, order: int, icon: ?string, visible: bool}, audited: bool, bulkEditFields: list<string>, bulkActions: array<string, array{label: string, requires: string, translationDomain: string}>} $data */
         $definition = new self($data['name'], $data['entityClass'], $data['defaultRole']);
         $definition->formType = $data['formType'];
         $definition->listFields = array_map(Field::fromArray(...), $data['listFields']);
@@ -583,6 +657,8 @@ final class ResourceDefinition
         $definition->redirects = $data['redirects'];
         $definition->menu = $data['menu'];
         $definition->audited = $data['audited'];
+        $definition->bulkEditFields = $data['bulkEditFields'];
+        $definition->bulkActions = $data['bulkActions'];
 
         return $definition;
     }
