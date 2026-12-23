@@ -4,6 +4,10 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- The text of a modal opened from a row of a table wraps. It stayed on one line and overflowed the modal.
+
 ## [0.1.3] - 2026-12-24
 
 ### Changed

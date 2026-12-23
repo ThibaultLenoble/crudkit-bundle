@@ -11,6 +11,9 @@
         color: var(--core-text);
         box-shadow: var(--core-shadow-lg);
         overflow: auto;
+        /* Not the single line of the table cell that may contain it */
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
     .c-modal::backdrop { background: rgb(15 18 34 / .45); backdrop-filter: blur(3px); }
     .c-modal[open] { animation: c-modal-in var(--core-speed) var(--core-ease); }
