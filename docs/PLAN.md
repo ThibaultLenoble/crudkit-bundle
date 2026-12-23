@@ -259,6 +259,12 @@ Direction choisie sur les maquettes (artifact « CrudKit UI proposals », page �
 - [x] 8.4 Corriger ce que 8.2 et 8.3 trouvent, en petits commits : 17 dépendances utilisées directement déclarées dans `require`, fichier `LICENSE` ajouté, couverture mesurée sur un container neuf (85 % → 94,5 % des lignes), tests des refus du voter des resources, de la session d'un utilisateur supprimé, des filtres texte (jokers `%` et `_`) et dates, des erreurs des commandes et du maker interactif.
 - Publié en 0.1.0 (6.8). Pour une version : CHANGELOG, tag `vX.Y.Z` sur `main` dans GitLab, le miroir le pousse sur GitHub, Packagist le lit.
 
+### Étape 9 : just à la place de make (branche `just`)
+
+- [x] 9.1 `justfile` avec les mêmes recettes que le Makefile, regroupées (`just` les liste) ; les arguments suivent la recette (`just test --filter=…`, `just composer require …`) ; nouvelle recette `just console …` pour la console du noyau de test.
+- [x] 9.2 La CI installe just (paquet Debian) et lance `just qa` ; `CLAUDE.md`, `.env.example`, `.gitattributes`, `.editorconfig` et les commentaires suivent.
+- [x] 9.3 Le skeleton passe aussi à just (sa MR !5).
+
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
 - CI sur GitLab (`.gitlab-ci.yml` qui lance `make qa` et les tests), avec un miroir GitHub pour la publication sur Packagist.
