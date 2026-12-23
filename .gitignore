@@ -5,12 +5,5 @@
 /docker/compose/dev/docker-compose-override.yml
 /.idea/
 /.phpunit.cache/
-/demo/.env.local
-/demo/vendor/
-/demo/var/
-/demo/public/bundles/
-/demo/assets/vendor/
 /tests/App/config/reference.php
-/demo/config/reference.php
-/demo/config/schema.json
 /tests/App/config/schema.json
