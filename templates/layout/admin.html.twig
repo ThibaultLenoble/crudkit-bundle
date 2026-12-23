@@ -15,6 +15,13 @@
                 <span class="visually-hidden">{{ 'core.layout.menu'|trans({}, 'CrudKit') }}</span>
             </label>
             {{ include('@CrudKit/layout/_brand.html.twig') }}
+            {% if app.user %}
+                {# Opens the same account panel as the avatar of the rail #}
+                <button type="button" class="c-user l-mobilebar__user" popovertarget="core-account" title="{{ app.user.userIdentifier }}">
+                    <span class="c-avatar" aria-hidden="true">{{ app.user.userIdentifier|first|upper }}</span>
+                    <span class="visually-hidden">{{ 'core.account.title'|trans({}, 'CrudKit') }}</span>
+                </button>
+            {% endif %}
         </header>
         <label for="core-nav" class="l-backdrop" aria-hidden="true"></label>
         <aside class="l-sidebar" id="core-sidebar">

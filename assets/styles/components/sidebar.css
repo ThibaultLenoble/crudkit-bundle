@@ -54,6 +54,10 @@
         color: var(--core-text);
         box-shadow: var(--core-shadow-lg);
     }
+    /* Under the bar of a phone or tablet, opened by its avatar */
+    @media (max-width: 63.99rem) {
+        .c-user__panel { inset: calc(var(--core-mobilebar-height) + var(--core-space-1)) var(--core-space-3) auto auto; }
+    }
     .c-user__panel > * + * { margin-block-start: var(--core-space-1); }
     .c-user__email { margin: 0; padding: var(--core-space-2) var(--core-space-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--core-text-sm); font-weight: 700; }
 

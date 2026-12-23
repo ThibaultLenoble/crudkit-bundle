@@ -13,13 +13,15 @@
         z-index: 20;
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: var(--core-space-2);
         block-size: var(--core-mobilebar-height);
-        padding-inline: var(--core-space-3);
-        background: color-mix(in oklab, var(--core-surface) 90%, transparent);
-        backdrop-filter: blur(8px);
-        border-bottom: 1px solid var(--core-border);
+        padding-inline: var(--core-space-4);
+        /* The colour of the band of the page header, which it continues */
+        background: var(--core-band);
+        color: var(--core-band-text);
     }
+    .l-mobilebar .c-brand__mark { inline-size: 2rem; block-size: 2rem; font-size: var(--core-text-md); }
 
     .l-nav-toggle { position: absolute; opacity: 0; pointer-events: none; }
     .l-nav-button {
@@ -28,9 +30,11 @@
         inline-size: var(--core-tap);
         block-size: var(--core-tap);
         border-radius: var(--core-radius-control);
+        background: color-mix(in oklab, var(--core-surface) 70%, transparent);
+        color: var(--core-text);
         cursor: pointer;
     }
-    .l-nav-button:hover { background: var(--core-surface-2); }
+    .l-nav-button:hover { background: var(--core-surface); }
     .l-nav-toggle:focus-visible ~ .l-mobilebar .l-nav-button { outline: 3px solid var(--core-focus); }
 
     /* Rail of the menu: a drawer on small screens, always shown on wide ones */
