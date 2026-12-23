@@ -16,8 +16,8 @@
         background: var(--core-surface);
         box-shadow: var(--core-shadow);
     }
-    /* On one line: the ends of the card follow the controls, one inset away (concentric corners) */
-    @media (min-width: 64rem) { .c-filters { border-radius: calc(var(--core-radius-control) + var(--_inset)); } }
+    /* Concentric corners: the radius of the controls (half their height at most), plus the inset */
+    .c-filters { border-radius: calc(min(var(--core-radius-control), 1.25rem) + var(--_inset)); }
 
     .c-filters__search {
         display: flex;
@@ -117,4 +117,29 @@
     .c-range__inputs input { flex: 1; min-inline-size: 0; }
     .c-range__dash { color: var(--core-text-muted); }
     .c-filters__panel:has(.c-range--dates) { inline-size: min(26rem, calc(100vw - 2rem)); }
+
+    /* Phones: a panel is a sheet at the bottom of the screen, over a dimmed page */
+    @media (max-width: 47.99rem) {
+        .c-filters__panel, .c-filters__more {
+            position-area: none;
+            inset: auto 0 0;
+            inline-size: 100%;
+            max-inline-size: none;
+            max-block-size: 85dvh;
+            margin: 0;
+            padding: var(--core-space-5) var(--core-space-4) calc(var(--core-space-5) + env(safe-area-inset-bottom));
+            border-width: 1px 0 0;
+            border-radius: var(--core-radius-lg) var(--core-radius-lg) 0 0;
+            overflow-y: auto;
+            transition: translate var(--core-speed) var(--core-ease), overlay var(--core-speed) allow-discrete, display var(--core-speed) allow-discrete;
+        }
+        .c-filters__panel:not(:popover-open), .c-filters__more:not(:popover-open) { translate: 0 100%; }
+        @starting-style { .c-filters__panel:popover-open, .c-filters__more:popover-open { translate: 0 100%; } }
+        .c-filters__panel::backdrop, .c-filters__more::backdrop { background: rgb(10 20 40 / .35); }
+        .c-filters__panel:has(.c-range--dates) { inline-size: 100%; }
+        /* A grab handle on top */
+        .c-filters__panel::before, .c-filters__more::before { content: ""; justify-self: center; inline-size: 2.5rem; block-size: .3125rem; margin-block: calc(-1 * var(--core-space-2)) var(--core-space-1); border-radius: 999px; background: var(--core-border-strong); }
+        .c-filters__more-item { min-block-size: var(--core-tap, 2.75rem); }
+        .c-filters__actions .c-button { flex: 1; }
+    }
 }
