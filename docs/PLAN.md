@@ -233,6 +233,18 @@ Rien à retirer côté JS ; pas de code mort (les méthodes sans appel direct so
 - Rétention : commande `core:audit:purge --older-than=365` (jours, 365 par défaut).
 - Tests : chaque écriture produit sa ligne, les valeurs sensibles n'apparaissent jamais, la page est refusée sans le droit, l'écriture n'est pas possible (pas de création, modification ni suppression d'une ligne du journal), nombre de requêtes par page.
 
+### Étape 7 : nouvelle interface (branche `step-7-ui`)
+Direction choisie sur les maquettes (artifact « CrudKit UI proposals », page « Proposition complète ») : bandeau de couleur derrière l'en-tête de page, cartes posées dessus, bleu pastel en couleur principale, thèmes clair et sombre. Toujours sans JavaScript obligatoire, sans style ni script inline (CSP stricte) : les panneaux qui s'ouvrent passent par l'API Popover du navigateur (`popover`, `popovertarget`), qui ferme d'elle-même au clic en dehors et à Échap.
+
+- [ ] 7.1 Tokens : palette bleu pastel claire et sombre (fond, surfaces, bandeau, accents pastel par groupe et leur version vive), ombres plus douces, polices Plus Jakarta Sans (texte) et Bricolage Grotesque (titres) hébergées dans le bundle (woff2, licence OFL), plus d'espace partout.
+- [ ] 7.2 Menu : un rail d'icônes de 72 px, toujours visible, une vignette pastel par groupe (icône du groupe : celle de sa première entrée), la vignette du groupe actif dans une version vive de la même teinte. Un clic sur un groupe ouvre sa colonne d'entrées par-dessus la page (popover), un clic en dehors la ferme ; colonne blanche avec une ombre, entrée active en bleu pastel. Plus de repli du menu : la route `core_menu_fold`, son cookie et le code de `display.js` qui l'envoie disparaissent. En bas du rail, le compte ouvre un panneau : mon compte, thème, déconnexion. Sur mobile, le rail sort d'un bouton ☰ (tiroir existant).
+- [ ] 7.3 En-tête de page dans le bandeau (fil d'Ariane, titre, actions) ; le contenu qui suit le chevauche.
+- [ ] 7.4 Filtres en pastilles : la recherche, puis une pastille par filtre qui ouvre ses seuls champs (popover) avec « Appliquer » et « Effacer », « + N more » qui liste les autres filtres, « Clear all » à droite. Quatre filtres visibles : ceux de `->primaryFilters('a', 'b', …)` dans la définition, sinon les quatre premiers déclarés ; un filtre utilisé rejoint toujours la rangée. Toujours un formulaire GET.
+- [ ] 7.5 Liste : filtres, actions groupées et tableau dans trois cartes séparées ; cases à cocher fines (15 px) ; actions voir, modifier, supprimer en petits boutons bordés ; tri par les en-têtes ; pagination aérée (boutons de 36 px, « par page » à côté).
+- [ ] 7.6 Formulaires et rôles : interrupteurs pour les cases seules (déjà là), cartes de section plus aérées ; permissions d'un rôle en cartes par resource, un interrupteur par action. Toujours un rôle à la fois.
+- [ ] 7.7 Connexion, tableau de bord, mon compte, journal, docs de l'API : même style. Captures d'écran de la démo en clair et en sombre, sur ordinateur et sur mobile.
+- Plus tard : sous-niveaux du menu (une entrée enfant d'une autre), vues enregistrées des listes.
+
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
 - CI sur GitLab (`.gitlab-ci.yml` qui lance `make qa` et les tests), avec un miroir GitHub pour la publication sur Packagist.
