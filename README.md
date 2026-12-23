@@ -58,6 +58,7 @@ Every option, with its default, is listed by `bin/console config:dump-reference 
 |---|---|---|
 | `route_prefix` | `/admin` | URL prefix of the back-office |
 | `password_reset.lifetime` | `3600` | Validity of a reset link, in seconds |
+| `dashboard.menu_tiles` | `true` | `false` keeps only the widgets on the dashboard, without a tile per menu entry |
 | `api.role` | `ROLE_API` | Role needed for any API call |
 | `api.rate_limit` | `600` | API requests per minute and per user |
 | `security_headers.csp` | | Sources added to the policy, per directive |

@@ -4,6 +4,10 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- `dashboard.menu_tiles` option: `false` hides the tile of each menu entry on the dashboard, which keeps its widgets and slots. The menu does not change.
+
 ## [0.1.0] - 2026-12-23
 
 First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.

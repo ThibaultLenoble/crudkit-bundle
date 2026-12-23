@@ -146,6 +146,14 @@ Both go through the list of the resource: its columns, its whitelisted filters (
 
 Options of the attribute: `order` (smallest first), `wide` (two columns), `permission` (a role or voter attribute). Your own template receives the variables of `context()`, and nothing else.
 
+To keep only the widgets and the slots, without the shortcuts to the menu entries (the menu itself does not change):
+
+```yaml
+crud_kit:
+    dashboard:
+        menu_tiles: false
+```
+
 ## Bulk actions
 
 The checkboxes of a list run deletion (with the delete action) and the edit of the properties named by `->bulkEdit(...)`. Add your own:
