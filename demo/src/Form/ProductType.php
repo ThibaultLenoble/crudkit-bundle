@@ -14,7 +14,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Tlenoble\CoreBundle\Form\Resource\AutocompleteType;
-use Tlenoble\CoreBundle\Form\Type\SectionType;
+use Tlenoble\CoreBundle\Form\Ui\SectionType;
 
 /**
  * Explicit whitelist of the editable fields: a field missing here can never be submitted.

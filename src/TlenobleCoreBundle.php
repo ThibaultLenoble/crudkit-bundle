@@ -16,17 +16,17 @@ use Tlenoble\CoreBundle\Access\AsPermission;
 use Tlenoble\CoreBundle\Access\SecurityModel;
 use Tlenoble\CoreBundle\DependencyInjection\Access\PermissionPass;
 use Tlenoble\CoreBundle\DependencyInjection\Access\RoleHierarchyPass;
-use Tlenoble\CoreBundle\DependencyInjection\MenuPass;
 use Tlenoble\CoreBundle\DependencyInjection\Resource\ResourcePass;
-use Tlenoble\CoreBundle\DependencyInjection\SlotPass;
+use Tlenoble\CoreBundle\DependencyInjection\Ui\MenuPass;
+use Tlenoble\CoreBundle\DependencyInjection\Ui\SlotPass;
 use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\Menu\AsMenuItem;
 use Tlenoble\CoreBundle\Resource\Filter\AsFilterType;
 use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
 use Tlenoble\CoreBundle\Resource\ResourceInterface;
 use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
 use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
-use Tlenoble\CoreBundle\Slot\AsSlotContent;
+use Tlenoble\CoreBundle\Ui\Menu\AsMenuItem;
+use Tlenoble\CoreBundle\Ui\Slot\AsSlotContent;
 
 final class TlenobleCoreBundle extends AbstractBundle
 {

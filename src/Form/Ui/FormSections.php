@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Form;
+namespace Tlenoble\CoreBundle\Form\Ui;
 
 use Symfony\Component\Form\FormInterface;
-use Tlenoble\CoreBundle\Form\Type\SectionType;
 
 /**
  * Sections only lay a form out: the API and its description see the fields of a form flat,

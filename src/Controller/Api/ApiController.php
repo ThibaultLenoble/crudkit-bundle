@@ -25,7 +25,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Tlenoble\CoreBundle\Api\ApiNormalizer;
 use Tlenoble\CoreBundle\Api\OpenApiFactory;
 use Tlenoble\CoreBundle\EventListener\Api\ApiExceptionSubscriber;
-use Tlenoble\CoreBundle\Form\FormSections;
+use Tlenoble\CoreBundle\Form\Ui\FormSections;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\Autocompleter;
 use Tlenoble\CoreBundle\Resource\AutocompleteSources;

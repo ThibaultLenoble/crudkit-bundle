@@ -24,12 +24,12 @@ use Tlenoble\CoreBundle\Entity\Access\Role;
 use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 use Tlenoble\CoreBundle\Form\Access\RoleType;
 use Tlenoble\CoreBundle\Form\Access\UserAccessType;
-use Tlenoble\CoreBundle\Menu\AsMenuItem;
 use Tlenoble\CoreBundle\Resource\ListQuery;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceLister;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 use Tlenoble\CoreBundle\Security\Resource\ResourceVoter;
+use Tlenoble\CoreBundle\Ui\Menu\AsMenuItem;
 
 /**
  * Roles with their permissions, and user roles. Only for "core.security.manage".

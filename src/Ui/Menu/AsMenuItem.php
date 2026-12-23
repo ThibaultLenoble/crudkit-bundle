@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Menu;
+namespace Tlenoble\CoreBundle\Ui\Menu;
 
 /**
  * Adds the routed controller action it is put on to the admin menu:

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Slot;
+namespace Tlenoble\CoreBundle\Ui\Slot;
 
 /**
  * Decides, for each rendering, whether the content shows and with which variables.

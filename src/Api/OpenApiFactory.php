@@ -11,7 +11,7 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
-use Tlenoble\CoreBundle\Form\FormSections;
+use Tlenoble\CoreBundle\Form\Ui\FormSections;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\Autocompleter;
 use Tlenoble\CoreBundle\Resource\AutocompleteSources;

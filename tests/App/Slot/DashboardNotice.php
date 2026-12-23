@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tlenoble\CoreBundle\Tests\App\Slot;
 
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
-use Tlenoble\CoreBundle\Slot\AsSlotContent;
-use Tlenoble\CoreBundle\Slot\SlotContentInterface;
+use Tlenoble\CoreBundle\Ui\Slot\AsSlotContent;
+use Tlenoble\CoreBundle\Ui\Slot\SlotContentInterface;
 
 #[AsSlotContent('dashboard.top', template: 'slot/notice.html.twig', priority: 10)]
 #[AsSlotContent('crud.index.toolbar', template: 'slot/toolbar.html.twig')]

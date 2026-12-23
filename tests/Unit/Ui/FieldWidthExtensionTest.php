@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit;
+namespace Tlenoble\CoreBundle\Tests\Unit\Ui;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
-use Tlenoble\CoreBundle\Form\Extension\FieldWidthExtension;
+use Tlenoble\CoreBundle\Form\Ui\FieldWidthExtension;
 
 final class FieldWidthExtensionTest extends TestCase
 {

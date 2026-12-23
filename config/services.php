@@ -21,8 +21,8 @@ return static function (ContainerConfigurator $container): void {
             '../src/Entity/',
             '../src/User/InvalidUserException.php',
             '../src/Access/SecurityChangeException.php',
-            '../src/Menu/{AsMenuItem,MenuItem,MenuGroup}.php',
-            '../src/Slot/AsSlotContent.php',
+            '../src/Ui/Menu/{AsMenuItem,MenuItem,MenuGroup}.php',
+            '../src/Ui/Slot/AsSlotContent.php',
             '../src/Access/AsPermission.php',
             '../src/DependencyInjection/',
             // Debug only: see config/maker.php

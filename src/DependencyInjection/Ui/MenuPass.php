@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\DependencyInjection;
+namespace Tlenoble\CoreBundle\DependencyInjection\Ui;
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Tlenoble\CoreBundle\Menu\MenuBuilder;
+use Tlenoble\CoreBundle\Ui\Menu\MenuBuilder;
 
 /**
  * Hands the entries tagged from #[AsMenuItem] to the menu builder, as plain arrays.

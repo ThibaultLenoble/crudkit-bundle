@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Interface;
+namespace Tlenoble\CoreBundle\Tests\Functional\Ui;
 
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -11,7 +11,7 @@ use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
-use Tlenoble\CoreBundle\Form\Type\SectionType;
+use Tlenoble\CoreBundle\Form\Ui\SectionType;
 use Tlenoble\CoreBundle\Tests\App\Entity\Product;
 use Twig\Environment;
 

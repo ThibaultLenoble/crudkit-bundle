@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\DependencyInjection;
+namespace Tlenoble\CoreBundle\DependencyInjection\Ui;
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
-use Tlenoble\CoreBundle\Slot\SlotContentInterface;
-use Tlenoble\CoreBundle\Slot\SlotRenderer;
+use Tlenoble\CoreBundle\Ui\Slot\SlotContentInterface;
+use Tlenoble\CoreBundle\Ui\Slot\SlotRenderer;
 
 /**
  * Groups the #[AsSlotContent] services by slot and priority, behind a service locator.

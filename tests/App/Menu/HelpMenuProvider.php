@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tlenoble\CoreBundle\Tests\App\Menu;
 
-use Tlenoble\CoreBundle\Menu\MenuItem;
-use Tlenoble\CoreBundle\Menu\MenuProviderInterface;
+use Tlenoble\CoreBundle\Ui\Menu\MenuItem;
+use Tlenoble\CoreBundle\Ui\Menu\MenuProviderInterface;
 
 final class HelpMenuProvider implements MenuProviderInterface
 {

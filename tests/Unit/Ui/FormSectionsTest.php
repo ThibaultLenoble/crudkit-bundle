@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit;
+namespace Tlenoble\CoreBundle\Tests\Unit\Ui;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
@@ -10,8 +10,8 @@ use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\Forms;
-use Tlenoble\CoreBundle\Form\FormSections;
-use Tlenoble\CoreBundle\Form\Type\SectionType;
+use Tlenoble\CoreBundle\Form\Ui\FormSections;
+use Tlenoble\CoreBundle\Form\Ui\SectionType;
 use Tlenoble\CoreBundle\Tests\App\Entity\Product;
 
 final class FormSectionsTest extends TestCase

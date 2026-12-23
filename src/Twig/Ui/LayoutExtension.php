@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Twig;
+namespace Tlenoble\CoreBundle\Twig\Ui;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Tlenoble\CoreBundle\Controller\ThemeController;
-use Tlenoble\CoreBundle\Menu\MenuBuilder;
-use Tlenoble\CoreBundle\Menu\MenuGroup;
+use Tlenoble\CoreBundle\Controller\Ui\ThemeController;
+use Tlenoble\CoreBundle\Ui\Menu\MenuBuilder;
+use Tlenoble\CoreBundle\Ui\Menu\MenuGroup;
 use Twig\Attribute\AsTwigFunction;
 
 /**

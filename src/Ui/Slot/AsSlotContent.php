@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Slot;
+namespace Tlenoble\CoreBundle\Ui\Slot;
 
 /**
  * Renders a template in a named place of the back-office templates, without overriding them:

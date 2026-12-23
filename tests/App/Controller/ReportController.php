@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Tlenoble\CoreBundle\Access\AsPermission;
-use Tlenoble\CoreBundle\Menu\AsMenuItem;
+use Tlenoble\CoreBundle\Ui\Menu\AsMenuItem;
 
 #[Route('/admin/reports', name: 'test_reports_')]
 final class ReportController extends AbstractController

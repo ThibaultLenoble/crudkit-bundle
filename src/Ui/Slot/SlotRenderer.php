@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Slot;
+namespace Tlenoble\CoreBundle\Ui\Slot;
 
 use Psr\Container\ContainerInterface;
 use Twig\Attribute\AsTwigFunction;
