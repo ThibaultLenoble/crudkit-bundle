@@ -169,7 +169,12 @@ class Product
 - [x] 6.6 Tableau de bord : tuiles bento déclarées par `#[AsDashboardWidget]` (compteurs, derniers éléments, raccourcis), visibles selon les droits.
 - [x] 6.7 Documentation : README, guide des points d'extension, recette Symfony Flex.
 - [x] 6.7 bis Revue qualité globale : chercher et corriger les usines à gaz, les optimisations possibles et les anti-patterns, dans tout le projet (code, gabarits, CSS, JS, tests, outillage).
-- [ ] 6.8 Versionnage : CHANGELOG, 0.1.0, miroir GitHub vers Packagist (plus tard).
+- [ ] 6.8 Versionnage (branche `step-6-8-versioning`) :
+  - [x] CHANGELOG (format Keep a Changelog, SemVer) avec la 0.1.0 ;
+  - [x] dépôt GitHub public `ThibaultLenoble/crudkit-bundle`, miroir push depuis GitLab par clé SSH (clé de déploiement en écriture, limitée au dépôt ; seules les branches protégées et les tags partent) ;
+  - [ ] tag `v0.1.0` sur `main`, publié sur GitHub par le miroir ;
+  - [ ] paquet enregistré sur Packagist depuis le dépôt GitHub, mise à jour automatique ;
+  - [ ] recette Flex proposée à symfony/recipes-contrib (plus tard, une fois le paquet installable).
 
 #### 6.4 Actions groupées (branche `step-6-bulk`, partie de `step-6-audit`)
 - Liste : une case par ligne et une barre « N sélectionnés · action · Appliquer » liée au formulaire par l'attribut `form` (pas de JS requis ; « tout cocher » en amélioration). Affichées seulement si l'utilisateur peut au moins une action groupée.
