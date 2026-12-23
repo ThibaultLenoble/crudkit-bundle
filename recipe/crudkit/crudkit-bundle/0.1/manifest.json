@@ -1,0 +1,16 @@
+{
+    "bundles": {
+        "CrudKit\\Bundle\\CrudKitBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/",
+        "src/": "%SRC_DIR%/"
+    },
+    "post-install-output": [
+        "  * Copy the <comment>security.yaml</> of the README (firewall, provider, access rules): a recipe does not change an existing file",
+        "  * Set <comment>crud_kit.password_reset.from_email</> in <comment>config/packages/crud_kit.yaml</> to send reset links and invitations",
+        "  * Create the tables: <comment>bin/console make:migration</> then <comment>bin/console doctrine:migrations:migrate</>",
+        "  * Create the first account: <comment>bin/console core:user:create admin@example.com --role=ROLE_SUPER_ADMIN</>",
+        "  * Open <comment>/admin</>"
+    ]
+}
