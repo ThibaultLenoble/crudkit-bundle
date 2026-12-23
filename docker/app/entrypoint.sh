@@ -1,8 +1,8 @@
 #!/bin/sh
 set -e
 
-# Writable folders of the bundle (tests kernel) and of the demo app
-for dir in /var/www/core/var /var/www/core/demo/var; do
+# Writable folder of the bundle (tests kernel)
+for dir in /var/www/core/var; do
     mkdir -p "$dir"
     chown -R www-data:www-data "$dir"
 done
