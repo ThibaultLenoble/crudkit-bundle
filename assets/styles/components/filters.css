@@ -80,7 +80,7 @@
     }
     /* Centred where anchor positioning is missing: the reset removed the auto margins */
     .c-filters__panel, .c-filters__more { margin: auto; }
-    .c-filters__panel { display: none; }
+    .c-filters__panel { display: none; overflow: visible; }
     .c-filters__panel:popover-open { display: grid; gap: var(--core-space-4); }
     .c-filters__more { inline-size: 14rem; padding: var(--core-space-2); }
     .c-filters__more:popover-open { display: grid; gap: 2px; }
