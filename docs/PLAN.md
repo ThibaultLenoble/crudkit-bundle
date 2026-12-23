@@ -179,6 +179,15 @@ class Product
 - Le journal d'activité enregistre chaque élément modifié ou supprimé.
 - Tests : sans jeton, sans droit sur un élément, champ hors liste, action inconnue, plus de 100 identifiants, GET refusés ; nombre de requêtes de la suppression groupée.
 
+#### 6.6 Tableau de bord (branche `step-6-dashboard`)
+- `#[AsDashboardWidget(template:, order:, wide:, permission:)]` sur une classe qui implémente `DashboardWidgetInterface::context(): ?array` (null : tuile cachée). Lu à la compilation (tag), rendu en tuiles bento en tête de l'accueil, avant les raccourcis du menu, qui restent.
+- Aide `DashboardData` pour les cas courants, en passant par le moteur des listes (colonnes affichées seulement, filtres de la liste blanche) et le voter de la resource (pas le droit de lister : null, la tuile se cache) :
+  - `count('product', filters: ['active' => '1'])` : une requête COUNT ;
+  - `latest('customer', 5)` : les N premières lignes, sans requête de comptage.
+- Gabarits fournis : `@CrudKit/dashboard/stat.html.twig` (chiffre, libellé, lien) et `@CrudKit/dashboard/latest.html.twig` (derniers éléments avec lien vers chacun).
+- Démo : produits actifs, clients, derniers produits, dernières activités (super admin seulement).
+- Tests : tuile cachée sans le droit (permission de l'attribut ou voter de la resource), contexte null, ordre, nombre de requêtes de l'accueil, déclaration invalide refusée à la compilation.
+
 #### 6.5 Utilisateurs (branche `step-6-users`, partie de `step-6-bulk`)
 - Désactivation : déjà là (interrupteur « actif » de la page utilisateur, déconnexion à la requête suivante, connexion et lien de réinitialisation refusés). Rien à ajouter.
 - Invitation : bouton « Inviter » de la page Utilisateurs (droit de gérer la sécurité, mêmes règles d'attribution des rôles) et commande `core:user:invite`. Le compte est créé sans mot de passe utilisable ; l'e-mail aux couleurs de l'interface porte un lien valable 7 jours vers la page « choisir un mot de passe » (même mécanisme que la réinitialisation : jeton haché, usage unique). Disponible quand `password_reset` est activé (il faut l'expéditeur).
