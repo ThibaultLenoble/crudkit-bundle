@@ -241,7 +241,7 @@ Direction choisie sur les maquettes (artifact « CrudKit UI proposals », page �
 - [x] 7.3 En-tête de page dans le bandeau (fil d'Ariane, titre, actions) ; le contenu qui suit le chevauche.
 - [x] 7.4 Filtres en pastilles : la recherche, puis une pastille par filtre qui ouvre ses seuls champs (popover) avec « Appliquer » et « Effacer », « + N more » qui liste les autres filtres, « Clear all » à droite. Quatre filtres visibles : ceux de `->primaryFilters('a', 'b', …)` dans la définition, sinon les quatre premiers déclarés ; un filtre utilisé rejoint toujours la rangée. Toujours un formulaire GET.
 - [x] 7.5 Liste : filtres, actions groupées et tableau dans trois cartes séparées ; cases à cocher fines (15 px) ; actions voir, modifier, supprimer en petits boutons bordés ; tri par les en-têtes ; pagination aérée (boutons de 36 px, « par page » à côté).
-- [ ] 7.6 Formulaires et rôles : interrupteurs pour les cases seules (déjà là), cartes de section plus aérées ; permissions d'un rôle en cartes par resource, un interrupteur par action. Toujours un rôle à la fois.
+- [x] 7.6 Formulaires et rôles : interrupteurs pour les cases seules (déjà là), cartes de section plus aérées ; permissions d'un rôle en cartes par resource, un interrupteur par action. Toujours un rôle à la fois.
 - [ ] 7.7 Connexion, tableau de bord, mon compte, journal, docs de l'API : même style. Captures d'écran de la démo en clair et en sombre, sur ordinateur et sur mobile.
 - Plus tard : sous-niveaux du menu (une entrée enfant d'une autre), vues enregistrées des listes.
 
