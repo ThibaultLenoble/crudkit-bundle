@@ -8,6 +8,9 @@
  */
 let counter = 0;
 
+// Lowercase without accents: "leger" finds "Léger"
+const normalise = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 const enhance = (select) => {
     const id = select.id || `core-tags-${++counter}`;
     const listId = `${id}-list`;
@@ -103,10 +106,12 @@ const enhance = (select) => {
         }
     };
 
-    // The items not chosen yet whose label holds the text typed
+    // The items not chosen yet whose label holds every word typed, accents aside
     const search = (query) => {
-        const needle = query.toLowerCase();
-        items = options().filter((option) => !option.selected && option.textContent.toLowerCase().includes(needle)).slice(0, 50);
+        const words = normalise(query).split(/\s+/).filter((word) => word !== '');
+        items = options()
+            .filter((option) => !option.selected && words.every((word) => normalise(option.textContent).includes(word)))
+            .slice(0, 50);
         list.replaceChildren();
         if (items.length === 0) {
             const none = document.createElement('li');

@@ -9,6 +9,9 @@
  */
 let counter = 0;
 
+// Lowercase without accents: "leger" finds "Léger"
+const normalise = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 const enhance = (select) => {
     const id = select.id || `core-combo-${++counter}`;
     const listId = `${id}-list`;
@@ -114,9 +117,9 @@ const enhance = (select) => {
     };
 
     const local = (query) => {
-        const needle = query.toLowerCase();
+        const words = normalise(query).split(/\s+/).filter((word) => word !== '');
         return [...select.options]
-            .filter((o) => o.value !== '' && o.textContent.toLowerCase().includes(needle))
+            .filter((o) => o.value !== '' && words.every((word) => normalise(o.textContent).includes(word)))
             .slice(0, 20)
             .map((o) => ({ id: o.value, label: o.textContent.trim() }));
     };

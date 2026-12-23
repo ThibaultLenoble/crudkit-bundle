@@ -4,6 +4,16 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-24
+
+### Changed
+
+- The search of the tags field and the in-page search of the autocomplete field ignore accents and find the items holding every word typed: "leger mart" finds "Martin Léger".
+
+### Fixed
+
+- The `attr` of a tags field win over those of the theme: `data-placeholder` sets the text of the search, and `data-core-tags: false` keeps the plain select. The placeholder was always "Add…".
+
 ## [0.1.2] - 2026-12-23
 
 ### Added
@@ -38,7 +48,8 @@ First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
 - **Security headers**: strict CSP with nonces, secure cookies and the usual headers.
 - **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
 
-[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ThibaultLenoble/crudkit-bundle/releases/tag/v0.1.0
