@@ -26,7 +26,7 @@
         color: var(--core-text);
         /* A soft halo in the colour of the theme (white or black) sets it apart from the page,
            then the usual drop shadow */
-        box-shadow: 0 0 1.25rem .375rem light-dark(rgb(255 255 255 / .85), rgb(0 0 0 / .6)), var(--core-shadow-lg);
+        box-shadow: 0 0 1.5rem .5rem light-dark(rgb(255 255 255 / .95), rgb(0 0 0 / .75)), var(--core-shadow-lg);
         cursor: pointer;
     }
     .l-nav-button:hover { border-color: var(--core-border-strong); }
