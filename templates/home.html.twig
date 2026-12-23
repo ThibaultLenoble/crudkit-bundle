@@ -1,6 +1,7 @@
 {#
  # Dashboard: the #[AsDashboardWidget] tiles, then one tile per visible menu entry, grouped like
- # the menu. Free content goes in the "dashboard.top" and "dashboard.tiles" slots.
+ # the menu (unless crud_kit.dashboard.menu_tiles is false). Free content goes in the
+ # "dashboard.top" and "dashboard.tiles" slots.
  #}
 {% extends '@CrudKit/layout/admin.html.twig' %}
 
@@ -13,27 +14,29 @@
 
     {{ core_dashboard() }}
 
-    {% for group in core_menu() %}
-        <section aria-labelledby="dashboard-{{ group.name }}" class="u-stack">
-            <h2 id="dashboard-{{ group.name }}" class="c-section-title">{{ group.label }}</h2>
-            <div class="c-bento">
-                {% for entry in group.entries %}
-                    <article class="c-card c-card--link c-tile">
-                        <div class="c-card__header">
-                            <span class="c-tile-icon"><twig:CrudKit:Icon name="{{ entry.item.icon ?? 'list' }}"/></span>
-                            <span class="c-card__go"><twig:CrudKit:Icon name="chevron-right"/></span>
-                        </div>
-                        <div>
-                            <h3 class="c-tile__label"><a href="{{ entry.url }}">{{ entry.label }}</a></h3>
-                            <p class="c-tile__hint">{{ 'core.dashboard.open'|trans({}, 'CrudKit') }}</p>
-                        </div>
-                    </article>
-                {% endfor %}
-            </div>
-        </section>
-    {% else %}
-        <twig:CrudKit:EmptyState/>
-    {% endfor %}
+    {% if menu_tiles ?? true %}
+        {% for group in core_menu() %}
+            <section aria-labelledby="dashboard-{{ group.name }}" class="u-stack">
+                <h2 id="dashboard-{{ group.name }}" class="c-section-title">{{ group.label }}</h2>
+                <div class="c-bento">
+                    {% for entry in group.entries %}
+                        <article class="c-card c-card--link c-tile">
+                            <div class="c-card__header">
+                                <span class="c-tile-icon"><twig:CrudKit:Icon name="{{ entry.item.icon ?? 'list' }}"/></span>
+                                <span class="c-card__go"><twig:CrudKit:Icon name="chevron-right"/></span>
+                            </div>
+                            <div>
+                                <h3 class="c-tile__label"><a href="{{ entry.url }}">{{ entry.label }}</a></h3>
+                                <p class="c-tile__hint">{{ 'core.dashboard.open'|trans({}, 'CrudKit') }}</p>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </section>
+        {% else %}
+            <twig:CrudKit:EmptyState/>
+        {% endfor %}
+    {% endif %}
 
     {{ core_slot('dashboard.tiles') }}
 {% endblock %}

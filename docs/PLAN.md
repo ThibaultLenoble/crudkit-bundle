@@ -265,6 +265,11 @@ Direction choisie sur les maquettes (artifact « CrudKit UI proposals », page �
 - [x] 9.2 La CI installe just (paquet Debian) et lance `just qa` ; `CLAUDE.md`, `.env.example`, `.gitattributes`, `.editorconfig` et les commentaires suivent.
 - [x] 9.3 Le skeleton passe aussi à just (sa MR !5).
 
+### Étape 10 : cacher les tuiles du menu sur le tableau de bord (branche `step-10-dashboard-menu-tiles`)
+
+- [x] 10.1 Option `crud_kit.dashboard.menu_tiles` (booléen, `true` par défaut) : à `false`, le tableau de bord n'affiche plus une tuile par entrée du menu, seulement les widgets et les slots. Le menu ne change pas.
+- [x] 10.2 Test fonctionnel dans un environnement de test où l'option vaut `false`, doc (README, guide d'extension) et CHANGELOG.
+
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
 - CI sur GitLab (`.gitlab-ci.yml` qui lance `make qa` et les tests), avec un miroir GitHub pour la publication sur Packagist.
