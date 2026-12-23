@@ -159,6 +159,11 @@ class Product
 - [x] 5.7 Nombre d'éléments par page au-dessus de la liste (10, 25, 50, 100 et le défaut de la resource ; `perPage` dans l'URL et l'API, gardé par les liens, les filtres et le retour à la liste ; une autre valeur revient au défaut).
 - [x] 5.8 Page d'arrivée après enregistrement, par resource : `->redirectAfter(new: Action::New, edit: Action::Index)` (liste, détail, édition ou nouveau formulaire ; détail par défaut ; la liste si la page est refusée à l'utilisateur ; une page désactivée bloque la compilation).
 
+### Étape 6 : correctifs et améliorations (branche `step-6-layout` pour 6.1)
+
+- [~] 6.1 Arborescence : un seul dossier par sorte de classe (`Controller/`, `Entity/`, `Form/`, `Command/`, `DependencyInjection/`, `EventListener/`, `Security/`, `Twig/`, `Routing/`), subdivisé par fonctionnalité : `Resource` (CRUD, listes, filtres, autocomplétion), `Api`, `User` (comptes, connexion, mot de passe, 2FA), `Access` (rôles et permissions), `Ui` (accueil, thème, menu, slots, sections et largeurs de champs), `Http` (CSP, en-têtes). Le code métier reste dans le dossier de sa fonctionnalité (`Resource/`, `Api/`, `User/`, `Access/`, `Ui/Menu`, `Ui/Slot`, `Maker/`). Les tests suivent la même découpe. Un commit par fonctionnalité.
+- [ ] 6.2 Nom : remplacer « tlenoble » (paquet, namespace, classe du bundle, `@TlenobleCore`, composants, clé de config, domaine de traduction). Nom à choisir (pas « Symfony… » : namespace et marque réservés).
+
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
 - CI sur GitLab (`.gitlab-ci.yml` qui lance `make qa` et les tests), avec un miroir GitHub pour la publication sur Packagist.
