@@ -89,7 +89,7 @@
 
         --core-rail-width: 4.5rem;
         --core-column-width: 16.5rem;
-        --core-mobilebar-height: 3.5rem;
+        --core-mobilebar-height: 0px; /* the phone menu is a floating button, not a bar */
         --core-tap: 2.75rem; /* minimum touch target */
         --core-speed: .18s;
         --core-ease: cubic-bezier(.2, .8, .2, 1);
