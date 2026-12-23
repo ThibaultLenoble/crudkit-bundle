@@ -4,6 +4,8 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-23
+
 ### Added
 
 - `dashboard.menu_tiles` option: `false` hides the tile of each menu entry on the dashboard, which keeps its widgets and slots. The menu does not change.
@@ -24,5 +26,6 @@ First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
 - **Security headers**: strict CSP with nonces, secure cookies and the usual headers.
 - **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
 
-[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ThibaultLenoble/crudkit-bundle/releases/tag/v0.1.0
