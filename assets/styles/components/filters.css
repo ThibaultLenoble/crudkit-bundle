@@ -8,15 +8,16 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
+        --_inset: .375rem;
         gap: var(--core-space-2);
-        padding: var(--core-space-2) var(--core-space-3);
+        padding: var(--_inset);
         border: 1px solid var(--core-border);
         border-radius: var(--core-radius);
         background: var(--core-surface);
         box-shadow: var(--core-shadow);
     }
-    /* On one line: the ends of the card follow the controls */
-    @media (min-width: 64rem) { .c-filters { border-radius: calc(var(--core-radius-control) + var(--core-space-2)); } }
+    /* On one line: the ends of the card follow the controls, one inset away (concentric corners) */
+    @media (min-width: 64rem) { .c-filters { border-radius: calc(var(--core-radius-control) + var(--_inset)); } }
 
     .c-filters__search {
         display: flex;
@@ -24,6 +25,7 @@
         gap: var(--core-space-2);
         flex: 0 1 18.75rem;
         min-inline-size: 12.5rem;
+        min-block-size: 2.5rem;
         padding-inline: var(--core-space-3);
         border: 1px solid var(--core-border-strong);
         border-radius: var(--core-radius-control);
@@ -34,7 +36,7 @@
     .c-filters__search input {
         flex: 1;
         min-inline-size: 0;
-        padding: .5rem 0;
+        padding: .375rem 0;
         border: 0;
         outline: none;
         background: none;
@@ -47,8 +49,8 @@
         display: inline-flex;
         align-items: center;
         gap: var(--core-space-1);
-        min-block-size: 2.25rem;
-        padding: 0 var(--core-space-3);
+        min-block-size: 2.5rem;
+        padding: 0 var(--core-space-4);
         border: 1px solid var(--core-border-strong);
         border-radius: var(--core-radius-control);
         background: var(--core-surface-2);
@@ -67,7 +69,7 @@
     .c-pill.is-active { border-color: transparent; background: var(--core-primary-soft); color: var(--core-primary-ink); }
     .c-pill--more { border-color: transparent; background: none; color: var(--core-text-muted); }
     .c-pill--more:hover { color: var(--core-text); }
-    .c-filters__clear { margin-inline-start: auto; padding: 0 var(--core-space-2); font-size: var(--core-text-sm); font-weight: 700; color: var(--core-primary-ink); text-decoration: none; white-space: nowrap; }
+    .c-filters__clear { margin-inline-start: auto; padding: 0 var(--core-space-4); font-size: var(--core-text-sm); font-weight: 700; color: var(--core-primary-ink); text-decoration: none; white-space: nowrap; }
     .c-filters__clear:hover { text-decoration: underline; }
 
     /* Panels: the fields of one filter, and the list of the other filters */
