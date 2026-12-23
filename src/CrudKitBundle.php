@@ -14,6 +14,8 @@ use CrudKit\Bundle\DependencyInjection\Ui\MenuPass;
 use CrudKit\Bundle\DependencyInjection\Ui\SlotPass;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\EventListener\Http\SecurityHeadersSubscriber;
+use CrudKit\Bundle\Resource\Bulk\AsBulkAction;
+use CrudKit\Bundle\Resource\Bulk\BulkActionInterface;
 use CrudKit\Bundle\Resource\Filter\AsFilterType;
 use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
 use CrudKit\Bundle\Resource\ResourceInterface;
@@ -147,6 +149,16 @@ final class CrudKitBundle extends AbstractBundle
         $builder->registerAttributeForAutoconfiguration(AsPermission::class, self::permission(...));
         $builder->registerAttributeForAutoconfiguration(AsFilterType::class, static function (ChildDefinition $definition, AsFilterType $type): void {
             $definition->addTag(FilterTypeInterface::TAG, ['name' => $type->name]);
+        });
+        $builder->registerAttributeForAutoconfiguration(AsBulkAction::class, static function (ChildDefinition $definition, AsBulkAction $action): void {
+            $definition->addTag(BulkActionInterface::TAG, [
+                'key' => $action->resource . '.' . $action->name,
+                'resource' => $action->resource,
+                'name' => $action->name,
+                'label' => $action->label,
+                'requires' => $action->requires->value,
+                'translationDomain' => $action->translationDomain,
+            ]);
         });
         $builder->registerAttributeForAutoconfiguration(AsSlotContent::class, static function (ChildDefinition $definition, AsSlotContent $content): void {
             $definition->addTag(SlotPass::TAG, ['slot' => $content->slot, 'template' => $content->template, 'priority' => $content->priority]);

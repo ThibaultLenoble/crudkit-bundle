@@ -6,6 +6,7 @@ namespace CrudKit\Bundle\DependencyInjection\Resource;
 
 use CrudKit\Bundle\Controller\Resource\CrudController;
 use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\Bulk\BulkActionInterface;
 use CrudKit\Bundle\Resource\Field;
 use CrudKit\Bundle\Resource\Filter\FilterField;
 use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
@@ -45,6 +46,8 @@ final class ResourcePass implements CompilerPassInterface
             }
         }
 
+        $bulkActions = $this->bulkActions($container);
+
         $definitions = [];
         $files = [];
         foreach (array_keys($container->findTaggedServiceIds(self::TAG)) as $serviceId) {
@@ -62,6 +65,10 @@ final class ResourcePass implements CompilerPassInterface
                 // #[Sortable] and #[Searchable] of the entity join the definition
                 $definition = ListAttributeReader::apply($definition, $entity);
             }
+            foreach ($bulkActions[$definition->getName()] ?? [] as $bulk) {
+                $definition = $definition->withBulkAction($bulk['name'], $bulk['label'], $bulk['requires'], $bulk['translationDomain']);
+            }
+            unset($bulkActions[$definition->getName()]);
             $this->check($definition, $resourceClass, $container);
             foreach ($definition->getFilters() as $filter) {
                 if (!\in_array($filter->type, $filterTypes, true)) {
@@ -84,6 +91,10 @@ final class ResourcePass implements CompilerPassInterface
 
             // Only the compiled definition is used at runtime
             $container->removeDefinition($serviceId);
+        }
+
+        foreach ($bulkActions as $resource => $actions) {
+            throw new InvalidArgumentException(\sprintf('#[AsBulkAction] on %s: no resource is named "%s".', $actions[0]['class'] ?? '?', $resource));
         }
 
         ksort($definitions);
@@ -126,6 +137,7 @@ final class ResourcePass implements CompilerPassInterface
             $definition->getSearchFields(),
             $definition->getSortablePaths(),
             array_map(static fn (FilterField $filter): string => $filter->path, $definition->getFilters()),
+            $definition->getBulkEditFields(),
         );
         foreach ($paths as $path) {
             $property = new Field($path)->property();
@@ -134,8 +146,59 @@ final class ResourcePass implements CompilerPassInterface
             }
         }
 
+        foreach ($definition->getBulkActions() as $name => $bulk) {
+            if (!$definition->hasAction($bulk['requires'])) {
+                throw $fail(\sprintf('bulk action "%s" requires the "%s" action, which the resource does not have.', $name, $bulk['requires']->value));
+            }
+        }
+
+        if ([] !== $definition->getBulkEditFields() && !$definition->hasAction(Action::Edit)) {
+            throw $fail('bulkEdit() needs the edit action.');
+        }
+
         if ([] === $definition->getListFields()) {
             throw $fail('at least one list field is needed (listField()).');
         }
+    }
+
+    /**
+     * #[AsBulkAction] services, by resource name, checked.
+     *
+     * @return array<string, list<array{class: string, name: string, label: string, requires: Action, translationDomain: string}>>
+     */
+    private function bulkActions(ContainerBuilder $container): array
+    {
+        $actions = [];
+        foreach ($container->findTaggedServiceIds(BulkActionInterface::TAG) as $serviceId => $tags) {
+            $class = $container->getDefinition($serviceId)->getClass() ?? $serviceId;
+            if (true !== $container->getReflectionClass($class)?->implementsInterface(BulkActionInterface::class)) {
+                throw new InvalidArgumentException(\sprintf('#[AsBulkAction] on %s: the class must implement %s.', $class, BulkActionInterface::class));
+            }
+            foreach ($tags as $tag) {
+                if (!\is_array($tag)) {
+                    continue;
+                }
+                $resource = \is_string($tag['resource'] ?? null) ? $tag['resource'] : '';
+                $name = \is_string($tag['name'] ?? null) ? $tag['name'] : '';
+                $requires = Action::tryFrom(\is_string($tag['requires'] ?? null) ? $tag['requires'] : '');
+                if (1 !== preg_match(ResourceDefinition::NAME_PATTERN, $name) || \in_array($name, ['delete', 'edit'], true)) {
+                    $message = '#[AsBulkAction] on %s: invalid name "%s" (lowercase letters, digits and _, not "delete" nor "edit").';
+
+                    throw new InvalidArgumentException(\sprintf($message, $class, $name));
+                }
+                if (null === $requires || !$requires->needsSubject()) {
+                    throw new InvalidArgumentException(\sprintf('#[AsBulkAction] on %s: "requires" must be an item action (show, edit or delete).', $class));
+                }
+                $actions[$resource][] = [
+                    'class' => $class,
+                    'name' => $name,
+                    'label' => \is_string($tag['label'] ?? null) ? $tag['label'] : $name,
+                    'requires' => $requires,
+                    'translationDomain' => \is_string($tag['translationDomain'] ?? null) ? $tag['translationDomain'] : 'resources',
+                ];
+            }
+        }
+
+        return $actions;
     }
 }
