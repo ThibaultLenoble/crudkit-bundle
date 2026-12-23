@@ -9,6 +9,7 @@ use CrudKit\Bundle\Access\SecurityModel;
 use CrudKit\Bundle\DependencyInjection\Access\PermissionPass;
 use CrudKit\Bundle\DependencyInjection\Access\RoleHierarchyPass;
 use CrudKit\Bundle\DependencyInjection\Audit\AuditPass;
+use CrudKit\Bundle\DependencyInjection\Http\ControllerRoutePass;
 use CrudKit\Bundle\DependencyInjection\Resource\ResourcePass;
 use CrudKit\Bundle\DependencyInjection\Ui\DashboardPass;
 use CrudKit\Bundle\DependencyInjection\Ui\MenuPass;
@@ -48,6 +49,8 @@ final class CrudKitBundle extends AbstractBundle
         $container->addCompilerPass(new SlotPass());
         $container->addCompilerPass(new DashboardPass());
         $container->addCompilerPass(new PermissionPass());
+        // After the autoconfiguration (priority 100) that adds the tag, before the RoutingControllerPass that reads it
+        $container->addCompilerPass(new ControllerRoutePass(), priority: 10);
     }
 
     public function configure(DefinitionConfigurator $definition): void

@@ -7,6 +7,7 @@ namespace CrudKit\Bundle\Tests\Unit;
 use CrudKit\Bundle\CrudKitBundle;
 use CrudKit\Bundle\EventListener\Http\SecurityHeadersSubscriber;
 use CrudKit\Bundle\Maker\MakeResourceCommand;
+use CrudKit\Bundle\Security\Http\ContentSecurityPolicy;
 use CrudKit\Bundle\Tests\App\Entity\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -49,26 +50,36 @@ final class BundleConfigurationTest extends TestCase
         $this->load(['route_prefix' => $prefix]);
     }
 
+    public function testCspSourcesReachThePolicy(): void
+    {
+        $csp = ['style-src' => ['https://fonts.example'], 'font-src' => ['https://fonts.example']];
+
+        $policy = $this->load(['security_headers' => ['csp' => $csp]])->getDefinition(ContentSecurityPolicy::class);
+
+        self::assertSame($csp, $policy->getArgument('$extraSources'));
+    }
+
     /**
-     * @return iterable<string, array{array<string, list<string>>}>
+     * @return iterable<string, array{array<string, list<string>>, string}>
      */
     public static function unsafeCspSources(): iterable
     {
-        yield 'unsafe-inline' => [['script-src' => ["'unsafe-inline'"]]];
-        yield 'unsafe-eval, any case' => [['script-src' => ["'UNSAFE-EVAL'"]]];
-        yield 'wildcard' => [['img-src' => ['*']]];
-        yield 'any https origin' => [['connect-src' => ['https:']]];
-        yield 'data scripts' => [['script-src' => ['data:']]];
-        yield 'unknown directive' => [['script-src-elem' => ["'self'"]]];
+        yield 'unsafe-inline' => [['script-src' => ["'unsafe-inline'"]], 'is not allowed'];
+        yield 'unsafe-eval, any case' => [['script-src' => ["'UNSAFE-EVAL'"]], 'is not allowed'];
+        yield 'wildcard' => [['img-src' => ['*']], 'is not allowed'];
+        yield 'any https origin' => [['connect-src' => ['https:']], 'is not allowed'];
+        yield 'data scripts' => [['script-src' => ['data:']], 'is not allowed'];
+        yield 'unknown directive' => [['script-src-elem' => ["'self'"]], 'Unknown CSP directive'];
     }
 
     /**
      * @param array<string, list<string>> $csp
      */
     #[DataProvider('unsafeCspSources')]
-    public function testUnsafeCspIsRejected(array $csp): void
+    public function testUnsafeCspIsRejected(array $csp, string $message): void
     {
         $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage($message);
 
         $this->load(['security_headers' => ['csp' => $csp]]);
     }

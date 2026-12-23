@@ -124,6 +124,8 @@ return static function (DefinitionConfigurator $definition): void {
                     ->arrayNode('csp')
                         ->info('Sources added to the default policy, per directive, e.g. {img-src: ["https://cdn.example.com"]}.')
                         ->useAttributeAsKey('directive')
+                        // Directives keep their hyphen: "img-src", not "img_src"
+                        ->normalizeKeys(false)
                         ->arrayPrototype()
                             ->scalarPrototype()->cannotBeEmpty()->end()
                         ->end()
