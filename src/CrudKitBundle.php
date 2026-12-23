@@ -53,13 +53,15 @@ final class CrudKitBundle extends AbstractBundle
     }
 
     /**
-     * Doctrine mapping of the core entities and the password hasher of its users. Both are
-     * plain defaults: the application configuration still wins.
+     * Doctrine mapping of the core entities, snake_case columns and the password hasher of its
+     * users. All plain defaults: the application configuration still wins.
      */
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $builder->prependExtensionConfig('doctrine', [
             'orm' => [
+                // created_at, not createdAt: the default of Symfony applications
+                'naming_strategy' => 'doctrine.orm.naming_strategy.underscore_number_aware',
                 'mappings' => [
                     'CrudKitBundle' => [
                         'type' => 'attribute',
