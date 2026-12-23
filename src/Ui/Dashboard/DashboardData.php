@@ -115,9 +115,6 @@ final readonly class DashboardData
 
     private function listable(string $resource): ?ResourceDefinition
     {
-        if (!$this->registry->has($resource)) {
-            throw new \LogicException(\sprintf('A dashboard widget uses "%s", but no resource has this name.', $resource));
-        }
         $definition = $this->registry->get($resource);
 
         return $this->can($definition, Action::Index) ? $definition : null;

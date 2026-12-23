@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Resource;
 
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Definitions of every resource, compiled into the container by ResourcePass.
@@ -30,7 +29,9 @@ final class ResourceRegistry
     }
 
     /**
-     * @throws NotFoundHttpException when no resource has this name
+     * Names come from code (routes, widgets, configuration): an unknown one is a programming error.
+     *
+     * @throws \InvalidArgumentException when no resource has this name
      */
     public function get(string $name): ResourceDefinition
     {
@@ -38,7 +39,7 @@ final class ResourceRegistry
             return $this->built[$name];
         }
 
-        $data = $this->definitions[$name] ?? throw new NotFoundHttpException(\sprintf('No resource named "%s".', $name));
+        $data = $this->definitions[$name] ?? throw new \InvalidArgumentException(\sprintf('No resource is named "%s". Known: %s.', $name, implode(', ', array_keys($this->definitions))));
 
         return $this->built[$name] = ResourceDefinition::fromArray($data);
     }
