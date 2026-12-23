@@ -9,7 +9,7 @@ use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
-use Tlenoble\CoreBundle\Controller\ApiController;
+use Tlenoble\CoreBundle\Controller\Api\ApiController;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 

@@ -12,7 +12,7 @@ security:
             provider: core
             user_checker: Tlenoble\CoreBundle\User\UserChecker
             access_token:
-                token_handler: Tlenoble\CoreBundle\Api\ApiTokenHandler
+                token_handler: Tlenoble\CoreBundle\Security\Api\ApiTokenHandler
         main:
             lazy: true
             provider: core

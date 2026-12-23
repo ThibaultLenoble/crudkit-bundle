@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-use Tlenoble\CoreBundle\Api\ApiTokenHandler;
 use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Security\Api\ApiTokenHandler;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
 use Tlenoble\CoreBundle\User\UserChecker;
 use Tlenoble\CoreBundle\User\UserProvider;

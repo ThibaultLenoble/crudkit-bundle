@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller;
+namespace Tlenoble\CoreBundle\Controller\Api;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -12,7 +12,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Tlenoble\CoreBundle\Api\ApiReference;
 use Tlenoble\CoreBundle\Api\OpenApiFactory;
 use Tlenoble\CoreBundle\Menu\AsMenuItem;
-use Tlenoble\CoreBundle\Security\Voter\ApiDocsVoter;
+use Tlenoble\CoreBundle\Security\Api\ApiDocsVoter;
 
 /**
  * Documentation of the API in the back-office, rendered on the server (Swagger UI needs inline

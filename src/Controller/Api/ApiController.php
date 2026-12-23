@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller;
+namespace Tlenoble\CoreBundle\Controller\Api;
 
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,9 +22,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
-use Tlenoble\CoreBundle\Api\ApiExceptionSubscriber;
 use Tlenoble\CoreBundle\Api\ApiNormalizer;
 use Tlenoble\CoreBundle\Api\OpenApiFactory;
+use Tlenoble\CoreBundle\EventListener\Api\ApiExceptionSubscriber;
 use Tlenoble\CoreBundle\Form\FormSections;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\Autocompleter;

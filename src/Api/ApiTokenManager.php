@@ -7,7 +7,7 @@ namespace Tlenoble\CoreBundle\Api;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Tlenoble\CoreBundle\Entity\AbstractUser;
-use Tlenoble\CoreBundle\Entity\ApiToken;
+use Tlenoble\CoreBundle\Entity\Api\ApiToken;
 
 final readonly class ApiTokenManager
 {
