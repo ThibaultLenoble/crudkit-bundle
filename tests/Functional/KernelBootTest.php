@@ -6,6 +6,7 @@ namespace CrudKit\Bundle\Tests\Functional;
 
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Routing\RouterInterface;
 
 final class KernelBootTest extends KernelTestCase
 {
@@ -14,6 +15,23 @@ final class KernelBootTest extends KernelTestCase
         self::bootKernel();
 
         self::assertSame('/admin', self::getContainer()->getParameter('crud_kit.route_prefix'));
+    }
+
+    public function testEveryRouteOfTheBundleIsUnderThePrefix(): void
+    {
+        self::bootKernel();
+        $router = self::getContainer()->get('router');
+        self::assertInstanceOf(RouterInterface::class, $router);
+
+        $paths = [];
+        foreach ($router->getRouteCollection() as $name => $route) {
+            if (str_starts_with($name, 'core_')) {
+                $paths[$name] = $route->getPath();
+            }
+        }
+
+        self::assertArrayHasKey('core_security_roles', $paths);
+        self::assertSame([], array_filter($paths, static fn (string $path): bool => !str_starts_with($path, '/admin/')));
     }
 
     public function testTestsUseTheirOwnDatabase(): void

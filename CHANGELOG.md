@@ -12,6 +12,7 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 ### Fixed
 
 - `security_headers.csp` accepts its directives. Every one with a hyphen (`img-src`, `style-src`…) was refused as unknown.
+- The roles, users, account, theme and API documentation pages stay under `route_prefix` in an application that imports `routing.controllers`, as the `config/routes.yaml` of Symfony does. They were at `/security/…`, `/account`, `/theme` and `/api-docs`, outside an `access_control` rule on `^/admin`. Their own access checks applied.
 
 ## [0.1.1] - 2026-12-23
 

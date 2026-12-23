@@ -62,7 +62,8 @@ final class Kernel extends BaseKernel
 
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
-        $routes->import(__DIR__ . '/Controller/', 'attribute');
         $routes->import('@CrudKitBundle/config/routes.php');
+        // Like the config/routes.yaml of a Symfony application, loaded after config/routes/
+        $routes->import('routing.controllers');
     }
 }
