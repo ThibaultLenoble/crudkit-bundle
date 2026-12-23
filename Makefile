@@ -95,6 +95,8 @@ test-functional: ## Functional tests only (tests kernel + PostgreSQL)
 	$(BIN)/phpunit --testsuite=functional $(f)
 
 coverage: ## Tests with HTML coverage in var/coverage
+	@# A fresh container, so that the code run at compile time (bundle, extension, passes) is measured
+	$(EXEC) rm -rf var/tests/cache
 	$(EXEC) php -d pcov.enabled=1 vendor/bin/phpunit --coverage-html=var/coverage --coverage-text
 
 phpstan: ## PHPStan level 10
