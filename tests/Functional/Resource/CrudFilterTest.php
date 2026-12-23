@@ -36,6 +36,59 @@ final class CrudFilterTest extends CrudTestCase
         self::assertSame(['Dear'], $this->column(0));
     }
 
+    public function testTextFilterMatchesPartOfTheTextWhateverItsCase(): void
+    {
+        $this->category('Garden tools');
+        $this->category('Kitchen');
+        $this->logIn();
+
+        $this->client->request('GET', '/admin/category?f[name]=GARDEN');
+        self::assertSame(['Garden tools'], $this->column(0));
+    }
+
+    public function testTextFilterTakesTheWildcardsLiterally(): void
+    {
+        $this->category('Sale 50%');
+        $this->category('Sale 500');
+        $this->category('Snow_board');
+        $this->category('Snowboard');
+        $this->logIn();
+
+        // % and _ match only themselves, never any text
+        $this->client->request('GET', '/admin/category?' . http_build_query(['f' => ['name' => '50%']]));
+        self::assertSame(['Sale 50%'], $this->column(0));
+        $this->client->request('GET', '/admin/category?f[name]=w_b');
+        self::assertSame(['Snow_board'], $this->column(0));
+    }
+
+    public function testDateRangeIncludesBothDays(): void
+    {
+        $this->product('Old')->setReleasedOn(new \DateTimeImmutable('2025-12-31'));
+        $this->product('First')->setReleasedOn(new \DateTimeImmutable('2026-01-01'));
+        $this->product('Last')->setReleasedOn(new \DateTimeImmutable('2026-01-31'));
+        $this->product('Unknown');
+        $this->entityManager()->flush();
+        $this->logIn();
+
+        $this->client->request('GET', '/admin/product?f[releasedOn][from]=2026-01-01&f[releasedOn][to]=2026-01-31');
+        self::assertSame(['First', 'Last'], $this->column(0));
+
+        $this->client->request('GET', '/admin/product?f[releasedOn][to]=2025-12-31');
+        self::assertSame(['Old'], $this->column(0));
+    }
+
+    public function testAnImpossibleDateIsIgnored(): void
+    {
+        $this->product('Desk')->setReleasedOn(new \DateTimeImmutable('2026-03-03'));
+        $this->product('Chair');
+        $this->entityManager()->flush();
+        $this->logIn();
+
+        // 2026-02-31 does not exist: no filter rather than 3 March
+        $this->client->request('GET', '/admin/product?f[releasedOn][from]=2026-02-31');
+        self::assertSame(['Chair', 'Desk'], $this->column(0));
+    }
+
     public function testEntityFilterKeepsTheChosenItems(): void
     {
         $garden = $this->category('Garden');
@@ -113,15 +166,15 @@ final class CrudFilterTest extends CrudTestCase
         $this->logIn();
 
         $crawler = $this->client->request('GET', '/admin/product');
-        // primaryFilters('category', 'price'), in this order; "active" behind "more"
+        // primaryFilters('category', 'price'), in this order; "active" and "releasedOn" behind "more"
         self::assertSame(['category', 'price'], $crawler->filter('.c-filters > .c-pill[data-filter]')->each(static fn ($pill): string => (string) $pill->attr('data-filter')));
         $more = $crawler->filter('#core-filters-more [data-filter]')->each(static fn ($item): string => (string) $item->attr('data-filter'));
-        self::assertSame(['active'], $more);
+        self::assertSame(['active', 'releasedOn'], $more);
         // Phones: one "Filters" button lists every filter, primary ones first
         $all = $crawler->filter('#core-filters-all [data-filter]')->each(static fn ($item): string => (string) $item->attr('data-filter'));
-        self::assertSame(['category', 'price', 'active'], $all);
+        self::assertSame(['category', 'price', 'active', 'releasedOn'], $all);
         self::assertCount(1, $crawler->filter('.c-pill--all[popovertarget="core-filters-all"]'));
-        self::assertStringContainsString('1', $crawler->filter('.c-pill--more:not(.c-pill--all)')->text());
+        self::assertStringContainsString('2', $crawler->filter('.c-pill--more:not(.c-pill--all)')->text());
         self::assertCount(0, $crawler->filter('.c-pill.is-active'));
         self::assertCount(0, $crawler->filter('.c-filters__clear'));
         // Every pill opens the panel of its fields, all in the one GET form
@@ -137,7 +190,8 @@ final class CrudFilterTest extends CrudTestCase
         $crawler = $this->client->request('GET', '/admin/product?f[active]=1&q=de');
         $pills = $crawler->filter('.c-filters > .c-pill[data-filter]')->each(static fn ($pill): string => (string) $pill->attr('data-filter'));
         self::assertSame(['category', 'price', 'active'], $pills);
-        self::assertCount(0, $crawler->filter('.c-pill--more:not(.c-pill--all)'));
+        // "releasedOn" still waits behind "more"
+        self::assertStringContainsString('1', $crawler->filter('.c-pill--more:not(.c-pill--all)')->text());
         self::assertStringContainsString('Yes', $crawler->filter('.c-pill.is-active')->text());
         self::assertSame('de', $crawler->filter('input[name="q"]')->attr('value'));
         self::assertSame('1', $crawler->filter('select[name="f[active]"] option[selected]')->attr('value'));

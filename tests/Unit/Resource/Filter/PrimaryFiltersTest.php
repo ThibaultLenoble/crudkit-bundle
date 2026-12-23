@@ -40,7 +40,7 @@ final class PrimaryFiltersTest extends TestCase
         $container = new ContainerBuilder();
         $container->register(ResourceRegistry::class, ResourceRegistry::class);
         $container->register(UnknownPrimaryFilterResource::class, UnknownPrimaryFilterResource::class)->addTag(ResourcePass::TAG);
-        foreach (['boolean', 'number_range', 'entity'] as $type) {
+        foreach (['boolean', 'number_range', 'entity', 'date_range'] as $type) {
             $container->register($type, BooleanFilter::class)->addTag(FilterTypeInterface::TAG, ['name' => $type]);
         }
 

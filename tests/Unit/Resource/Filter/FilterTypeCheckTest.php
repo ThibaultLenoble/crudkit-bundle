@@ -41,7 +41,7 @@ final class FilterTypeCheckTest extends TestCase
         $container->register(ResourceRegistry::class, ResourceRegistry::class);
         $container->register(PostcodeResource::class, PostcodeResource::class)->addTag(ResourcePass::TAG);
         // The filters of the Product attributes, and the one of the definition
-        foreach ([...['boolean', 'number_range', 'entity'], ...$declarePostcode ? ['postcode'] : []] as $type) {
+        foreach ([...['boolean', 'number_range', 'entity', 'date_range'], ...$declarePostcode ? ['postcode'] : []] as $type) {
             $container->register($type, BooleanFilter::class)->addTag(FilterTypeInterface::TAG, ['name' => $type]);
         }
         new ResourcePass()->process($container);
