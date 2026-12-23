@@ -48,6 +48,23 @@ class UserManager
     }
 
     /**
+     * A new user without a usable password, checked but not saved: an invitation lets the
+     * person choose the password (UserInvitation).
+     *
+     * @param list<string> $roles
+     *
+     * @throws InvalidUserException
+     */
+    public function prepare(string $email, array $roles = [], ?string $locale = null): AbstractUser
+    {
+        $user = new $this->userClass();
+        $user->setEmail($email)->setRoles($roles)->setLocale($locale);
+        $this->assertValid($this->validator->validate($user));
+
+        return $user;
+    }
+
+    /**
      * @throws InvalidUserException
      */
     public function changePassword(AbstractUser $user, #[\SensitiveParameter] string $plainPassword): void

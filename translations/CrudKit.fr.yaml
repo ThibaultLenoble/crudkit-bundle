@@ -64,6 +64,17 @@ core:
         is_enabled: '{0} Activée. Plus aucun code de secours.|{1} Activée. 1 code de secours restant.|]1,Inf[ Activée. %count% codes de secours restants.'
         disable: Désactiver
         disabled: Double authentification désactivée. Reconnectez-vous.
+    invitation:
+        title: Inviter un utilisateur
+        help: 'La personne reçoit un e-mail avec un lien pour choisir son mot de passe, valable %days% jours. Le compte est inutilisable d''ici là.'
+        send: Envoyer l'invitation
+        sent: Invitation envoyée.
+        email:
+            subject: Vous êtes invité sur le back-office
+            intro: 'Un compte a été créé pour %email%. Choisissez votre mot de passe pour vous connecter.'
+            action: Choisir mon mot de passe
+            expiry: 'Ce lien fonctionne %days% jours, une seule fois.'
+            ignore: Si vous n'attendiez pas cette invitation, ignorez cet e-mail.
     password:
         forgot_link: Mot de passe oublié ?
         forgot_title: Réinitialiser le mot de passe

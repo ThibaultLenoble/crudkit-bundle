@@ -10,6 +10,7 @@ use CrudKit\Bundle\Access\SecurityManager;
 use CrudKit\Bundle\Access\SecurityModel;
 use CrudKit\Bundle\Entity\Access\Role;
 use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\Form\Access\InviteUserType;
 use CrudKit\Bundle\Form\Access\RoleType;
 use CrudKit\Bundle\Form\Access\UserAccessType;
 use CrudKit\Bundle\Resource\ListQuery;
@@ -18,10 +19,14 @@ use CrudKit\Bundle\Resource\ResourceLister;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Security\Resource\ResourceVoter;
 use CrudKit\Bundle\Ui\Menu\AsMenuItem;
+use CrudKit\Bundle\User\InvalidUserException;
+use CrudKit\Bundle\User\UserInvitation;
+use CrudKit\Bundle\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -48,6 +53,8 @@ final class SecurityAdminController extends AbstractController
         private readonly ResourceLister $lister,
         private readonly TokenStorageInterface $tokenStorage,
         private readonly PermissionRegistry $permissions,
+        private readonly UserManager $users,
+        private readonly UserInvitation $invitation,
         #[Autowire(param: 'crud_kit.user_class')]
         private readonly string $userClass,
     ) {
@@ -159,7 +166,52 @@ final class SecurityAdminController extends AbstractController
 
         return $this->noStore($this->render('@CrudKit/security_admin/users.html.twig', [
             'page' => $this->lister->list($definition, ListQuery::fromRequest($request)),
+            'can_invite' => $this->invitation->isEnabled(),
         ]));
+    }
+
+    /**
+     * Creates the account without a password and sends a link to choose it. The roles follow the
+     * rules of the user page (ROLE_SUPER_ADMIN by a super admin only).
+     */
+    #[Route('/users/invite', name: 'user_invite', methods: ['GET', 'POST'])]
+    public function inviteUser(Request $request): Response
+    {
+        if (!$this->invitation->isEnabled()) {
+            throw $this->createNotFoundException('Invitations need crud_kit.password_reset.');
+        }
+        $roles = $this->manager->assignableRoles();
+        if ($this->isGranted(SecurityModel::SUPER_ADMIN)) {
+            array_unshift($roles, SecurityModel::SUPER_ADMIN);
+        }
+
+        $form = $this->createForm(InviteUserType::class, null, ['roles' => $roles]);
+        $form->handleRequest($request);
+        $status = Response::HTTP_OK;
+        if ($form->isSubmitted()) {
+            $status = Response::HTTP_UNPROCESSABLE_ENTITY;
+            if ($form->isValid()) {
+                /** @var array{email: string, roles: list<string>} $data */
+                $data = $form->getData();
+                try {
+                    $user = $this->users->prepare($data['email']);
+                    $this->manager->addUser($user, $data['roles'], $this->token());
+                    $this->invitation->send($user);
+                    $this->addFlash('success', 'core.invitation.sent');
+
+                    return $this->redirectToRoute('core_security_users', status: Response::HTTP_SEE_OTHER);
+                } catch (InvalidUserException $exception) {
+                    // The address taken, mostly
+                    foreach ($exception->violations as $violation) {
+                        $form->get('email')->addError(new FormError((string) $violation->getMessage()));
+                    }
+                } catch (SecurityChangeException $exception) {
+                    $this->addFlash('error', $exception->getMessage());
+                }
+            }
+        }
+
+        return $this->noStore($this->render('@CrudKit/security_admin/user_invite.html.twig', ['form' => $form], new Response(status: $status)));
     }
 
     #[Route('/users/{id}', name: 'user_edit', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]

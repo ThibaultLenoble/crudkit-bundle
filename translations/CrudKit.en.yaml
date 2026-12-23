@@ -64,6 +64,17 @@ core:
         is_enabled: '{0} Enabled. No backup code left.|{1} Enabled. 1 backup code left.|]1,Inf[ Enabled. %count% backup codes left.'
         disable: Disable
         disabled: Two-factor authentication disabled. Log in again.
+    invitation:
+        title: Invite a user
+        help: 'The person receives an e-mail with a link to choose a password, valid %days% days. Until then the account cannot be used.'
+        send: Send the invitation
+        sent: Invitation sent.
+        email:
+            subject: You are invited to the back-office
+            intro: 'An account was created for %email%. Choose your password to log in.'
+            action: Choose my password
+            expiry: 'This link works for %days% days, once.'
+            ignore: If you did not expect this invitation, ignore this e-mail.
     password:
         forgot_link: Forgot your password?
         forgot_title: Reset your password
