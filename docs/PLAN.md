@@ -165,7 +165,7 @@ class Product
 - [x] 6.2 Nom : CrudKit. Paquet `crudkit/crudkit-bundle`, namespace `CrudKit\Bundle`, classe `CrudKitBundle`, gabarits `@CrudKit` (surcharge dans `templates/bundles/CrudKitBundle/`), composants `<twig:CrudKit:…>`, clé de config `crud_kit`, domaine de traduction `CrudKit`. Les routes (`core_…`) et les clés de traduction (`core.…`) gardent leur préfixe.
 - [x] 6.3 Journal d'activité (branche `step-6-audit`), détail ci-dessous.
 - [x] 6.4 Actions groupées sur les listes : cases à cocher, suppression groupée, actions de l'application déclarées par `#[AsBulkAction]`, et modification groupée des seules propriétés listées par la resource (`->bulkEdit('active', 'category')`, rien sans liste). CSRF, POST, voter vérifié élément par élément, confirmation dans la modale.
-- [ ] 6.5 Utilisateurs : invitation par e-mail (lien pour choisir son mot de passe), désactivation d'un compte, refus des mots de passe fuités (`NotCompromisedPassword`), page « mes jetons d'API et mes sessions » avec révocation.
+- [x] 6.5 Utilisateurs : invitation par e-mail (lien pour choisir son mot de passe), désactivation d'un compte, refus des mots de passe fuités (`NotCompromisedPassword`), page « mes jetons d'API et mes sessions » avec révocation.
 - [ ] 6.6 Tableau de bord : tuiles bento déclarées par `#[AsDashboardWidget]` (compteurs, derniers éléments, raccourcis), visibles selon les droits.
 - [ ] 6.7 Documentation : README, guide des points d'extension, recette Symfony Flex.
 - [ ] 6.8 Versionnage : CHANGELOG, 0.1.0, miroir GitHub vers Packagist (plus tard).
@@ -184,6 +184,8 @@ class Product
 - Invitation : bouton « Inviter » de la page Utilisateurs (droit de gérer la sécurité, mêmes règles d'attribution des rôles) et commande `core:user:invite`. Le compte est créé sans mot de passe utilisable ; l'e-mail aux couleurs de l'interface porte un lien valable 7 jours vers la page « choisir un mot de passe » (même mécanisme que la réinitialisation : jeton haché, usage unique). Disponible quand `password_reset` est activé (il faut l'expéditeur).
 - Mots de passe fuités : `NotCompromisedPassword` dans les règles communes de mot de passe (k-anonymat : seuls 5 caractères du SHA-1 partent vers Have I Been Pwned). Désactivable par `framework.validation.not_compromised_password.enabled: false` (réseau fermé). Tests sans réseau : client HTTP simulé.
 - Page « Mon compte » : la liste de mes jetons d'API (nom, création, expiration) avec révocation, et « Déconnecter mes autres sessions » : un tampon de session dans l'utilisateur, comparé à chaque requête ; le renouveler déconnecte partout sauf ici. POST et CSRF, seulement mes propres jetons.
+- Écart : Symfony ne tient pas de liste des sessions d'un utilisateur, d'où « déconnecter mes autres sessions » plutôt qu'une liste.
+- En passant : colonnes en snake_case par défaut (stratégie de nommage ajoutée par le bundle, migration de la démo par renommage), cases à cocher des listes plus petites et centrées.
 - Tests : invitation (e-mail, lien, mot de passe choisi, rôle non attribuable refusé, sans droit refusé), mot de passe fuité refusé partout où un mot de passe se choisit, jeton d'un autre utilisateur non révocable, autres sessions déconnectées et la mienne gardée.
 
 #### 6.3 Journal d'activité
