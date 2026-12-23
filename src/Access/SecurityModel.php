@@ -27,6 +27,9 @@ final class SecurityModel implements ResetInterface
     /** @var Snapshot|null */
     private ?array $snapshot = null;
 
+    /** Changes with the data, for what is computed from it (RoleHierarchy) */
+    private int $version = 0;
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         #[Target(self::CACHE_POOL)]
@@ -60,8 +63,17 @@ final class SecurityModel implements ResetInterface
         return $this->snapshot()['permissions'][$attribute] ?? null;
     }
 
+    /**
+     * Number that changes whenever the roles or permissions may have changed.
+     */
+    public function version(): int
+    {
+        return $this->version;
+    }
+
     public function invalidate(): void
     {
+        ++$this->version;
         $this->snapshot = null;
         $this->cache->delete(self::CACHE_KEY);
     }
@@ -71,11 +83,13 @@ final class SecurityModel implements ResetInterface
      */
     public function reloadFromDatabase(): void
     {
+        ++$this->version;
         $this->snapshot = $this->load();
     }
 
     public function reset(): void
     {
+        ++$this->version;
         $this->snapshot = null;
     }
 
