@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Security;
+namespace Tlenoble\CoreBundle\Tests\Functional\User;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Mime\Email;
-use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
 use Tlenoble\CoreBundle\User\UserManager;
 

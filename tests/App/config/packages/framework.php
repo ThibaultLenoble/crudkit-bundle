@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 use Tlenoble\CoreBundle\Security\Api\ApiTokenHandler;
+use Tlenoble\CoreBundle\Security\User\UserChecker;
+use Tlenoble\CoreBundle\Security\User\UserProvider;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
-use Tlenoble\CoreBundle\User\UserChecker;
-use Tlenoble\CoreBundle\User\UserProvider;
 
 return static function (ContainerConfigurator $container): void {
     // Login throttling state in memory: it lives as long as the kernel (one test), and is not

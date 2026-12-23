@@ -17,7 +17,7 @@ use Tlenoble\CoreBundle\DependencyInjection\PermissionPass;
 use Tlenoble\CoreBundle\DependencyInjection\Resource\ResourcePass;
 use Tlenoble\CoreBundle\DependencyInjection\RoleHierarchyPass;
 use Tlenoble\CoreBundle\DependencyInjection\SlotPass;
-use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 use Tlenoble\CoreBundle\Menu\AsMenuItem;
 use Tlenoble\CoreBundle\Resource\Filter\AsFilterType;
 use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;

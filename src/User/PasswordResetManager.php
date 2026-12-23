@@ -6,7 +6,7 @@ namespace Tlenoble\CoreBundle\User;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
-use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 
 /**
  * Single-use reset tokens: 256 random bits sent by e-mail, only their SHA-256 stored (a

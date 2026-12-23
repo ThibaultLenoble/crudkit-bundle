@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Tlenoble\CoreBundle\Controller\HomeController;
-use Tlenoble\CoreBundle\Controller\PasswordResetController;
 use Tlenoble\CoreBundle\Controller\Resource\AutocompleteController;
-use Tlenoble\CoreBundle\Controller\SecurityController;
-use Tlenoble\CoreBundle\Controller\TwoFactorController;
+use Tlenoble\CoreBundle\Controller\User\PasswordResetController;
+use Tlenoble\CoreBundle\Controller\User\SecurityController;
+use Tlenoble\CoreBundle\Controller\User\TwoFactorController;
 use Tlenoble\CoreBundle\Routing\Resource\ResourceRouteLoader;
 
 /*
@@ -67,7 +67,7 @@ return static function (RoutingConfigurator $root): void {
         ->methods(['POST']);
 
     // Controllers routed by #[Route]
-    foreach (['AccountController', 'Api/ApiDocController', 'SecurityAdminController', 'ThemeController'] as $controller) {
+    foreach (['User/AccountController', 'Api/ApiDocController', 'SecurityAdminController', 'ThemeController'] as $controller) {
         $root->import('../src/Controller/' . $controller . '.php', 'attribute')->prefix('%tlenoble_core.route_prefix%');
     }
 

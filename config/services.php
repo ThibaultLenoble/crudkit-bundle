@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Tlenoble\CoreBundle\Security\User\UserProvider;
 use Tlenoble\CoreBundle\User\PasswordResetManager;
 use Tlenoble\CoreBundle\User\UserManager;
-use Tlenoble\CoreBundle\User\UserProvider;
 use Twig\Extra\CssInliner\CssInlinerExtension;
 
 return static function (ContainerConfigurator $container): void {

@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
-use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
 
 return static function (DefinitionConfigurator $definition): void {
     $definition->rootNode()
         ->children()
             ->scalarNode('user_class')
-                ->info('The application user entity, extending Tlenoble\\CoreBundle\\Entity\\AbstractUser.')
+                ->info('The application user entity, extending Tlenoble\\CoreBundle\\Entity\\User\\AbstractUser.')
                 ->isRequired()
                 ->cannotBeEmpty()
                 ->validate()

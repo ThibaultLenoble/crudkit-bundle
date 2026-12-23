@@ -11,7 +11,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Tlenoble\CoreBundle\Api\ApiTokenManager;
-use Tlenoble\CoreBundle\User\UserProvider;
+use Tlenoble\CoreBundle\Security\User\UserProvider;
 
 #[AsCommand(name: 'core:api-token:create', description: 'Create a personal API token (shown once)')]
 final readonly class CreateApiTokenCommand

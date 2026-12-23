@@ -7,8 +7,8 @@ namespace Tlenoble\CoreBundle\Tests\Unit\User;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Symfony\Component\Uid\UuidV7;
+use Tlenoble\CoreBundle\Security\User\UserChecker;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
-use Tlenoble\CoreBundle\User\UserChecker;
 
 final class AbstractUserTest extends TestCase
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\User;
+namespace Tlenoble\CoreBundle\Security\User;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
@@ -11,10 +11,10 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
-use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 
 /**
- * Security user provider of the core (`providers: {core: {id: Tlenoble\CoreBundle\User\UserProvider}}`).
+ * Security user provider of the core (`providers: {core: {id: Tlenoble\CoreBundle\Security\User\UserProvider}}`).
  * Rehashes passwords on login when the hasher settings got stronger.
  *
  * @implements UserProviderInterface<AbstractUser>

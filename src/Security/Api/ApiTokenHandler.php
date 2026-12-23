@@ -8,7 +8,7 @@ use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\Security\Http\AccessToken\AccessTokenHandlerInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Tlenoble\CoreBundle\Api\ApiTokenManager;
-use Tlenoble\CoreBundle\Entity\AbstractUser;
+use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 
 /**
  * Firewall handler of the API (`access_token: {token_handler: Tlenoble\CoreBundle\Security\Api\ApiTokenHandler}`).

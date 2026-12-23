@@ -8,9 +8,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
-use Tlenoble\CoreBundle\Entity\AbstractUser;
 use Tlenoble\CoreBundle\Entity\Permission;
 use Tlenoble\CoreBundle\Entity\Role;
+use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
 use Tlenoble\CoreBundle\Security\Resource\ResourceVoter;
 

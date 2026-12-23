@@ -8,10 +8,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Tlenoble\CoreBundle\Security\User\UserProvider;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
 use Tlenoble\CoreBundle\User\InvalidUserException;
 use Tlenoble\CoreBundle\User\UserManager;
-use Tlenoble\CoreBundle\User\UserProvider;
 
 final class UserManagerTest extends KernelTestCase
 {

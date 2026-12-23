@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller;
+namespace Tlenoble\CoreBundle\Controller\User;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -11,10 +11,10 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Tlenoble\CoreBundle\Entity\AbstractUser;
-use Tlenoble\CoreBundle\EventListener\UserLocaleSubscriber;
-use Tlenoble\CoreBundle\Form\AccountPreferencesType;
-use Tlenoble\CoreBundle\Form\ChangePasswordType;
+use Tlenoble\CoreBundle\Entity\User\AbstractUser;
+use Tlenoble\CoreBundle\EventListener\User\UserLocaleSubscriber;
+use Tlenoble\CoreBundle\Form\User\AccountPreferencesType;
+use Tlenoble\CoreBundle\Form\User\ChangePasswordType;
 use Tlenoble\CoreBundle\User\UserManager;
 
 /**

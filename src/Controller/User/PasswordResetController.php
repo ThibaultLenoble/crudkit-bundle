@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller;
+namespace Tlenoble\CoreBundle\Controller\User;
 
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -16,9 +16,9 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Tlenoble\CoreBundle\Entity\AbstractUser;
-use Tlenoble\CoreBundle\Form\ForgotPasswordType;
-use Tlenoble\CoreBundle\Form\ResetPasswordType;
+use Tlenoble\CoreBundle\Entity\User\AbstractUser;
+use Tlenoble\CoreBundle\Form\User\ForgotPasswordType;
+use Tlenoble\CoreBundle\Form\User\ResetPasswordType;
 use Tlenoble\CoreBundle\User\PasswordResetManager;
 
 /**

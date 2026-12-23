@@ -1,7 +1,7 @@
 security:
     providers:
         core:
-            id: Tlenoble\CoreBundle\User\UserProvider
+            id: Tlenoble\CoreBundle\Security\User\UserProvider
     firewalls:
         dev:
             pattern: ^/(_profiler|_wdt|assets)/
@@ -10,13 +10,13 @@ security:
             pattern: ^/admin/api/
             stateless: true
             provider: core
-            user_checker: Tlenoble\CoreBundle\User\UserChecker
+            user_checker: Tlenoble\CoreBundle\Security\User\UserChecker
             access_token:
                 token_handler: Tlenoble\CoreBundle\Security\Api\ApiTokenHandler
         main:
             lazy: true
             provider: core
-            user_checker: Tlenoble\CoreBundle\User\UserChecker
+            user_checker: Tlenoble\CoreBundle\Security\User\UserChecker
             form_login:
                 login_path: core_login
                 check_path: core_login
@@ -44,7 +44,7 @@ when@test:
     security:
         password_hashers:
             # Cheap hashing in tests only
-            Tlenoble\CoreBundle\Entity\AbstractUser:
+            Tlenoble\CoreBundle\Entity\User\AbstractUser:
                 algorithm: auto
                 cost: 4
                 time_cost: 3
