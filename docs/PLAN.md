@@ -166,8 +166,9 @@ class Product
 - [x] 6.3 Journal d'activité (branche `step-6-audit`), détail ci-dessous.
 - [x] 6.4 Actions groupées sur les listes : cases à cocher, suppression groupée, actions de l'application déclarées par `#[AsBulkAction]`, et modification groupée des seules propriétés listées par la resource (`->bulkEdit('active', 'category')`, rien sans liste). CSRF, POST, voter vérifié élément par élément, confirmation dans la modale.
 - [x] 6.5 Utilisateurs : invitation par e-mail (lien pour choisir son mot de passe), désactivation d'un compte, refus des mots de passe fuités (`NotCompromisedPassword`), page « mes jetons d'API et mes sessions » avec révocation.
-- [ ] 6.6 Tableau de bord : tuiles bento déclarées par `#[AsDashboardWidget]` (compteurs, derniers éléments, raccourcis), visibles selon les droits.
+- [x] 6.6 Tableau de bord : tuiles bento déclarées par `#[AsDashboardWidget]` (compteurs, derniers éléments, raccourcis), visibles selon les droits.
 - [ ] 6.7 Documentation : README, guide des points d'extension, recette Symfony Flex.
+- [ ] 6.7 bis Revue qualité globale : chercher et corriger les usines à gaz, les optimisations possibles et les anti-patterns, dans tout le projet (code, gabarits, CSS, JS, tests, outillage).
 - [ ] 6.8 Versionnage : CHANGELOG, 0.1.0, miroir GitHub vers Packagist (plus tard).
 
 #### 6.4 Actions groupées (branche `step-6-bulk`, partie de `step-6-audit`)
@@ -186,6 +187,7 @@ class Product
   - `latest('customer', 5)` : les N premières lignes, sans requête de comptage.
 - Gabarits fournis : `@CrudKit/dashboard/stat.html.twig` (chiffre, libellé, lien) et `@CrudKit/dashboard/latest.html.twig` (derniers éléments avec lien vers chacun).
 - Démo : produits actifs, clients, derniers produits, dernières activités (super admin seulement).
+- Options de `latest()` : `title:` et `detail:` (colonnes affichées), car la première colonne n'est pas toujours un bon titre (la date pour le journal).
 - Tests : tuile cachée sans le droit (permission de l'attribut ou voter de la resource), contexte null, ordre, nombre de requêtes de l'accueil, déclaration invalide refusée à la compilation.
 
 #### 6.5 Utilisateurs (branche `step-6-users`, partie de `step-6-bulk`)
