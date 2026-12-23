@@ -114,6 +114,9 @@ final class CrudKitBundle extends AbstractBundle
                 'crud_kit_two_factor' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes'],
                 // Search as one types: a few requests per field, many fields a day
                 'crud_kit_autocomplete' => ['policy' => 'sliding_window', 'limit' => 120, 'interval' => '1 minute'],
+                // Password reset requests: per address (no mail bombing of one inbox) and per client IP
+                'crud_kit_password_reset_email' => ['policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'],
+                'crud_kit_password_reset_ip' => ['policy' => 'sliding_window', 'limit' => 20, 'interval' => '1 hour'],
             ],
         ]);
 
@@ -124,14 +127,6 @@ final class CrudKitBundle extends AbstractBundle
                 'backup_codes' => ['enabled' => true],
             ]);
         }
-
-        // Password reset requests: per address (no mail bombing of one inbox) and per client IP
-        $builder->prependExtensionConfig('framework', [
-            'rate_limiter' => [
-                'crud_kit_password_reset_email' => ['policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'],
-                'crud_kit_password_reset_ip' => ['policy' => 'sliding_window', 'limit' => 20, 'interval' => '1 hour'],
-            ],
-        ]);
 
         // "auto" picks the best available algorithm (bcrypt or sodium) and its cost evolves with Symfony
         $builder->prependExtensionConfig('security', [
@@ -180,8 +175,8 @@ final class CrudKitBundle extends AbstractBundle
         $container->parameters()
             ->set('crud_kit.password_reset.enabled', true === ($reset['enabled'] ?? null))
             ->set('crud_kit.password_reset.from_email', \is_string($reset['from_email'] ?? null) ? $reset['from_email'] : '')
-            ->set('crud_kit.password_reset.from_name', $reset['from_name'] ?? '')
-            ->set('crud_kit.password_reset.lifetime', $reset['lifetime'] ?? 3600);
+            ->set('crud_kit.password_reset.from_name', \is_string($reset['from_name'] ?? null) ? $reset['from_name'] : '')
+            ->set('crud_kit.password_reset.lifetime', \is_int($reset['lifetime'] ?? null) ? $reset['lifetime'] : 3600);
 
         $brand = self::array($config, 'brand');
         $container->parameters()->set('crud_kit.brand', [
