@@ -281,7 +281,13 @@ Direction choisie sur les maquettes (artifact « CrudKit UI proposals », page �
 - [x] 12.1 Un `select` à choix multiples (`multiple`, pas `expanded`) reçoit `data-core-tags` dans le thème ; `tags.js` met devant lui les choix en tags (bouton pour retirer chacun, Retour arrière retire le dernier) et un champ de recherche parmi les autres, avec la liste de l'autocomplétion (combobox ARIA). Le select reste la valeur envoyée et marche seul sans JavaScript. Même cadre que les autres champs.
 - [x] 12.2 Tests du rendu (attribut posé seulement sur les selects multiples, choix gardés) et du chargement du script, doc et CHANGELOG.
 - [x] 12.3 (0.1.3) Recherche sans accents et sur tous les mots tapés, dans les tags et dans la recherche locale de l'autocomplétion ; les `attr` du champ l'emportent sur ceux du thème (`data-placeholder`, `data-core-tags: false` pour garder le select). Vu sur maj2028-crudkit, dont le picker maison est remplacé par les tags.
-- Publié en 0.1.2 (étapes 11 et 12, correctifs CSP et routes).
+- Publié en 0.1.2 (étapes 11 et 12, correctifs CSP et routes), puis 0.1.3 (recherche des tags) et 0.1.4 (texte des modales).
+
+### Étape 13 : sélection multiple dans les filtres (branche `step-13-multiple-filters`)
+
+- [x] 13.1 Option `multiple` de `#[Filter]` (et `'multiple' => true` dans les options de `filter()`) pour les filtres `choice` et `entity` : un select multiple affiché en tags, sans « Tous » ; avec `path`, la recherche passe par le serveur (`data-source` lu par `tags.js`, le point d'autocomplétion de l'association). Refusée à la compilation sur `boolean`, `text`, `number_range` et `date_range`. Le serveur acceptait déjà plusieurs valeurs (`IN`). Le filtre des actions du journal d'activité s'en sert.
+- [x] 13.2 Correctif trouvé en route : en debug, les fichiers des entités (et de leurs parents) sont suivis par le conteneur, sinon un changement de `#[Filter]`, `#[Sortable]`, `#[Searchable]` ou `#[Sensitive]` (posés sur des propriétés privées, que la ressource de réflexion ne signe pas) attendait un `cache:clear`.
+- [x] 13.3 Tests : options lues et refus sur un filtre à valeur unique, filtre du journal sur deux actions, rendu du filtre d'association (tags, recherche serveur ou dans la page, valeur unique inchangée), suivi des fichiers.
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.

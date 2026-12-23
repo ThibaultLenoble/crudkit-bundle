@@ -69,6 +69,8 @@ final class ResourceExtension
                 'value' => $value,
                 'query' => $page->filterQuery[$filter->key()] ?? [],
                 'view' => $type->view($filter, $value),
+                // Several values at once (#[Filter(multiple: true)]): a select shown as tags
+                'multiple' => true === ($filter->options['multiple'] ?? null),
                 // Searched as one types when the association is searchable
                 'autocomplete' => null !== $definition->getAutocomplete($filter->path)
                     ? $this->urlGenerator->generate('core_autocomplete', ['resource' => $definition->getName(), 'property' => $filter->path])

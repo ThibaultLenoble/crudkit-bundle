@@ -200,7 +200,7 @@ The voter of `requires` is checked on every item before `execute()`.
 
 ## Filter types
 
-The types `text`, `choice`, `boolean`, `number_range`, `date_range` and `entity` cover the usual columns, and `#[Filter]` picks one from the Doctrine type. A new type implements `FilterTypeInterface`: it normalizes the raw value, adds its condition to the query with a parameter, renders its control and describes itself in the OpenAPI document. It is declared with `#[AsFilterType('my_type')]`, then used as `#[Filter(type: 'my_type')]`.
+The types `text`, `choice`, `boolean`, `number_range`, `date_range` and `entity` cover the usual columns, and `#[Filter]` picks one from the Doctrine type. A new type implements `FilterTypeInterface`: it normalizes the raw value, adds its condition to the query with a parameter, renders its control and describes itself in the OpenAPI document. It is declared with `#[AsFilterType('my_type')]`, then used as `#[Filter(type: 'my_type')]`. Its template receives `multiple` (from `#[Filter(multiple: true)]`) along with the other variables.
 
 ## Activity log
 

@@ -39,7 +39,7 @@ class AuditEntry implements \Stringable
     private \DateTimeImmutable $occurredAt;
 
     #[ORM\Column(length: 20, enumType: AuditAction::class)]
-    #[Filter]
+    #[Filter(multiple: true)]
     private AuditAction $action;
 
     /** User identifier at the time; the attempted one for a failed login; null from the console */
