@@ -9,7 +9,7 @@
         <input type="hidden" name="{{ field.name }}" value="{{ field.value }}">
     {% endfor %}
     <label for="core-per-page">{{ 'core.crud.per_page'|trans({}, 'CrudKit') }}</label>
-    <select id="core-per-page" name="perPage" class="c-input">
+    <select id="core-per-page" name="perPage" class="c-input c-input--sm">
         {% for choice in choices %}
             <option value="{{ choice }}"{% if choice == page.perPage %} selected{% endif %}>{{ choice }}</option>
         {% endfor %}

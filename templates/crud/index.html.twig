@@ -44,7 +44,7 @@
                     <input type="hidden" name="_token" value="{{ csrf_token(core_bulk_token_id(definition)) }}">
                     <span class="c-badge c-bulk__count" data-core-bulk-count aria-live="polite" hidden>0</span>
                     <label class="visually-hidden" for="{{ bulk_form }}-action">{{ 'core.crud.bulk.action'|trans({}, 'CrudKit') }}</label>
-                    <select id="{{ bulk_form }}-action" name="action" class="c-input">
+                    <select id="{{ bulk_form }}-action" name="action" class="c-input c-input--sm">
                         {% for name, label in bulk_actions %}
                             <option value="{{ name }}">{{ label }}</option>
                         {% endfor %}
@@ -69,7 +69,7 @@
                                     <th scope="col">
                                         {% if loop.first and bulk_actions is not empty %}
                                             {# Shown by the script, which checks every box #}
-                                            <input type="checkbox" class="c-table__check" data-core-bulk-all="{{ bulk_form }}" aria-label="{{ 'core.crud.bulk.select_all'|trans({}, 'CrudKit') }}" hidden>
+                                            <input type="checkbox" class="c-checkbox c-checkbox--sm c-table__check" data-core-bulk-all="{{ bulk_form }}" aria-label="{{ 'core.crud.bulk.select_all'|trans({}, 'CrudKit') }}" hidden>
                                         {% endif %}
                                         {% if definition.isSortable(field.path) %}
                                             {% set direction = page.sort == field.path and page.direction == 'asc' ? 'desc' : 'asc' %}
@@ -98,7 +98,7 @@
                                         {% set text = value|core_format %}
                                         <td data-label="{{ core_field_label(definition, field) }}"{% if value is same as(true) or value is same as(false) %} class="c-table__bool"{% elseif text matches '/^-?[0-9]+([.,][0-9]+)?$/' %} class="c-table__number"{% endif %}>
                                             {%- if loop.first and bulk_actions is not empty -%}
-                                                <input type="checkbox" class="c-table__check" name="ids[]" value="{{ row.__id }}" form="{{ bulk_form }}" aria-label="{{ 'core.crud.bulk.select'|trans({'%item%': text}, 'CrudKit') }}">
+                                                <input type="checkbox" class="c-checkbox c-checkbox--sm c-table__check" name="ids[]" value="{{ row.__id }}" form="{{ bulk_form }}" aria-label="{{ 'core.crud.bulk.select'|trans({'%item%': text}, 'CrudKit') }}">
                                             {%- endif -%}
                                             {%- if loop.first and can.show -%}
                                                 <a class="c-table__main" href="{{ path(definition.routeName(Action.Show), {id: row.__id}) }}">{{ text }}</a>
