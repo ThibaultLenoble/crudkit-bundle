@@ -30,6 +30,7 @@ class Customer
     #[Assert\NotBlank]
     #[Assert\Length(max: 100)]
     #[Searchable]
+    #[Filter]
     private string $firstName = '';
 
     #[ORM\Column(length: 100)]
@@ -37,6 +38,7 @@ class Customer
     #[Assert\Length(max: 100)]
     #[Sortable(default: 'asc')]
     #[Searchable]
+    #[Filter]
     private string $lastName = '';
 
     #[ORM\Column(length: 180)]
@@ -45,6 +47,7 @@ class Customer
     #[Assert\Length(max: 180)]
     #[Sortable]
     #[Searchable(mode: SearchMode::StartsWith)]
+    #[Filter]
     private string $email = '';
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
