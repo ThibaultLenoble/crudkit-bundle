@@ -30,6 +30,8 @@ final class ProductResource implements ResourceInterface
             ->api()
             // After an edit, back to the list as it was left; after a creation, the detail (default)
             ->redirectAfter(edit: Action::Index)
+            // Checked in the list: change these fields on many products at once
+            ->bulkEdit('active', 'category')
             ->menu('catalog', order: 10, icon: 'box');
     }
 }
