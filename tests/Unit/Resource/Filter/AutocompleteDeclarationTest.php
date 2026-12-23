@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Filter;
+namespace Tlenoble\CoreBundle\Tests\Unit\Resource\Filter;
 
 use Doctrine\ORM\Mapping as ORM;
 use PHPUnit\Framework\TestCase;
@@ -10,7 +10,7 @@ use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
-use Tlenoble\CoreBundle\DependencyInjection\ListAttributeReader;
+use Tlenoble\CoreBundle\DependencyInjection\Resource\ListAttributeReader;
 use Tlenoble\CoreBundle\Resource\Attribute\Autocomplete;
 use Tlenoble\CoreBundle\Resource\Attribute\Filter;
 use Tlenoble\CoreBundle\Resource\AutocompleteSources;

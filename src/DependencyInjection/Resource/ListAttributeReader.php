@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\DependencyInjection;
+namespace Tlenoble\CoreBundle\DependencyInjection\Resource;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;

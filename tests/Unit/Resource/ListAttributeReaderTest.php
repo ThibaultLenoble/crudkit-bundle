@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit;
+namespace Tlenoble\CoreBundle\Tests\Unit\Resource;
 
 use Doctrine\ORM\Mapping as ORM;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Tlenoble\CoreBundle\DependencyInjection\ListAttributeReader;
+use Tlenoble\CoreBundle\DependencyInjection\Resource\ListAttributeReader;
 use Tlenoble\CoreBundle\Resource\Attribute\Searchable;
 use Tlenoble\CoreBundle\Resource\Attribute\Sortable;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;

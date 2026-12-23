@@ -14,7 +14,7 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
 use Tlenoble\CoreBundle\DependencyInjection\MenuPass;
 use Tlenoble\CoreBundle\DependencyInjection\PermissionPass;
-use Tlenoble\CoreBundle\DependencyInjection\ResourcePass;
+use Tlenoble\CoreBundle\DependencyInjection\Resource\ResourcePass;
 use Tlenoble\CoreBundle\DependencyInjection\RoleHierarchyPass;
 use Tlenoble\CoreBundle\DependencyInjection\SlotPass;
 use Tlenoble\CoreBundle\Entity\AbstractUser;

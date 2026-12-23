@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tlenoble\CoreBundle\Resource;
 
-use Tlenoble\CoreBundle\Controller\CrudController;
+use Tlenoble\CoreBundle\Controller\Resource\CrudController;
 use Tlenoble\CoreBundle\Resource\Filter\FilterField;
 
 /**

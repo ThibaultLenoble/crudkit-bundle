@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Filter\Fixture;
+namespace Tlenoble\CoreBundle\Tests\Unit\Resource\Filter\Fixture;
 
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceInterface;

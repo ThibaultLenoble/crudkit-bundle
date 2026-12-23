@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Crud;
+namespace Tlenoble\CoreBundle\Tests\Functional\Resource;
 
 use Tlenoble\CoreBundle\Tests\App\Doctrine\QueryCounter;
 

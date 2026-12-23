@@ -29,7 +29,7 @@ use Tlenoble\CoreBundle\Security\Permission\PermissionRegistry;
 use Tlenoble\CoreBundle\Security\Permission\SecurityChangeException;
 use Tlenoble\CoreBundle\Security\Permission\SecurityManager;
 use Tlenoble\CoreBundle\Security\Permission\SecurityModel;
-use Tlenoble\CoreBundle\Security\Voter\ResourceVoter;
+use Tlenoble\CoreBundle\Security\Resource\ResourceVoter;
 
 /**
  * Roles with their permissions, and user roles. Only for "core.security.manage".

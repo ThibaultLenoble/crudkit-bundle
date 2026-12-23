@@ -7,7 +7,7 @@ namespace Tlenoble\CoreBundle\Tests\Unit\Resource;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Tlenoble\CoreBundle\DependencyInjection\ResourcePass;
+use Tlenoble\CoreBundle\DependencyInjection\Resource\ResourcePass;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;

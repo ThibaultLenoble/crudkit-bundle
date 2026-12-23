@@ -7,6 +7,7 @@ namespace Tlenoble\CoreBundle\Maker\Generator;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Tlenoble\CoreBundle\Form\Resource\AutocompleteType;
 use Tlenoble\CoreBundle\Maker\FieldSpec;
 use Tlenoble\CoreBundle\Maker\GeneratedFile;
 use Tlenoble\CoreBundle\Maker\ResourceBlueprint;
@@ -48,7 +49,7 @@ final readonly class FormGenerator implements ResourceFileGeneratorInterface
         $fields = [];
         foreach ($blueprint->fields as $field) {
             $type = self::TYPES[$field->type] ?? throw new \LogicException(\sprintf('Unknown type "%s".', $field->type));
-            $uses[] = ('AutocompleteType' === $type ? 'Tlenoble\CoreBundle\Form\Type\\' : 'Symfony\Component\Form\Extension\Core\Type\\') . $type;
+            $uses[] = 'AutocompleteType' === $type ? AutocompleteType::class : 'Symfony\Component\Form\Extension\Core\Type\\' . $type;
             $fields[] = ['name' => $field->name, 'type' => $type, 'options' => implode(', ', self::options($field))];
         }
 

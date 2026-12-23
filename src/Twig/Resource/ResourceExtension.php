@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Twig;
+namespace Tlenoble\CoreBundle\Twig\Resource;
 
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Tlenoble\CoreBundle\Controller\CrudController;
+use Tlenoble\CoreBundle\Controller\Resource\CrudController;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\Field;
 use Tlenoble\CoreBundle\Resource\Filter\FilterField;

@@ -76,7 +76,7 @@ final class MakeResourceCommandTest extends TestCase
         self::assertStringContainsString("->add('name', TextType::class, ['empty_data' => ''])", $form);
         // Short fields share a line on wide screens
         self::assertStringContainsString("->add('category', AutocompleteType::class, ['width' => 'half'])", $form);
-        self::assertStringContainsString('use Tlenoble\\CoreBundle\\Form\\Type\\AutocompleteType;', $form);
+        self::assertStringContainsString('use Tlenoble\\CoreBundle\\Form\\Resource\\AutocompleteType;', $form);
         self::assertStringNotContainsString("'id'", $form);
     }
 

@@ -12,7 +12,7 @@ use Tlenoble\CoreBundle\Entity\AbstractUser;
 use Tlenoble\CoreBundle\Entity\Permission;
 use Tlenoble\CoreBundle\Entity\Role;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
-use Tlenoble\CoreBundle\Security\Voter\ResourceVoter;
+use Tlenoble\CoreBundle\Security\Resource\ResourceVoter;
 
 /**
  * Every change of roles, permissions and user roles goes through here, with its safeguards:

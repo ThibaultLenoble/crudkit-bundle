@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
-use Tlenoble\CoreBundle\Controller\AutocompleteController;
 use Tlenoble\CoreBundle\Controller\HomeController;
 use Tlenoble\CoreBundle\Controller\PasswordResetController;
+use Tlenoble\CoreBundle\Controller\Resource\AutocompleteController;
 use Tlenoble\CoreBundle\Controller\SecurityController;
 use Tlenoble\CoreBundle\Controller\TwoFactorController;
-use Tlenoble\CoreBundle\Routing\ResourceRouteLoader;
+use Tlenoble\CoreBundle\Routing\Resource\ResourceRouteLoader;
 
 /*
  * Import in the application: config/routes/tlenoble_core.yaml

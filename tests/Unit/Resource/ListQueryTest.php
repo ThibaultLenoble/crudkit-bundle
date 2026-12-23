@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit;
+namespace Tlenoble\CoreBundle\Tests\Unit\Resource;
 
 use PHPUnit\Framework\TestCase;
 use Tlenoble\CoreBundle\Resource\ListQuery;

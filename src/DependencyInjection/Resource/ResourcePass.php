@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\DependencyInjection;
+namespace Tlenoble\CoreBundle\DependencyInjection\Resource;
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\Form\FormTypeInterface;
-use Tlenoble\CoreBundle\Controller\CrudController;
+use Tlenoble\CoreBundle\Controller\Resource\CrudController;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\Field;
 use Tlenoble\CoreBundle\Resource\Filter\FilterField;

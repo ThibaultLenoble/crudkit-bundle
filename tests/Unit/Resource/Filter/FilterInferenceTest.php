@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Filter;
+namespace Tlenoble\CoreBundle\Tests\Unit\Resource\Filter;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Tlenoble\CoreBundle\DependencyInjection\ListAttributeReader;
+use Tlenoble\CoreBundle\DependencyInjection\Resource\ListAttributeReader;
 use Tlenoble\CoreBundle\Resource\Attribute\Filter;
 use Tlenoble\CoreBundle\Resource\Filter\FilterField;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;

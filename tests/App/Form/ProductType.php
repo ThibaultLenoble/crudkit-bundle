@@ -10,7 +10,7 @@ use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Tlenoble\CoreBundle\Form\Type\AutocompleteType;
+use Tlenoble\CoreBundle\Form\Resource\AutocompleteType;
 use Tlenoble\CoreBundle\Tests\App\Entity\Product;
 
 /**
