@@ -8,6 +8,7 @@ use CrudKit\Bundle\Entity\Api\ApiToken;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Uid\Uuid;
 
 final readonly class ApiTokenManager
 {
@@ -44,6 +45,33 @@ final readonly class ApiTokenManager
         $token = $this->entityManager->getRepository(ApiToken::class)->findOneBy(['tokenHash' => self::hash($plain)]);
 
         return $token instanceof ApiToken && $token->isValid($this->clock->now()) ? $token : null;
+    }
+
+    /**
+     * @return list<ApiToken> tokens of the user, newest first
+     */
+    public function forUser(AbstractUser $user): array
+    {
+        return array_values($this->entityManager->getRepository(ApiToken::class)->findBy(['user' => $user], ['createdAt' => 'DESC']));
+    }
+
+    /**
+     * A token of the user, null for an unknown one or a token of someone else.
+     */
+    public function findOwned(AbstractUser $user, string $id): ?ApiToken
+    {
+        if (!Uuid::isValid($id)) {
+            return null;
+        }
+        $token = $this->entityManager->find(ApiToken::class, $id);
+
+        return $token instanceof ApiToken && $token->getUser()->getId()->equals($user->getId()) ? $token : null;
+    }
+
+    public function revoke(ApiToken $token): void
+    {
+        $this->entityManager->remove($token);
+        $this->entityManager->flush();
     }
 
     private static function hash(string $plain): string

@@ -92,6 +92,13 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     #[ORM\Column(type: Types::JSON, options: ['default' => '[]'])]
     private array $backupCodeHashes = [];
 
+    /**
+     * Changed to log the user out of every other session (compared by isEqualTo()).
+     */
+    #[Sensitive]
+    #[ORM\Column(length: 32, options: ['default' => ''])]
+    private string $sessionStamp = '';
+
     public function __construct()
     {
         $this->id = Uuid::v7();
@@ -275,8 +282,17 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     }
 
     /**
+     * Logs the user out of every session but the current one: the others keep the old stamp,
+     * the current one stores the new stamp with the user at the end of the request.
+     */
+    public function renewSessionStamp(): void
+    {
+        $this->sessionStamp = bin2hex(random_bytes(16));
+    }
+
+    /**
      * Compares the user stored in the session with the one reloaded on each request: any change
-     * of password, e-mail, roles, status or two-factor setting logs the user out everywhere.
+     * of password, e-mail, roles, status, two-factor setting or session stamp logs the user out.
      */
     public function isEqualTo(UserInterface $user): bool
     {
@@ -294,6 +310,7 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
             && $user->enabled && $this->enabled
             && $sessionRoles === $roles
             && $user->isTotpAuthenticationEnabled() === $this->isTotpAuthenticationEnabled()
+            && hash_equals($user->sessionStamp, $this->sessionStamp)
             && hash_equals(self::passwordChecksum($user->password), self::passwordChecksum($this->password));
     }
 

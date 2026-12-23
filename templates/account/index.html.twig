@@ -35,6 +35,38 @@
             </section>
         {% endif %}
 
+        <section class="c-card" id="sessions">
+            <header class="c-card__header"><span class="c-tile-icon"><twig:CrudKit:Icon name="monitor"/></span><h2 class="c-card__title">{{ 'core.account.sessions'|trans({}, 'CrudKit') }}</h2></header>
+            <p class="u-muted">{{ 'core.account.sessions_help'|trans({}, 'CrudKit') }}</p>
+            <form method="post" action="{{ path('core_account_sessions_close') }}" class="c-card__footer">
+                <input type="hidden" name="_token" value="{{ csrf_token('core-sessions-close') }}">
+                <twig:CrudKit:Button icon="logout">{{ 'core.account.sessions_close'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+            </form>
+        </section>
+
+        {% if tokens is not empty %}
+            <section class="c-card" id="tokens">
+                <header class="c-card__header"><span class="c-tile-icon"><twig:CrudKit:Icon name="code"/></span><h2 class="c-card__title">{{ 'core.account.tokens'|trans({}, 'CrudKit') }}</h2></header>
+                <ul class="c-token-list">
+                    {% for token in tokens %}
+                        <li class="c-token-list__item">
+                            <div>
+                                <strong>{{ token.name }}</strong>
+                                <span class="u-muted">
+                                    {{ 'core.account.token_created'|trans({'%date%': token.createdAt|core_format}, 'CrudKit') }}
+                                    · {{ token.expiresAt ? 'core.account.token_expires'|trans({'%date%': token.expiresAt|core_format}, 'CrudKit') : 'core.account.token_no_expiry'|trans({}, 'CrudKit') }}
+                                </span>
+                            </div>
+                            <form method="post" action="{{ path('core_account_token_revoke', {id: token.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('core-token-revoke-' ~ token.id) }}">
+                                <twig:CrudKit:Button variant="danger" size="small" icon="trash">{{ 'core.account.token_revoke'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
         {{ core_slot('account.cards', {user: app.user}) }}
     </div>
 {% endblock %}

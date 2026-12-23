@@ -193,6 +193,16 @@ core:
         theme_light: Light theme
         theme_dark: Dark theme
     account:
+        sessions: Sessions
+        sessions_help: 'Signed in on another device you no longer use, or a lost one? Log every other session out: this one stays open.'
+        sessions_close: Log out my other sessions
+        sessions_closed: Your other sessions are logged out.
+        tokens: My API tokens
+        token_created: 'created %date%'
+        token_expires: 'expires %date%'
+        token_no_expiry: no expiry
+        token_revoke: Revoke
+        token_revoked: Token revoked. Applications using it are refused from now on.
         title: My account
         subtitle: 'Signed in as %email%'
         preferences: Preferences

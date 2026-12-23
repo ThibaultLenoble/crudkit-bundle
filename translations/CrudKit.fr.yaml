@@ -193,6 +193,16 @@ core:
         theme_light: Thème clair
         theme_dark: Thème sombre
     account:
+        sessions: Sessions
+        sessions_help: 'Connecté sur un appareil que vous n''utilisez plus, ou perdu ? Déconnectez toutes les autres sessions : celle-ci reste ouverte.'
+        sessions_close: Déconnecter mes autres sessions
+        sessions_closed: Vos autres sessions sont déconnectées.
+        tokens: Mes jetons d'API
+        token_created: 'créé le %date%'
+        token_expires: 'expire le %date%'
+        token_no_expiry: sans expiration
+        token_revoke: Révoquer
+        token_revoked: Jeton révoqué. Les applications qui l'utilisent sont refusées dès maintenant.
         title: Mon compte
         subtitle: 'Connecté en tant que %email%'
         preferences: Préférences
