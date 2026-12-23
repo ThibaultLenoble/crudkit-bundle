@@ -4,6 +4,12 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-24
+
+### Changed
+
+- The roles of a user, on their page in the back-office, are chosen as tags with a search instead of a list of checkboxes.
+
 ## [0.1.5] - 2026-12-24
 
 ### Added
@@ -64,7 +70,8 @@ First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
 - **Security headers**: strict CSP with nonces, secure cookies and the usual headers.
 - **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
 
-[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.2...v0.1.3

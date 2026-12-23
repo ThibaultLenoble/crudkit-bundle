@@ -95,7 +95,7 @@ final class UserAccountsTest extends WebTestCase
         $this->client->loginUser($this->account(['ROLE_SECURITY']));
 
         $crawler = $this->client->request('GET', '/admin/security/users/invite');
-        self::assertCount(0, $crawler->filter('input[value="ROLE_SUPER_ADMIN"]'));
+        self::assertCount(0, $crawler->filter('[value="ROLE_SUPER_ADMIN"]'));
 
         $token = (string) $crawler->filter('input[name="invite_user[_token]"]')->attr('value');
         $this->client->request('POST', '/admin/security/users/invite', ['invite_user' => ['email' => 'boss@example.com', 'roles' => ['ROLE_SUPER_ADMIN'], '_token' => $token]]);
