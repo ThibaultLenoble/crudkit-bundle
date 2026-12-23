@@ -4,6 +4,8 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-23
+
 ### Added
 
 - Choice fields with several choices in a select (`multiple`, not `expanded`) are shown as tags with a search, like the autocomplete field.
@@ -36,6 +38,7 @@ First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
 - **Security headers**: strict CSP with nonces, secure cookies and the usual headers.
 - **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
 
-[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ThibaultLenoble/crudkit-bundle/releases/tag/v0.1.0
