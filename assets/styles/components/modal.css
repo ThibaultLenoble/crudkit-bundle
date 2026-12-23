@@ -6,7 +6,7 @@
         margin: auto;
         padding: 0;
         border: 1px solid var(--core-border);
-        border-radius: var(--core-radius-lg);
+        border-radius: var(--core-radius);
         background: var(--core-surface);
         color: var(--core-text);
         box-shadow: var(--core-shadow-lg);

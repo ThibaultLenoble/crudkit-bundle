@@ -38,14 +38,14 @@
         min-block-size: 2.75rem;
         padding: .55rem .85rem;
         border: 1px solid var(--core-border-strong);
-        border-radius: var(--core-radius-sm);
+        border-radius: var(--core-radius-control);
         background-color: var(--core-surface);
         color: var(--core-text);
         font-size: 1rem; /* 16px: no zoom on iOS */
         line-height: 1.4;
         transition: border-color var(--core-speed), box-shadow var(--core-speed), background-color var(--core-speed);
     }
-    .c-field textarea { min-block-size: 7.5rem; resize: vertical; }
+    .c-field textarea { min-block-size: 7.5rem; resize: vertical; border-radius: var(--core-radius-sm); }
     :is(.c-input, .c-field :is(input, select, textarea), .c-search input)::placeholder { color: color-mix(in oklab, var(--core-text-muted) 70%, transparent); }
     :is(.c-input, .c-field :is(input, select, textarea), .c-search input):hover { border-color: color-mix(in oklab, var(--core-text) 25%, var(--core-border-strong)); }
     :is(.c-input, .c-field :is(input, select, textarea), .c-search input):focus {
@@ -72,7 +72,7 @@
         background-size: 1.1rem;
         cursor: pointer;
     }
-    .c-field select[multiple] { padding: .35rem; }
+    .c-field select[multiple] { padding: .35rem; border-radius: var(--core-radius-sm); }
     .c-field select[multiple] option { padding: .4rem .5rem; border-radius: .4rem; }
 
     /* Dates and numbers: tabular figures, picker icon in the text colour */
@@ -85,7 +85,7 @@
         margin-inline-end: var(--core-space-3);
         padding: .5rem .9rem;
         border: 1px solid var(--core-border-strong);
-        border-radius: var(--core-radius-sm);
+        border-radius: var(--core-radius-control);
         background: var(--core-surface);
         color: var(--core-text);
         font: inherit;
@@ -184,7 +184,7 @@
         padding: var(--core-space-2);
         padding-inline-start: var(--core-space-4);
         border: 1px solid var(--core-border);
-        border-radius: calc(var(--core-radius-sm) + var(--core-space-2));
+        border-radius: calc(var(--core-radius-control) + var(--core-space-2));
         background: var(--core-surface-glass);
         backdrop-filter: blur(12px) saturate(1.4);
         box-shadow: var(--core-shadow);
@@ -202,13 +202,13 @@
         gap: var(--core-space-3);
         padding: var(--core-space-5);
         border: 1px solid var(--core-border);
-        border-radius: var(--core-radius-lg);
+        border-radius: var(--core-radius);
         background: var(--core-surface);
         box-shadow: var(--core-shadow-sm);
         transition: border-color var(--core-speed), background var(--core-speed);
     }
     .c-permissions__head { display: flex; align-items: center; gap: var(--core-space-3); }
-    .c-permissions__head .c-tile-icon { inline-size: 2.25rem; block-size: 2.25rem; border-radius: .7rem; }
+    .c-permissions__head .c-tile-icon { inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--core-radius-control); }
     .c-permissions__title { font-weight: 700; letter-spacing: -.01em; }
     .c-permissions__count { margin-inline-start: auto; font-size: var(--core-text-xs); color: var(--core-text-muted); }
     .c-permissions__actions { display: grid; margin: 0; padding: 0; list-style: none; }

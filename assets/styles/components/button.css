@@ -14,7 +14,7 @@
         padding: 0 var(--core-space-4);
         border: 1px solid var(--_border);
         text-align: center;
-        border-radius: var(--core-radius-sm);
+        border-radius: var(--core-radius-control);
         background: var(--_bg);
         color: var(--_fg);
         box-shadow: var(--_shadow);

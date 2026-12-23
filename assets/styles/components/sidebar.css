@@ -12,7 +12,7 @@
         text-decoration: none;
     }
     .c-brand:hover { color: var(--core-text); }
-    .c-brand img { block-size: 2.375rem; inline-size: auto; border-radius: .75rem; }
+    .c-brand img { block-size: 2.375rem; inline-size: auto; border-radius: var(--core-radius-control); }
     .c-brand > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .c-brand__mark {
         display: inline-grid;
@@ -20,7 +20,7 @@
         flex: none;
         inline-size: 2.375rem;
         block-size: 2.375rem;
-        border-radius: .75rem;
+        border-radius: var(--core-radius-control);
         background: var(--core-primary);
         color: var(--core-on-primary);
         font-size: var(--core-text-lg);
@@ -49,7 +49,7 @@
         inline-size: 16rem;
         padding: var(--core-space-2);
         border: 1px solid var(--core-border);
-        border-radius: var(--core-radius-lg);
+        border-radius: var(--core-radius);
         background: var(--core-surface);
         color: var(--core-text);
         box-shadow: var(--core-shadow-lg);
@@ -57,8 +57,8 @@
     .c-user__panel > * + * { margin-block-start: var(--core-space-1); }
     .c-user__email { margin: 0; padding: var(--core-space-2) var(--core-space-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--core-text-sm); font-weight: 700; }
 
-    .c-theme { display: flex; gap: 2px; padding: 3px; border-radius: calc(var(--core-radius-sm) + 3px); background: var(--core-surface-2); }
-    .c-theme button { flex: 1; display: inline-grid; place-items: center; block-size: 2rem; border: 0; border-radius: var(--core-radius-sm); background: transparent; color: var(--core-text-muted); transition: background var(--core-speed), color var(--core-speed); }
+    .c-theme { display: flex; gap: 2px; padding: 3px; border-radius: calc(var(--core-radius-control) + 3px); background: var(--core-surface-2); }
+    .c-theme button { flex: 1; display: inline-grid; place-items: center; block-size: 2rem; border: 0; border-radius: var(--core-radius-control); background: transparent; color: var(--core-text-muted); transition: background var(--core-speed), color var(--core-speed); }
     .c-theme button:hover { color: var(--core-text); }
     .c-theme button[aria-pressed="true"] { background: var(--core-surface); color: var(--core-primary); box-shadow: var(--core-shadow-sm); }
     .c-theme .c-icon { inline-size: 1.05rem; block-size: 1.05rem; }

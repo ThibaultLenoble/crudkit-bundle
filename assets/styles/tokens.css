@@ -1,5 +1,5 @@
 /*
- * Design tokens: override any of them in a later stylesheet, e.g. :root { --core-radius: .5rem; }
+ * Design tokens: override any of them in a later stylesheet, e.g. :root { --core-radius-control: .625rem; }
  * Colours hold both themes through light-dark(): the theme follows the system, or the choice
  * stored by the theme form (data-theme on <html>).
  */
@@ -85,6 +85,8 @@
         --core-space-7: 3rem;
 
         --core-radius-sm: .625rem;
+        /* Buttons, fields, pills, pages, menu entries and icon tiles: 999px for round ends */
+        --core-radius-control: 999px;
         --core-radius: 1rem;
         --core-radius-lg: 1.375rem;
         --core-shadow-sm: 0 1px 2px light-dark(rgb(30 60 110 / .05), rgb(0 0 0 / .25));

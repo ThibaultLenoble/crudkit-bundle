@@ -27,7 +27,7 @@
         place-items: center;
         inline-size: var(--core-tap);
         block-size: var(--core-tap);
-        border-radius: var(--core-radius-sm);
+        border-radius: var(--core-radius-control);
         cursor: pointer;
     }
     .l-nav-button:hover { background: var(--core-surface-2); }

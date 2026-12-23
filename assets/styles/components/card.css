@@ -40,7 +40,7 @@
         flex: none;
         inline-size: 2.75rem;
         block-size: 2.75rem;
-        border-radius: .875rem;
+        border-radius: var(--core-radius-control);
         background: var(--_pastel, var(--core-primary-soft));
         color: var(--_ink, var(--core-primary));
     }

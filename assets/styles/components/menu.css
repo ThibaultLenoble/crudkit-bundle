@@ -28,7 +28,7 @@
         place-items: center;
         inline-size: 2.5rem;
         block-size: 2.5rem;
-        border-radius: .8rem;
+        border-radius: var(--core-radius-control);
         background: var(--core-tone, var(--core-surface-2));
         color: var(--core-text);
         transition: background var(--core-speed), color var(--core-speed), box-shadow var(--core-speed);
@@ -68,7 +68,7 @@
         gap: var(--core-space-3);
         min-block-size: 2.5rem;
         padding-inline: var(--core-space-3);
-        border-radius: .75rem;
+        border-radius: var(--core-radius-control);
         color: var(--core-text);
         text-decoration: none;
         font-size: var(--core-text-sm);

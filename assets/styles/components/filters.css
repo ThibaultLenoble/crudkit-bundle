@@ -9,22 +9,24 @@
         flex-wrap: wrap;
         align-items: center;
         gap: var(--core-space-2);
-        padding: var(--core-space-3) var(--core-space-4);
+        padding: var(--core-space-2) var(--core-space-3);
         border: 1px solid var(--core-border);
-        border-radius: var(--core-radius-lg);
+        border-radius: var(--core-radius);
         background: var(--core-surface);
         box-shadow: var(--core-shadow);
     }
+    /* On one line: the ends of the card follow the controls */
+    @media (min-width: 64rem) { .c-filters { border-radius: calc(var(--core-radius-control) + var(--core-space-2)); } }
 
     .c-filters__search {
         display: flex;
         align-items: center;
         gap: var(--core-space-2);
-        flex: 0 1 15rem;
-        min-inline-size: 10rem;
-        padding-inline: var(--core-space-4);
+        flex: 0 1 18.75rem;
+        min-inline-size: 12.5rem;
+        padding-inline: var(--core-space-3);
         border: 1px solid var(--core-border-strong);
-        border-radius: 999px;
+        border-radius: var(--core-radius-control);
         background: var(--core-surface-2);
         color: var(--core-text-muted);
     }
@@ -32,7 +34,7 @@
     .c-filters__search input {
         flex: 1;
         min-inline-size: 0;
-        padding: .625rem 0;
+        padding: .5rem 0;
         border: 0;
         outline: none;
         background: none;
@@ -45,10 +47,10 @@
         display: inline-flex;
         align-items: center;
         gap: var(--core-space-1);
-        min-block-size: 2.625rem;
-        padding: 0 var(--core-space-4);
+        min-block-size: 2.25rem;
+        padding: 0 var(--core-space-3);
         border: 1px solid var(--core-border-strong);
-        border-radius: 999px;
+        border-radius: var(--core-radius-control);
         background: var(--core-surface-2);
         color: var(--core-text);
         font: inherit;
@@ -73,7 +75,7 @@
         inline-size: min(20rem, calc(100vw - 2rem));
         padding: var(--core-space-4);
         border: 1px solid var(--core-border);
-        border-radius: var(--core-radius-lg);
+        border-radius: var(--core-radius);
         background: var(--core-surface);
         color: var(--core-text);
         box-shadow: var(--core-shadow-lg);
@@ -87,7 +89,7 @@
     .c-filters__more-item {
         padding: .625rem var(--core-space-3);
         border: 0;
-        border-radius: var(--core-radius-sm);
+        border-radius: var(--core-radius-control);
         background: none;
         color: var(--core-text);
         font: inherit;
