@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Security\Http;
+namespace Tlenoble\CoreBundle\EventListener\Http;
 
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
+use Tlenoble\CoreBundle\Security\Http\CspNonce;
 
 /**
  * Adds the security headers to every main response. A header the controller already set is

@@ -10,8 +10,8 @@ use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
+use Tlenoble\CoreBundle\EventListener\Http\SecurityHeadersSubscriber;
 use Tlenoble\CoreBundle\Maker\MakeResourceCommand;
-use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
 use Tlenoble\CoreBundle\TlenobleCoreBundle;
 

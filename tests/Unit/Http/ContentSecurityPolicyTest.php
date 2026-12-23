@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit\Security;
+namespace Tlenoble\CoreBundle\Tests\Unit\Http;
 
 use PHPUnit\Framework\TestCase;
 use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Twig;
+namespace Tlenoble\CoreBundle\Twig\Http;
 
 use Tlenoble\CoreBundle\Security\Http\CspNonce;
 use Twig\Attribute\AsTwigFunction;
