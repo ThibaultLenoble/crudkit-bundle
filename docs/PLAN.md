@@ -163,6 +163,21 @@ class Product
 
 - [x] 6.1 Arborescence : un seul dossier par sorte de classe (`Controller/`, `Entity/`, `Form/`, `Command/`, `DependencyInjection/`, `EventListener/`, `Security/`, `Twig/`, `Routing/`), subdivisé par fonctionnalité : `Resource` (CRUD, listes, filtres, autocomplétion), `Api`, `User` (comptes, connexion, mot de passe, 2FA), `Access` (rôles et permissions), `Ui` (accueil, thème, menu, slots, sections et largeurs de champs), `Http` (CSP, en-têtes). Le code métier reste dans le dossier de sa fonctionnalité (`Resource/`, `Api/`, `User/`, `Access/`, `Ui/Menu`, `Ui/Slot`, `Maker/`). Les tests suivent la même découpe. Un commit par fonctionnalité.
 - [x] 6.2 Nom : CrudKit. Paquet `crudkit/crudkit-bundle`, namespace `CrudKit\Bundle`, classe `CrudKitBundle`, gabarits `@CrudKit` (surcharge dans `templates/bundles/CrudKitBundle/`), composants `<twig:CrudKit:…>`, clé de config `crud_kit`, domaine de traduction `CrudKit`. Les routes (`core_…`) et les clés de traduction (`core.…`) gardent leur préfixe.
+- [ ] 6.3 Journal d'activité (branche `step-6-audit`), détail ci-dessous.
+- [ ] 6.4 Actions groupées sur les listes : cases à cocher, suppression groupée, actions de l'application déclarées par `#[AsBulkAction]`, et modification groupée des seules propriétés listées par la resource (`->bulkEdit('active', 'category')`, rien sans liste). CSRF, POST, voter vérifié élément par élément, confirmation dans la modale.
+- [ ] 6.5 Utilisateurs : invitation par e-mail (lien pour choisir son mot de passe), désactivation d'un compte, refus des mots de passe fuités (`NotCompromisedPassword`), page « mes jetons d'API et mes sessions » avec révocation.
+- [ ] 6.6 Tableau de bord : tuiles bento déclarées par `#[AsDashboardWidget]` (compteurs, derniers éléments, raccourcis), visibles selon les droits.
+- [ ] 6.7 Documentation : README, guide des points d'extension, recette Symfony Flex.
+- [ ] 6.8 Versionnage : CHANGELOG, 0.1.0, miroir GitHub vers Packagist (plus tard).
+
+#### 6.3 Journal d'activité
+- Entité `AuditEntry` (table `core_audit_log`, id UUID v7) : date, action (`create`, `update`, `delete`, `login`, `login_failure`), auteur (identifiant de l'utilisateur au moment des faits, pas de clé étrangère pour survivre à sa suppression ; vide pour la console), type et id de l'élément, libellé de l'élément au moment des faits, changements (JSON `champ => {old, new}`, ajouts et retraits pour les collections), IP. Index sur la date, l'action, l'auteur et (type, id).
+- Écritures : un listener Doctrine relève en `onFlush` les créations, modifications et suppressions (une suppression garde les dernières valeurs), puis écrit les lignes en `postFlush` par une seule requête DBAL paramétrée. Entités suivies : celles des resources (`->audit(false)` pour en sortir une), l'utilisateur, les rôles, les permissions et les jetons d'API. La liste est compilée dans le conteneur, sans réflexion à l'exécution.
+- Données sensibles : `#[Sensitive]` sur une propriété note qu'elle a changé, jamais ses valeurs (mot de passe, secret 2FA, codes de secours, jeton de réinitialisation, empreinte des jetons d'API). Textes longs tronqués.
+- Connexions : réussites et échecs des connexions interactives (formulaire), pas des appels d'API ni du « se souvenir de moi ». Échec : identifiant tenté et IP.
+- Consultation : une resource du bundle (`audit_log`, liste et détail seulement), réservée à ROLE_SUPER_ADMIN par défaut et attribuable à d'autres rôles depuis l'édition des rôles. Tri par date, filtres action, auteur, type et période, recherche sur l'auteur et le libellé. Le détail montre le tableau avant / après et un lien vers l'élément s'il existe encore.
+- Rétention : commande `core:audit:purge --older-than=90` (jours).
+- Tests : chaque écriture produit sa ligne, les valeurs sensibles n'apparaissent jamais, la page est refusée sans le droit, l'écriture n'est pas possible (pas de création, modification ni suppression d'une ligne du journal), nombre de requêtes par page.
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
