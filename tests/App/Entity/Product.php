@@ -9,6 +9,7 @@ use CrudKit\Bundle\Resource\Attribute\Searchable;
 use CrudKit\Bundle\Resource\Attribute\Sortable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
@@ -19,6 +20,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 #[ORM\Index(fields: ['name'])]
 #[ORM\Index(fields: ['price'])]
 #[ORM\Index(fields: ['active'])]
+#[ORM\Index(fields: ['releasedOn'])]
 class Product
 {
     #[ORM\Id]
@@ -54,6 +56,11 @@ class Product
     #[ORM\Column]
     private bool $featured = false;
 
+    /** A date range filter */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    #[Filter]
+    private ?\DateTimeImmutable $releasedOn = null;
+
     /** @var Collection<int, Category> to-many association: its changes go to the activity log */
     #[ORM\ManyToMany(targetEntity: Category::class)]
     #[ORM\JoinTable(name: 'product_tag')]
@@ -68,6 +75,18 @@ class Product
     public function getId(): Uuid
     {
         return $this->id;
+    }
+
+    public function getReleasedOn(): ?\DateTimeImmutable
+    {
+        return $this->releasedOn;
+    }
+
+    public function setReleasedOn(?\DateTimeImmutable $releasedOn): self
+    {
+        $this->releasedOn = $releasedOn;
+
+        return $this;
     }
 
     public function getName(): string

@@ -6,6 +6,8 @@ namespace CrudKit\Bundle\Tests\Unit\Resource;
 
 use CrudKit\Bundle\DependencyInjection\Resource\ResourcePass;
 use CrudKit\Bundle\Resource\Bulk\BulkActionInterface;
+use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
+use CrudKit\Bundle\Resource\Filter\Type\BooleanFilter;
 use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Tests\App\Bulk\FeatureProducts;
@@ -78,6 +80,10 @@ final class BulkDeclarationTest extends TestCase
         $container = new ContainerBuilder();
         $container->register(ResourceRegistry::class, ResourceRegistry::class);
         $container->register($resource, $resource)->addTag(ResourcePass::TAG);
+        // The filter types of the entity attributes (any class: only their names are checked)
+        foreach (['text', 'boolean', 'number_range', 'entity', 'date_range'] as $type) {
+            $container->register($type, BooleanFilter::class)->addTag(FilterTypeInterface::TAG, ['name' => $type]);
+        }
         if (null !== $bulk) {
             $tag = [...$bulk, 'key' => $bulk['resource'] . '.' . $bulk['name'], 'label' => 'Feature', 'requires' => 'edit', 'translationDomain' => 'resources'];
             $container->register(FeatureProducts::class, FeatureProducts::class)->addTag(BulkActionInterface::TAG, $tag);

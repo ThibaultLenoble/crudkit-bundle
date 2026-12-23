@@ -1,6 +1,0 @@
-when@dev:
-    web_profiler:
-        toolbar: true
-    framework:
-        profiler:
-            collect_serializer_data: true

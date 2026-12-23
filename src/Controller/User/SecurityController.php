@@ -13,8 +13,8 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 /**
- * Login form of the back-office. The firewall does the work (form_login, see the README of the
- * demo): this controller only renders the form and a generic error.
+ * Login form of the back-office. The firewall does the work (form_login, see the security section
+ * of the README): this controller only renders the form and a generic error.
  */
 final class SecurityController extends AbstractController
 {

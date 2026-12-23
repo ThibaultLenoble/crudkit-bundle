@@ -12,23 +12,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Everything runs in Docker. Never run `php` or `composer` on the host (the host PHP is broken anyway).
 
-- `make init`: first setup (`.env` from `.env.example`, ports, images, dependencies, demo database)
+- `make init`: first setup (`.env` from `.env.example`, ports, images, dependencies)
 - `make up` / `make down` / `make shell`
 - `make qa`: every check the CI runs (lint, cs, phpcs, rector, phpstan, test, audit). It must pass before every commit.
 - `make test`, `make test-unit`, `make test-functional`. One test: `make test f='--filter=BundleConfigurationTest'`.
 - `make fix`: Rector, then PHP-CS-Fixer
 - `make phpstan`, `make rector`, `make cs`, `make phpcs`, `make coverage`
 - `make composer c='require foo/bar'`: bundle dependencies
-- `make console c='debug:router'`: console of the **demo** app. After changing the bundle's `composer.json`, run `make demo-update`.
-- `make console c='core:user:create admin@demo.test --role=ROLE_ADMIN'`: create a user (password asked hidden, or `--password-stdin`)
+- `make shell`, then `php tests/console …`: console of the tests kernel (`debug:router`, `debug:container`…).
 
 ## Layout
 
 - `src/` has one folder per kind of class (`Controller/`, `Entity/`, `Form/`, `Command/`, `DependencyInjection/`, `EventListener/`, `Security/`, `Twig/`, `Routing/`), each split by feature: `Resource` (CRUD, lists, filters, autocompletion), `Api`, `User` (accounts, login, password, 2FA), `Access` (roles and permissions), `Ui` (home, theme, menu, slots, form layout), `Http` (CSP, headers). Business code stays in its feature folder (`Resource/`, `Api/`, `User/`, `Access/`, `Ui/Menu`, `Ui/Slot`, `Maker/`). Tests follow the same split.
 - The repository root is the bundle: `src/`, `config/` (`definition.php` is the config tree, `services.php` the services, both PHP), `templates/`, `translations/`.
 - `tests/App/` is a minimal host kernel (`Tests\App\Kernel`, config in `tests/App/config/packages/*.php`) used by the functional tests. `tests/console` is its console, used by `make lint`. Tests use the `<db>_test` database (`dbname_suffix`).
-- `demo/` is a real Symfony app for manual testing, served on https://core.dev.localhost through the shared Traefik (`traefik-public` network). It loads the bundle through a symlinked Composer path repository, so changes are live. It is excluded from the Composer archive (`.gitattributes`).
-- Symfony generates `config/reference.php` and `config/schema.json` in both apps. They are git-ignored and excluded from every tool. Never import them.
+- Symfony generates `config/reference.php` and `config/schema.json` in the tests kernel. They are git-ignored and excluded from every tool. Never import them.
 
 ## Non-negotiable principles
 

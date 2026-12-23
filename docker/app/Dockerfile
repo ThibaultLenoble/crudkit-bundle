@@ -1,4 +1,4 @@
-# Development image: PHP-FPM served by the nginx container. No Node.js: assets go through AssetMapper.
+# Development image: the PHP of the bundle tools and tests (FPM keeps the container up). No Node.js.
 # OPcache is built into PHP since 8.5: no extension to install.
 ARG PHP_VERSION=8.5
 

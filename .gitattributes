@@ -1,6 +1,5 @@
 # Left out of the Composer dist archive
 /.github export-ignore
-/demo export-ignore
 /docker export-ignore
 /docs export-ignore
 /tests export-ignore

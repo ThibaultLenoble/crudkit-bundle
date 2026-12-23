@@ -1,3 +1,0 @@
-twig:
-    file_name_pattern: '*.twig'
-    strict_variables: '%kernel.debug%'

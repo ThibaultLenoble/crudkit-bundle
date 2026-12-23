@@ -245,6 +245,14 @@ Direction choisie sur les maquettes (artifact « CrudKit UI proposals », page �
 - [x] 7.7 Connexion, tableau de bord, mon compte, journal, docs de l'API : même style. Captures d'écran de la démo en clair et en sombre, sur ordinateur et sur mobile.
 - Plus tard : sous-niveaux du menu (une entrée enfant d'une autre), vues enregistrées des listes.
 
+### Étape 8 : préparer la livraison du package (branche `step-8-release`)
+
+- [x] 8.1 Retirer la démo : le dossier `demo/`, ses cibles make (`demo-*`, `console`), le service nginx et les labels Traefik qui la servaient, ses lignes dans `.gitignore`, `.gitattributes`, l'entrypoint, `php.ini`, `.env.example`, `CLAUDE.md`, le README et la recette. Le noyau de test (`tests/App`) reste l'application de test du bundle.
+- [x] 8.2 Contrôles du package : `composer validate --strict`, contenu de l'archive (`composer archive` : ni tests, ni docker, ni docs internes), dépendances (`require` contre `require-dev`, aucune inutilisée, `composer audit`), licences, métadonnées (description, mots-clés, `type: symfony-bundle`, autoload), recette Flex à jour.
+- [x] 8.3 Contrôles de qualité : `make qa`, couverture, aucune règle ignorée sans raison, doc (README, `docs/`) à jour et sans référence à la démo, traductions EN et FR complètes.
+- [x] 8.4 Corriger ce que 8.2 et 8.3 trouvent, en petits commits : 17 dépendances utilisées directement déclarées dans `require`, fichier `LICENSE` ajouté, couverture mesurée sur un container neuf (85 % → 94,5 % des lignes), tests des refus du voter des resources, de la session d'un utilisateur supprimé, des filtres texte (jokers `%` et `_`) et dates, des erreurs des commandes et du maker interactif.
+- Reste avant la publication (6.8) : CHANGELOG, tag 0.1.0, miroir GitHub, Packagist, recette Flex.
+
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
 - CI sur GitLab (`.gitlab-ci.yml` qui lance `make qa` et les tests), avec un miroir GitHub pour la publication sur Packagist.

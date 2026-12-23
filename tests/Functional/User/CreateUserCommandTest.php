@@ -37,6 +37,15 @@ final class CreateUserCommandTest extends KernelTestCase
         self::assertNull($this->entityManager()->getRepository(User::class)->findOneBy(['email' => 'weak@example.com']));
     }
 
+    public function testEmptyPasswordIsRefused(): void
+    {
+        $tester = $this->tester();
+        $tester->setInputs(['']);
+
+        self::assertSame(Command::INVALID, $tester->execute(['email' => 'empty@example.com']));
+        self::assertNull($this->entityManager()->getRepository(User::class)->findOneBy(['email' => 'empty@example.com']));
+    }
+
     public function testInvalidRoleIsRefusedBeforeAskingThePassword(): void
     {
         self::assertSame(Command::INVALID, $this->tester()->execute(['email' => 'x@example.com', '--role' => ['admin']]));
