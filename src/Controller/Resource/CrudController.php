@@ -5,21 +5,29 @@ declare(strict_types=1);
 namespace CrudKit\Bundle\Controller\Resource;
 
 use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\Bulk\BulkActions;
 use CrudKit\Bundle\Resource\ListQuery;
 use CrudKit\Bundle\Resource\ListState;
 use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceLister;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Resource\ResourceSubject;
+use CrudKit\Bundle\Routing\Resource\ResourceRouteLoader;
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\PropertyAccess\PropertyAccess;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Generic list, detail, creation, edition and deletion of every resource. To change one
@@ -28,6 +36,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 class CrudController extends AbstractController
 {
+    /** Items one bulk action may touch: a page of the list at most */
+    public const int BULK_MAX = ResourceDefinition::MAX_PER_PAGE;
+
     public static function getSubscribedServices(): array
     {
         return [
@@ -36,6 +47,9 @@ class CrudController extends AbstractController
             ResourceLister::class,
             'doctrine' => ManagerRegistry::class,
             ListState::class,
+            BulkActions::class,
+            'validator' => ValidatorInterface::class,
+            'translator' => TranslatorInterface::class,
         ];
     }
 
@@ -130,6 +144,65 @@ class CrudController extends AbstractController
     }
 
     /**
+     * Action on the items checked in the list. The first POST shows a confirmation (or the form of
+     * a bulk edit), the second one does it. Every item must be granted the action the bulk action
+     * requires, or nothing is done.
+     */
+    public function bulk(Request $request): Response
+    {
+        $definition = $this->definition($request);
+        $payload = $request->getPayload();
+        if (!$this->isCsrfTokenValid(self::bulkTokenId($definition), $payload->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $name = $payload->getString('action');
+        $bulk = $definition->getBulkActions()[$name] ?? throw new BadRequestHttpException('Unknown bulk action.');
+        $items = $this->findMany($definition, $payload->all('ids'));
+        if ([] === $items) {
+            $this->addFlash('error', 'core.crud.bulk.none');
+
+            return $this->redirect($this->service(ListState::class)->url($definition), Response::HTTP_SEE_OTHER);
+        }
+        foreach ($items as $item) {
+            $this->denyAccessUnlessGranted($bulk['requires']->attribute(), new ResourceSubject($definition, $item));
+        }
+
+        if ('edit' === $name) {
+            return $this->bulkEdit($request, $definition, $items);
+        }
+        if (!$payload->getBoolean('confirm')) {
+            return $this->privateResponse($this->render('@CrudKit/crud/bulk_confirm.html.twig', [
+                'definition' => $definition,
+                'name' => $name,
+                'bulk' => $bulk,
+                'items' => $items,
+                'ids' => $this->ids($definition, $items),
+            ]));
+        }
+
+        if ('delete' === $name) {
+            $this->removeMany($definition, $items);
+            $message = 'core.crud.bulk.deleted';
+        } else {
+            $this->service(BulkActions::class)->get($definition->getName(), $name)->execute($definition, $items);
+            $this->saveMany($definition, $items);
+            $message = 'core.crud.bulk.done';
+        }
+        $this->addFlash('success', new TranslatableMessage($message, ['%count%' => \count($items)], 'CrudKit'));
+
+        return $this->redirect($this->service(ListState::class)->url($definition), Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * CSRF token id of the bulk actions of a resource.
+     */
+    public static function bulkTokenId(ResourceDefinition $definition): string
+    {
+        return 'core-bulk-' . $definition->getName();
+    }
+
+    /**
      * CSRF token id of the delete form of one item.
      */
     public static function deleteTokenId(ResourceDefinition $definition, string $id): string
@@ -168,6 +241,31 @@ class CrudController extends AbstractController
         $entityManager = $this->entityManager($definition);
         if ($isNew) {
             $entityManager->persist($item);
+        }
+        $entityManager->flush();
+    }
+
+    /**
+     * Items changed by a bulk edit or an application bulk action: one flush. Override it with
+     * save() when saving does more than a flush.
+     *
+     * @param list<object> $items
+     */
+    protected function saveMany(ResourceDefinition $definition, array $items): void
+    {
+        $this->entityManager($definition)->flush();
+    }
+
+    /**
+     * Items of a bulk delete: one flush. Override it with remove() (a soft delete, say).
+     *
+     * @param list<object> $items
+     */
+    protected function removeMany(ResourceDefinition $definition, array $items): void
+    {
+        $entityManager = $this->entityManager($definition);
+        foreach ($items as $item) {
+            $entityManager->remove($item);
         }
         $entityManager->flush();
     }
@@ -223,6 +321,39 @@ class CrudController extends AbstractController
         return $item ?? throw $this->createNotFoundException();
     }
 
+    /**
+     * Items of a bulk action, in one query. Unknown identifiers are left out (deleted meanwhile).
+     *
+     * @param array<mixed> $ids
+     *
+     * @return list<object>
+     *
+     * @throws BadRequestHttpException for more than BULK_MAX identifiers or a malformed one
+     */
+    protected function findMany(ResourceDefinition $definition, array $ids): array
+    {
+        if (\count($ids) > self::BULK_MAX) {
+            throw new BadRequestHttpException(\sprintf('At most %d items at once.', self::BULK_MAX));
+        }
+        foreach ($ids as $id) {
+            if (!\is_string($id) || 1 !== preg_match('/^(?:' . ResourceRouteLoader::ID_REQUIREMENT . ')$/', $id)) {
+                throw new BadRequestHttpException('Malformed identifier.');
+            }
+        }
+        if ([] === $ids) {
+            return [];
+        }
+
+        $entityManager = $this->entityManager($definition);
+        $field = $entityManager->getClassMetadata($definition->getEntityClass())->getSingleIdentifierFieldName();
+
+        try {
+            return array_values($entityManager->getRepository($definition->getEntityClass())->findBy([$field => array_values(array_unique($ids))]));
+        } catch (ConversionException) {
+            throw new BadRequestHttpException('Malformed identifier.');
+        }
+    }
+
     protected function entityManager(ResourceDefinition $definition): EntityManagerInterface
     {
         $entityManager = $this->service(ManagerRegistry::class, 'doctrine')->getManagerForClass($definition->getEntityClass());
@@ -231,6 +362,163 @@ class CrudController extends AbstractController
         }
 
         return $entityManager;
+    }
+
+    /**
+     * The resource form reduced to the bulkEdit() fields, each one with a "change this field"
+     * box: only the boxes checked are applied, to every item, which must all stay valid.
+     *
+     * @param list<object> $items
+     */
+    private function bulkEdit(Request $request, ResourceDefinition $definition, array $items): Response
+    {
+        $form = $this->buildBulkForm($definition);
+        $form->handleRequest($request);
+
+        $chosen = $request->getPayload()->all('apply');
+        $apply = array_values(array_filter($definition->getBulkEditFields(), static fn (string $field): bool => \in_array($field, $chosen, true)));
+
+        if ($form->isSubmitted()) {
+            $fields = array_map(static fn (string $field): FormInterface => self::child($form, $field) ?? throw new \LogicException('Missing field.'), $apply);
+            if ([] === $apply) {
+                $form->addError(new FormError($this->translate('core.crud.bulk.nothing')));
+            } elseif ([] === iterator_to_array($form->getErrors()) && array_all($fields, static fn (FormInterface $field): bool => $field->isValid())) {
+                $errors = $this->applyBulkEdit($definition, $items, $fields);
+                if ([] === $errors) {
+                    $this->saveMany($definition, $items);
+                    $this->addFlash('success', new TranslatableMessage('core.crud.bulk.updated', ['%count%' => \count($items)], 'CrudKit'));
+
+                    return $this->redirect($this->service(ListState::class)->url($definition), Response::HTTP_SEE_OTHER);
+                }
+                foreach ($errors as $error) {
+                    $form->addError(new FormError($error));
+                }
+            }
+        }
+
+        return $this->privateResponse($this->render('@CrudKit/crud/bulk_edit.html.twig', [
+            'definition' => $definition,
+            'form' => $form,
+            'items' => $items,
+            'ids' => $this->ids($definition, $items),
+            'apply' => $apply,
+        ], $form->isSubmitted() ? new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY) : null));
+    }
+
+    /**
+     * @return FormInterface<mixed>
+     */
+    private function buildBulkForm(ResourceDefinition $definition): FormInterface
+    {
+        $formType = $definition->getFormType();
+        if (null === $formType || !is_a($formType, FormTypeInterface::class, true)) {
+            throw new \LogicException(\sprintf('Resource "%s" needs a form type for bulkEdit().', $definition->getName()));
+        }
+
+        // No item behind the form: the values are read from its fields, then set on each item
+        $form = $this->createForm($formType, null, ['empty_data' => null]);
+        self::keepOnly($form, $definition->getBulkEditFields());
+        foreach ($definition->getBulkEditFields() as $field) {
+            if (!self::child($form, $field) instanceof FormInterface) {
+                throw new \LogicException(\sprintf('Resource "%s": bulkEdit() field "%s" is not a field of %s.', $definition->getName(), $field, $formType));
+            }
+        }
+
+        return $form;
+    }
+
+    /**
+     * Sets the chosen values on every item and validates them.
+     *
+     * @param list<object>               $items
+     * @param list<FormInterface<mixed>> $fields
+     *
+     * @return list<string> errors, "item: message"; none when every item stays valid
+     */
+    private function applyBulkEdit(ResourceDefinition $definition, array $items, array $fields): array
+    {
+        $accessor = PropertyAccess::createPropertyAccessor();
+        $validator = $this->service(ValidatorInterface::class, 'validator');
+        $ids = $this->ids($definition, $items);
+        $errors = [];
+        foreach ($items as $index => $item) {
+            foreach ($fields as $field) {
+                $accessor->setValue($item, (string) ($field->getPropertyPath() ?? $field->getName()), $field->getData());
+            }
+            foreach ($validator->validate($item) as $violation) {
+                $label = $item instanceof \Stringable ? (string) $item : '#' . ($ids[$index] ?? '');
+                $errors[] = $label . ' — ' . $violation->getPropertyPath() . ' : ' . $violation->getMessage();
+                if (\count($errors) >= 10) {
+                    return $errors;
+                }
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * @param list<object> $items
+     *
+     * @return list<string>
+     */
+    private function ids(ResourceDefinition $definition, array $items): array
+    {
+        $unitOfWork = $this->entityManager($definition)->getUnitOfWork();
+
+        return array_map(static function (object $item) use ($unitOfWork): string {
+            $id = $unitOfWork->getSingleIdentifierValue($item);
+
+            return \is_scalar($id) || $id instanceof \Stringable ? (string) $id : '';
+        }, $items);
+    }
+
+    /**
+     * Removes the fields not listed; a section (inherit_data) stays while it holds one.
+     *
+     * @param FormInterface<mixed> $form
+     * @param list<string>         $fields
+     */
+    private static function keepOnly(FormInterface $form, array $fields): void
+    {
+        foreach ($form->all() as $name => $child) {
+            if (\in_array($name, $fields, true)) {
+                continue;
+            }
+            if ($child->getConfig()->getInheritData() && $child->getConfig()->getCompound()) {
+                self::keepOnly($child, $fields);
+                if (\count($child) > 0) {
+                    continue;
+                }
+            }
+            $form->remove((string) $name);
+        }
+    }
+
+    /**
+     * A field of the form, inside a section or not.
+     *
+     * @param FormInterface<mixed> $form
+     *
+     * @phpstan-return FormInterface<mixed>|null
+     */
+    private static function child(FormInterface $form, string $name): ?FormInterface
+    {
+        if ($form->has($name)) {
+            return $form->get($name);
+        }
+        foreach ($form->all() as $child) {
+            if ($child->getConfig()->getInheritData() && ($found = self::child($child, $name)) instanceof FormInterface) {
+                return $found;
+            }
+        }
+
+        return null;
+    }
+
+    private function translate(string $key): string
+    {
+        return $this->service(TranslatorInterface::class, 'translator')->trans($key, [], 'CrudKit');
     }
 
     /**

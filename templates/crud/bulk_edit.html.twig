@@ -1,0 +1,39 @@
+{#
+ # Bulk edit: the bulkEdit() fields of the resource form, each with a "change this field" box.
+ # Variables: definition, form, items, ids, apply (fields checked).
+ #}
+{% extends '@CrudKit/layout/admin.html.twig' %}
+
+{% set title = core_resource_label(definition) ~ ' — ' ~ 'core.crud.bulk.edit_title'|trans({'%count%': items|length}, 'CrudKit') %}
+
+{% block title %}{{ core_resource_label(definition) }}{% endblock %}
+
+{% block content %}
+    <twig:CrudKit:PageHeader title="{{ title }}" back="{{ core_list_url(definition) }}"/>
+
+    {{ form_start(form, {action: path(definition.bulkRouteName)}) }}
+        {{ include('@CrudKit/form/_actions.html.twig', {back: core_list_url(definition), title: title, label: 'core.crud.bulk.apply'|trans({}, 'CrudKit')}) }}
+        <input type="hidden" name="_token" value="{{ csrf_token(core_bulk_token_id(definition)) }}">
+        <input type="hidden" name="action" value="edit">
+        {% for id in ids %}
+            <input type="hidden" name="ids[]" value="{{ id }}">
+        {% endfor %}
+
+        <div class="c-card">
+            {{ form_errors(form) }}
+            <p class="c-bulk-help">{{ 'core.crud.bulk.edit_help'|trans({}, 'CrudKit') }}</p>
+            {% for name in definition.bulkEditFields %}
+                {% set field = core_form_field(form, name) %}
+                <div class="c-bulk-field">
+                    <label class="c-bulk-field__apply">
+                        <input type="checkbox" name="apply[]" value="{{ name }}"{% if name in apply %} checked{% endif %}>
+                        <span>{{ 'core.crud.bulk.change'|trans({}, 'CrudKit') }}</span>
+                    </label>
+                    <div class="c-bulk-field__input">{{ form_row(field, {required: false}) }}</div>
+                </div>
+            {% endfor %}
+        </div>
+        {# The fields only: the sections that held them are left out #}
+        {% if form._token is defined %}{{ form_widget(form._token) }}{% endif %}
+    {{ form_end(form, {render_rest: false}) }}
+{% endblock %}

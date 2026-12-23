@@ -25,6 +25,8 @@ final class ProductResource implements ResourceInterface
             ->api()
             // After an edit, back to the list (creation keeps the default: the detail)
             ->redirectAfter(edit: Action::Index)
+            // Changed on many products at once from the list
+            ->bulkEdit('active', 'category')
             ->role(Action::Delete, 'ROLE_SUPER_ADMIN');
     }
 }

@@ -133,3 +133,37 @@ for (const form of document.querySelectorAll('form[data-core-autosubmit]')) {
     form.querySelector('button[type="submit"]')?.remove();
     form.addEventListener('change', () => form.requestSubmit());
 }
+
+/*
+ * Bulk actions of a list: a box in the header checks every row, the number of rows checked is
+ * shown, and Apply waits for one. Without this script the boxes are checked one by one.
+ */
+for (const form of document.querySelectorAll('form[data-core-bulk]')) {
+    const boxes = [...document.querySelectorAll(`input[type="checkbox"][name="ids[]"][form="${form.id}"]`)];
+    const all = document.querySelector(`input[data-core-bulk-all="${form.id}"]`);
+    const count = form.querySelector('[data-core-bulk-count]');
+    const submit = form.querySelector('button[type="submit"]');
+    const update = () => {
+        const checked = boxes.filter((box) => box.checked).length;
+        count.textContent = String(checked);
+        count.hidden = 0 === checked;
+        submit.disabled = 0 === checked;
+        if (all) {
+            all.checked = checked > 0 && checked === boxes.length;
+            all.indeterminate = checked > 0 && checked < boxes.length;
+        }
+    };
+    if (all) {
+        all.hidden = false;
+        all.addEventListener('change', () => {
+            for (const box of boxes) {
+                box.checked = all.checked;
+            }
+            update();
+        });
+    }
+    for (const box of boxes) {
+        box.addEventListener('change', update);
+    }
+    update();
+}

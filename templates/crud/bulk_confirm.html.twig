@@ -1,0 +1,32 @@
+{#
+ # Confirmation of a bulk action: the items it will touch, then a second POST.
+ # Variables: definition, name (of the action), bulk (label, requires, translationDomain), items, ids.
+ #}
+{% extends '@CrudKit/layout/admin.html.twig' %}
+
+{% set label = bulk.label|trans({}, bulk.translationDomain) %}
+
+{% block title %}{{ core_resource_label(definition) }}{% endblock %}
+
+{% block content %}
+    <twig:CrudKit:PageHeader title="{{ core_resource_label(definition) }} — {{ label }}" back="{{ core_list_url(definition) }}"/>
+
+    <div class="c-card">
+        <p>{{ 'core.crud.bulk.confirm'|trans({'%count%': items|length, '%action%': label}, 'CrudKit') }}</p>
+        <ul class="c-bulk-items">
+            {% for item in items %}
+                <li>{{ core_field_value(item, definition.listFields|first)|core_format }}</li>
+            {% endfor %}
+        </ul>
+        <form method="post" action="{{ path(definition.bulkRouteName) }}" class="c-card__footer">
+            <input type="hidden" name="_token" value="{{ csrf_token(core_bulk_token_id(definition)) }}">
+            <input type="hidden" name="action" value="{{ name }}">
+            <input type="hidden" name="confirm" value="1">
+            {% for id in ids %}
+                <input type="hidden" name="ids[]" value="{{ id }}">
+            {% endfor %}
+            <twig:CrudKit:Button variant="{{ name == 'delete' ? 'danger' : 'primary' }}" icon="{{ name == 'delete' ? 'trash' : 'check' }}">{{ label }}</twig:CrudKit:Button>
+            <twig:CrudKit:Button variant="ghost" href="{{ core_list_url(definition) }}">{{ 'core.crud.cancel'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+        </form>
+    </div>
+{% endblock %}
