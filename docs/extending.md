@@ -79,6 +79,8 @@ $builder->get('publication')
 
 As soon as one section has `'column' => 'side'`, the form has two columns: the main one takes 8 of the 12 columns, the side one 4, and each stacks its own sections in the order of the form. Sections without the option go in the main column. Below 64rem the side column comes under the main one. Without any `side` section, the sections share the grid of the form through their `width`.
 
+A choice field with `'multiple' => true` and `'expanded' => false` (a `ChoiceType` or an `EntityType`) is shown as tags: the chosen items, each with a button that removes it, then a search among the others, in a field that looks like the autocomplete. The select stays the value sent with the form, and works on its own without JavaScript. For many items found on the server, use `AutocompleteType` instead.
+
 ## Controller
 
 `->controller(ProductController::class)` serves the pages of the resource with your class. It extends the generic controller and overrides only what it needs:

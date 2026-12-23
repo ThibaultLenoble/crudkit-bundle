@@ -276,6 +276,11 @@ Direction choisie sur les maquettes (artifact « CrudKit UI proposals », page �
 - [x] 11.1 Option `column` de `SectionType` : `main` (par défaut) ou `side`. Dès qu'une section est en `side`, le formulaire a deux colonnes indépendantes, 8 sur 12 pour la principale et 4 sur 12 pour la droite ; chaque colonne empile ses sections. Sur un écran de moins de 64rem, la colonne de droite passe sous la principale. Sans section `side`, rien ne change (les `width` des sections restent).
 - [x] 11.2 Tests du rendu, doc des sections et des largeurs dans le guide d'extension (elles n'y étaient pas), CHANGELOG.
 
+### Étape 12 : champ à tags pour les choix multiples (branche `step-12-tags-select`)
+
+- [x] 12.1 Un `select` à choix multiples (`multiple`, pas `expanded`) reçoit `data-core-tags` dans le thème ; `tags.js` met devant lui les choix en tags (bouton pour retirer chacun, Retour arrière retire le dernier) et un champ de recherche parmi les autres, avec la liste de l'autocomplétion (combobox ARIA). Le select reste la valeur envoyée et marche seul sans JavaScript. Même cadre que les autres champs.
+- [x] 12.2 Tests du rendu (attribut posé seulement sur les selects multiples, choix gardés) et du chargement du script, doc et CHANGELOG.
+
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
 - CI sur GitLab (`.gitlab-ci.yml` qui lance `make qa` et les tests), avec un miroir GitHub pour la publication sur Packagist.
