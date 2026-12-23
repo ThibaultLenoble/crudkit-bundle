@@ -9,9 +9,9 @@ use CrudKit\Bundle\Ui\Dashboard\DashboardData;
 use CrudKit\Bundle\Ui\Dashboard\DashboardWidgetInterface;
 
 #[AsDashboardWidget(template: '@CrudKit/dashboard/stat.html.twig', order: 20)]
-final readonly class ProductStats implements DashboardWidgetInterface
+final class ProductStats implements DashboardWidgetInterface
 {
-    public function __construct(private DashboardData $data)
+    public function __construct(private readonly DashboardData $data)
     {
     }
 

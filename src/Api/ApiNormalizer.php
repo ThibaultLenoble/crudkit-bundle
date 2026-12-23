@@ -12,10 +12,10 @@ use Symfony\Component\Uid\AbstractUid;
 /**
  * JSON shape of the API: only the fields of the definition, as scalars.
  */
-final readonly class ApiNormalizer
+final class ApiNormalizer
 {
     public function __construct(
-        private PropertyAccessorInterface $propertyAccessor,
+        private readonly PropertyAccessorInterface $propertyAccessor,
     ) {
     }
 

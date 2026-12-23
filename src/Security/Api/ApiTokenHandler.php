@@ -13,10 +13,10 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 /**
  * Firewall handler of the API (`access_token: {token_handler: CrudKit\Bundle\Security\Api\ApiTokenHandler}`).
  */
-final readonly class ApiTokenHandler implements AccessTokenHandlerInterface
+final class ApiTokenHandler implements AccessTokenHandlerInterface
 {
     public function __construct(
-        private ApiTokenManager $tokens,
+        private readonly ApiTokenManager $tokens,
     ) {
     }
 

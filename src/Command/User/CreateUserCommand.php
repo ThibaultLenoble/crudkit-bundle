@@ -18,10 +18,10 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * never as an argument, which would leave it in the shell history and the process list.
  */
 #[AsCommand(name: 'core:user:create', description: 'Create a user')]
-final readonly class CreateUserCommand
+final class CreateUserCommand
 {
     public function __construct(
-        private UserManager $userManager,
+        private readonly UserManager $userManager,
     ) {
     }
 

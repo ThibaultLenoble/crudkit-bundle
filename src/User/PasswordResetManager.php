@@ -13,7 +13,7 @@ use Psr\Clock\ClockInterface;
  * database leak gives no usable link), valid for a limited time, cleared once used or when
  * the password changes.
  */
-final readonly class PasswordResetManager
+final class PasswordResetManager
 {
     public const int INVITATION_LIFETIME = 7 * 86400;
 
@@ -23,11 +23,11 @@ final readonly class PasswordResetManager
      * @param class-string<AbstractUser> $userClass
      */
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private UserManager $userManager,
-        private ClockInterface $clock,
-        private string $userClass,
-        private int $lifetime,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly UserManager $userManager,
+        private readonly ClockInterface $clock,
+        private readonly string $userClass,
+        private readonly int $lifetime,
     ) {
     }
 

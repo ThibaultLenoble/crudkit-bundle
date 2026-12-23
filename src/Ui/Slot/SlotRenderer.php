@@ -13,14 +13,14 @@ use Twig\Environment;
  * declared with #[AsSlotContent] for that slot. Contents are lazy: only those of the slots
  * actually rendered are built.
  */
-final readonly class SlotRenderer
+final class SlotRenderer
 {
     /**
      * @param array<string, list<array{service: string, template: string}>> $slots set by SlotPass, by priority
      */
     public function __construct(
-        private ContainerInterface $contents,
-        private array $slots = [],
+        private readonly ContainerInterface $contents,
+        private readonly array $slots = [],
     ) {
     }
 

@@ -12,15 +12,15 @@ use Twig\Environment;
 /**
  * Renders the visible widgets in their order, as bento tiles.
  */
-final readonly class DashboardRenderer
+final class DashboardRenderer
 {
     /**
      * @param list<array{service: string, template: string, wide: bool, permission: ?string}> $widgets set by DashboardPass, in order
      */
     public function __construct(
-        private ContainerInterface $services,
-        private AuthorizationCheckerInterface $authorizationChecker,
-        private array $widgets = [],
+        private readonly ContainerInterface $services,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
+        private readonly array $widgets = [],
     ) {
     }
 

@@ -27,16 +27,16 @@ use Twig\Attribute\AsTwigFunction;
  * Helpers of the CRUD templates. Labels come from the "resources" translation domain
  * ("resource.product.label", "resource.product.field.category_name"), humanized when missing.
  */
-final readonly class ResourceExtension
+final class ResourceExtension
 {
     public function __construct(
-        private ResourceRegistry $registry,
-        private TranslatorInterface $translator,
-        private PropertyAccessorInterface $propertyAccessor,
-        private AuthorizationCheckerInterface $authorizationChecker,
-        private ListState $listState,
-        private FilterTypes $filterTypes,
-        private UrlGeneratorInterface $urlGenerator,
+        private readonly ResourceRegistry $registry,
+        private readonly TranslatorInterface $translator,
+        private readonly PropertyAccessorInterface $propertyAccessor,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
+        private readonly ListState $listState,
+        private readonly FilterTypes $filterTypes,
+        private readonly UrlGeneratorInterface $urlGenerator,
     ) {
     }
 

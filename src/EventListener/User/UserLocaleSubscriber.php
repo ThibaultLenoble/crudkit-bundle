@@ -15,7 +15,7 @@ use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
  * Interface language of the logged-in user: read from the account at login, kept in the
  * session, applied to every request before the translator runs. Only enabled locales apply.
  */
-final readonly class UserLocaleSubscriber implements EventSubscriberInterface
+final class UserLocaleSubscriber implements EventSubscriberInterface
 {
     public const string SESSION_KEY = '_crud_kit_locale';
 
@@ -24,7 +24,7 @@ final readonly class UserLocaleSubscriber implements EventSubscriberInterface
      */
     public function __construct(
         #[Autowire(param: 'kernel.enabled_locales')]
-        private array $enabledLocales = [],
+        private readonly array $enabledLocales = [],
     ) {
     }
 

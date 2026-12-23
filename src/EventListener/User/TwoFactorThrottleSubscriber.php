@@ -15,11 +15,11 @@ use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthentication
  * A 6-digit code is 1 in a million: without a limit it falls to brute force. 5 attempts per
  * user and 15 minutes, counted before the code is checked.
  */
-final readonly class TwoFactorThrottleSubscriber implements EventSubscriberInterface
+final class TwoFactorThrottleSubscriber implements EventSubscriberInterface
 {
     public function __construct(
         #[Target('crud_kit_two_factor.limiter')]
-        private RateLimiterFactoryInterface $limiter,
+        private readonly RateLimiterFactoryInterface $limiter,
     ) {
     }
 

@@ -38,7 +38,9 @@ final class ResourceRegistry
             return $this->built[$name];
         }
 
-        $data = $this->definitions[$name] ?? throw new \InvalidArgumentException(\sprintf('No resource is named "%s". Known: %s.', $name, implode(', ', array_keys($this->definitions))));
+        $data = $this->definitions[$name] ?? throw new \InvalidArgumentException(
+            \sprintf('No resource is named "%s". Known: %s.', $name, implode(', ', array_keys($this->definitions))),
+        );
 
         return $this->built[$name] = ResourceDefinition::fromArray($data);
     }

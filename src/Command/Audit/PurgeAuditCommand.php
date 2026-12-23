@@ -17,10 +17,10 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * keep what the application needs, and no more (personal data).
  */
 #[AsCommand(name: 'core:audit:purge', description: 'Delete the activity log lines older than a number of days')]
-final readonly class PurgeAuditCommand
+final class PurgeAuditCommand
 {
     public function __construct(
-        private EntityManagerInterface $entityManager,
+        private readonly EntityManagerInterface $entityManager,
     ) {
     }
 

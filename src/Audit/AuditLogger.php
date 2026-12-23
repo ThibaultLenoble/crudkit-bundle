@@ -17,7 +17,7 @@ use Symfony\Component\Uid\Uuid;
  * Writes lines of the activity log: one parameterized INSERT for many lines, outside the unit
  * of work (it runs after a flush, and a flush there would start another one).
  */
-final readonly class AuditLogger
+final class AuditLogger
 {
     private const int CHUNK = 200;
 
@@ -35,9 +35,9 @@ final readonly class AuditLogger
     ];
 
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private TokenStorageInterface $tokenStorage,
-        private RequestStack $requestStack,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly TokenStorageInterface $tokenStorage,
+        private readonly RequestStack $requestStack,
     ) {
     }
 

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
+use Rector\Php82\Rector\Class_\ReadOnlyClassRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
 
 return RectorConfig::configure()
@@ -16,6 +17,9 @@ return RectorConfig::configure()
         __DIR__ . '/tests/App/config/reference.php',
         // Assertions are called statically (self::assert*), as PHPStan strict-rules require
         PreferPHPUnitThisCallRector::class,
+        // readonly is for DTOs and value objects, written so by hand (CLAUDE.md), never for a
+        // service that might become lazy: this rule would make every class readonly
+        ReadOnlyClassRector::class,
     ])
     ->withCache(__DIR__ . '/var/rector')
     ->withPhpSets(php85: true)

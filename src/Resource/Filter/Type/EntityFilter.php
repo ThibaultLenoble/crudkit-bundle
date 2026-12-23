@@ -19,7 +19,7 @@ use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
  * The identifiers are loaded first: an unknown or malformed one is dropped.
  */
 #[AsFilterType('entity')]
-final readonly class EntityFilter implements FilterTypeInterface
+final class EntityFilter implements FilterTypeInterface
 {
     public const int MAX_ITEMS = 50;
 
@@ -27,8 +27,8 @@ final readonly class EntityFilter implements FilterTypeInterface
     public const int MAX_CHOICES = 100;
 
     public function __construct(
-        private ManagerRegistry $doctrine,
-        private PropertyAccessorInterface $propertyAccessor,
+        private readonly ManagerRegistry $doctrine,
+        private readonly PropertyAccessorInterface $propertyAccessor,
     ) {
     }
 

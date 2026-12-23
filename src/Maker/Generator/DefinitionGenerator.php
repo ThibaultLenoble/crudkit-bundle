@@ -10,10 +10,10 @@ use CrudKit\Bundle\Maker\ResourceBlueprint;
 use CrudKit\Bundle\Maker\ResourceFileGeneratorInterface;
 use CrudKit\Bundle\Maker\SkeletonRenderer;
 
-final readonly class DefinitionGenerator implements ResourceFileGeneratorInterface
+final class DefinitionGenerator implements ResourceFileGeneratorInterface
 {
     public function __construct(
-        private SkeletonRenderer $renderer,
+        private readonly SkeletonRenderer $renderer,
     ) {
     }
 

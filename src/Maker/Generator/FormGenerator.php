@@ -14,7 +14,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-final readonly class FormGenerator implements ResourceFileGeneratorInterface
+final class FormGenerator implements ResourceFileGeneratorInterface
 {
     private const array TYPES = [
         'string' => 'TextType',
@@ -29,7 +29,7 @@ final readonly class FormGenerator implements ResourceFileGeneratorInterface
     ];
 
     public function __construct(
-        private SkeletonRenderer $renderer,
+        private readonly SkeletonRenderer $renderer,
     ) {
     }
 

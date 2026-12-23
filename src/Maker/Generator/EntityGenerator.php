@@ -23,10 +23,10 @@ use Symfony\Component\Uid\Uuid;
  * index on each; a relation is searchable by its label (#[Autocomplete] or its filter). Required numbers, dates and relations are nullable in PHP (an empty form field gives
  * null) and refused by NotNull, so a bad submission is a 422, never a TypeError.
  */
-final readonly class EntityGenerator implements ResourceFileGeneratorInterface
+final class EntityGenerator implements ResourceFileGeneratorInterface
 {
     public function __construct(
-        private SkeletonRenderer $renderer,
+        private readonly SkeletonRenderer $renderer,
     ) {
     }
 

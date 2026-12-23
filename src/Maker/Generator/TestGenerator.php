@@ -14,12 +14,12 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Functional test of the resource: refused access first, then the allowed list and creation.
  */
-final readonly class TestGenerator implements ResourceFileGeneratorInterface
+final class TestGenerator implements ResourceFileGeneratorInterface
 {
     public function __construct(
-        private SkeletonRenderer $renderer,
+        private readonly SkeletonRenderer $renderer,
         #[Autowire(param: 'crud_kit.user_class')]
-        private string $userClass,
+        private readonly string $userClass,
     ) {
     }
 

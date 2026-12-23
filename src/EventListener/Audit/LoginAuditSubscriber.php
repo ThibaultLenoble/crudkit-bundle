@@ -22,11 +22,11 @@ use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
  * API calls or the "remember me" cookie. With two-factor authentication, the login counts once
  * the code is accepted; a wrong password or code is a failure, with the identifier typed.
  */
-final readonly class LoginAuditSubscriber
+final class LoginAuditSubscriber
 {
     public function __construct(
-        private AuditLogger $logger,
-        private TokenStorageInterface $tokenStorage,
+        private readonly AuditLogger $logger,
+        private readonly TokenStorageInterface $tokenStorage,
     ) {
     }
 

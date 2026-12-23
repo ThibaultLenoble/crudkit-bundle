@@ -7,13 +7,13 @@ namespace CrudKit\Bundle\Access;
 /**
  * Permissions declared with #[AsPermission], compiled by PermissionPass.
  */
-final readonly class PermissionRegistry
+final class PermissionRegistry
 {
     /**
      * @param array<string, array{label: ?string, group: string, roles: list<string>, translationDomain: string}> $permissions
      */
     public function __construct(
-        private array $permissions = [],
+        private readonly array $permissions = [],
     ) {
     }
 

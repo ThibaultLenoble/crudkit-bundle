@@ -13,11 +13,11 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
  * (history, back button after logout). Every page under the prefix, those of the application
  * included, redirects and errors too.
  */
-final readonly class PrivateResponseSubscriber
+final class PrivateResponseSubscriber
 {
     public function __construct(
         #[Autowire(param: 'crud_kit.route_prefix')]
-        private string $prefix,
+        private readonly string $prefix,
     ) {
     }
 

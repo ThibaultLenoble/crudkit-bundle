@@ -9,9 +9,9 @@ use CrudKit\Bundle\Ui\Dashboard\DashboardData;
 use CrudKit\Bundle\Ui\Dashboard\DashboardWidgetInterface;
 
 #[AsDashboardWidget(template: '@CrudKit/dashboard/latest.html.twig', order: 30, wide: true)]
-final readonly class CheapestProducts implements DashboardWidgetInterface
+final class CheapestProducts implements DashboardWidgetInterface
 {
-    public function __construct(private DashboardData $data)
+    public function __construct(private readonly DashboardData $data)
     {
     }
 

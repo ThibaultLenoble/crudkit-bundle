@@ -10,12 +10,12 @@ use Symfony\Component\HttpFoundation\RequestStack;
 /**
  * One random nonce per main request, shared by the templates and the CSP header.
  */
-final readonly class CspNonce
+final class CspNonce
 {
     private const string ATTRIBUTE = '_crud_kit_csp_nonce';
 
     public function __construct(
-        private RequestStack $requestStack,
+        private readonly RequestStack $requestStack,
     ) {
     }
 

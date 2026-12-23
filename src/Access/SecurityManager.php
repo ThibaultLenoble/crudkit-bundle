@@ -21,20 +21,20 @@ use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface
  * - at least one enabled user can still manage security after the change (checked against the
  *   database inside the transaction, rolled back otherwise).
  */
-final readonly class SecurityManager
+final class SecurityManager
 {
     /**
      * @param class-string<AbstractUser> $userClass
      */
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private SecurityModel $model,
-        private RoleHierarchy $hierarchy,
-        private ResourceRegistry $registry,
-        private AccessDecisionManagerInterface $accessDecisionManager,
-        private PermissionRegistry $permissions,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly SecurityModel $model,
+        private readonly RoleHierarchy $hierarchy,
+        private readonly ResourceRegistry $registry,
+        private readonly AccessDecisionManagerInterface $accessDecisionManager,
+        private readonly PermissionRegistry $permissions,
         #[Autowire(param: 'crud_kit.user_class')]
-        private string $userClass,
+        private readonly string $userClass,
     ) {
     }
 
