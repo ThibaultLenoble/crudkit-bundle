@@ -1,4 +1,4 @@
-{# Permissions of a role: a card per resource, its actions as toggle chips. field: the "permissions" form field #}
+{# Permissions of a role: a card per resource, a toggle per action. field: the "permissions" form field #}
 <fieldset class="c-permissions">
     <legend class="c-form-section__title">{{ 'core.security.permissions'|trans({}, 'CrudKit') }}</legend>
     <p class="c-field__help">{{ 'core.security.permissions_help'|trans({}, 'CrudKit') }}</p>
@@ -14,16 +14,17 @@
                         {%- else -%}{{ 'core.security.title'|trans({}, 'CrudKit') }}{%- endif -%}
                     </span>
                 </div>
-                <div class="c-permissions__chips">
+                <ul class="c-permissions__actions">
                     {% for permission in group.permissions %}
                         {% set child = field[permission.name] %}
-                        <label class="c-chip" data-permission="{{ permission.permission }}">
-                            {{ form_widget(child) }}
-                            <span class="c-chip__mark" aria-hidden="true"><twig:CrudKit:Icon name="check"/></span>
-                            <span>{{ permission.action ? ('core.security.action.' ~ permission.action)|trans({}, 'CrudKit') : permission.label|trans({}, permission.domain) }}</span>
-                        </label>
+                        <li>
+                            <label class="c-switch c-permissions__action" data-permission="{{ permission.permission }}">
+                                <span>{{ permission.action ? ('core.security.action.' ~ permission.action)|trans({}, 'CrudKit') : permission.label|trans({}, permission.domain) }}</span>
+                                {{ form_widget(child) }}
+                            </label>
+                        </li>
                     {% endfor %}
-                </div>
+                </ul>
             </div>
         {% endfor %}
     </div>
