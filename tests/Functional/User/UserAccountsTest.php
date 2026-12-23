@@ -12,9 +12,9 @@ use CrudKit\Bundle\Entity\Api\ApiToken;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Tests\App\Entity\User;
 use CrudKit\Bundle\Tests\App\HttpClient\LeakedPasswords;
+use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use CrudKit\Bundle\User\InvalidUserException;
 use CrudKit\Bundle\User\UserManager;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -27,6 +27,8 @@ use Symfony\Contracts\Cache\CacheInterface;
  */
 final class UserAccountsTest extends WebTestCase
 {
+    use TestHelpers;
+
     private const string PASSWORD = 'correct horse battery staple 42';
 
     private KernelBrowser $client;
@@ -48,7 +50,7 @@ final class UserAccountsTest extends WebTestCase
         $this->entityManager()->persist(new Role()->setCode('ROLE_EDITOR')->setLabel('Editor'));
         $this->entityManager()->flush();
         $this->clearCache();
-        $this->client->loginUser($this->user(['ROLE_SUPER_ADMIN']));
+        $this->client->loginUser($this->account(['ROLE_SUPER_ADMIN']));
 
         $crawler = $this->client->request('GET', '/admin/security/users/invite');
         $before = \count(self::getMailerMessages());
@@ -77,7 +79,7 @@ final class UserAccountsTest extends WebTestCase
 
     public function testInvitationNeedsTheManagePermission(): void
     {
-        $this->client->loginUser($this->user(['ROLE_ADMIN']));
+        $this->client->loginUser($this->account(['ROLE_ADMIN']));
 
         $this->client->request('GET', '/admin/security/users/invite');
         self::assertResponseStatusCodeSame(403);
@@ -89,7 +91,7 @@ final class UserAccountsTest extends WebTestCase
         $this->entityManager()->persist(new Permission(SecurityModel::MANAGE)->setRoles(['ROLE_SECURITY']));
         $this->entityManager()->flush();
         $this->clearCache();
-        $this->client->loginUser($this->user(['ROLE_SECURITY']));
+        $this->client->loginUser($this->account(['ROLE_SECURITY']));
 
         $crawler = $this->client->request('GET', '/admin/security/users/invite');
         self::assertCount(0, $crawler->filter('input[value="ROLE_SUPER_ADMIN"]'));
@@ -103,8 +105,8 @@ final class UserAccountsTest extends WebTestCase
 
     public function testInvitationOfATakenAddressIsRefused(): void
     {
-        $this->user([], 'taken@example.com');
-        $this->client->loginUser($this->user(['ROLE_SUPER_ADMIN']));
+        $this->account([], 'taken@example.com');
+        $this->client->loginUser($this->account(['ROLE_SUPER_ADMIN']));
         $before = \count(self::getMailerMessages());
 
         $this->client->request('GET', '/admin/security/users/invite');
@@ -150,7 +152,7 @@ final class UserAccountsTest extends WebTestCase
 
     public function testMyTokensAreListedAndRevoked(): void
     {
-        $user = $this->user(['ROLE_ADMIN']);
+        $user = $this->account(['ROLE_ADMIN']);
         $this->tokens()->create($user, 'ERP sync');
         $this->client->loginUser($user);
 
@@ -165,8 +167,8 @@ final class UserAccountsTest extends WebTestCase
 
     public function testTokenOfSomeoneElseCannotBeRevoked(): void
     {
-        [$token] = $this->tokens()->create($this->user(['ROLE_ADMIN']), 'Not mine');
-        $this->client->loginUser($this->user(['ROLE_ADMIN']));
+        [$token] = $this->tokens()->create($this->account(['ROLE_ADMIN']), 'Not mine');
+        $this->client->loginUser($this->account(['ROLE_ADMIN']));
 
         $this->client->request('POST', '/admin/account/tokens/' . $token->getId() . '/revoke', ['_token' => 'anything']);
 
@@ -177,7 +179,7 @@ final class UserAccountsTest extends WebTestCase
 
     public function testRevocationNeedsTheCsrfToken(): void
     {
-        $user = $this->user(['ROLE_ADMIN']);
+        $user = $this->account(['ROLE_ADMIN']);
         [$token] = $this->tokens()->create($user, 'Mine');
         $this->client->loginUser($user);
 
@@ -216,7 +218,7 @@ final class UserAccountsTest extends WebTestCase
 
     public function testClosingSessionsNeedsTheCsrfToken(): void
     {
-        $user = $this->user(['ROLE_ADMIN']);
+        $user = $this->account(['ROLE_ADMIN']);
         $this->client->loginUser($user);
 
         $this->client->request('POST', '/admin/account/sessions/close-others', ['_token' => 'forged']);
@@ -243,18 +245,6 @@ final class UserAccountsTest extends WebTestCase
         return $match[1];
     }
 
-    /**
-     * @param list<string> $roles
-     */
-    private function user(array $roles, ?string $email = null): User
-    {
-        $user = new User()->setEmail($email ?? bin2hex(random_bytes(5)) . '@example.com')->setRoles($roles)->setPassword('not-used');
-        $this->entityManager()->persist($user);
-        $this->entityManager()->flush();
-
-        return $user;
-    }
-
     private function find(string $email): AbstractUser
     {
         $this->entityManager()->clear();
@@ -278,14 +268,6 @@ final class UserAccountsTest extends WebTestCase
         self::assertInstanceOf(ApiTokenManager::class, $tokens);
 
         return $tokens;
-    }
-
-    private function entityManager(): EntityManagerInterface
-    {
-        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-
-        return $entityManager;
     }
 
     private function clearCache(): void

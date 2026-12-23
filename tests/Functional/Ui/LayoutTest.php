@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace CrudKit\Bundle\Tests\Functional\Ui;
 
 use CrudKit\Bundle\Tests\App\Entity\Product;
-use CrudKit\Bundle\Tests\App\Entity\User;
+use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -13,6 +13,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class LayoutTest extends WebTestCase
 {
+    use TestHelpers;
+
     private KernelBrowser $client;
 
     protected function setUp(): void
@@ -217,11 +219,6 @@ final class LayoutTest extends WebTestCase
      */
     private function logIn(array $roles): void
     {
-        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-        $user = new User()->setEmail(bin2hex(random_bytes(5)) . '@example.com')->setRoles($roles)->setPassword('not-used');
-        $entityManager->persist($user);
-        $entityManager->flush();
-        $this->client->loginUser($user);
+        $this->client->loginUser($this->account($roles));
     }
 }

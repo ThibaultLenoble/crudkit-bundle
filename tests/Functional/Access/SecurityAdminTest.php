@@ -12,7 +12,7 @@ use CrudKit\Bundle\Entity\Access\Role;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Tests\App\Entity\Product;
 use CrudKit\Bundle\Tests\App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
+use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -21,6 +21,8 @@ use Symfony\Contracts\Cache\CacheInterface;
 
 final class SecurityAdminTest extends WebTestCase
 {
+    use TestHelpers;
+
     private const array PAGES = ['/admin/security/roles', '/admin/security/roles/new', '/admin/security/roles/config/ROLE_ADMIN', '/admin/security/users'];
 
     private KernelBrowser $client;
@@ -283,9 +285,9 @@ final class SecurityAdminTest extends WebTestCase
     {
         $this->role('ROLE_SECURITY', ['ROLE_ADMIN']);
         $this->grant(SecurityModel::MANAGE, ['ROLE_SECURITY']);
-        $other = $this->user(['ROLE_ADMIN']);
-        $super = $this->user(['ROLE_SUPER_ADMIN']);
-        $actor = $this->token($this->user(['ROLE_SECURITY']));
+        $other = $this->account(['ROLE_ADMIN']);
+        $super = $this->account(['ROLE_SUPER_ADMIN']);
+        $actor = $this->token($this->account(['ROLE_SECURITY']));
 
         foreach ([[$other, ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']], [$super, ['ROLE_ADMIN']]] as [$user, $roles]) {
             try {
@@ -304,7 +306,7 @@ final class SecurityAdminTest extends WebTestCase
 
     public function testLastManagerCannotLockEveryoneOut(): void
     {
-        $super = $this->user(['ROLE_SUPER_ADMIN']);
+        $super = $this->account(['ROLE_SUPER_ADMIN']);
         $actor = $this->token($super);
 
         foreach ([[['ROLE_ADMIN'], true], [['ROLE_SUPER_ADMIN'], false]] as [$roles, $enabled]) {
@@ -325,7 +327,7 @@ final class SecurityAdminTest extends WebTestCase
     {
         $role = $this->role('ROLE_SECURITY', ['ROLE_ADMIN']);
         $this->grant(SecurityModel::MANAGE, ['ROLE_SECURITY']);
-        $this->user(['ROLE_SECURITY']);
+        $this->account(['ROLE_SECURITY']);
 
         try {
             $this->manager()->deleteRole($role);
@@ -338,11 +340,11 @@ final class SecurityAdminTest extends WebTestCase
 
     public function testDeletingARoleLoadsOnlyTheUsersHoldingIt(): void
     {
-        $this->user(['ROLE_SUPER_ADMIN']);
+        $this->account(['ROLE_SUPER_ADMIN']);
         foreach (range(1, 5) as $i) {
-            $this->user(['ROLE_ADMIN']);
+            $this->account(['ROLE_ADMIN']);
         }
-        $holder = $this->user(['ROLE_GONE']);
+        $holder = $this->account(['ROLE_GONE']);
         $this->role('ROLE_GONE', []);
         // Nothing in memory before the deletion
         $this->entityManager()->clear();
@@ -356,10 +358,10 @@ final class SecurityAdminTest extends WebTestCase
 
     public function testDeletedRoleIsTakenFromUsersAndPermissions(): void
     {
-        $this->user(['ROLE_SUPER_ADMIN']);
+        $this->account(['ROLE_SUPER_ADMIN']);
         $role = $this->role('ROLE_GONE', []);
         $this->grant('product.index', ['ROLE_ADMIN', 'ROLE_GONE']);
-        $user = $this->user(['ROLE_GONE', 'ROLE_ADMIN']);
+        $user = $this->account(['ROLE_GONE', 'ROLE_ADMIN']);
 
         $this->manager()->deleteRole($role);
 
@@ -370,8 +372,8 @@ final class SecurityAdminTest extends WebTestCase
 
     public function testRoleChangeLogsTheUserOut(): void
     {
-        $actor = $this->token($this->user(['ROLE_SUPER_ADMIN']));
-        $user = $this->user(['ROLE_ADMIN']);
+        $actor = $this->token($this->account(['ROLE_SUPER_ADMIN']));
+        $user = $this->account(['ROLE_ADMIN']);
         $this->client->loginUser($user);
         $this->client->request('GET', '/admin/');
         self::assertResponseIsSuccessful();
@@ -384,7 +386,7 @@ final class SecurityAdminTest extends WebTestCase
 
     public function testUsersAreListedAndSearched(): void
     {
-        $this->user(['ROLE_ADMIN'], 'findme@example.com');
+        $this->account(['ROLE_ADMIN'], 'findme@example.com');
         $this->logIn(['ROLE_SUPER_ADMIN']);
 
         $crawler = $this->client->request('GET', '/admin/security/users?q=findme');
@@ -425,19 +427,7 @@ final class SecurityAdminTest extends WebTestCase
     private function logIn(array $roles): void
     {
         $this->client->getCookieJar()->clear();
-        $this->client->loginUser($this->user($roles));
-    }
-
-    /**
-     * @param list<string> $roles
-     */
-    private function user(array $roles, ?string $email = null): User
-    {
-        $user = new User()->setEmail($email ?? bin2hex(random_bytes(5)) . '@example.com')->setRoles($roles)->setPassword('not-used');
-        $this->entityManager()->persist($user);
-        $this->entityManager()->flush();
-
-        return $user;
+        $this->client->loginUser($this->account($roles));
     }
 
     /**
@@ -489,13 +479,5 @@ final class SecurityAdminTest extends WebTestCase
         $cache = self::getContainer()->get(SecurityModel::CACHE_POOL);
         self::assertInstanceOf(CacheInterface::class, $cache);
         $cache->delete('model');
-    }
-
-    private function entityManager(): EntityManagerInterface
-    {
-        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-
-        return $entityManager;
     }
 }

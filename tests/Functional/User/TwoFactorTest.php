@@ -6,8 +6,8 @@ namespace CrudKit\Bundle\Tests\Functional\User;
 
 use CrudKit\Bundle\Entity\Audit\AuditEntry;
 use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use CrudKit\Bundle\User\UserManager;
-use Doctrine\ORM\EntityManagerInterface;
 use OTPHP\TOTP;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -15,6 +15,8 @@ use Symfony\Component\Clock\NativeClock;
 
 final class TwoFactorTest extends WebTestCase
 {
+    use TestHelpers;
+
     private const string PASSWORD = 'correct horse battery staple 42';
 
     private KernelBrowser $client;
@@ -224,13 +226,5 @@ final class TwoFactorTest extends WebTestCase
         self::assertInstanceOf(AbstractUser::class, $fresh);
 
         return $fresh;
-    }
-
-    private function entityManager(): EntityManagerInterface
-    {
-        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-
-        return $entityManager;
     }
 }

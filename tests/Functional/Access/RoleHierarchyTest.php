@@ -8,13 +8,14 @@ use CrudKit\Bundle\Access\RoleHierarchy;
 use CrudKit\Bundle\Access\SecurityManager;
 use CrudKit\Bundle\Access\SecurityModel;
 use CrudKit\Bundle\Entity\Access\Role;
-use CrudKit\Bundle\Tests\App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
+use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Contracts\Cache\CacheInterface;
 
 final class RoleHierarchyTest extends KernelTestCase
 {
+    use TestHelpers;
+
     protected function setUp(): void
     {
         self::bootKernel();
@@ -30,10 +31,7 @@ final class RoleHierarchyTest extends KernelTestCase
     public function testReachableRolesFollowAChangeMadeInTheSameRequest(): void
     {
         // Someone must still manage security after each change
-        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-        $entityManager->persist(new User()->setEmail('boss@example.com')->setRoles(['ROLE_SUPER_ADMIN'])->setPassword('not-used'));
-        $entityManager->flush();
+        $this->account(['ROLE_SUPER_ADMIN']);
 
         $role = new Role()->setCode('ROLE_SALES')->setLabel('Sales');
         $this->manager()->saveRole($role);

@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Tests\Functional\Http;
 
-use CrudKit\Bundle\Tests\App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
+use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class PrivateResponseTest extends WebTestCase
 {
+    use TestHelpers;
+
     /**
      * @return iterable<string, array{string, bool}>
      */
@@ -37,12 +38,7 @@ final class PrivateResponseTest extends WebTestCase
     public function testPagesOfASignedInUserAreNeverStored(): void
     {
         $client = self::createClient();
-        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-        $user = new User()->setEmail('reader@example.com')->setRoles(['ROLE_ADMIN'])->setPassword('not-used');
-        $entityManager->persist($user);
-        $entityManager->flush();
-        $client->loginUser($user);
+        $client->loginUser($this->account(['ROLE_ADMIN']));
 
         foreach (['/admin/', '/admin/product', '/admin/account'] as $path) {
             $client->request('GET', $path);
