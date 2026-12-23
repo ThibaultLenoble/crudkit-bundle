@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Entity;
+namespace Tlenoble\CoreBundle\Entity\Access;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;

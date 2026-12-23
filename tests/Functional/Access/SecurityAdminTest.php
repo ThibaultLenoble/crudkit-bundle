@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Functional\Security;
+namespace Tlenoble\CoreBundle\Tests\Functional\Access;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -10,12 +10,12 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Contracts\Cache\CacheInterface;
-use Tlenoble\CoreBundle\Entity\Permission;
-use Tlenoble\CoreBundle\Entity\Role;
+use Tlenoble\CoreBundle\Access\SecurityChangeException;
+use Tlenoble\CoreBundle\Access\SecurityManager;
+use Tlenoble\CoreBundle\Access\SecurityModel;
+use Tlenoble\CoreBundle\Entity\Access\Permission;
+use Tlenoble\CoreBundle\Entity\Access\Role;
 use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\Security\Permission\SecurityChangeException;
-use Tlenoble\CoreBundle\Security\Permission\SecurityManager;
-use Tlenoble\CoreBundle\Security\Permission\SecurityModel;
 use Tlenoble\CoreBundle\Tests\App\Entity\Product;
 use Tlenoble\CoreBundle\Tests\App\Entity\User;
 

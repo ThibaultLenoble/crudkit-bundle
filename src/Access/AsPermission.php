@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Security\Permission;
+namespace Tlenoble\CoreBundle\Access;
 
 /**
  * Declares a permission of the application, given to roles in the back-office (role screen)

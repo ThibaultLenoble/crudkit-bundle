@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Form;
+namespace Tlenoble\CoreBundle\Form\Access;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Tlenoble\CoreBundle\Entity\Role;
+use Tlenoble\CoreBundle\Entity\Access\Role;
 
 /**
  * @extends AbstractType<Role>

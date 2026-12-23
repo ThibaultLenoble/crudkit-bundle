@@ -9,8 +9,8 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+use Tlenoble\CoreBundle\Access\SecurityModel;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
-use Tlenoble\CoreBundle\Security\Permission\SecurityModel;
 
 /**
  * "core.api.docs": the API documentation page of the back-office. Needs the API role (as any

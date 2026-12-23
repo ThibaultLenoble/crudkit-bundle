@@ -20,10 +20,10 @@ return static function (ContainerConfigurator $container): void {
             '../src/TlenobleCoreBundle.php',
             '../src/Entity/',
             '../src/User/InvalidUserException.php',
-            '../src/Security/Permission/SecurityChangeException.php',
+            '../src/Access/SecurityChangeException.php',
             '../src/Menu/{AsMenuItem,MenuItem,MenuGroup}.php',
             '../src/Slot/AsSlotContent.php',
-            '../src/Security/Permission/AsPermission.php',
+            '../src/Access/AsPermission.php',
             '../src/DependencyInjection/',
             // Debug only: see config/maker.php
             '../src/Maker/',

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Security\Permission;
+namespace Tlenoble\CoreBundle\Access;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Service\ResetInterface;
-use Tlenoble\CoreBundle\Entity\Permission;
-use Tlenoble\CoreBundle\Entity\Role;
+use Tlenoble\CoreBundle\Entity\Access\Permission;
+use Tlenoble\CoreBundle\Entity\Access\Role;
 
 /**
  * Roles and permissions set from the back-office, read on every request: kept in the cache

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Controller;
+namespace Tlenoble\CoreBundle\Controller\Access;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -16,19 +16,19 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Tlenoble\CoreBundle\Entity\Role;
+use Tlenoble\CoreBundle\Access\PermissionRegistry;
+use Tlenoble\CoreBundle\Access\SecurityChangeException;
+use Tlenoble\CoreBundle\Access\SecurityManager;
+use Tlenoble\CoreBundle\Access\SecurityModel;
+use Tlenoble\CoreBundle\Entity\Access\Role;
 use Tlenoble\CoreBundle\Entity\User\AbstractUser;
-use Tlenoble\CoreBundle\Form\RoleType;
-use Tlenoble\CoreBundle\Form\UserAccessType;
+use Tlenoble\CoreBundle\Form\Access\RoleType;
+use Tlenoble\CoreBundle\Form\Access\UserAccessType;
 use Tlenoble\CoreBundle\Menu\AsMenuItem;
 use Tlenoble\CoreBundle\Resource\ListQuery;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceLister;
 use Tlenoble\CoreBundle\Resource\ResourceRegistry;
-use Tlenoble\CoreBundle\Security\Permission\PermissionRegistry;
-use Tlenoble\CoreBundle\Security\Permission\SecurityChangeException;
-use Tlenoble\CoreBundle\Security\Permission\SecurityManager;
-use Tlenoble\CoreBundle\Security\Permission\SecurityModel;
 use Tlenoble\CoreBundle\Security\Resource\ResourceVoter;
 
 /**

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\DependencyInjection;
+namespace Tlenoble\CoreBundle\DependencyInjection\Access;
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Security\Core\Authorization\Voter\RoleHierarchyVoter;
-use Tlenoble\CoreBundle\Security\Permission\RoleHierarchy;
+use Tlenoble\CoreBundle\Access\RoleHierarchy;
 
 /**
  * Roles of the back-office can inherit others even when security.yaml sets no hierarchy:

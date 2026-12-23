@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Security\Permission;
+namespace Tlenoble\CoreBundle\Access;
 
 /**
  * Permissions declared with #[AsPermission], compiled by PermissionPass.

@@ -12,10 +12,12 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
+use Tlenoble\CoreBundle\Access\AsPermission;
+use Tlenoble\CoreBundle\Access\SecurityModel;
+use Tlenoble\CoreBundle\DependencyInjection\Access\PermissionPass;
+use Tlenoble\CoreBundle\DependencyInjection\Access\RoleHierarchyPass;
 use Tlenoble\CoreBundle\DependencyInjection\MenuPass;
-use Tlenoble\CoreBundle\DependencyInjection\PermissionPass;
 use Tlenoble\CoreBundle\DependencyInjection\Resource\ResourcePass;
-use Tlenoble\CoreBundle\DependencyInjection\RoleHierarchyPass;
 use Tlenoble\CoreBundle\DependencyInjection\SlotPass;
 use Tlenoble\CoreBundle\Entity\User\AbstractUser;
 use Tlenoble\CoreBundle\Menu\AsMenuItem;
@@ -24,8 +26,6 @@ use Tlenoble\CoreBundle\Resource\Filter\FilterTypeInterface;
 use Tlenoble\CoreBundle\Resource\ResourceInterface;
 use Tlenoble\CoreBundle\Security\Http\ContentSecurityPolicy;
 use Tlenoble\CoreBundle\Security\Http\SecurityHeadersSubscriber;
-use Tlenoble\CoreBundle\Security\Permission\AsPermission;
-use Tlenoble\CoreBundle\Security\Permission\SecurityModel;
 use Tlenoble\CoreBundle\Slot\AsSlotContent;
 
 final class TlenobleCoreBundle extends AbstractBundle

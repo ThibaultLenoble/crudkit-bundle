@@ -8,10 +8,10 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+use Tlenoble\CoreBundle\Access\SecurityModel;
 use Tlenoble\CoreBundle\Resource\Action;
 use Tlenoble\CoreBundle\Resource\ResourceDefinition;
 use Tlenoble\CoreBundle\Resource\ResourceSubject;
-use Tlenoble\CoreBundle\Security\Permission\SecurityModel;
 
 /**
  * Grants a resource action to users holding one of its roles (role hierarchy included), when

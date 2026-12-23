@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\DependencyInjection;
+namespace Tlenoble\CoreBundle\DependencyInjection\Access;
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Tlenoble\CoreBundle\Access\PermissionRegistry;
+use Tlenoble\CoreBundle\Access\SecurityModel;
 use Tlenoble\CoreBundle\Resource\Action;
-use Tlenoble\CoreBundle\Security\Permission\PermissionRegistry;
-use Tlenoble\CoreBundle\Security\Permission\SecurityModel;
 
 /**
  * Collects the #[AsPermission] declarations into the permission registry.

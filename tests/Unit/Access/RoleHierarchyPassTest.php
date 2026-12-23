@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tlenoble\CoreBundle\Tests\Unit;
+namespace Tlenoble\CoreBundle\Tests\Unit\Access;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -11,8 +11,8 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Security\Core\Authorization\Voter\RoleHierarchyVoter;
 use Symfony\Component\Security\Core\Authorization\Voter\RoleVoter;
 use Symfony\Component\Security\Core\Role\RoleHierarchy as SymfonyRoleHierarchy;
-use Tlenoble\CoreBundle\DependencyInjection\RoleHierarchyPass;
-use Tlenoble\CoreBundle\Security\Permission\RoleHierarchy;
+use Tlenoble\CoreBundle\Access\RoleHierarchy;
+use Tlenoble\CoreBundle\DependencyInjection\Access\RoleHierarchyPass;
 
 final class RoleHierarchyPassTest extends TestCase
 {
