@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-// Console of the tests kernel: used by `make lint` (lint:container, lint:twig, lint:yaml)
+// Console of the tests kernel: used by `just lint` and `just console` (lint:container, lint:twig, lint:yaml)
 
 use CrudKit\Bundle\Tests\App\Kernel;
 use Symfony\Bundle\FrameworkBundle\Console\Application;

@@ -12,20 +12,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Everything runs in Docker. Never run `php` or `composer` on the host (the host PHP is broken anyway).
 
-- `make init`: first setup (`.env` from `.env.example`, ports, images, dependencies)
-- `make up` / `make down` / `make shell`
-- `make qa`: every check the CI runs (lint, cs, phpcs, rector, phpstan, test, audit). It must pass before every commit.
-- `make test`, `make test-unit`, `make test-functional`. One test: `make test f='--filter=BundleConfigurationTest'`.
-- `make fix`: Rector, then PHP-CS-Fixer
-- `make phpstan`, `make rector`, `make cs`, `make phpcs`, `make coverage`
-- `make composer c='require foo/bar'`: bundle dependencies
-- `make shell`, then `php tests/console …`: console of the tests kernel (`debug:router`, `debug:container`…).
+The commands are [just](https://just.systems) recipes (`justfile`); `just` lists them. Arguments follow the recipe.
+
+- `just init`: first setup (`.env` from `.env.example`, ports, images, dependencies)
+- `just up` / `just down` / `just shell`
+- `just qa`: every check the CI runs (lint, cs, phpcs, rector, phpstan, test, audit). It must pass before every commit.
+- `just test`, `just test-unit`, `just test-functional`. One test: `just test --filter=BundleConfigurationTest`.
+- `just fix`: Rector, then PHP-CS-Fixer
+- `just phpstan`, `just rector`, `just cs`, `just phpcs`, `just coverage`
+- `just composer require foo/bar`: bundle dependencies
+- `just console …`: console of the tests kernel (`debug:router`, `debug:container`…).
 
 ## Layout
 
 - `src/` has one folder per kind of class (`Controller/`, `Entity/`, `Form/`, `Command/`, `DependencyInjection/`, `EventListener/`, `Security/`, `Twig/`, `Routing/`), each split by feature: `Resource` (CRUD, lists, filters, autocompletion), `Api`, `User` (accounts, login, password, 2FA), `Access` (roles and permissions), `Ui` (home, theme, menu, slots, form layout), `Http` (CSP, headers). Business code stays in its feature folder (`Resource/`, `Api/`, `User/`, `Access/`, `Ui/Menu`, `Ui/Slot`, `Maker/`). Tests follow the same split.
 - The repository root is the bundle: `src/`, `config/` (`definition.php` is the config tree, `services.php` the services, both PHP), `templates/`, `translations/`.
-- `tests/App/` is a minimal host kernel (`Tests\App\Kernel`, config in `tests/App/config/packages/*.php`) used by the functional tests. `tests/console` is its console, used by `make lint`. Tests use the `<db>_test` database (`dbname_suffix`).
+- `tests/App/` is a minimal host kernel (`Tests\App\Kernel`, config in `tests/App/config/packages/*.php`) used by the functional tests. `tests/console` is its console, used by `just lint`. Tests use the `<db>_test` database (`dbname_suffix`).
 - Symfony generates `config/reference.php` and `config/schema.json` in the tests kernel. They are git-ignored and excluded from every tool. Never import them.
 
 ## Non-negotiable principles

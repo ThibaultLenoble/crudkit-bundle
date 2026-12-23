@@ -1,4 +1,4 @@
-# Runs `make qa` (lint, coding standards, Rector, PHPStan, tests, audit) on merge requests and main.
+# Runs `just qa` (lint, coding standards, Rector, PHPStan, tests, audit) on merge requests and main.
 
 workflow:
   rules:
@@ -23,7 +23,7 @@ qa:
     paths:
       - .composer-cache/
   before_script:
-    - apt-get update -qq && apt-get install -y -qq --no-install-recommends git unzip libicu-dev libpq-dev libzip-dev > /dev/null
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends git unzip just libicu-dev libpq-dev libzip-dev > /dev/null
     - docker-php-ext-install -j"$(nproc)" intl pdo_pgsql zip > /dev/null
     # The installer runs only if its SHA-384 matches the signature Composer publishes
     - curl -sSLf -o composer-setup.php https://getcomposer.org/installer
@@ -31,4 +31,4 @@ qa:
     - php composer-setup.php --quiet --install-dir=/usr/local/bin --filename=composer && rm composer-setup.php
     - composer install --no-interaction --no-progress --prefer-dist
   script:
-    - make qa
+    - just qa
