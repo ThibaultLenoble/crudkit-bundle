@@ -10,15 +10,15 @@
         flex-direction: column;
         align-items: center;
         gap: var(--core-space-1);
-        inline-size: 4.25rem;
-        padding: var(--core-space-1) 0;
+        inline-size: var(--core-rail-width);
+        padding: var(--core-space-1) 2px;
         border: 0;
         background: none;
         color: var(--core-text-muted);
         font: inherit;
         font-size: .625rem;
         font-weight: 600;
-        letter-spacing: -.01em;
+        letter-spacing: -.025em;
         text-decoration: none;
         cursor: pointer;
     }
@@ -47,7 +47,7 @@
         inline-size: var(--core-column-width);
         block-size: auto;
         max-block-size: none;
-        padding: var(--core-space-6) var(--core-space-3);
+        padding: 2.125rem 1.125rem;
         border: 0;
         border-inline-end: 1px solid var(--core-border);
         background: var(--core-surface);
@@ -59,7 +59,7 @@
     .c-menu__column:not(:popover-open) { translate: -1rem 0; opacity: 0; }
     @starting-style { .c-menu__column:popover-open { translate: -1rem 0; opacity: 0; } }
     .c-menu__column::backdrop { background: transparent; }
-    .c-menu__title { margin: 0 0 var(--core-space-4) var(--core-space-3); font: 700 1.25rem/1.2 var(--core-font-heading); letter-spacing: -.02em; }
+    .c-menu__title { margin: 0 0 1.125rem .875rem; font: 700 1.5rem/1.2 var(--core-font-heading); letter-spacing: -.02em; }
 
     .c-menu__list { list-style: none; padding: 0; display: grid; gap: 2px; }
     .c-menu__link {
@@ -67,7 +67,7 @@
         align-items: center;
         gap: var(--core-space-3);
         min-block-size: 2.5rem;
-        padding-inline: var(--core-space-3);
+        padding: .625rem .875rem;
         border-radius: var(--core-radius-control);
         color: var(--core-text);
         text-decoration: none;
@@ -75,13 +75,11 @@
         font-weight: 500;
         transition: background var(--core-speed), color var(--core-speed);
     }
-    .c-menu__link .c-icon { inline-size: 1rem; block-size: 1rem; color: var(--core-text-muted); }
     .c-menu__link:hover { background: var(--core-surface-2); color: var(--core-text); }
     /* Active entry: pastel blue */
     .c-menu__link.is-active, .c-menu__link[aria-current="page"] {
         background: var(--core-primary-soft);
         color: var(--core-primary-ink);
-        font-weight: 650;
+        font-weight: 700;
     }
-    .c-menu__link.is-active .c-icon, .c-menu__link[aria-current="page"] .c-icon { color: currentColor; }
 }
