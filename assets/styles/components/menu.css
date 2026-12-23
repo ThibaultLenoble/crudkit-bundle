@@ -75,6 +75,8 @@
         font-weight: 500;
         transition: background var(--core-speed), color var(--core-speed);
     }
+    .c-menu__link .c-icon { inline-size: 1rem; block-size: 1rem; color: var(--core-text-muted); }
+    .c-menu__link:is(.is-active, [aria-current="page"]) .c-icon { color: currentColor; }
     .c-menu__link:hover { background: var(--core-surface-2); color: var(--core-text); }
     /* Active entry: pastel blue */
     .c-menu__link.is-active, .c-menu__link[aria-current="page"] {

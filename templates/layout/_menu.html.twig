@@ -29,7 +29,7 @@
                 {% for entry in group.entries %}
                     <li>
                         <a class="c-menu__link{{ entry.current ? ' is-active' }}" href="{{ entry.url }}"{% if entry.current %} aria-current="page"{% endif %}>
-                            <span class="c-menu__label">{{ entry.label }}</span>
+                            <twig:CrudKit:Icon name="{{ entry.item.icon ?? 'list' }}"/><span class="c-menu__label">{{ entry.label }}</span>
                         </a>
                     </li>
                 {% endfor %}
