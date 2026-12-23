@@ -115,6 +115,9 @@ core:
         link_fallback: 'Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :'
     autocomplete:
         empty: Aucun résultat
+    tags:
+        placeholder: Ajouter…
+        remove: 'Retirer %label%'
     filter:
         all: '+ %count% filtres'
         in_use: '%count% actif(s)'
