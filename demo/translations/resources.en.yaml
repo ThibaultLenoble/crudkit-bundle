@@ -31,3 +31,8 @@ menu:
     group:
         catalog: Catalog
         sales: Sales
+dashboard:
+    active_products: Active products
+    customers: Customers
+    low_stock: Lowest stock
+    recent_activity: Recent activity
