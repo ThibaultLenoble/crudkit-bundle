@@ -64,6 +64,7 @@ final class ResourcePass implements CompilerPassInterface
             if ($entity instanceof \ReflectionClass) {
                 // #[Sortable] and #[Searchable] of the entity join the definition
                 $definition = ListAttributeReader::apply($definition, $entity);
+                ListAttributeReader::track($container, $entity);
             }
             foreach ($bulkActions[$definition->getName()] ?? [] as $bulk) {
                 $definition = $definition->withBulkAction($bulk['name'], $bulk['label'], $bulk['requires'], $bulk['translationDomain']);

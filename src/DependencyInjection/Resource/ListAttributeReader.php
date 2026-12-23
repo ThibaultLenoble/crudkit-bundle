@@ -13,6 +13,8 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToOne;
+use Symfony\Component\Config\Resource\FileResource;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 
 /**
@@ -146,6 +148,24 @@ final class ListAttributeReader
         }
 
         return array_values($properties);
+    }
+
+    /**
+     * Makes the container rebuild in debug when the class or a parent changes. The resource that
+     * getReflectionClass() adds signs only the public and protected members, and the attributes
+     * read here sit on private properties: without the files, a new #[Filter] or #[Sensitive]
+     * would wait for a cache:clear.
+     *
+     * @param \ReflectionClass<*> $class
+     */
+    public static function track(ContainerBuilder $container, \ReflectionClass $class): void
+    {
+        for ($current = $class; false !== $current; $current = $current->getParentClass()) {
+            $file = $current->getFileName();
+            if (false !== $file) {
+                $container->addResource(new FileResource($file));
+            }
+        }
     }
 
     /**

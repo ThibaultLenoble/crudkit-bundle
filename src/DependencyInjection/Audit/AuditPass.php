@@ -56,6 +56,7 @@ final class AuditPass implements CompilerPassInterface
             if (!$reflection instanceof \ReflectionClass) {
                 continue;
             }
+            ListAttributeReader::track($container, $reflection);
             $sensitive = [];
             foreach (ListAttributeReader::properties($reflection) as $property) {
                 if ([] !== $property->getAttributes(Sensitive::class)) {
