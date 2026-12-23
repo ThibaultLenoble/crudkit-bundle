@@ -4,6 +4,8 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-24
+
 ### Fixed
 
 - The text of a modal opened from a row of a table wraps. It stayed on one line and overflowed the modal.
@@ -52,7 +54,8 @@ First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
 - **Security headers**: strict CSP with nonces, secure cookies and the usual headers.
 - **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
 
-[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.0...v0.1.1
