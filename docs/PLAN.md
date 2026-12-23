@@ -172,8 +172,9 @@ class Product
 - [ ] 6.8 Versionnage (branche `step-6-8-versioning`) :
   - [x] CHANGELOG (format Keep a Changelog, SemVer) avec la 0.1.0 ;
   - [x] dépôt GitHub public `ThibaultLenoble/crudkit-bundle`, miroir push depuis GitLab par clé SSH (clé de déploiement en écriture, limitée au dépôt ; seules les branches protégées et les tags partent) ;
-  - [ ] tag `v0.1.0` sur `main`, publié sur GitHub par le miroir ;
-  - [ ] paquet enregistré sur Packagist depuis le dépôt GitHub, mise à jour automatique ;
+  - [x] tag `v0.1.0` sur `main` (GitLab), publié sur GitHub par le miroir ;
+  - [x] paquet `crudkit/crudkit-bundle` enregistré sur Packagist depuis le dépôt GitHub (v0.1.0 et dev-main) ;
+  - [ ] mise à jour automatique de Packagist (intégration GitHub de Packagist, à activer par le propriétaire du compte) ;
   - [ ] recette Flex proposée à symfony/recipes-contrib (plus tard, une fois le paquet installable).
 
 #### 6.4 Actions groupées (branche `step-6-bulk`, partie de `step-6-audit`)
@@ -256,7 +257,7 @@ Direction choisie sur les maquettes (artifact « CrudKit UI proposals », page �
 - [x] 8.2 Contrôles du package : `composer validate --strict`, contenu de l'archive (`composer archive` : ni tests, ni docker, ni docs internes), dépendances (`require` contre `require-dev`, aucune inutilisée, `composer audit`), licences, métadonnées (description, mots-clés, `type: symfony-bundle`, autoload), recette Flex à jour.
 - [x] 8.3 Contrôles de qualité : `make qa`, couverture, aucune règle ignorée sans raison, doc (README, `docs/`) à jour et sans référence à la démo, traductions EN et FR complètes.
 - [x] 8.4 Corriger ce que 8.2 et 8.3 trouvent, en petits commits : 17 dépendances utilisées directement déclarées dans `require`, fichier `LICENSE` ajouté, couverture mesurée sur un container neuf (85 % → 94,5 % des lignes), tests des refus du voter des resources, de la session d'un utilisateur supprimé, des filtres texte (jokers `%` et `_`) et dates, des erreurs des commandes et du maker interactif.
-- Reste avant la publication (6.8) : CHANGELOG, tag 0.1.0, miroir GitHub, Packagist, recette Flex.
+- Publié en 0.1.0 (6.8). Pour une version : CHANGELOG, tag `vX.Y.Z` sur `main` dans GitLab, le miroir le pousse sur GitHub, Packagist le lit.
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
