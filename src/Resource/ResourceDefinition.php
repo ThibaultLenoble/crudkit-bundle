@@ -26,6 +26,8 @@ final class ResourceDefinition
     public const string NAME_PATTERN = '/^[a-z][a-z0-9_]{0,49}$/';
     public const int MAX_PER_PAGE = 100;
     public const array PER_PAGE_CHOICES = [10, 25, 50, 100];
+    /** Filters shown in the row of a list when primaryFilters() is not called */
+    public const int PRIMARY_FILTERS = 4;
 
     /** @var class-string|null a form type, checked at compile time */
     private ?string $formType = null;
@@ -41,6 +43,9 @@ final class ResourceDefinition
 
     /** @var list<FilterField> */
     private array $filters = [];
+
+    /** @var list<string> paths of the filters shown first, in this order */
+    private array $primaryFilters = [];
 
     /** @var array{new: string, edit: string} page reached after a creation and after an edit */
     private array $redirects = ['new' => 'show', 'edit' => 'show'];
@@ -169,6 +174,43 @@ final class ResourceDefinition
         $clone->filters[] = new FilterField($path, $type, $label, $options);
 
         return $clone;
+    }
+
+    /**
+     * The filters shown in the row of the list, in this order: ->primaryFilters('category',
+     * 'price'). The others wait behind "more". Without it, the first four declared are shown.
+     * A filter in use is always shown.
+     */
+    public function primaryFilters(string ...$paths): self
+    {
+        $clone = clone $this;
+        $clone->primaryFilters = array_values(array_unique($paths));
+
+        return $clone;
+    }
+
+    /**
+     * @return list<string> as given to primaryFilters(), empty when not called
+     */
+    public function getPrimaryFilterPaths(): array
+    {
+        return $this->primaryFilters;
+    }
+
+    /**
+     * The filters shown first in the list: those of primaryFilters(), else the first four declared.
+     *
+     * @return list<FilterField>
+     */
+    public function getPrimaryFilters(): array
+    {
+        if ([] === $this->primaryFilters) {
+            return \array_slice($this->filters, 0, self::PRIMARY_FILTERS);
+        }
+
+        $byPath = array_column(array_map(static fn (FilterField $filter): array => [$filter->path, $filter], $this->filters), 1, 0);
+
+        return array_values(array_filter(array_map(static fn (string $path): ?FilterField => $byPath[$path] ?? null, $this->primaryFilters)));
     }
 
     /**
@@ -616,6 +658,7 @@ final class ResourceDefinition
             'sortFields' => $this->sortFields,
             'autocompletes' => $this->autocompletes,
             'filters' => array_map(static fn (FilterField $filter): array => $filter->toArray(), $this->filters),
+            'primaryFilters' => $this->primaryFilters,
             'sortField' => $this->sortField,
             'sortDirection' => $this->sortDirection,
             'perPage' => $this->perPage,
@@ -637,7 +680,7 @@ final class ResourceDefinition
      */
     public static function fromArray(array $data): self
     {
-        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: array<string, string>, sortFields: list<string>, autocompletes: array<string, array{class: class-string, label: string}>, filters: list<array{path: string, type: string, label: ?string, options: array<string, scalar|null>}>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, redirects: array{new: string, edit: string}, menu: array{group: string, order: int, icon: ?string, visible: bool}, audited: bool, bulkEditFields: list<string>, bulkActions: array<string, array{label: string, requires: string, translationDomain: string}>} $data */
+        /** @var array{name: string, entityClass: class-string, defaultRole: string, formType: class-string|null, listFields: list<array{path: string, label: ?string, sortable: bool}>, showFields: list<array{path: string, label: ?string, sortable: bool}>, searchFields: array<string, string>, sortFields: list<string>, autocompletes: array<string, array{class: class-string, label: string}>, filters: list<array{path: string, type: string, label: ?string, options: array<string, scalar|null>}>, primaryFilters: list<string>, sortField: ?string, sortDirection: string, perPage: int, roles: array<string, string>, actions: list<string>, controller: class-string<CrudController>, templates: array<string, string>, api: bool, redirects: array{new: string, edit: string}, menu: array{group: string, order: int, icon: ?string, visible: bool}, audited: bool, bulkEditFields: list<string>, bulkActions: array<string, array{label: string, requires: string, translationDomain: string}>} $data */
         $definition = new self($data['name'], $data['entityClass'], $data['defaultRole']);
         $definition->formType = $data['formType'];
         $definition->listFields = array_map(Field::fromArray(...), $data['listFields']);
@@ -646,6 +689,7 @@ final class ResourceDefinition
         $definition->sortFields = $data['sortFields'];
         $definition->autocompletes = $data['autocompletes'];
         $definition->filters = array_map(FilterField::fromArray(...), $data['filters']);
+        $definition->primaryFilters = $data['primaryFilters'];
         $definition->sortField = $data['sortField'];
         $definition->sortDirection = $data['sortDirection'];
         $definition->perPage = $data['perPage'];

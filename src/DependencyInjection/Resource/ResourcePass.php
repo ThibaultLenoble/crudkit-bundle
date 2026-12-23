@@ -156,6 +156,13 @@ final class ResourcePass implements CompilerPassInterface
             throw $fail('bulkEdit() needs the edit action.');
         }
 
+        $filterPaths = array_map(static fn (FilterField $filter): string => $filter->path, $definition->getFilters());
+        foreach ($definition->getPrimaryFilterPaths() as $path) {
+            if (!\in_array($path, $filterPaths, true)) {
+                throw $fail(\sprintf('primaryFilters(): "%s" is not a filter of the resource.', $path));
+            }
+        }
+
         if ([] === $definition->getListFields()) {
             throw $fail('at least one list field is needed (listField()).');
         }
