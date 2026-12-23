@@ -186,8 +186,7 @@ core:
             throttled: Trop de tentatives. Réessayez dans quelques minutes.
     layout:
         menu: Menu
-        fold: Replier le menu
-        unfold: Déplier le menu
+        home: Accueil
         theme: Thème
         theme_auto: Thème du système
         theme_light: Thème clair

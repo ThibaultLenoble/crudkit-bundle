@@ -186,8 +186,7 @@ core:
             throttled: Too many attempts. Try again in a few minutes.
     layout:
         menu: Menu
-        fold: Fold the menu
-        unfold: Unfold the menu
+        home: Home
         theme: Theme
         theme_auto: System theme
         theme_light: Light theme

@@ -1,64 +1,87 @@
 /*
- * Component: menu. Groups are <details name="core-menu">: opening one closes the others
- * (exclusive accordion, native, no script). The group of the current page starts open.
+ * Component: menu. The rail shows one tile per group (.c-rail__group, toned by a .u-tone-*
+ * class); a tile opens the column of its entries over the page (.c-menu__column, a popover:
+ * a click outside or Escape closes it). The group of the current page shows its tone vivid.
  */
 @layer components {
-    .c-menu { display: grid; gap: var(--core-space-1); }
-    .c-menu__list { list-style: none; padding: 0; display: grid; gap: 2px; }
-    .c-menu__group > .c-menu__list { padding-block: var(--core-space-1) var(--core-space-2); }
-
-    .c-menu__group-title {
+    .c-rail { list-style: none; padding: 0; display: grid; gap: var(--core-space-2); justify-items: center; }
+    .c-rail__group {
         display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: space-between;
-        min-block-size: var(--core-tap);
-        padding-inline: var(--core-space-3);
-        border-radius: var(--core-radius-sm);
-        font-size: var(--core-text-xs);
-        font-weight: 600;
-        letter-spacing: .06em;
-        text-transform: uppercase;
+        gap: var(--core-space-1);
+        inline-size: 4.25rem;
+        padding: var(--core-space-1) 0;
+        border: 0;
+        background: none;
         color: var(--core-text-muted);
+        font: inherit;
+        font-size: .625rem;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        text-decoration: none;
         cursor: pointer;
-        list-style: none;
-        user-select: none;
     }
-    .c-menu__group-title::-webkit-details-marker { display: none; }
-    .c-menu__group-title:hover { background: var(--core-surface-2); color: var(--core-text); }
-    .c-menu__group-title .c-icon { transition: rotate var(--core-speed); }
-    .c-menu__group[open] > .c-menu__group-title .c-icon { rotate: 180deg; }
+    .c-rail__label { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .c-rail__tile {
+        display: grid;
+        place-items: center;
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        border-radius: .8rem;
+        background: var(--core-tone, var(--core-surface-2));
+        color: var(--core-text);
+        transition: background var(--core-speed), color var(--core-speed), box-shadow var(--core-speed);
+    }
+    .c-rail__tile .c-icon { inline-size: 1.15rem; block-size: 1.15rem; }
+    .c-rail__group:hover { color: var(--core-text); }
+    .c-rail__group:hover .c-rail__tile { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--core-tone-ink, var(--core-text)) 35%, transparent); }
+    .c-rail__group.is-active { color: var(--core-text); font-weight: 800; }
+    .c-rail__group.is-active .c-rail__tile { background: var(--core-tone-vivid, var(--core-primary)); color: var(--core-on-vivid); }
 
+    /* Column of a group, over the page next to the rail */
+    .c-menu__column {
+        position: fixed;
+        inset: 0 auto 0 var(--core-rail-width);
+        margin: 0;
+        inline-size: var(--core-column-width);
+        block-size: auto;
+        max-block-size: none;
+        padding: var(--core-space-6) var(--core-space-4);
+        border: 0;
+        border-inline-end: 1px solid var(--core-border);
+        background: var(--core-surface);
+        color: var(--core-text);
+        box-shadow: 12px 0 40px light-dark(rgb(30 60 110 / .14), rgb(0 0 0 / .45));
+        overflow-y: auto;
+        transition: translate var(--core-speed) var(--core-ease), opacity var(--core-speed), overlay var(--core-speed) allow-discrete, display var(--core-speed) allow-discrete;
+    }
+    .c-menu__column:not(:popover-open) { translate: -1rem 0; opacity: 0; }
+    @starting-style { .c-menu__column:popover-open { translate: -1rem 0; opacity: 0; } }
+    .c-menu__column::backdrop { background: transparent; }
+    .c-menu__title { margin: 0 0 var(--core-space-4) var(--core-space-3); font: 700 1.375rem/1.2 var(--core-font-heading); letter-spacing: -.02em; }
+
+    .c-menu__list { list-style: none; padding: 0; display: grid; gap: 2px; }
     .c-menu__link {
         display: flex;
         align-items: center;
         gap: var(--core-space-3);
         min-block-size: var(--core-tap);
         padding-inline: var(--core-space-3);
-        border-radius: var(--core-radius-sm);
-        position: relative;
-        color: var(--core-text-muted);
+        border-radius: .875rem;
+        color: var(--core-text);
         text-decoration: none;
-        font-size: var(--core-text-sm);
+        font-size: var(--core-text-md);
         font-weight: 550;
         transition: background var(--core-speed), color var(--core-speed);
     }
-    .c-menu__link .c-icon { inline-size: 1.15rem; block-size: 1.15rem; }
+    .c-menu__link .c-icon { inline-size: 1.1rem; block-size: 1.1rem; color: var(--core-text-muted); }
     .c-menu__link:hover { background: var(--core-surface-2); color: var(--core-text); }
-    /* Active entry: tinted pill with an accent bar */
+    /* Active entry: pastel blue */
     .c-menu__link.is-active, .c-menu__link[aria-current="page"] {
         background: var(--core-primary-soft);
-        color: var(--core-primary);
-        font-weight: 650;
+        color: var(--core-primary-ink);
+        font-weight: 700;
     }
-    .c-menu__link.is-active::before {
-        content: "";
-        position: absolute;
-        inset-block: .6rem;
-        inset-inline-start: 0;
-        inline-size: 3px;
-        border-radius: 0 3px 3px 0;
-        background: var(--core-primary);
-    }
-    /* Group holding the active entry */
-    .c-menu__group.is-active > .c-menu__group-title { color: var(--core-primary); }
+    .c-menu__link.is-active .c-icon, .c-menu__link[aria-current="page"] .c-icon { color: currentColor; }
 }

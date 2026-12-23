@@ -1,9 +1,0 @@
-{# Folds the menu to its icons (wide screens), or unfolds it: a POST form with its CSRF token #}
-<form method="post" action="{{ path('core_menu_fold') }}" class="l-fold">
-    <input type="hidden" name="_display_token" value="{{ csrf_token('core-display') }}">
-    <input type="hidden" name="target" value="{{ app.request.requestUri }}">
-    {% set label = (folded ? 'core.layout.unfold' : 'core.layout.fold')|trans({}, 'CrudKit') %}
-    <button type="submit" name="menu" value="{{ folded ? 'unfolded' : 'folded' }}" class="c-button c-button--ghost c-button--icon" title="{{ label }}" data-fold="{{ 'core.layout.fold'|trans({}, 'CrudKit') }}" data-unfold="{{ 'core.layout.unfold'|trans({}, 'CrudKit') }}" aria-expanded="{{ folded ? 'false' : 'true' }}" aria-controls="core-sidebar">
-        <twig:CrudKit:Icon name="{{ folded ? 'sidebar-open' : 'sidebar-close' }}"/><span class="visually-hidden">{{ label }}</span>
-    </button>
-</form>

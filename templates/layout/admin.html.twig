@@ -1,13 +1,13 @@
 {#
- # Back-office shell: one sidebar (brand, menu, user block), a drawer under 64rem opened
- # without script, and the content. Pages fill the block "content"; "sidebar", "brand",
- # "menu" and "sidebar_footer" can be replaced too.
+ # Back-office shell: a rail of the menu groups, always shown on wide screens (a drawer opened
+ # without script on small ones), and the content. A group opens its column over the page as a
+ # popover: a click outside or Escape closes it, no script needed.
+ # Pages fill the block "content"; "sidebar", "brand", "menu" and "sidebar_footer" can be replaced too.
  #}
 {% extends '@CrudKit/base.html.twig' %}
 
 {% block body %}
-    {% set folded = core_menu_folded() %}
-    <div class="l-shell{{ folded ? ' is-folded' }}">
+    <div class="l-shell">
         <input type="checkbox" id="core-nav" class="l-nav-toggle" aria-hidden="true" tabindex="-1">
         <header class="l-mobilebar">
             <label for="core-nav" class="l-nav-button" aria-controls="core-sidebar">
@@ -19,19 +19,9 @@
         <label for="core-nav" class="l-backdrop" aria-hidden="true"></label>
         <aside class="l-sidebar" id="core-sidebar">
             {% block sidebar %}
-                <div class="l-sidebar__head">
-                    {% block brand %}{{ include('@CrudKit/layout/_brand.html.twig') }}{% endblock %}
-                    {{ include('@CrudKit/layout/_fold.html.twig', {folded: folded}) }}
-                </div>
-                <div class="l-sidebar__menu">
-                    {% block menu %}{{ include('@CrudKit/layout/_menu.html.twig', {folded: folded}) }}{% endblock %}
-                </div>
-                <div class="l-sidebar__footer">
-                    {% block sidebar_footer %}
-                        {{ core_slot('layout.sidebar.bottom') }}
-                        {{ include('@CrudKit/layout/_user.html.twig') }}
-                    {% endblock %}
-                </div>
+                {% block brand %}{{ include('@CrudKit/layout/_brand.html.twig') }}{% endblock %}
+                {% block menu %}{{ include('@CrudKit/layout/_menu.html.twig') }}{% endblock %}
+                {% block sidebar_footer %}{{ include('@CrudKit/layout/_user.html.twig') }}{% endblock %}
             {% endblock %}
         </aside>
         <main class="l-main" id="core-content">
