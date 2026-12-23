@@ -115,7 +115,12 @@ final class CrudFilterTest extends CrudTestCase
         $crawler = $this->client->request('GET', '/admin/product');
         // primaryFilters('category', 'price'), in this order; "active" behind "more"
         self::assertSame(['category', 'price'], $crawler->filter('.c-filters > .c-pill[data-filter]')->each(static fn ($pill): string => (string) $pill->attr('data-filter')));
-        self::assertSame(['active'], $crawler->filter('.c-filters__more [data-filter]')->each(static fn ($item): string => (string) $item->attr('data-filter')));
+        $more = $crawler->filter('#core-filters-more [data-filter]')->each(static fn ($item): string => (string) $item->attr('data-filter'));
+        self::assertSame(['active'], $more);
+        // Phones: one "Filters" button lists every filter, primary ones first
+        $all = $crawler->filter('#core-filters-all [data-filter]')->each(static fn ($item): string => (string) $item->attr('data-filter'));
+        self::assertSame(['category', 'price', 'active'], $all);
+        self::assertCount(1, $crawler->filter('.c-pill--all[popovertarget="core-filters-all"]'));
         self::assertStringContainsString('1', $crawler->filter('.c-pill--more')->text());
         self::assertCount(0, $crawler->filter('.c-pill.is-active'));
         self::assertCount(0, $crawler->filter('.c-filters__clear'));

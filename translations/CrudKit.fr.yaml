@@ -116,6 +116,7 @@ core:
     autocomplete:
         empty: Aucun résultat
     filter:
+        all: Filtres
         more: '+ %count% autres'
         clear: Effacer
         clear_all: Tout effacer
