@@ -3,7 +3,9 @@
  # - Rows are .c-field, placed on a 12-column grid by their "width" option
  #   (full, two_thirds, half, third, quarter), one column on small screens.
  # - SectionType renders a card (.c-form-section) with its own grid; sections sit on the
- #   grid of the form, so several cards can share a line.
+ #   grid of the form, so several cards can share a line. As soon as one section has
+ #   column: 'side', the form has two columns (.c-form-columns): the main one (8 of 12)
+ #   and the side one (4 of 12), each stacking its own sections.
  # - A single checkbox is a toggle switch (.c-switch); expanded choices are
  #   styled checkboxes or radios (.c-check) in a .c-choices grid.
  # Override blocks in an application theme.
@@ -17,13 +19,37 @@
 
 {# The fields of a compound form (the form itself, a repeated field...) sit on the grid #}
 {%- block form_widget_compound -%}
-    {%- set attr = attr|merge({class: ('c-grid ' ~ attr.class|default(''))|trim}) -%}
+    {%- set side = form.children|filter(child => (child.vars.column ?? 'main') == 'side') -%}
+    {%- if side is not empty -%}
+        {{- block('core_form_columns') -}}
+    {%- else -%}
+        {%- set attr = attr|merge({class: ('c-grid ' ~ attr.class|default(''))|trim}) -%}
+        <div {{ block('widget_container_attributes') }}>
+            {%- if form is rootform -%}{{ form_errors(form) }}{%- endif -%}
+            {{- block('form_rows') -}}
+            {{- form_rest(form) -}}
+        </div>
+    {%- endif -%}
+{%- endblock form_widget_compound -%}
+
+{# Two columns: the sections in "side" on the right, everything else in the main column #}
+{%- block core_form_columns -%}
+    {%- set attr = attr|merge({class: ('c-form-columns ' ~ attr.class|default(''))|trim}) -%}
     <div {{ block('widget_container_attributes') }}>
         {%- if form is rootform -%}{{ form_errors(form) }}{%- endif -%}
-        {{- block('form_rows') -}}
+        <div class="c-form-columns__main c-grid">
+            {%- for child in form.children|filter(child => (child.vars.column ?? 'main') != 'side') -%}
+                {{- form_row(child) -}}
+            {%- endfor -%}
+        </div>
+        <div class="c-form-columns__side c-grid">
+            {%- for child in side -%}
+                {{- form_row(child) -}}
+            {%- endfor -%}
+        </div>
         {{- form_rest(form) -}}
     </div>
-{%- endblock form_widget_compound -%}
+{%- endblock core_form_columns -%}
 
 {# A section: a card with its title, help and fields #}
 {%- block core_section_row -%}

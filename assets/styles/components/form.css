@@ -31,6 +31,14 @@
     }
     .c-form-section__title + .c-field__help { margin-block-start: calc(-1 * var(--core-space-3)); }
     .c-grid:has(> .c-form-section) { gap: var(--core-space-6); }
+    /* Main column and side column (SectionType "column" option), each stacking its sections */
+    .c-form-columns { display: grid; gap: var(--core-space-6); align-items: start; }
+    .c-form-columns > .c-grid { align-content: start; }
+    @media (min-width: 64rem) {
+        .c-form-columns { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+        .c-form-columns__main { grid-column: span 8; }
+        .c-form-columns__side { grid-column: span 4; }
+    }
 
     .c-field { display: grid; gap: .4rem; align-content: start; min-inline-size: 0; }
     .c-field > .c-grid { gap: var(--core-space-4); }
