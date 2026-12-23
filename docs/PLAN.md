@@ -170,6 +170,15 @@ class Product
 - [ ] 6.7 Documentation : README, guide des points d'extension, recette Symfony Flex.
 - [ ] 6.8 Versionnage : CHANGELOG, 0.1.0, miroir GitHub vers Packagist (plus tard).
 
+#### 6.4 Actions groupées (branche `step-6-bulk`, partie de `step-6-audit`)
+- Liste : une case par ligne et une barre « N sélectionnés · action · Appliquer » liée au formulaire par l'attribut `form` (pas de JS requis ; « tout cocher » en amélioration). Affichées seulement si l'utilisateur peut au moins une action groupée.
+- `POST /{resource}/bulk` (jeton CSRF par resource, 100 identifiants au plus, chargés en une requête) : page de confirmation listant les éléments, puis exécution au second POST. Chaque élément passe par le voter de l'action requise (suppression : delete, modification : edit) ; un seul refus et rien n'est fait (403). Un seul flush.
+- Suppression groupée : offerte dès que la resource a l'action delete. Hook `removeMany()` du contrôleur (à surcharger avec `remove()`).
+- Modification groupée : `->bulkEdit('active', 'category')` sur la définition, rien sans cette liste (propriétés vérifiées à la compilation, présentes dans le formulaire). Le formulaire de la resource réduit à ces champs, une case « modifier ce champ » par champ : seuls les champs cochés sont appliqués. Chaque élément est validé après modification ; un seul invalide et rien n'est enregistré. Hook `saveMany()`.
+- Actions de l'application : `#[AsBulkAction(resource: 'product', name: 'feature', label: '…', requires: Action::Edit)]` sur un service `BulkActionInterface::execute(ResourceDefinition, list<object>)`, le core vérifie les droits, confirme et flush. Compilé dans la définition.
+- Le journal d'activité enregistre chaque élément modifié ou supprimé.
+- Tests : sans jeton, sans droit sur un élément, champ hors liste, action inconnue, plus de 100 identifiants, GET refusés ; nombre de requêtes de la suppression groupée.
+
 #### 6.3 Journal d'activité
 - Entité `AuditEntry` (table `core_audit_log`, id UUID v7) : date, action (`create`, `update`, `delete`, `login`, `login_failure`), auteur (identifiant de l'utilisateur au moment des faits, pas de clé étrangère pour survivre à sa suppression ; vide pour la console), type et id de l'élément, libellé de l'élément au moment des faits, changements (JSON `champ => {old, new}`, ajouts et retraits pour les collections), IP. Index sur la date, l'action, l'auteur et (type, id).
 - Écritures : un listener Doctrine relève en `onFlush` les créations, modifications et suppressions (une suppression garde les dernières valeurs), puis écrit les lignes en `postFlush` par une seule requête DBAL paramétrée. Entités suivies : celles des resources (`->audit(false)` pour en sortir une), l'utilisateur, les rôles, les permissions et les jetons d'API. La liste est compilée dans le conteneur, sans réflexion à l'exécution.
