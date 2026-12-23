@@ -62,7 +62,7 @@ final class PasswordResetTest extends WebTestCase
         // Mail clients drop <style>: the button carries its colours itself
         $button = $crawler->filter('a.button');
         self::assertCount(1, $button);
-        self::assertStringContainsString('background: #4f46e5', (string) $button->attr('style'));
+        self::assertStringContainsString('background: #2f6fd6', (string) $button->attr('style'));
         self::assertMatchesRegularExpression('#^http://localhost/admin/password/reset/[A-Za-z0-9_-]{43}$#', (string) $button->attr('href'));
         self::assertStringContainsString('border-radius: 16px', (string) $crawler->filter('td.card')->attr('style'));
         // In the language of the user, layout included

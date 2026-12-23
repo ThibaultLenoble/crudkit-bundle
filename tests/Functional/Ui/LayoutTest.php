@@ -64,7 +64,7 @@ final class LayoutTest extends WebTestCase
     {
         $crawler = $this->client->request('GET', '/admin/login');
 
-        self::assertStringContainsString('--core-brand:#4f46e5', $crawler->filter('style')->text());
+        self::assertStringContainsString('--core-brand:#2f6fd6', $crawler->filter('style')->text());
         self::assertSame('Back-office', trim($crawler->filter('.c-brand > span:last-child')->text()));
     }
 

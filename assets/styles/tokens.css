@@ -1,46 +1,80 @@
-/* Design tokens: override any of them in a later stylesheet, e.g. :root { --core-radius: .5rem; } */
+/*
+ * Design tokens: override any of them in a later stylesheet, e.g. :root { --core-radius: .5rem; }
+ * Colours hold both themes through light-dark(): the theme follows the system, or the choice
+ * stored by the theme form (data-theme on <html>).
+ */
 @layer tokens {
+    @font-face {
+        font-family: "Plus Jakarta Sans";
+        font-style: normal;
+        font-weight: 200 800;
+        font-display: swap;
+        src: url("../fonts/plus-jakarta-sans.woff2") format("woff2");
+    }
+    @font-face {
+        font-family: "Bricolage Grotesque";
+        font-style: normal;
+        font-weight: 200 800;
+        font-display: swap;
+        src: url("../fonts/bricolage-grotesque.woff2") format("woff2");
+    }
+
     :root {
-        color-scheme: light;
+        color-scheme: light dark;
 
         /* Brand: --core-brand comes from crud_kit.brand.color */
-        --core-primary: var(--core-brand, #4f46e5);
-        --core-primary-strong: color-mix(in oklab, var(--core-primary) 82%, black);
+        --core-primary: light-dark(var(--core-brand, #2f6fd6), color-mix(in oklab, var(--core-brand, #2f6fd6) 55%, white));
+        --core-primary-strong: color-mix(in oklab, var(--core-primary) 80%, light-dark(black, white));
         --core-primary-light: color-mix(in oklab, var(--core-primary) 70%, white);
-        --core-primary-soft: color-mix(in oklab, var(--core-primary) 11%, var(--core-surface));
-        --core-primary-glow: color-mix(in oklab, var(--core-primary) 35%, transparent);
-        --core-on-primary: #fff;
+        --core-primary-soft: color-mix(in oklab, var(--core-primary) 12%, var(--core-surface));
+        --core-primary-ink: light-dark(color-mix(in oklab, var(--core-primary) 80%, black), color-mix(in oklab, var(--core-primary) 45%, white));
+        --core-primary-glow: color-mix(in oklab, var(--core-primary) 30%, transparent);
+        --core-on-primary: light-dark(#fff, #0f1724);
 
-        --core-bg: #f6f6f9;
-        --core-surface: #fff;
-        --core-surface-2: #f3f4f8;
-        --core-surface-glass: rgb(255 255 255 / .72);
-        --core-border: rgb(17 24 39 / .08);
-        --core-border-strong: rgb(17 24 39 / .14);
-        --core-text: #0f1222;
-        --core-text-muted: #646a80;
-        --core-focus: color-mix(in oklab, var(--core-primary) 30%, transparent);
+        --core-bg: light-dark(#f4f7fb, #121720);
+        --core-surface: light-dark(#fff, #1a222e);
+        --core-surface-2: light-dark(#f7fafd, #151c26);
+        --core-surface-glass: light-dark(rgb(255 255 255 / .78), rgb(26 34 46 / .78));
+        --core-border: light-dark(#e6ecf4, #283343);
+        --core-border-strong: light-dark(#d6e0ec, #33415a);
+        --core-text: light-dark(#1e2635, #eaf0f7);
+        --core-text-muted: light-dark(#637087, #9aa8bc);
+        --core-focus: color-mix(in oklab, var(--core-primary) 35%, transparent);
 
-        --core-success: #16a34a;
-        --core-warning: #d97706;
-        --core-danger: #dc2626;
-        --core-info: #2563eb;
+        /* Band behind the page header, and its text */
+        --core-band: light-dark(color-mix(in oklab, var(--core-primary) 13%, white), color-mix(in oklab, var(--core-primary) 18%, #121720));
+        --core-band-text: light-dark(#1c2b45, #eef3fa);
+        --core-band-muted: light-dark(#566884, #a9bad3);
 
-        /* Pastel accents of tiles, icons and avatars: a soft background (--core-pastel-*) and its ink (--core-ink-*) */
-        --core-pastel-1: #e8e6fd; --core-ink-1: #4f46c8;
-        --core-pastel-2: #dff1fb; --core-ink-2: #1d6f99;
-        --core-pastel-3: #fdf0d9; --core-ink-3: #9a5b0b;
-        --core-pastel-4: #dcf5ea; --core-ink-4: #187451;
-        --core-pastel-5: #fce4ef; --core-ink-5: #a3346a;
-        --core-pastel-6: #efe6fb; --core-ink-6: #6d3fb0;
+        --core-success: light-dark(#2c6b4c, #9adcbb);
+        --core-success-soft: light-dark(#e2f3ea, #1e3229);
+        --core-warning: light-dark(#8a5214, #f2c894);
+        --core-warning-soft: light-dark(#fcefd9, #3a2e1c);
+        --core-danger: light-dark(#b42318, #f8a39b);
+        --core-danger-soft: light-dark(#fde7e5, #3d2220);
+        --core-info: var(--core-primary);
 
-        --core-font: "Inter", "Inter var", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        /*
+         * Pastel tones of tiles, menu groups and avatars: a soft background (--core-pastel-*),
+         * its ink (--core-ink-*), and a vivid version of the same hue (--core-vivid-*) for the
+         * active menu group, with --core-on-vivid on top.
+         */
+        --core-pastel-1: light-dark(#ddf2ea, #1e3229); --core-ink-1: light-dark(#1f6b4e, #9adcbb); --core-vivid-1: light-dark(#2e9e74, #5cc9a0);
+        --core-pastel-2: light-dark(#fce6da, #3a2a22); --core-ink-2: light-dark(#94461f, #f4b896); --core-vivid-2: light-dark(#e0763f, #f09a6b);
+        --core-pastel-3: light-dark(#ddebfa, #1e2a3b); --core-ink-3: light-dark(#1f5faf, #bcd6ff); --core-vivid-3: light-dark(#3a82d6, #76aeef);
+        --core-pastel-4: light-dark(#f8e1ec, #3a2230); --core-ink-4: light-dark(#9c3768, #f4a8cb); --core-vivid-4: light-dark(#cf5590, #e683b2);
+        --core-pastel-5: light-dark(#ece6fb, #2a2440); --core-ink-5: light-dark(#5b45a8, #cdbcf7); --core-vivid-5: light-dark(#7b62d4, #a995ef);
+        --core-pastel-6: light-dark(#f6efd6, #34301c); --core-ink-6: light-dark(#7a6312, #e8d48c); --core-vivid-6: light-dark(#bf9a1e, #dcc05a);
+        --core-on-vivid: light-dark(#fff, #121720);
+
+        --core-font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --core-font-heading: "Bricolage Grotesque", var(--core-font);
         --core-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
         --core-text-xs: .75rem;
         --core-text-sm: .875rem;
         --core-text-md: .9375rem;
         --core-text-lg: 1.125rem;
-        --core-text-xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+        --core-text-xl: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
 
         --core-space-1: .25rem;
         --core-space-2: .5rem;
@@ -52,72 +86,23 @@
 
         --core-radius-sm: .625rem;
         --core-radius: 1rem;
-        --core-radius-lg: 1.5rem;
-        --core-shadow-sm: 0 1px 2px rgb(15 18 34 / .05);
-        --core-shadow: 0 1px 2px rgb(15 18 34 / .04), 0 4px 16px -4px rgb(15 18 34 / .08);
-        --core-shadow-lg: 0 2px 4px rgb(15 18 34 / .04), 0 18px 40px -12px rgb(15 18 34 / .22);
-        --core-shadow-primary: 0 1px 2px rgb(15 18 34 / .08);
+        --core-radius-lg: 1.375rem;
+        --core-shadow-sm: 0 1px 2px light-dark(rgb(30 60 110 / .05), rgb(0 0 0 / .25));
+        --core-shadow: 0 8px 24px light-dark(rgb(30 60 110 / .07), rgb(0 0 0 / .25));
+        --core-shadow-lg: 0 24px 60px light-dark(rgb(30 60 110 / .18), rgb(0 0 0 / .5));
+        --core-shadow-primary: 0 1px 2px light-dark(rgb(30 60 110 / .1), rgb(0 0 0 / .3));
 
         --core-sidebar-width: 17rem;
+        --core-rail-width: 4.5rem;
+        --core-column-width: 16.5rem;
         --core-mobilebar-height: 3.5rem;
         --core-tap: 2.75rem; /* minimum touch target */
         --core-speed: .18s;
         --core-ease: cubic-bezier(.2, .8, .2, 1);
     }
 
-    :root[data-theme="dark"] {
-        color-scheme: dark;
-        --core-bg: #0b0d17;
-        --core-surface: #131626;
-        --core-surface-2: #1a1e31;
-        --core-surface-glass: rgb(19 22 38 / .72);
-        --core-border: rgb(255 255 255 / .07);
-        --core-border-strong: rgb(255 255 255 / .14);
-        --core-text: #eceefb;
-        --core-text-muted: #9aa0b8;
-        --core-primary: color-mix(in oklab, var(--core-brand, #4f46e5) 72%, white);
-        --core-on-primary: #0b0d17;
-        --core-success: #4ade80;
-        --core-warning: #fbbf24;
-        --core-danger: #f87171;
-        --core-info: #60a5fa;
-        --core-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px -8px rgb(0 0 0 / .5);
-        --core-shadow-lg: 0 24px 48px -12px rgb(0 0 0 / .6);
-        --core-pastel-1: #26244a; --core-ink-1: #b9b4ff;
-        --core-pastel-2: #17323f; --core-ink-2: #8fd3f4;
-        --core-pastel-3: #3a2d17; --core-ink-3: #f6c977;
-        --core-pastel-4: #163829; --core-ink-4: #86e0b6;
-        --core-pastel-5: #3b1d2c; --core-ink-5: #f4a3c7;
-        --core-pastel-6: #2d2142; --core-ink-6: #d2b6fa;
-    }
-
-    @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) {
-            color-scheme: dark;
-            --core-bg: #0b0d17;
-                --core-surface: #131626;
-            --core-surface-2: #1a1e31;
-            --core-surface-glass: rgb(19 22 38 / .72);
-            --core-border: rgb(255 255 255 / .07);
-            --core-border-strong: rgb(255 255 255 / .14);
-            --core-text: #eceefb;
-            --core-text-muted: #9aa0b8;
-            --core-primary: color-mix(in oklab, var(--core-brand, #4f46e5) 72%, white);
-            --core-on-primary: #0b0d17;
-            --core-success: #4ade80;
-            --core-warning: #fbbf24;
-            --core-danger: #f87171;
-            --core-info: #60a5fa;
-            --core-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px -8px rgb(0 0 0 / .5);
-            --core-shadow-lg: 0 24px 48px -12px rgb(0 0 0 / .6);
-            --core-pastel-1: #26244a; --core-ink-1: #b9b4ff;
-            --core-pastel-2: #17323f; --core-ink-2: #8fd3f4;
-            --core-pastel-3: #3a2d17; --core-ink-3: #f6c977;
-            --core-pastel-4: #163829; --core-ink-4: #86e0b6;
-            --core-pastel-5: #3b1d2c; --core-ink-5: #f4a3c7;
-            --core-pastel-6: #2d2142; --core-ink-6: #d2b6fa;
-        }
-    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
 
     @media (prefers-reduced-motion: reduce) {
         :root { --core-speed: 0s; }
