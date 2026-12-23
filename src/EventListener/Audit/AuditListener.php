@@ -43,6 +43,10 @@ final class AuditListener implements ResetInterface
 
     public function onFlush(OnFlushEventArgs $args): void
     {
+        if ([] === $this->audited) {
+            return;
+        }
+
         $manager = $args->getObjectManager();
         $unitOfWork = $manager->getUnitOfWork();
 
@@ -53,6 +57,10 @@ final class AuditListener implements ResetInterface
             $this->note($manager, $entity, AuditAction::Update, $unitOfWork->getEntityChangeSet($entity));
         }
         foreach ($unitOfWork->getScheduledEntityDeletions() as $entity) {
+            // Copy the last values only of the entities that are audited
+            if (!isset($this->audited[$manager->getClassMetadata($entity::class)->getName()])) {
+                continue;
+            }
             $last = [];
             foreach ($unitOfWork->getOriginalEntityData($entity) as $field => $value) {
                 if (!$value instanceof Collection) {
