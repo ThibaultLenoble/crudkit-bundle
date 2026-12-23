@@ -18,11 +18,12 @@
         background: var(--core-surface-2);
         border: 1px solid var(--core-border);
         font-family: var(--core-font-mono);
-        font-size: var(--core-text-xs);
+        font-size: var(--core-text-sm);
         line-height: 1.6;
         overflow-x: auto;
         white-space: pre;
     }
+    .c-code code { padding: 0; background: none; font-size: inherit; }
 
     .c-api-resource { display: grid; gap: var(--core-space-3); }
     /* JSON schema: keys and their types, nested objects indented */
