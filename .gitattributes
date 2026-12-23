@@ -16,3 +16,4 @@
 /phpstan.dist.neon export-ignore
 /phpunit.dist.xml export-ignore
 /rector.php export-ignore
+/recipe export-ignore

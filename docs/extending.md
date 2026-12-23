@@ -1,0 +1,183 @@
+# Extending CrudKit
+
+CrudKit has few extension points, each with one job. Pick the first one that fits:
+
+| To change | Use |
+|---|---|
+| What a resource lists, shows, sorts, filters or allows | its `ResourceDefinition` and the entity attributes ([README](../README.md#a-resource)) |
+| How a page looks | a template override, for one resource or for all |
+| What happens around a save, a deletion or a lookup | a controller that extends `CrudController` |
+| Add something to a page | a slot, a dashboard widget or a menu entry, declared by attribute |
+| Add a behaviour | a bulk action, a filter type, a permission or a maker generator, declared by attribute |
+
+Attributes are read when the container is compiled, never on a request. A wrong declaration (an unknown resource, a missing interface, an invalid name) fails at `cache:clear`, not in production.
+
+The services of the core are `final`. Change their output through the points below rather than by replacing them.
+
+## Templates
+
+### All resources
+
+Symfony's bundle override: copy a template of the bundle to `templates/bundles/CrudKitBundle/`, with the same path, and change it. For example, `templates/bundles/CrudKitBundle/crud/index.html.twig` replaces every list.
+
+Prefer extending the original and replacing only a block:
+
+```twig
+{# templates/bundles/CrudKitBundle/crud/show.html.twig #}
+{% extends '@!CrudKit/crud/show.html.twig' %}
+
+{% block details %}
+    {{ parent() }}
+    <p class="u-muted">{{ 'product.legal_notice'|trans }}</p>
+{% endblock %}
+```
+
+### One resource
+
+`->template(Action::Show, 'product/show.html.twig')` in the definition. The template extends the bundle one:
+
+```twig
+{% extends '@CrudKit/crud/show.html.twig' %}
+{% block page_header %}…{% endblock %}
+```
+
+Blocks of the CRUD templates:
+
+| Template | Blocks |
+|---|---|
+| `crud/index.html.twig` | `title`, `content`, `page_header`, `toolbar`, `filters`, `list_info`, `table`, `table_head`, `row`, `row_actions`, `pagination` |
+| `crud/show.html.twig` | `title`, `content`, `page_header`, `details`, `item_actions` |
+| `crud/new.html.twig`, `crud/edit.html.twig` | `title`, `content`, `page_header`, `form`, `form_actions` |
+
+The variables are those of the original template: `definition`, `page` (list), `item` (detail and form), `form`.
+
+### Components
+
+The pages are built with Twig components that you can use in your own templates: `<twig:CrudKit:Button>`, `Card`, `Badge`, `Alert`, `Icon`, `PageHeader`, `EmptyState`, `Pagination`, `PerPage`, `SearchForm`, `DeleteButton`, `ConfirmDelete`, `Flashes`. Their parameters are at the top of each file in `templates/components/`.
+
+The style follows the brand colour (`crud_kit.brand.color`) and the light, dark or system theme. Your own CSS can use the same custom properties (`--core-primary`, `--core-surface`, `--core-space-4`…).
+
+## Controller
+
+`->controller(ProductController::class)` serves the pages of the resource with your class. It extends the generic controller and overrides only what it needs:
+
+```php
+final class ProductController extends CrudController
+{
+    protected function save(ResourceDefinition $definition, object $item, bool $isNew): void
+    {
+        $item->touch();
+        parent::save($definition, $item, $isNew);
+    }
+}
+```
+
+Protected methods: `createItem()`, `buildForm()`, `save()`, `remove()`, `saveMany()`, `removeMany()`, `find()`, `findMany()`, `redirectAfterSave()`, `entityManager()`. The access checks (voter, CSRF, POST) stay in the public actions, out of reach of a mistake in an override.
+
+## Access rights
+
+Each action of a resource has a voter attribute, `core.resource.<action>` (`index`, `show`, `new`, `edit`, `delete`). It is granted to the role of the action (`->role()`, else the role of the resource), then to the roles chosen on the role screen of the back-office.
+
+Your own rights are declared where they are checked, and are given to roles on the same screen:
+
+```php
+#[AsPermission('report.export', label: 'Export the reports', group: 'Reports', roles: ['ROLE_ADMIN'])]
+final class ReportController extends AbstractController
+{
+    #[Route('/admin/reports/export', name: 'app_report_export', methods: ['POST'])]
+    #[IsGranted('report.export')]
+    public function export(): Response { … }
+}
+```
+
+Without `roles`, only `ROLE_SUPER_ADMIN` has the permission, until a role is given it.
+
+## Menu
+
+Resources appear in the menu through `->menu(group, order, icon)`. Another page gets an entry with an attribute on its action:
+
+```php
+#[Route('/admin/reports', name: 'app_reports')]
+#[AsMenuItem(label: 'menu.reports', group: 'analytics', icon: 'list', permission: 'report.view')]
+public function index(): Response
+```
+
+Entries computed at runtime (from the database, for example) come from a service implementing `MenuProviderInterface`.
+
+## Slots
+
+A slot is a named place in a page where the application adds HTML. The service decides, per page, whether it shows something:
+
+```php
+#[AsSlotContent('crud.index.toolbar', template: 'product/_export_button.html.twig')]
+final class ExportButton implements SlotContentInterface
+{
+    public function context(string $slot, array $context): ?array
+    {
+        // Variables of the template, or null to show nothing here
+        return 'product' === $context['definition']->getName() ? ['label' => 'Export'] : null;
+    }
+}
+```
+
+Slots: `layout.head`, `layout.sidebar.bottom`, `login.form.bottom`, `dashboard.top`, `dashboard.tiles`, `crud.index.toolbar`, `crud.index.actions`, `crud.form.after`, `crud.show.after`, `account.cards`.
+
+## Dashboard
+
+The home page shows the widgets, then a shortcut per menu entry. A widget is a bento tile:
+
+```php
+#[AsDashboardWidget(template: '@CrudKit/dashboard/stat.html.twig', order: 10)]
+final readonly class ActiveProducts implements DashboardWidgetInterface
+{
+    public function __construct(private DashboardData $data) {}
+
+    public function context(): ?array
+    {
+        return $this->data->stat('product', new TranslatableMessage('dashboard.active_products'), ['active' => '1']);
+    }
+}
+```
+
+- `DashboardData::stat(resource, label, filters)`: a count, linked to the filtered list. Use it with `@CrudKit/dashboard/stat.html.twig`.
+- `DashboardData::latest(resource, label, limit, sort:, direction:, filters:, title:, detail:)`: the first items of the list, each linked to its page. Use it with `@CrudKit/dashboard/latest.html.twig`.
+
+Both go through the list of the resource: its columns, its whitelisted filters (by filter key, the `f[...]` of the list URL) and its voter. A user who may not list the resource does not see the tile. Each tile costs one query.
+
+Options of the attribute: `order` (smallest first), `wide` (two columns), `permission` (a role or voter attribute). Your own template receives the variables of `context()`, and nothing else.
+
+## Bulk actions
+
+The checkboxes of a list run deletion (with the delete action) and the edit of the properties named by `->bulkEdit(...)`. Add your own:
+
+```php
+#[AsBulkAction(resource: 'product', name: 'feature', label: 'bulk.feature', requires: Action::Edit)]
+final class FeatureProducts implements BulkActionInterface
+{
+    public function execute(ResourceDefinition $definition, array $items): void
+    {
+        foreach ($items as $product) {
+            $product->setFeatured(true);
+        }
+        // Saved by the controller, in one flush
+    }
+}
+```
+
+The voter of `requires` is checked on every item before `execute()`.
+
+## Filter types
+
+The types `text`, `choice`, `boolean`, `number_range`, `date_range` and `entity` cover the usual columns, and `#[Filter]` picks one from the Doctrine type. A new type implements `FilterTypeInterface`: it normalizes the raw value, adds its condition to the query with a parameter, renders its control and describes itself in the OpenAPI document. It is declared with `#[AsFilterType('my_type')]`, then used as `#[Filter(type: 'my_type')]`.
+
+## Activity log
+
+Resources are logged unless declared `->audit(false)`. So are users, roles, permissions and API tokens. Mark the properties that must never be logged with `#[Sensitive]`: the change is recorded, the value is not.
+
+## Maker
+
+`make:core:resource` writes its files through generators. Add one (a voter, a fixture…) with a service implementing `ResourceFileGeneratorInterface`: it is picked up automatically, and `--skip=<name>` leaves it out.
+
+## Translations
+
+Labels of the resources are in the `resources` domain: `resource.<name>.label`, `resource.<name>.field.<field>` (a dot becomes `_`: `category.name` is `category_name`), `resource.<name>.section.<section>`. The maker writes them in English and French. The texts of the core are in the `CrudKit` domain, and can be overridden by a file `translations/CrudKit.<locale>.yaml` of the application.

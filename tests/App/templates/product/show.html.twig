@@ -1,0 +1,7 @@
+{# Proves that a resource template overrides a block of the bundle one, item_actions included #}
+{% extends '@CrudKit/crud/show.html.twig' %}
+
+{% block item_actions %}
+    <a class="test-duplicate" href="#">Duplicate</a>
+    {{ parent() }}
+{% endblock %}

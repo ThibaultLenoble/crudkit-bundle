@@ -1,0 +1,9 @@
+crud_kit:
+    user_class: App\Entity\User
+    brand:
+        name: Back-office
+    # "Forgot your password?" and invitations by e-mail (needs the mailer)
+    # password_reset:
+    #     from_email: no-reply@example.com
+    # Two-factor authentication: TOTP app and backup codes
+    # two_factor: ~

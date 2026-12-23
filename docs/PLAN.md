@@ -167,7 +167,7 @@ class Product
 - [x] 6.4 Actions groupées sur les listes : cases à cocher, suppression groupée, actions de l'application déclarées par `#[AsBulkAction]`, et modification groupée des seules propriétés listées par la resource (`->bulkEdit('active', 'category')`, rien sans liste). CSRF, POST, voter vérifié élément par élément, confirmation dans la modale.
 - [x] 6.5 Utilisateurs : invitation par e-mail (lien pour choisir son mot de passe), désactivation d'un compte, refus des mots de passe fuités (`NotCompromisedPassword`), page « mes jetons d'API et mes sessions » avec révocation.
 - [x] 6.6 Tableau de bord : tuiles bento déclarées par `#[AsDashboardWidget]` (compteurs, derniers éléments, raccourcis), visibles selon les droits.
-- [ ] 6.7 Documentation : README, guide des points d'extension, recette Symfony Flex.
+- [x] 6.7 Documentation : README, guide des points d'extension, recette Symfony Flex.
 - [ ] 6.7 bis Revue qualité globale : chercher et corriger les usines à gaz, les optimisations possibles et les anti-patterns, dans tout le projet (code, gabarits, CSS, JS, tests, outillage).
 - [ ] 6.8 Versionnage : CHANGELOG, 0.1.0, miroir GitHub vers Packagist (plus tard).
 
@@ -179,6 +179,12 @@ class Product
 - Actions de l'application : `#[AsBulkAction(resource: 'product', name: 'feature', label: '…', requires: Action::Edit)]` sur un service `BulkActionInterface::execute(ResourceDefinition, list<object>)`, le core vérifie les droits, confirme et flush. Compilé dans la définition.
 - Le journal d'activité enregistre chaque élément modifié ou supprimé.
 - Tests : sans jeton, sans droit sur un élément, champ hors liste, action inconnue, plus de 100 identifiants, GET refusés ; nombre de requêtes de la suppression groupée.
+
+#### 6.7 Documentation (branche `step-6-docs`)
+- `README.md` (livré dans le paquet) : ce que fait le bundle, installation (utilisateur, configuration, sécurité, base, premier compte), une resource, les commandes.
+- `docs/extending.md` : quel point d'extension pour quel besoin, gabarits (blocs par page), contrôleur (méthodes protégées), droits, menu, slots, tableau de bord, actions groupées, types de filtre, journal, maker, traductions.
+- Recette Flex dans `recipe/` (à proposer à symfony/recipes-contrib avec la publication, 6.8) : configuration, routes, entité utilisateur ; la sécurité est à recopier depuis le README (une recette ne modifie pas un fichier existant).
+- Corrigé en écrivant : le bloc `item_actions` de la page détail ne se surchargeait pas (dans un composant), test à l'appui.
 
 #### 6.6 Tableau de bord (branche `step-6-dashboard`)
 - `#[AsDashboardWidget(template:, order:, wide:, permission:)]` sur une classe qui implémente `DashboardWidgetInterface::context(): ?array` (null : tuile cachée). Lu à la compilation (tag), rendu en tuiles bento en tête de l'accueil, avant les raccourcis du menu, qui restent.

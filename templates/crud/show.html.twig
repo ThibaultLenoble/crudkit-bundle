@@ -9,17 +9,17 @@
 
 {% block content %}
     {% block page_header %}
+        {# Rendered out of the component: a block inside a component cannot be overridden #}
+        {% set item_actions %}{% block item_actions %}
+            {% if core_can(definition, 'edit', item) %}
+                <twig:CrudKit:Button icon="edit" href="{{ path(definition.routeName(Action.Edit), {id: id}) }}">{{ 'core.crud.edit'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+            {% endif %}
+            {% if core_can(definition, 'delete', item) %}
+                <twig:CrudKit:ConfirmDelete variant="button" action="{{ path(definition.routeName(Action.Delete), {id: id}) }}" tokenId="{{ core_delete_token_id(definition, id) }}"/>
+            {% endif %}
+        {% endblock %}{% endset %}
         <twig:CrudKit:PageHeader title="{{ core_resource_label(definition) }}" back="{{ core_list_url(definition) }}">
-            <twig:block name="actions">
-                {% block item_actions %}
-                    {% if core_can(definition, 'edit', item) %}
-                        <twig:CrudKit:Button icon="edit" href="{{ path(definition.routeName(Action.Edit), {id: id}) }}">{{ 'core.crud.edit'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
-                    {% endif %}
-                    {% if core_can(definition, 'delete', item) %}
-                        <twig:CrudKit:ConfirmDelete variant="button" action="{{ path(definition.routeName(Action.Delete), {id: id}) }}" tokenId="{{ core_delete_token_id(definition, id) }}"/>
-                    {% endif %}
-                {% endblock %}
-            </twig:block>
+            <twig:block name="actions">{{ item_actions }}</twig:block>
         </twig:CrudKit:PageHeader>
     {% endblock %}
 
