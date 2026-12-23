@@ -161,7 +161,7 @@ class Product
 
 ### Étape 6 : correctifs et améliorations (branche `step-6-layout` pour 6.1)
 
-- [~] 6.1 Arborescence : un seul dossier par sorte de classe (`Controller/`, `Entity/`, `Form/`, `Command/`, `DependencyInjection/`, `EventListener/`, `Security/`, `Twig/`, `Routing/`), subdivisé par fonctionnalité : `Resource` (CRUD, listes, filtres, autocomplétion), `Api`, `User` (comptes, connexion, mot de passe, 2FA), `Access` (rôles et permissions), `Ui` (accueil, thème, menu, slots, sections et largeurs de champs), `Http` (CSP, en-têtes). Le code métier reste dans le dossier de sa fonctionnalité (`Resource/`, `Api/`, `User/`, `Access/`, `Ui/Menu`, `Ui/Slot`, `Maker/`). Les tests suivent la même découpe. Un commit par fonctionnalité.
+- [x] 6.1 Arborescence : un seul dossier par sorte de classe (`Controller/`, `Entity/`, `Form/`, `Command/`, `DependencyInjection/`, `EventListener/`, `Security/`, `Twig/`, `Routing/`), subdivisé par fonctionnalité : `Resource` (CRUD, listes, filtres, autocomplétion), `Api`, `User` (comptes, connexion, mot de passe, 2FA), `Access` (rôles et permissions), `Ui` (accueil, thème, menu, slots, sections et largeurs de champs), `Http` (CSP, en-têtes). Le code métier reste dans le dossier de sa fonctionnalité (`Resource/`, `Api/`, `User/`, `Access/`, `Ui/Menu`, `Ui/Slot`, `Maker/`). Les tests suivent la même découpe. Un commit par fonctionnalité.
 - [ ] 6.2 Nom : remplacer « tlenoble » (paquet, namespace, classe du bundle, `@TlenobleCore`, composants, clé de config, domaine de traduction). Nom à choisir (pas « Symfony… » : namespace et marque réservés).
 
 ## Dépôt, CI et langues

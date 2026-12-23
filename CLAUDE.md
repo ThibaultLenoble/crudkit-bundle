@@ -24,6 +24,7 @@ Everything runs in Docker. Never run `php` or `composer` on the host (the host P
 
 ## Layout
 
+- `src/` has one folder per kind of class (`Controller/`, `Entity/`, `Form/`, `Command/`, `DependencyInjection/`, `EventListener/`, `Security/`, `Twig/`, `Routing/`), each split by feature: `Resource` (CRUD, lists, filters, autocompletion), `Api`, `User` (accounts, login, password, 2FA), `Access` (roles and permissions), `Ui` (home, theme, menu, slots, form layout), `Http` (CSP, headers). Business code stays in its feature folder (`Resource/`, `Api/`, `User/`, `Access/`, `Ui/Menu`, `Ui/Slot`, `Maker/`). Tests follow the same split.
 - The repository root is the bundle: `src/`, `config/` (`definition.php` is the config tree, `services.php` the services, both PHP), `templates/`, `translations/`.
 - `tests/App/` is a minimal host kernel (`Tests\App\Kernel`, config in `tests/App/config/packages/*.php`) used by the functional tests. `tests/console` is its console, used by `make lint`. Tests use the `<db>_test` database (`dbname_suffix`).
 - `demo/` is a real Symfony app for manual testing, served on https://core.dev.localhost through the shared Traefik (`traefik-public` network). It loads the bundle through a symlinked Composer path repository, so changes are live. It is excluded from the Composer archive (`.gitattributes`).
