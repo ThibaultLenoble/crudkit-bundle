@@ -1,11 +1,11 @@
-{# Choice filter: one value (several through the API). Variables: see core_filters() and view.choices, view.selected; mode "field" or "chip" #}
+{# Choice filter: one value, or several with #[Filter(multiple: true)] (as tags). Variables: see core_filters() and view.choices, view.selected; mode "field" or "chip" #}
 {% if mode == 'chip' %}
     {{- view.selected|map(v => (view.choices[v] ?? v))|join(', ') -}}
 {% else %}
     <div class="c-field">
         <label class="c-field__label" for="{{ id }}">{{ label }}</label>
-        <select id="{{ id }}" name="{{ name }}[]">
-            <option value="">{{ 'core.filter.any'|trans({}, 'CrudKit') }}</option>
+        <select id="{{ id }}" name="{{ name }}[]"{% if multiple ?? false %} multiple data-core-tags data-placeholder="{{ 'core.tags.placeholder'|trans({}, 'CrudKit') }}" data-empty="{{ 'core.autocomplete.empty'|trans({}, 'CrudKit') }}" data-remove="{{ 'core.tags.remove'|trans({}, 'CrudKit') }}"{% endif %}>
+            {% if not (multiple ?? false) %}<option value="">{{ 'core.filter.any'|trans({}, 'CrudKit') }}</option>{% endif %}
             {% for value, text in view.choices %}
                 <option value="{{ value }}"{% if value in view.selected %} selected{% endif %}>{{ text }}</option>
             {% endfor %}

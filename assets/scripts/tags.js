@@ -5,6 +5,10 @@
  * with a button that removes it, then a text field that searches the other items (ARIA combobox,
  * the same list as autocomplete.js). Backspace in the empty field removes the last tag. Without
  * this script the select works on its own.
+ *
+ * With data-source (the autocomplete endpoint of an association), the items are searched on
+ * the server, which answers the identifier and label of at most 20 of them; the select
+ * holds only the chosen ones.
  */
 let counter = 0;
 
@@ -54,6 +58,8 @@ const enhance = (select) => {
 
     let items = [];
     let active = -1;
+    let controller = null;
+    let timer = null;
 
     const changed = () => select.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -107,11 +113,17 @@ const enhance = (select) => {
     };
 
     // The items not chosen yet whose label holds every word typed, accents aside
-    const search = (query) => {
+    const local = (query) => {
         const words = normalise(query).split(/\s+/).filter((word) => word !== '');
-        items = options()
+        return options()
             .filter((option) => !option.selected && words.every((word) => normalise(option.textContent).includes(word)))
-            .slice(0, 50);
+            .slice(0, 50)
+            .map((option) => ({ id: option.value, label: option.textContent.trim() }));
+    };
+
+    const render = (found) => {
+        const chosen = new Set([...select.selectedOptions].map((option) => option.value));
+        items = found.filter((item) => !chosen.has(item.id));
         list.replaceChildren();
         if (items.length === 0) {
             const none = document.createElement('li');
@@ -125,7 +137,7 @@ const enhance = (select) => {
             option.setAttribute('role', 'option');
             option.setAttribute('aria-selected', 'false');
             option.className = 'c-combo__option';
-            option.textContent = item.textContent.trim();
+            option.textContent = item.label;
             list.append(option);
         });
         list.hidden = false;
@@ -133,8 +145,42 @@ const enhance = (select) => {
         highlight(items.length > 0 ? 0 : -1);
     };
 
+    const search = (query) => {
+        if (!select.dataset.source) {
+            render(local(query));
+            return;
+        }
+        clearTimeout(timer);
+        timer = setTimeout(async () => {
+            controller?.abort();
+            controller = new AbortController();
+            try {
+                const url = new URL(select.dataset.source, window.location.href);
+                url.searchParams.set('q', query);
+                const response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin', signal: controller.signal });
+                if (!response.ok) {
+                    throw new Error(`Search refused (${response.status})`);
+                }
+                const data = await response.json();
+                if (document.activeElement === input) {
+                    render(Array.isArray(data.items) ? data.items.map((item) => ({ id: String(item.id), label: String(item.label) })) : []);
+                }
+            } catch (error) {
+                if (error.name !== 'AbortError') {
+                    // The items of the select stay available
+                    render(local(query));
+                }
+            }
+        }, 150);
+    };
+
     // Adds the item and keeps the list open for the next one
-    const choose = (option) => {
+    const choose = (item) => {
+        let option = [...select.options].find((o) => o.value === item.id);
+        if (!option) {
+            option = new Option(item.label, item.id);
+            select.append(option);
+        }
         option.selected = true;
         input.value = '';
         renderChips();
@@ -169,6 +215,7 @@ const enhance = (select) => {
         }
     });
     input.addEventListener('blur', () => {
+        clearTimeout(timer);
         input.value = '';
         close();
     });

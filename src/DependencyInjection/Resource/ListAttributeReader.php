@@ -23,6 +23,9 @@ use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
  */
 final class ListAttributeReader
 {
+    /** Filter types that hold one value or one range: "multiple" means nothing to them */
+    private const array SINGLE_VALUE_TYPES = ['boolean', 'text', 'number_range', 'date_range'];
+
     /**
      * @param \ReflectionClass<object> $entity
      */
@@ -99,7 +102,9 @@ final class ListAttributeReader
                 $definition = self::autocomplete($definition, $property, $filter->path, $fail);
             }
 
-            return $definition->filter($property->getName(), $filter->type ?? 'entity', $filter->label, ['class' => $association->getName(), 'label' => $filter->path]);
+            $options = ['class' => $association->getName(), 'label' => $filter->path] + self::multiple($filter);
+
+            return $definition->filter($property->getName(), $filter->type ?? 'entity', $filter->label, $options);
         }
         if (null !== $filter->path) {
             throw $fail($property, '"path" of #[Filter] is only for an association to one entity.');
@@ -127,8 +132,19 @@ final class ListAttributeReader
         if ('choice' === $inferred && null !== $name) {
             $options['enum'] = $name;
         }
+        if ($filter->multiple && \in_array($inferred, self::SINGLE_VALUE_TYPES, true)) {
+            throw $fail($property, \sprintf('"multiple" of #[Filter] is for a choice or an association, not a "%s" filter.', $inferred));
+        }
 
-        return $definition->filter($property->getName(), $inferred, $filter->label, $options);
+        return $definition->filter($property->getName(), $inferred, $filter->label, $options + self::multiple($filter));
+    }
+
+    /**
+     * @return array{multiple?: true} the option only when asked, so that the other filters keep their options
+     */
+    private static function multiple(Filter $filter): array
+    {
+        return $filter->multiple ? ['multiple' => true] : [];
     }
 
     /**

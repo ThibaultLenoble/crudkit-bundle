@@ -224,6 +224,27 @@ final class AuditLogTest extends CrudTestCase
         self::assertCount(3, QueryCounter::$queries, implode("\n", QueryCounter::$queries));
     }
 
+    public function testActionFilterTakesSeveralActionsAsTags(): void
+    {
+        $this->product('Desk');
+        $id = (string) $this->product('Lamp', 100)->getId();
+        $this->logIn(['ROLE_SUPER_ADMIN']);
+        $this->client->request('GET', '/admin/product/' . $id . '/edit');
+        $this->client->submitForm('Save', ['product[price]' => '150']);
+
+        $crawler = $this->client->request('GET', '/admin/audit_log?f[entityType]=product&f[action][]=create');
+        self::assertCount(2, $this->column(0));
+        // #[Filter(multiple: true)]: a select of several values, shown as tags, without "any"
+        $select = $crawler->filter('select[name="f[action][]"]');
+        self::assertNotNull($select->attr('multiple'));
+        self::assertSame('', $select->attr('data-core-tags'));
+        self::assertCount(0, $select->filter('option[value=""]'));
+        self::assertSame(['create'], $select->filter('option[selected]')->each(static fn ($option): string => (string) $option->attr('value')));
+
+        $this->client->request('GET', '/admin/audit_log?f[entityType]=product&f[action][]=create&f[action][]=update');
+        self::assertCount(3, $this->column(0));
+    }
+
     public function testPurgeDeletesOnlyTheOldLines(): void
     {
         $this->product('Old');

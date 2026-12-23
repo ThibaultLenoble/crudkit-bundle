@@ -78,6 +78,36 @@ final class FilterInferenceTest extends TestCase
         self::assertEquals($definition->getFilters(), ResourceDefinition::fromArray($definition->toArray())->getFilters());
     }
 
+    public function testMultipleIsKeptForChoicesAndAssociations(): void
+    {
+        $definition = $this->apply(new class {
+            #[Filter(multiple: true)]
+            public ?SearchMode $mode = null;
+
+            #[ORM\ManyToOne]
+            #[Filter(path: 'name', multiple: true)]
+            public ?Category $category = null;
+
+            #[Filter]
+            public ?SearchMode $single = null;
+        });
+
+        self::assertSame(['enum' => SearchMode::class, 'multiple' => true], self::find($definition, 'mode')->options);
+        self::assertSame(['class' => Category::class, 'label' => 'name', 'multiple' => true], self::find($definition, 'category')->options);
+        self::assertSame(['enum' => SearchMode::class], self::find($definition, 'single')->options);
+    }
+
+    public function testMultipleIsRefusedOnASingleValueFilter(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('not a "boolean" filter');
+
+        $this->apply(new class {
+            #[Filter(multiple: true)]
+            public bool $active = true;
+        });
+    }
+
     public function testPropertyWithoutAFittingTypeIsRefused(): void
     {
         $this->expectException(InvalidArgumentException::class);
