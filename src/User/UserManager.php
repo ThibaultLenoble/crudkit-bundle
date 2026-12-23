@@ -68,7 +68,9 @@ class UserManager
     }
 
     /**
-     * Rules of every password set through the core: long, and strong for its length.
+     * Rules of every password set through the core: long, strong for its length, and not in a
+     * known data breach (Have I Been Pwned, by k-anonymity: only the first 5 characters of its
+     * SHA-1 leave the server; off with framework.validation.not_compromised_password.enabled).
      * The 4096 limit keeps hashing cheap against very long inputs (denial of service).
      *
      * @return list<Constraint>
@@ -79,6 +81,7 @@ class UserManager
             new Assert\NotBlank(),
             new Assert\Length(min: 12, max: 4096),
             new Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_MEDIUM),
+            new Assert\NotCompromisedPassword(),
         ];
     }
 
