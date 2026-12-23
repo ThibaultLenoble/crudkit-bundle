@@ -13,7 +13,6 @@
         z-index: 20;
         display: flex;
         align-items: center;
-        justify-content: space-between;
         gap: var(--core-space-2);
         block-size: var(--core-mobilebar-height);
         padding-inline: var(--core-space-4);
@@ -21,7 +20,6 @@
         background: var(--core-band);
         color: var(--core-band-text);
     }
-    .l-mobilebar .c-brand__mark { inline-size: 2rem; block-size: 2rem; font-size: var(--core-text-md); }
 
     .l-nav-toggle { position: absolute; opacity: 0; pointer-events: none; }
     .l-nav-button {
