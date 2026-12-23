@@ -12,14 +12,13 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Display preferences kept in cookies, set by plain forms (no script needed): light, dark or
- * system theme, and the menu folded to its icons or not.
+ * Display preference kept in a cookie, set by a plain form (no script needed): light, dark or
+ * system theme.
  */
 final class ThemeController extends AbstractController
 {
     public const string COOKIE = 'core_theme';
     public const array THEMES = ['light', 'dark'];
-    public const string MENU_COOKIE = 'core_menu';
 
     #[Route('/theme', name: 'core_theme', methods: ['POST'])]
     public function __invoke(Request $request): Response
@@ -27,15 +26,6 @@ final class ThemeController extends AbstractController
         $response = $this->back($request);
         $theme = $request->getPayload()->getString('theme');
         $response->headers->setCookie(self::cookie(self::COOKIE, \in_array($theme, self::THEMES, true) ? $theme : null));
-
-        return $response;
-    }
-
-    #[Route('/menu', name: 'core_menu_fold', methods: ['POST'])]
-    public function menu(Request $request): Response
-    {
-        $response = $this->back($request);
-        $response->headers->setCookie(self::cookie(self::MENU_COOKIE, 'folded' === $request->getPayload()->getString('menu') ? 'folded' : null));
 
         return $response;
     }

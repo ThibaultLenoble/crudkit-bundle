@@ -1,11 +1,10 @@
 /*
  * Small enhancements, the pages working without them.
  *
- * Display preferences without a page reload: the theme and fold forms of the sidebar are sent
- * in the background and the page is updated in place. Without this script the same forms post
- * and redirect back. The server checks the CSRF token either way.
+ * Theme without a page reload: the theme form is sent in the background and the page is
+ * updated in place. Without this script the same form posts and redirects back. The server
+ * checks the CSRF token either way.
  */
-// The body is read before the page changes: fold() changes the value of the button
 const send = async (form, body) => {
     const response = await fetch(form.action, {
         method: 'POST',
@@ -15,39 +14,6 @@ const send = async (form, body) => {
     });
     if (!response.ok) {
         throw new Error(`Display preference refused (${response.status})`);
-    }
-};
-
-const setIcon = (button, name) => {
-    const use = button.querySelector('use');
-    if (use) {
-        use.setAttribute('href', use.getAttribute('href').replace(/#.*$/, `#${name}`));
-    }
-};
-
-const fold = (shell, form, folded) => {
-    shell.classList.toggle('is-folded', folded);
-    const button = form.querySelector('button[name="menu"]');
-    const label = folded ? button.dataset.unfold : button.dataset.fold;
-    button.value = folded ? 'unfolded' : 'folded';
-    button.title = label;
-    button.setAttribute('aria-expanded', String(!folded));
-    button.querySelector('.visually-hidden').textContent = label;
-    setIcon(button, folded ? 'sidebar-open' : 'sidebar-close');
-
-    // Folded: every group open, no accordion; unfolded: the accordion again, the active group open
-    for (const group of shell.querySelectorAll('details.c-menu__group')) {
-        if (folded) {
-            group.removeAttribute('name');
-            group.open = true;
-        } else {
-            group.open = group.classList.contains('is-active');
-            group.name = 'core-menu';
-        }
-    }
-    for (const link of shell.querySelectorAll('.c-menu__link')) {
-        const text = link.querySelector('.c-menu__label')?.textContent ?? '';
-        link.title = folded ? text : '';
     }
 };
 
@@ -67,15 +33,7 @@ const theme = (form, value) => {
 document.addEventListener('submit', (event) => {
     const form = event.target;
     const submitter = event.submitter;
-    const shell = form.closest('.l-shell');
-
-    if (form.matches('.l-fold') && shell) {
-        event.preventDefault();
-        const body = new FormData(form, submitter);
-        const folded = submitter?.value === 'folded';
-        fold(shell, form, folded);
-        send(form, body).catch(() => fold(shell, form, !folded));
-    } else if (form.matches('.c-theme') && submitter?.name === 'theme') {
+    if (form.matches('.c-theme') && submitter?.name === 'theme') {
         event.preventDefault();
         const body = new FormData(form, submitter);
         const previous = form.querySelector('button[aria-pressed="true"]')?.value ?? 'auto';
@@ -146,7 +104,6 @@ for (const form of document.querySelectorAll('form[data-core-bulk]')) {
     const update = () => {
         const checked = boxes.filter((box) => box.checked).length;
         count.textContent = String(checked);
-        count.hidden = 0 === checked;
         submit.disabled = 0 === checked;
         if (all) {
             all.checked = checked > 0 && checked === boxes.length;

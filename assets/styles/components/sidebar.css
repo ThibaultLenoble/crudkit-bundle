@@ -1,4 +1,4 @@
-/* Component: blocks of the sidebar (brand, user, theme switch) */
+/* Component: blocks of the rail (brand, user and its panel, theme switch) */
 @layer components {
     .c-brand {
         display: flex;
@@ -6,45 +6,62 @@
         gap: var(--core-space-3);
         min-inline-size: 0;
         padding: var(--core-space-1) var(--core-space-2);
-        font-size: var(--core-text-lg);
-        font-weight: 750;
+        font: 700 var(--core-text-lg) var(--core-font-heading);
         letter-spacing: -.02em;
         color: var(--core-text);
         text-decoration: none;
     }
     .c-brand:hover { color: var(--core-text); }
-    .c-brand img { block-size: 2rem; inline-size: auto; }
+    .c-brand img { block-size: 2.375rem; inline-size: auto; border-radius: var(--core-radius-control); }
     .c-brand > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .c-brand__mark {
         display: inline-grid;
         place-items: center;
         flex: none;
-        inline-size: 2.25rem;
-        block-size: 2.25rem;
-        border-radius: .75rem;
-        background: var(--core-primary-soft);
-        color: var(--core-primary);
-        font-size: var(--core-text-md);
+        inline-size: 2.375rem;
+        block-size: 2.375rem;
+        border-radius: var(--core-radius-control);
+        background: var(--core-primary);
+        color: var(--core-on-primary);
+        font-size: var(--core-text-lg);
     }
+
+    /* Menu button of the phone bar (layout.css): a larger, bolder icon */
+    .l-nav-button .c-icon { inline-size: 1.5rem; block-size: 1.5rem; stroke-width: 2.25; }
 
     .c-avatar {
         display: inline-grid;
         place-items: center;
         flex: none;
-        inline-size: 2rem;
-        block-size: 2rem;
+        inline-size: 2.25rem;
+        block-size: 2.25rem;
         border-radius: 50%;
         background: var(--core-pastel-2);
         color: var(--core-ink-2);
-        font-size: var(--core-text-xs);
+        font-size: var(--core-text-sm);
         font-weight: 700;
     }
-    .c-user { display: flex; align-items: center; gap: var(--core-space-1); }
-    .c-user__account { flex: 1; min-inline-size: 0; padding-inline: var(--core-space-2); }
-    .c-user__email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--core-text-sm); font-weight: 550; }
+    .c-user { padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+    .c-user:hover .c-avatar { box-shadow: 0 0 0 3px var(--core-primary-glow); }
 
-    .c-theme { display: flex; gap: 2px; padding: 3px; border-radius: calc(var(--core-radius-sm) + 3px); background: var(--core-surface-2); }
-    .c-theme button { flex: 1; display: inline-grid; place-items: center; block-size: 2rem; border: 0; border-radius: var(--core-radius-sm); background: transparent; color: var(--core-text-muted); transition: background var(--core-speed), color var(--core-speed); }
+    /* Panel of the user, next to the bottom of the rail */
+    .c-user__panel {
+        position: fixed;
+        inset: auto auto var(--core-space-4) calc(var(--core-rail-width) + var(--core-space-2));
+        margin: 0;
+        inline-size: 16rem;
+        padding: var(--core-space-2);
+        border: 1px solid var(--core-border);
+        border-radius: var(--core-radius);
+        background: var(--core-surface);
+        color: var(--core-text);
+        box-shadow: var(--core-shadow-lg);
+    }
+    .c-user__panel > * + * { margin-block-start: var(--core-space-1); }
+    .c-user__email { margin: 0; padding: var(--core-space-2) var(--core-space-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--core-text-sm); font-weight: 700; }
+
+    .c-theme { display: flex; gap: 2px; padding: 3px; border-radius: calc(var(--core-radius-control) + 3px); background: var(--core-surface-2); }
+    .c-theme button { flex: 1; display: inline-grid; place-items: center; block-size: 2rem; border: 0; border-radius: var(--core-radius-control); background: transparent; color: var(--core-text-muted); transition: background var(--core-speed), color var(--core-speed); }
     .c-theme button:hover { color: var(--core-text); }
     .c-theme button[aria-pressed="true"] { background: var(--core-surface); color: var(--core-primary); box-shadow: var(--core-shadow-sm); }
     .c-theme .c-icon { inline-size: 1.05rem; block-size: 1.05rem; }

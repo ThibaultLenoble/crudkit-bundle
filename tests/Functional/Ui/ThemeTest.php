@@ -19,7 +19,7 @@ final class ThemeTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = self::createClient();
-        // The switches are in the sidebar of the back-office
+        // The switch is in the user panel of the back-office
         $this->client->loginUser($this->account(['ROLE_ADMIN']));
     }
 
@@ -98,50 +98,31 @@ final class ThemeTest extends WebTestCase
         self::assertResponseRedirects('/admin/', 303);
     }
 
-    public function testMenuCanBeFoldedAndUnfolded(): void
-    {
-        $crawler = $this->client->request('GET', '/admin/product');
-        self::assertStringNotContainsString('is-folded', (string) $crawler->filter('.l-shell')->attr('class'));
-        $token = (string) $crawler->filter('.l-fold input[name="_display_token"]')->attr('value');
-
-        $this->client->request('POST', '/admin/menu', ['menu' => 'folded', 'target' => '/admin/product', '_display_token' => $token]);
-        self::assertResponseRedirects('/admin/product', 303);
-
-        $crawler = $this->client->request('GET', '/admin/product');
-        self::assertStringContainsString('is-folded', (string) $crawler->filter('.l-shell')->attr('class'));
-        // Every group shown: none is exclusive any more
-        self::assertCount(0, $crawler->filter('details[name]'));
-        self::assertSame('unfolded', $crawler->filter('.l-fold button')->attr('value'));
-
-        $this->client->request('POST', '/admin/menu', ['menu' => 'unfolded', 'target' => '/admin/product', '_display_token' => $token]);
-        self::assertNull($this->client->getCookieJar()->get('core_menu'));
-    }
-
     public function testBackgroundRequestGetsAnEmptyAnswer(): void
     {
         $crawler = $this->client->request('GET', '/admin/product');
-        $token = (string) $crawler->filter('.l-fold input[name="_display_token"]')->attr('value');
+        $token = (string) $crawler->filter('.c-theme input[name="_display_token"]')->attr('value');
         self::assertCount(1, $crawler->filter('script[type="module"][nonce][src*="display"]'));
 
-        $this->client->xmlHttpRequest('POST', '/admin/menu', ['menu' => 'folded', 'target' => '/admin/product', '_display_token' => $token]);
+        $this->client->xmlHttpRequest('POST', '/admin/theme', ['theme' => 'dark', 'target' => '/admin/product', '_display_token' => $token]);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame('folded', $this->client->getCookieJar()->get('core_menu')?->getValue());
+        self::assertSame('dark', $this->client->getCookieJar()->get('core_theme')?->getValue());
     }
 
     public function testBackgroundRequestStillNeedsTheCsrfToken(): void
     {
-        $this->client->xmlHttpRequest('POST', '/admin/menu', ['menu' => 'folded', 'target' => '/admin/', '_display_token' => 'forged']);
+        $this->client->xmlHttpRequest('POST', '/admin/theme', ['theme' => 'dark', 'target' => '/admin/', '_display_token' => 'forged']);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertNull($this->client->getCookieJar()->get('core_menu'));
+        self::assertNull($this->client->getCookieJar()->get('core_theme'));
     }
 
-    public function testMenuFoldNeedsTheCsrfToken(): void
+    public function testMenuCannotBeFoldedAnyMore(): void
     {
-        $this->client->request('POST', '/admin/menu', ['menu' => 'folded', 'target' => '/admin/', '_display_token' => 'forged']);
+        $this->client->request('POST', '/admin/menu', ['menu' => 'folded', 'target' => '/admin/']);
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(404);
         self::assertNull($this->client->getCookieJar()->get('core_menu'));
     }
 

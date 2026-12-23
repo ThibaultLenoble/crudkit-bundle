@@ -12,5 +12,12 @@
     .u-stack > * + * { margin-block-start: var(--core-space-4); }
     .u-cluster { display: flex; flex-wrap: wrap; gap: var(--core-space-2); align-items: center; }
     .u-inline-form { display: inline; }
+    /* Pastel tone of a tile, a menu group or an avatar: --core-tone, its ink and its vivid version */
+    .u-tone-1 { --core-tone: var(--core-pastel-1); --core-tone-ink: var(--core-ink-1); --core-tone-vivid: var(--core-vivid-1); }
+    .u-tone-2 { --core-tone: var(--core-pastel-2); --core-tone-ink: var(--core-ink-2); --core-tone-vivid: var(--core-vivid-2); }
+    .u-tone-3 { --core-tone: var(--core-pastel-3); --core-tone-ink: var(--core-ink-3); --core-tone-vivid: var(--core-vivid-3); }
+    .u-tone-4 { --core-tone: var(--core-pastel-4); --core-tone-ink: var(--core-ink-4); --core-tone-vivid: var(--core-vivid-4); }
+    .u-tone-5 { --core-tone: var(--core-pastel-5); --core-tone-ink: var(--core-ink-5); --core-tone-vivid: var(--core-vivid-5); }
+    .u-tone-6 { --core-tone: var(--core-pastel-6); --core-tone-ink: var(--core-ink-6); --core-tone-vivid: var(--core-vivid-6); }
     @media (max-width: 47.99rem) { .u-hide-mobile { display: none !important; } }
 }

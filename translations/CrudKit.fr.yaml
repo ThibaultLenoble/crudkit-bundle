@@ -116,12 +116,12 @@ core:
     autocomplete:
         empty: Aucun résultat
     filter:
-        title: Recherche et filtres
-        search: Recherche
+        all: '+ %count% filtres'
+        in_use: '%count% actif(s)'
+        more: '+ %count% autres'
+        clear: Effacer
+        clear_all: Tout effacer
         apply: Appliquer
-        reset: Réinitialiser
-        active: Filtres actifs
-        remove: Retirer ce filtre
         any: Indifférent
         min: Min
         max: Max
@@ -131,6 +131,7 @@ core:
         until: "jusqu'au %date%"
     crud:
         bulk:
+            selected: 'sélectionné(s)'
             action: Action sur les éléments cochés
             apply: Appliquer
             delete: Supprimer
@@ -186,8 +187,7 @@ core:
             throttled: Trop de tentatives. Réessayez dans quelques minutes.
     layout:
         menu: Menu
-        fold: Replier le menu
-        unfold: Déplier le menu
+        home: Accueil
         theme: Thème
         theme_auto: Thème du système
         theme_light: Thème clair

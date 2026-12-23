@@ -1,91 +1,159 @@
-/* Component: search and filters of a list, an accordion above it, and the chips of the active filters */
+/*
+ * Component: search and filters of a list, in one card. Each pill opens the fields of its filter
+ * in a panel (a popover), placed under the pill where anchor positioning is supported, centred
+ * otherwise. "+ N more" lists the other filters; "Clear all" stays at the end of the row.
+ */
 @layer components {
     .c-filters {
-        margin-block-end: var(--core-space-3);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        --_inset: .375rem;
+        gap: var(--core-space-2);
+        padding: var(--_inset);
         border: 1px solid var(--core-border);
         border-radius: var(--core-radius);
         background: var(--core-surface);
+        box-shadow: var(--core-shadow);
     }
-    .c-filters__summary {
+    /* Concentric corners: the radius of the controls (half their height at most), plus the inset */
+    .c-filters { border-radius: calc(min(var(--core-radius-control), 1.25rem) + var(--_inset)); }
+
+    .c-filters__search {
         display: flex;
         align-items: center;
         gap: var(--core-space-2);
-        min-block-size: 3rem;
+        flex: 0 1 18.75rem;
+        min-inline-size: 12.5rem;
+        min-block-size: 2.5rem;
+        padding-inline: var(--core-space-3);
+        border: 1px solid var(--core-border-strong);
+        border-radius: var(--core-radius-control);
+        background: var(--core-surface-2);
+        color: var(--core-text-muted);
+    }
+    .c-filters__search:focus-within { border-color: var(--core-primary); box-shadow: 0 0 0 4px var(--core-focus); }
+    .c-filters__search input {
+        flex: 1;
+        min-inline-size: 0;
+        padding: .375rem 0;
+        border: 0;
+        outline: none;
+        background: none;
+        color: var(--core-text);
+        font: inherit;
+        font-weight: 500;
+    }
+
+    .c-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--core-space-1);
+        min-block-size: 2.5rem;
         padding: 0 var(--core-space-4);
+        border: 1px solid var(--core-border-strong);
+        border-radius: var(--core-radius-control);
+        background: var(--core-surface-2);
+        color: var(--core-text);
+        font: inherit;
         font-size: var(--core-text-sm);
         font-weight: 600;
-        color: var(--core-text);
+        white-space: nowrap;
         cursor: pointer;
-        list-style: none;
-        user-select: none;
-        border-radius: var(--core-radius);
+        transition: background var(--core-speed), border-color var(--core-speed);
     }
-    .c-filters__summary::-webkit-details-marker { display: none; }
-    .c-filters__summary:hover { background: var(--core-surface-2); }
-    .c-filters__summary:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--core-focus); }
-    .c-filters__summary > .c-icon:first-child { color: var(--core-text-muted); }
-    .c-filters__count {
-        display: inline-grid;
-        place-items: center;
-        min-inline-size: 1.35rem;
-        block-size: 1.35rem;
-        padding-inline: .35rem;
-        border-radius: 999px;
-        background: var(--core-primary);
-        color: var(--core-on-primary);
-        font-size: var(--core-text-xs);
-        font-weight: 700;
-    }
-    .c-filters__chevron { margin-inline-start: auto; color: var(--core-text-muted); transition: transform var(--core-speed); }
-    .c-filters[open] .c-filters__chevron { transform: rotate(180deg); }
-    .c-filters[open] .c-filters__summary { border-end-start-radius: 0; border-end-end-radius: 0; }
+    .c-pill .c-icon { inline-size: .9rem; block-size: .9rem; opacity: .6; }
+    .c-pill:hover { border-color: var(--core-primary-light); }
+    .c-pill strong { max-inline-size: 14rem; overflow: hidden; text-overflow: ellipsis; }
+    /* A filter in use */
+    .c-pill.is-active { border-color: transparent; background: var(--core-primary-soft); color: var(--core-primary-ink); }
+    .c-pill--more { border-color: transparent; background: none; color: var(--core-text-muted); }
+    .c-pill--more:hover { color: var(--core-text); }
+    /* Number of filters in use, on the phone button */
+    .c-pill__count { display: inline-grid; place-items: center; min-inline-size: 1.25rem; block-size: 1.25rem; margin-inline-start: var(--core-space-1); padding-inline: .3rem; border-radius: 999px; background: var(--core-primary); color: var(--core-on-primary); font-size: var(--core-text-xs); font-weight: 800; }
+    .c-filters__clear { margin-inline-start: auto; padding: 0 var(--core-space-4); font-size: var(--core-text-sm); font-weight: 700; color: var(--core-primary-ink); text-decoration: none; white-space: nowrap; }
+    .c-filters__clear:hover { text-decoration: underline; }
 
-    .c-filters__form {
-        display: grid;
-        gap: var(--core-space-4);
+    /* Panels: the fields of one filter, and the list of the other filters */
+    .c-filters__panel, .c-filters__more {
+        inline-size: min(20rem, calc(100vw - 2rem));
         padding: var(--core-space-4);
-        border-block-start: 1px solid var(--core-border);
+        border: 1px solid var(--core-border);
+        border-radius: var(--core-radius);
+        background: var(--core-surface);
+        color: var(--core-text);
+        box-shadow: var(--core-shadow-lg);
     }
-    .c-filters__grid { display: grid; gap: var(--core-space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
-    .c-filters__search { grid-column: 1 / -1; }
-    .c-filters__actions { display: flex; flex-wrap: wrap; gap: var(--core-space-2); }
+    /* Centred where anchor positioning is missing: the reset removed the auto margins */
+    .c-filters__panel, .c-filters__more { margin: auto; }
+    .c-filters__panel { display: none; overflow: visible; }
+    .c-filters__panel:popover-open { display: grid; gap: var(--core-space-4); }
+    .c-filters__more { inline-size: 14rem; padding: var(--core-space-2); }
+    .c-filters__more:popover-open { display: grid; gap: 2px; }
+    .c-filters__more-item {
+        padding: .625rem var(--core-space-3);
+        border: 0;
+        border-radius: var(--core-radius-control);
+        background: none;
+        color: var(--core-text);
+        font: inherit;
+        font-weight: 600;
+        text-align: start;
+        cursor: pointer;
+    }
+    .c-filters__more-item:hover { background: var(--core-surface-2); }
+    .c-filters__more-item { display: flex; justify-content: space-between; gap: var(--core-space-3); }
+    .c-filters__more-item strong { overflow: hidden; color: var(--core-primary-ink); text-overflow: ellipsis; white-space: nowrap; }
+    /* The button of every filter, for phones only */
+    .c-pill--all { display: none; }
+    .c-filters__actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--core-space-3); }
+    .c-filters__actions a { margin-inline-end: auto; font-size: var(--core-text-sm); font-weight: 600; color: var(--core-text-muted); }
+
+    @supports (position-area: bottom) {
+        .c-filters__panel, .c-filters__more {
+            inset: auto;
+            margin: var(--core-space-2) 0 0;
+            position-area: bottom span-right;
+            position-try-fallbacks: flip-inline, flip-block;
+        }
+    }
 
     /* Two bounds on one line */
     .c-range__inputs { display: flex; align-items: center; gap: var(--core-space-2); }
     .c-range__inputs input { flex: 1; min-inline-size: 0; }
     .c-range__dash { color: var(--core-text-muted); }
-    /* Two date inputs need more room than one column */
-    @media (min-width: 48rem) {
-        .c-range--dates { grid-column: span 2; }
-    }
+    .c-filters__panel:has(.c-range--dates) { inline-size: min(26rem, calc(100vw - 2rem)); }
 
-    /* Active filters: each chip removes its filter */
-    .c-filter-tags { display: flex; flex-wrap: wrap; gap: var(--core-space-2); margin: 0 0 var(--core-space-3); padding: 0; list-style: none; }
-    .c-filter-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: .4rem;
-        min-block-size: 2rem;
-        padding: 0 .35rem 0 .75rem;
-        border-radius: 999px;
-        background: var(--core-primary-soft);
-        color: var(--core-primary);
-        font-size: var(--core-text-sm);
-        font-weight: 550;
-        text-decoration: none;
-        max-inline-size: 100%;
+    /* Phones: the search, then one "+ N filters" on its right ("Clear all" under them);
+       a panel is a sheet at the bottom of the screen, over a dimmed page */
+    @media (max-width: 47.99rem) {
+        .c-filters__search { flex: 1 1 0; min-inline-size: 0; }
+        .c-filters > .c-pill { display: none; }
+        .c-filters > .c-pill--all { display: inline-flex; flex: none; padding-inline: var(--core-space-2) var(--core-space-3); }
+        /* Under the row, centred */
+        .c-filters__clear { flex: 1 1 100%; margin: 0; padding-block: var(--core-space-1); text-align: center; }
+        .c-filters__panel, .c-filters__more {
+            position-area: none;
+            inset: auto 0 0;
+            inline-size: 100%;
+            max-inline-size: none;
+            max-block-size: 85dvh;
+            margin: 0;
+            padding: var(--core-space-5) var(--core-space-4) calc(var(--core-space-5) + env(safe-area-inset-bottom));
+            border-width: 1px 0 0;
+            border-radius: var(--core-radius-lg) var(--core-radius-lg) 0 0;
+            overflow-y: auto;
+            transition: translate var(--core-speed) var(--core-ease), overlay var(--core-speed) allow-discrete, display var(--core-speed) allow-discrete;
+        }
+        .c-filters__panel:not(:popover-open), .c-filters__more:not(:popover-open) { translate: 0 100%; }
+        @starting-style { .c-filters__panel:popover-open, .c-filters__more:popover-open { translate: 0 100%; } }
+        .c-filters__panel::backdrop, .c-filters__more::backdrop { background: rgb(10 20 40 / .35); }
+        .c-filters__panel:has(.c-range--dates) { inline-size: 100%; }
+        /* A grab handle on top */
+        .c-filters__panel::before, .c-filters__more::before { content: ""; justify-self: center; inline-size: 2.5rem; block-size: .3125rem; margin-block: calc(-1 * var(--core-space-2)) var(--core-space-1); border-radius: 999px; background: var(--core-border-strong); }
+        .c-filters__more-item { min-block-size: var(--core-tap, 2.75rem); }
+        /* "Clear all" at the end of the list of every filter */
+        .c-filters__clear--sheet { display: grid; place-items: center; min-block-size: var(--core-tap, 2.75rem); margin-block-start: var(--core-space-2); border-top: 1px solid var(--core-border); }
+        .c-filters__actions .c-button { flex: 1; }
     }
-    .c-filter-tag__label { color: var(--core-text-muted); font-weight: 500; }
-    .c-filter-tag__x {
-        display: inline-grid;
-        place-items: center;
-        inline-size: 1.35rem;
-        block-size: 1.35rem;
-        border-radius: 50%;
-        font-size: 1rem;
-        line-height: 1;
-        transition: background var(--core-speed);
-    }
-    .c-filter-tag:hover .c-filter-tag__x { background: color-mix(in oklab, var(--core-primary) 18%, transparent); }
-    .c-filter-tag:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--core-focus); }
 }

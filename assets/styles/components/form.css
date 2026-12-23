@@ -1,6 +1,6 @@
 /* Component: form fields, save bar, choice chips, permissions of a role */
 @layer components {
-    .c-form { display: grid; gap: var(--core-space-5); }
+    .c-form { display: grid; gap: var(--core-space-6); }
 
     /* 12-column grid of the fields; "width" option of a field: full, two_thirds, half, third, quarter */
     .c-grid { display: grid; gap: var(--core-space-4) var(--core-space-4); grid-template-columns: minmax(0, 1fr); }
@@ -17,9 +17,20 @@
 
     /* Section: a card of fields; the page itself has no background around the form */
     .c-form-section { display: grid; gap: var(--core-space-4); align-content: start; min-inline-size: 0; }
-    .c-form-section__title { font-size: var(--core-text-md); font-weight: 700; letter-spacing: -.01em; }
+    /* Section title: a short accent bar before it */
+    .c-form-section__title { display: flex; align-items: center; gap: .625rem; font-family: var(--core-font-heading); font-size: var(--core-text-md); font-weight: 700; letter-spacing: -.01em; }
+    .c-form-section__title::before { content: ""; flex: none; inline-size: .25rem; block-size: 1.125rem; border-radius: 999px; background: var(--core-primary); }
+    /* In a card: a header band, set apart from the fields by a line across the card */
+    .c-card.c-form-section > .c-form-section__title {
+        margin: calc(-1 * var(--core-space-5)) calc(-1 * var(--core-space-5)) 0;
+        padding: var(--core-space-4) var(--core-space-5);
+        border-block-end: 1px solid var(--core-border);
+        border-start-start-radius: inherit;
+        border-start-end-radius: inherit;
+        background: var(--core-surface-2);
+    }
     .c-form-section__title + .c-field__help { margin-block-start: calc(-1 * var(--core-space-3)); }
-    .c-grid:has(> .c-form-section) { gap: var(--core-space-5); }
+    .c-grid:has(> .c-form-section) { gap: var(--core-space-6); }
 
     .c-field { display: grid; gap: .4rem; align-content: start; min-inline-size: 0; }
     .c-field > .c-grid { gap: var(--core-space-4); }
@@ -36,16 +47,20 @@
     .c-search input {
         inline-size: 100%;
         min-block-size: 2.75rem;
-        padding: .55rem .85rem;
+        padding: .55rem 1.125rem;
         border: 1px solid var(--core-border-strong);
-        border-radius: var(--core-radius-sm);
+        border-radius: var(--core-radius-control);
         background-color: var(--core-surface);
         color: var(--core-text);
         font-size: 1rem; /* 16px: no zoom on iOS */
         line-height: 1.4;
         transition: border-color var(--core-speed), box-shadow var(--core-speed), background-color var(--core-speed);
     }
-    .c-field textarea { min-block-size: 7.5rem; resize: vertical; }
+    /* 16px on touch screens (no zoom on iOS), 15px with a mouse */
+    @media (min-width: 48rem) {
+        .c-input, .c-field :where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="range"], [type="color"]), select, textarea), .c-search input { font-size: .9375rem; }
+    }
+    .c-field textarea { min-block-size: 7.5rem; padding-inline: .875rem; resize: vertical; border-radius: var(--core-radius-sm); }
     :is(.c-input, .c-field :is(input, select, textarea), .c-search input)::placeholder { color: color-mix(in oklab, var(--core-text-muted) 70%, transparent); }
     :is(.c-input, .c-field :is(input, select, textarea), .c-search input):hover { border-color: color-mix(in oklab, var(--core-text) 25%, var(--core-border-strong)); }
     :is(.c-input, .c-field :is(input, select, textarea), .c-search input):focus {
@@ -59,20 +74,20 @@
     .c-field--invalid :is(input, select, textarea):focus { box-shadow: 0 0 0 4px color-mix(in oklab, var(--core-danger) 22%, transparent); }
 
     /* Smaller control, beside a list (page size, bulk action) */
-    .c-input--sm { inline-size: auto; min-block-size: 2.25rem; padding-block: .3rem; padding-inline: .75rem 2.25rem; font-size: var(--core-text-sm); }
+    .c-input--sm { inline-size: auto; min-block-size: 2.25rem; padding-block: .3rem; padding-inline: 1rem 2.25rem; font-size: var(--core-text-sm); }
     select.c-input--sm:not([multiple]) { padding-inline-end: 2.25rem; background-position: right .6rem center; background-size: 1rem; }
 
     /* Select: own arrow, same height as the inputs */
     .c-field select:not([multiple]), select.c-input:not([multiple]) {
         appearance: none;
-        padding-inline-end: 2.5rem;
+        padding-inline-end: 2.75rem;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23858aa0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
         background-repeat: no-repeat;
-        background-position: right .75rem center;
+        background-position: right 1rem center;
         background-size: 1.1rem;
         cursor: pointer;
     }
-    .c-field select[multiple] { padding: .35rem; }
+    .c-field select[multiple] { padding: .35rem; border-radius: var(--core-radius-sm); }
     .c-field select[multiple] option { padding: .4rem .5rem; border-radius: .4rem; }
 
     /* Dates and numbers: tabular figures, picker icon in the text colour */
@@ -85,7 +100,7 @@
         margin-inline-end: var(--core-space-3);
         padding: .5rem .9rem;
         border: 1px solid var(--core-border-strong);
-        border-radius: var(--core-radius-sm);
+        border-radius: var(--core-radius-control);
         background: var(--core-surface);
         color: var(--core-text);
         font: inherit;
@@ -126,7 +141,7 @@
     .c-check input[type="radio"]:checked { border-color: var(--core-primary); box-shadow: inset 0 0 0 .22rem var(--core-surface); background-color: var(--core-primary); }
     :is(.c-check input, .c-checkbox):disabled { opacity: .5; cursor: not-allowed; }
     /* Smaller, in a table row */
-    .c-checkbox--sm { inline-size: .9rem; block-size: .9rem; border-radius: .28rem; background-size: .65rem; }
+    .c-checkbox--sm { inline-size: .9375rem; block-size: .9375rem; border-width: 1.25px; border-radius: .25rem; background-size: .65rem; }
     .c-choices {
         display: grid;
         gap: .15rem var(--core-space-4);
@@ -184,67 +199,34 @@
         padding: var(--core-space-2);
         padding-inline-start: var(--core-space-4);
         border: 1px solid var(--core-border);
-        border-radius: calc(var(--core-radius-sm) + var(--core-space-2));
+        border-radius: calc(var(--core-radius-control) + var(--core-space-2));
         background: var(--core-surface-glass);
         backdrop-filter: blur(12px) saturate(1.4);
         box-shadow: var(--core-shadow);
     }
     .c-form__bar-title { margin-inline-end: auto; font-size: var(--core-text-sm); font-weight: 600; color: var(--core-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* Chip: a checkbox shown as a toggle pill */
-    .c-chip {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        gap: var(--core-space-2);
-        min-block-size: 2.25rem;
-        padding: 0 var(--core-space-3) 0 var(--core-space-2);
-        border: 1px solid var(--core-border-strong);
-        border-radius: 999px;
-        background: var(--core-surface);
-        font-size: var(--core-text-sm);
-        font-weight: 550;
-        cursor: pointer;
-        user-select: none;
-        transition: background var(--core-speed), border-color var(--core-speed), color var(--core-speed), box-shadow var(--core-speed);
-    }
-    .c-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-    .c-chip__mark {
-        display: inline-grid;
-        place-items: center;
-        inline-size: 1.25rem;
-        block-size: 1.25rem;
-        border-radius: 50%;
-        border: 1.5px solid var(--core-border-strong);
-        color: transparent;
-        transition: inherit;
-    }
-    .c-chip__mark .c-icon { inline-size: .85rem; block-size: .85rem; stroke-width: 3; }
-    .c-chip:hover { border-color: color-mix(in oklab, var(--core-primary) 45%, var(--core-border-strong)); }
-    .c-chip:has(input:checked) { background: var(--core-primary-soft); border-color: color-mix(in oklab, var(--core-primary) 45%, transparent); color: var(--core-primary); }
-    .c-chip:has(input:checked) .c-chip__mark { background: var(--core-primary); border-color: var(--core-primary); color: var(--core-on-primary); }
-    .c-chip:has(input:focus-visible) { box-shadow: 0 0 0 4px var(--core-focus); }
-    .c-chip:has(input:disabled) { opacity: .55; cursor: not-allowed; }
-
-    /* Permissions of a role: one card per resource, its actions as chips */
-    .c-permissions { border: 0; padding: 0; min-inline-size: 0; display: grid; gap: var(--core-space-3); }
+    /* Permissions of a role: one card per resource, a toggle per action */
+    .c-permissions { border: 0; padding: 0; min-inline-size: 0; display: grid; gap: var(--core-space-4); }
     .c-permissions > legend { float: left; inline-size: 100%; padding: 0; }
     .c-permissions > legend + * { clear: both; }
-    .c-permissions__grid { display: grid; gap: var(--core-space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+    .c-permissions__grid { display: grid; gap: var(--core-space-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
     .c-permissions__group {
         display: grid;
+        align-content: start;
         gap: var(--core-space-3);
-        padding: var(--core-space-4);
+        padding: var(--core-space-5);
         border: 1px solid var(--core-border);
-        border-radius: var(--core-radius-lg);
+        border-radius: var(--core-radius);
         background: var(--core-surface);
         box-shadow: var(--core-shadow-sm);
         transition: border-color var(--core-speed), background var(--core-speed);
     }
-    .c-permissions__group:has(input:checked) { background: color-mix(in oklab, var(--core-primary) 4%, var(--core-surface)); border-color: color-mix(in oklab, var(--core-primary) 22%, transparent); }
     .c-permissions__head { display: flex; align-items: center; gap: var(--core-space-3); }
-    .c-permissions__head .c-tile-icon { inline-size: 2.25rem; block-size: 2.25rem; border-radius: .7rem; }
+    .c-permissions__head .c-tile-icon { inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--core-radius-control); }
     .c-permissions__title { font-weight: 700; letter-spacing: -.01em; }
     .c-permissions__count { margin-inline-start: auto; font-size: var(--core-text-xs); color: var(--core-text-muted); }
-    .c-permissions__chips { display: flex; flex-wrap: wrap; gap: var(--core-space-2); }
+    .c-permissions__actions { display: grid; margin: 0; padding: 0; list-style: none; }
+    .c-permissions__actions > li + li { border-top: 1px solid var(--core-border); }
+    .c-permissions__action { justify-content: space-between; inline-size: 100%; min-block-size: 2.75rem; font-weight: 500; }
 }

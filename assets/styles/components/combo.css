@@ -13,21 +13,25 @@
         overflow-y: auto;
         list-style: none;
         border: 1px solid var(--core-border);
-        border-radius: var(--core-radius-sm);
+        /* Concentric with its options, in step with the round fields */
+        border-radius: calc(min(var(--core-radius-control), 1.25rem) + .3rem);
         background: var(--core-surface);
         box-shadow: 0 12px 32px -12px rgb(0 0 0 / .25);
     }
     .c-combo__list[hidden] { display: none; }
     .c-combo__option, .c-combo__empty {
         padding: .5rem .65rem;
-        border-radius: calc(var(--core-radius-sm) - 2px);
+        border-radius: min(var(--core-radius-control), 1.25rem);
         font-size: var(--core-text-sm);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
     .c-combo__option { cursor: pointer; }
-    .c-combo__option.is-active { background: var(--core-primary-soft); color: var(--core-primary); }
+    .c-combo__option.is-active { background: var(--core-primary-soft); color: var(--core-primary-ink); }
     .c-combo__option[aria-selected="true"] { font-weight: 650; }
     .c-combo__empty { color: var(--core-text-muted); }
+    /* In the panel of a filter: under the field, in the flow, so that the panel grows and its
+       Apply button stays in sight */
+    .c-filters__panel .c-combo__list { position: static; margin-block-start: .375rem; box-shadow: none; }
 }

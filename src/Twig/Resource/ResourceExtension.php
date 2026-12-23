@@ -41,15 +41,19 @@ final class ResourceExtension
     }
 
     /**
-     * The filters of a list, ready for their templates: one entry per filter, active or not.
+     * The filters of a list, ready for their templates: one entry per filter, active or not, the
+     * primary ones first in their order. "primary": shown in the row of the list, because it is
+     * a primary filter or because it is in use; the others wait behind "more".
      *
-     * @return list<array{filter: FilterField, key: string, label: string, template: string, name: string, id: string, active: bool, value: mixed, query: string|array<string>, view: array<string, mixed>, autocomplete: ?string}>
+     * @return list<array{filter: FilterField, key: string, label: string, template: string, name: string, id: string, active: bool, primary: bool, value: mixed, query: string|array<string>, view: array<string, mixed>, autocomplete: ?string}>
      */
     #[AsTwigFunction('core_filters')]
     public function filters(ResourceDefinition $definition, ResourcePage $page): array
     {
+        $primary = $definition->getPrimaryFilters();
+        $filters = [...$primary, ...array_filter($definition->getFilters(), static fn (FilterField $filter): bool => !\in_array($filter, $primary, true))];
         $views = [];
-        foreach ($definition->getFilters() as $filter) {
+        foreach ($filters as $filter) {
             $type = $this->filterTypes->get($filter->type);
             $active = \array_key_exists($filter->path, $page->filters);
             $value = $active ? $page->filters[$filter->path] : null;
@@ -61,6 +65,7 @@ final class ResourceExtension
                 'name' => 'f[' . $filter->key() . ']',
                 'id' => 'core-filter-' . str_replace('.', '-', $filter->key()),
                 'active' => $active,
+                'primary' => $active || \in_array($filter, $primary, true),
                 'value' => $value,
                 'query' => $page->filterQuery[$filter->key()] ?? [],
                 'view' => $type->view($filter, $value),

@@ -23,4 +23,12 @@ final readonly class MenuGroup
     {
         return array_any($this->entries, static fn (array $entry): bool => $entry['current']);
     }
+
+    /**
+     * Icon of the group in the rail: the one of its first entry.
+     */
+    public function icon(): string
+    {
+        return $this->entries[0]['item']->icon ?? 'list';
+    }
 }

@@ -1,6 +1,6 @@
 {#
  # List of a resource. Blocks to override: page_header, toolbar, filters, list_info, table,
- # table_head, row, row_actions, pagination. Slots: crud.index.actions, crud.index.toolbar (context: definition, page).
+ # table_head, row, row_actions, pagination (in the footer of the table). Slots: crud.index.actions, crud.index.toolbar (context: definition, page).
  #}
 {% extends '@CrudKit/layout/admin.html.twig' %}
 
@@ -35,27 +35,21 @@
     {% endblock %}
 
     {% block list_info %}
-        {# Number of items and size of the pages, above the table #}
-        <div class="c-list-info">
-            <span class="c-list-info__total">{{ 'core.crud.total'|trans({'%count%': page.total}, 'CrudKit') }}</span>
-            {% if bulk_actions is not empty and page.rows is not empty %}
-                {# The boxes of the rows belong to this form through their form attribute #}
-                <form id="{{ bulk_form }}" class="c-bulk" method="post" action="{{ path(definition.bulkRouteName) }}" data-core-bulk>
-                    <input type="hidden" name="_token" value="{{ csrf_token(core_bulk_token_id(definition)) }}">
-                    <span class="c-badge c-bulk__count" data-core-bulk-count aria-live="polite" hidden>0</span>
-                    <label class="visually-hidden" for="{{ bulk_form }}-action">{{ 'core.crud.bulk.action'|trans({}, 'CrudKit') }}</label>
-                    <select id="{{ bulk_form }}-action" name="action" class="c-input c-input--sm">
-                        {% for name, label in bulk_actions %}
-                            <option value="{{ name }}">{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                    <twig:CrudKit:Button size="small">{{ 'core.crud.bulk.apply'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
-                </form>
-            {% endif %}
-            {% if definition.perPageChoices|length > 1 and page.total > definition.perPageChoices|first %}
-                <twig:CrudKit:PerPage page="{{ page }}" choices="{{ definition.perPageChoices }}" route="{{ route }}"/>
-            {% endif %}
-        </div>
+        {# Actions on the checked rows: a card of its own, shown once a row is checked #}
+        {% if bulk_actions is not empty and page.rows is not empty %}
+            {# The boxes of the rows belong to this form through their form attribute #}
+            <form id="{{ bulk_form }}" class="c-bulk" method="post" action="{{ path(definition.bulkRouteName) }}" data-core-bulk>
+                <input type="hidden" name="_token" value="{{ csrf_token(core_bulk_token_id(definition)) }}">
+                <span class="c-bulk__count" aria-live="polite"><span data-core-bulk-count>0</span> {{ 'core.crud.bulk.selected'|trans({}, 'CrudKit') }}</span>
+                <label class="visually-hidden" for="{{ bulk_form }}-action">{{ 'core.crud.bulk.action'|trans({}, 'CrudKit') }}</label>
+                <select id="{{ bulk_form }}-action" name="action" class="c-input c-input--sm">
+                    {% for name, label in bulk_actions %}
+                        <option value="{{ name }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <twig:CrudKit:Button variant="primary" size="small">{{ 'core.crud.bulk.apply'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+            </form>
+        {% endif %}
     {% endblock %}
 
     {% block table %}
@@ -73,17 +67,18 @@
                                         {% endif %}
                                         {% if definition.isSortable(field.path) %}
                                             {% set direction = page.sort == field.path and page.direction == 'asc' ? 'desc' : 'asc' %}
-                                            <a href="{{ path(route, page.query|merge({sort: field.path, direction: direction})) }}"
+                                            <a class="c-table__sort" href="{{ path(route, page.query|merge({sort: field.path, direction: direction})) }}"
                                                {% if page.sort == field.path %}aria-sort="{{ page.direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
                                                 {{ core_field_label(definition, field) }}
-                                                {% if page.sort == field.path %}<twig:CrudKit:Icon name="{{ page.direction == 'asc' ? 'chevron-up' : 'chevron-down' }}"/>{% endif %}
+                                                {# The current sort shows its direction, any other sortable column a quiet up-down mark #}
+                                                <twig:CrudKit:Icon name="{{ page.sort != field.path ? 'chevrons-up-down' : (page.direction == 'asc' ? 'chevron-up' : 'chevron-down') }}"/>
                                             </a>
                                         {% else %}
                                             {{ core_field_label(definition, field) }}
                                         {% endif %}
                                     </th>
                                 {% endfor %}
-                                <th scope="col" class="c-table__actions"><span class="visually-hidden">{{ 'core.crud.actions'|trans({}, 'CrudKit') }}</span></th>
+                                <th scope="col" class="c-table__actions">{{ 'core.crud.actions'|trans({}, 'CrudKit') }}</th>
                             {% endblock %}
                         </tr>
                     </thead>
@@ -134,12 +129,18 @@
                     </tbody>
                 </table>
             </div>
+            {# Number of items, size of the pages and the pages #}
+            <div class="c-table-footer">
+                <span class="c-table-footer__total">{{ 'core.crud.total'|trans({'%count%': page.total}, 'CrudKit') }}</span>
+                {% if definition.perPageChoices|length > 1 and page.total > definition.perPageChoices|first %}
+                    <twig:CrudKit:PerPage page="{{ page }}" choices="{{ definition.perPageChoices }}" route="{{ route }}"/>
+                {% endif %}
+                {% block pagination %}
+                    {% if page.pageCount > 1 %}
+                        <twig:CrudKit:Pagination page="{{ page }}" route="{{ route }}" total="{{ false }}"/>
+                    {% endif %}
+                {% endblock %}
+            </div>
         </div>
-    {% endblock %}
-
-    {% block pagination %}
-        {% if page.pageCount > 1 %}
-            <twig:CrudKit:Pagination page="{{ page }}" route="{{ route }}" total="{{ false }}"/>
-        {% endif %}
     {% endblock %}
 {% endblock %}

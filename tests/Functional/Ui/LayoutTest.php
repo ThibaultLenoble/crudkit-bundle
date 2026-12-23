@@ -64,7 +64,7 @@ final class LayoutTest extends WebTestCase
     {
         $crawler = $this->client->request('GET', '/admin/login');
 
-        self::assertStringContainsString('--core-brand:#4f46e5', $crawler->filter('style')->text());
+        self::assertStringContainsString('--core-brand:#2f6fd6', $crawler->filter('style')->text());
         self::assertSame('Back-office', trim($crawler->filter('.c-brand > span:last-child')->text()));
     }
 
@@ -96,18 +96,24 @@ final class LayoutTest extends WebTestCase
         self::assertSame(['Sales reports', 'Help'], $crawler->filter('[data-menu-group="analytics"] a')->each(static fn ($link): string => trim($link->text())));
     }
 
-    public function testGroupOfTheCurrentPageIsOpenAndActive(): void
+    public function testEachGroupOpensItsColumnAndTheCurrentOneIsActive(): void
     {
         $this->logIn(['ROLE_SUPER_ADMIN']);
         $crawler = $this->client->request('GET', '/admin/security/roles/new');
 
-        // Exclusive accordion: every group shares the name, only the current one is open
-        self::assertSame(['core-menu'], array_values(array_unique($crawler->filter('details.c-menu__group')->each(static fn ($group): string => (string) $group->attr('name')))));
-        self::assertCount(1, $crawler->filter('details.c-menu__group[open]'));
-        self::assertSame('administration', $crawler->filter('details[open]')->attr('data-menu-group'));
-        self::assertStringContainsString('is-active', (string) $crawler->filter('details[open]')->attr('class'));
+        // A tile per group opens the column of its entries: a popover, closed until clicked
+        $targets = $crawler->filter('.c-rail button[popovertarget]')->each(static fn ($button): string => (string) $button->attr('popovertarget'));
+        self::assertGreaterThan(1, \count($targets));
+        foreach ($targets as $target) {
+            self::assertCount(1, $crawler->filter('#' . $target . '[popover]'));
+        }
+        // Only the group of the current page is active
+        self::assertCount(1, $crawler->filter('.c-rail__group.is-active'));
+        self::assertSame('administration', $crawler->filter('.c-rail__group.is-active')->attr('data-menu-group-button'));
         // A sub-page of the roles keeps "Roles" active
         self::assertSame('/admin/security/roles', $crawler->filter('.c-menu__link.is-active')->attr('href'));
+        // The menu cannot be folded any more: nothing to remember
+        self::assertCount(0, $crawler->filter('form[action$="/menu"]'));
     }
 
     public function testPaginationLinksTwoPagesAroundTheCurrentOne(): void

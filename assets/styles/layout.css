@@ -1,57 +1,57 @@
 /*
- * Layout (.l-*): one sidebar holding the brand, the menu and the user block.
- * Under 64rem it is a drawer opened from a slim bar (a checkbox, no script).
+ * Layout (.l-*): a rail holding the brand, the menu groups and the user, then the content.
+ * Under 64rem the rail is a drawer opened from a slim bar (a checkbox, no script).
  */
 @layer layout {
-    .l-shell { min-height: 100dvh; }
+    /* The band of the page header spans the page: clipped here, not scrolled */
+    .l-shell { min-height: 100dvh; overflow-x: clip; }
 
-    /* Slim bar, small screens only: opens the drawer */
+    /* Small screens only: one floating button at the bottom left, in reach of the thumb, that
+       opens the drawer (no bar) */
     .l-mobilebar {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        display: flex;
-        align-items: center;
-        gap: var(--core-space-2);
-        block-size: var(--core-mobilebar-height);
-        padding-inline: var(--core-space-3);
-        background: color-mix(in oklab, var(--core-surface) 90%, transparent);
-        backdrop-filter: blur(8px);
-        border-bottom: 1px solid var(--core-border);
+        position: fixed;
+        inset: auto auto calc(var(--core-space-4) + env(safe-area-inset-bottom)) var(--core-space-4);
+        z-index: 25;
     }
 
     .l-nav-toggle { position: absolute; opacity: 0; pointer-events: none; }
     .l-nav-button {
         display: inline-grid;
         place-items: center;
-        inline-size: var(--core-tap);
-        block-size: var(--core-tap);
-        border-radius: var(--core-radius-sm);
+        inline-size: 3.25rem;
+        block-size: 3.25rem;
+        border-radius: var(--core-radius-control);
+        border: 1px solid var(--core-border);
+        background: var(--core-surface);
+        color: var(--core-text);
+        /* A soft halo in the colour of the theme (white or black) sets it apart from the page,
+           then the usual drop shadow */
+        box-shadow: 0 0 1.5rem .5rem light-dark(rgb(255 255 255 / .95), rgb(0 0 0 / .75)), var(--core-shadow-lg);
         cursor: pointer;
     }
-    .l-nav-button:hover { background: var(--core-surface-2); }
+    .l-nav-button:hover { border-color: var(--core-border-strong); }
     .l-nav-toggle:focus-visible ~ .l-mobilebar .l-nav-button { outline: 3px solid var(--core-focus); }
 
+    /* Rail of the menu: a drawer on small screens, always shown on wide ones */
     .l-sidebar {
         position: fixed;
         inset: 0 auto 0 0;
         z-index: 30;
         display: flex;
         flex-direction: column;
+        align-items: center;
         gap: var(--core-space-4);
-        inline-size: min(85vw, var(--core-sidebar-width));
-        padding: var(--core-space-5) var(--core-space-3) var(--core-space-3);
+        inline-size: var(--core-rail-width);
+        padding: var(--core-space-5) 0 var(--core-space-4);
         background: var(--core-surface);
-        border: 1px solid var(--core-border);
-        border-inline-start: 0;
-        border-radius: 0 var(--core-radius-lg) var(--core-radius-lg) 0;
+        border-inline-end: 1px solid var(--core-border);
+        overflow-y: auto;
         translate: -100% 0;
         transition: translate var(--core-speed) ease;
     }
-    .l-sidebar__head { display: flex; align-items: center; justify-content: space-between; gap: var(--core-space-2); }
-    .l-fold { display: none; }
-    .l-sidebar__menu { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(-1 * var(--core-space-1)); padding-inline: var(--core-space-1); }
-    .l-sidebar__footer { display: grid; gap: var(--core-space-2); padding-block-start: var(--core-space-3); border-top: 1px solid var(--core-border); }
+    .l-sidebar > .c-brand { padding: 0; }
+    .l-sidebar > .c-brand .c-brand__name { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .l-sidebar > .c-menu { flex: 1; }
 
     .l-backdrop {
         position: fixed;
@@ -66,8 +66,10 @@
     .l-nav-toggle:checked ~ .l-backdrop { opacity: 1; pointer-events: auto; }
 
     .l-main {
-        padding: var(--core-space-4);
-        padding-block-end: var(--core-space-7);
+        --core-main-top: var(--core-space-4);
+        padding: var(--core-main-top) var(--core-space-4);
+        /* Room for the floating menu button */
+        padding-block-end: calc(3.25rem + var(--core-space-7) + env(safe-area-inset-bottom));
         max-inline-size: 90rem;
         margin-inline: auto;
     }
@@ -93,24 +95,9 @@
 
     @media (min-width: 64rem) {
         :root { --core-mobilebar-height: 0px; }
-        .l-shell { display: grid; grid-template-columns: var(--core-sidebar-width) minmax(0, 1fr); }
+        .l-shell { display: grid; grid-template-columns: var(--core-rail-width) minmax(0, 1fr); }
         .l-mobilebar, .l-backdrop { display: none; }
-        /* Floating panel with rounded corners, held in view */
-        .l-sidebar {
-            position: sticky;
-            top: var(--core-space-3);
-            block-size: calc(100dvh - 2 * var(--core-space-3));
-            inline-size: auto;
-            margin: var(--core-space-3) 0 var(--core-space-3) var(--core-space-3);
-            border: 1px solid var(--core-border);
-            border-radius: var(--core-radius-lg);
-            box-shadow: var(--core-shadow);
-            translate: none;
-        }
-        .l-main { padding: var(--core-space-6) var(--core-space-7); inline-size: 100%; }
-
-        .l-fold { display: block; }
-        .l-shell { transition: grid-template-columns var(--core-speed) var(--core-ease); }
-        .l-shell.is-folded { grid-template-columns: 5rem minmax(0, 1fr); }
+        .l-sidebar { position: sticky; top: 0; block-size: 100dvh; translate: none; }
+        .l-main { --core-main-top: var(--core-space-6); padding: var(--core-main-top) var(--core-space-7); inline-size: 100%; }
     }
 }

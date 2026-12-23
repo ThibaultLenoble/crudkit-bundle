@@ -182,7 +182,7 @@ final class CrudKitBundle extends AbstractBundle
         $container->parameters()->set('crud_kit.brand', [
             'name' => \is_string($brand['name'] ?? null) ? $brand['name'] : 'Back-office',
             'logo' => \is_string($brand['logo'] ?? null) ? $brand['logo'] : null,
-            'color' => \is_string($brand['color'] ?? null) ? strtolower($brand['color']) : '#4f46e5',
+            'color' => \is_string($brand['color'] ?? null) ? strtolower($brand['color']) : '#2f6fd6',
         ]);
 
         $api = self::array($config, 'api');

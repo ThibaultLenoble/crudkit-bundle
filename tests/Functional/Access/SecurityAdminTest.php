@@ -199,6 +199,8 @@ final class SecurityAdminTest extends WebTestCase
 
         self::assertSame('checked', $crawler->filter('input[value="product.show"]')->attr('checked'));
         self::assertNull($crawler->filter('input[value="product.index"]')->attr('checked'));
+        // One card per resource, a toggle per action
+        self::assertCount(1, $crawler->filter('.c-permissions__group .c-switch[data-permission="product.show"] input[type="checkbox"]'));
         // Declared by #[AsPermission] in the application
         self::assertCount(1, $crawler->filter('input[value="report.export"]'));
     }

@@ -29,6 +29,7 @@ class Product
     #[Assert\Length(max: 120)]
     #[Sortable(default: 'asc')]
     #[Searchable]
+    #[Filter]
     private string $name = '';
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

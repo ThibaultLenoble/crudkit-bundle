@@ -32,6 +32,8 @@ final class ProductResource implements ResourceInterface
             ->redirectAfter(edit: Action::Index)
             // Checked in the list: change these fields on many products at once
             ->bulkEdit('active', 'category')
+            // The name waits behind "more": the search already covers it
+            ->primaryFilters('category', 'price', 'stock', 'active')
             ->menu('catalog', order: 10, icon: 'box');
     }
 }

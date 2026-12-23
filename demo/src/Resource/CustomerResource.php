@@ -25,6 +25,8 @@ final class CustomerResource implements ResourceInterface
             ->showField('email')
             ->showField('birthDate')
             ->showField('newsletter')
+            // Shown in the row of filters; the first name and the email wait behind "more"
+            ->primaryFilters('lastName', 'newsletter', 'birthDate')
             ->menu('sales', order: 10, icon: 'users');
     }
 }

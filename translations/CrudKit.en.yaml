@@ -116,12 +116,12 @@ core:
     autocomplete:
         empty: No match
     filter:
-        title: Search and filters
-        search: Search
+        all: '+ %count% filters'
+        in_use: '%count% in use'
+        more: '+ %count% more'
+        clear: Clear
+        clear_all: Clear all
         apply: Apply
-        reset: Reset
-        active: Active filters
-        remove: Remove this filter
         any: Any
         min: Min
         max: Max
@@ -131,6 +131,7 @@ core:
         until: 'until %date%'
     crud:
         bulk:
+            selected: 'selected'
             action: Action on the checked items
             apply: Apply
             delete: Delete
@@ -186,8 +187,7 @@ core:
             throttled: Too many attempts. Try again in a few minutes.
     layout:
         menu: Menu
-        fold: Fold the menu
-        unfold: Unfold the menu
+        home: Home
         theme: Theme
         theme_auto: System theme
         theme_light: Light theme
