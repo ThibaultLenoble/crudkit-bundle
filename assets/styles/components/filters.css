@@ -152,6 +152,8 @@
         /* A grab handle on top */
         .c-filters__panel::before, .c-filters__more::before { content: ""; justify-self: center; inline-size: 2.5rem; block-size: .3125rem; margin-block: calc(-1 * var(--core-space-2)) var(--core-space-1); border-radius: 999px; background: var(--core-border-strong); }
         .c-filters__more-item { min-block-size: var(--core-tap, 2.75rem); }
+        /* "Clear all" at the end of the list of every filter */
+        .c-filters__clear--sheet { display: grid; place-items: center; min-block-size: var(--core-tap, 2.75rem); margin-block-start: var(--core-space-2); border-top: 1px solid var(--core-border); }
         .c-filters__actions .c-button { flex: 1; }
     }
 }

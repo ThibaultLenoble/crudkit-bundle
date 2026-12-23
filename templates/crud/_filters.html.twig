@@ -49,6 +49,9 @@
                     {%- if f.active %}<strong>{{ include(f.template, f|merge({mode: 'chip'}), with_context = false)|trim }}</strong>{% endif -%}
                 </button>
             {% endfor %}
+            {% if page.isFiltered %}
+                <a class="c-filters__clear c-filters__clear--sheet" href="{{ path(route, page.sort ? {sort: page.sort, direction: page.direction} : {}) }}">{{ 'core.filter.clear_all'|trans({}, 'CrudKit') }}</a>
+            {% endif %}
         </div>
     {% endif %}
     {% if page.isFiltered %}

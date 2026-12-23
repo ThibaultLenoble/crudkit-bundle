@@ -158,6 +158,8 @@ final class CrudFilterTest extends CrudTestCase
 
         // Clear all keeps the sort only
         self::assertSame('/admin/product?sort=price&direction=desc', $crawler->filter('.c-filters__clear')->attr('href'));
+        // The same link at the end of the phone list of every filter
+        self::assertSame('/admin/product?sort=price&direction=desc', $crawler->filter('#core-filters-all .c-filters__clear')->attr('href'));
     }
 
     public function testSortLinksAndPagesKeepTheFilters(): void
