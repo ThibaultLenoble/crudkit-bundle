@@ -230,10 +230,26 @@ final class MakeResourceCommandTest extends TestCase
         self::assertSame([], array_values(array_diff((array) scandir($this->dir), ['.', '..'])));
     }
 
+    public function testInteractiveModeAsksForTheFieldsAndTheLists(): void
+    {
+        // Fields, one per line: an invalid one is asked again, an empty line ends the list
+        $tester = $this->make(['class' => 'Book'], ['title:string', 'pages:nope', 'pages:integer', '', 'title', 'title', 'pages', 'yes']);
+
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $entity = $this->read('src/Entity/Book.php');
+        self::assertStringContainsString('private string $title', $entity);
+        self::assertStringContainsString('private ?int $pages', $entity);
+        self::assertStringContainsString('#[Sortable', $entity);
+        self::assertStringContainsString('#[Searchable]', $entity);
+        self::assertStringContainsString('#[Filter]', $entity);
+        self::assertStringContainsString('->api()', $this->read('src/Resource/BookResource.php'));
+    }
+
     /**
      * @param array<string, mixed> $input
+     * @param list<string>|null    $answers answers of the interactive mode (null: not interactive)
      */
-    private function make(array $input): CommandTester
+    private function make(array $input, ?array $answers = null): CommandTester
     {
         $renderer = new SkeletonRenderer($this->dir);
         $command = new MakeResourceCommand([
@@ -245,7 +261,10 @@ final class MakeResourceCommandTest extends TestCase
         ], $this->dir);
 
         $tester = new CommandTester($command);
-        $tester->execute($input, ['interactive' => false]);
+        if (null !== $answers) {
+            $tester->setInputs($answers);
+        }
+        $tester->execute($input, ['interactive' => null !== $answers]);
 
         return $tester;
     }

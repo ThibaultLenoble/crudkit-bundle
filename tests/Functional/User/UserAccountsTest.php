@@ -18,6 +18,7 @@ use CrudKit\Bundle\User\UserManager;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -126,6 +127,18 @@ final class UserAccountsTest extends WebTestCase
         $tester->assertCommandIsSuccessful();
         self::assertSame('', $this->find('cli@example.com')->getPassword());
         self::assertStringStartsWith('/admin/password/reset/', $this->link($before));
+    }
+
+    public function testInviteCommandRefusesAnInvalidRoleOrATakenAddress(): void
+    {
+        $before = \count(self::getMailerMessages());
+        $this->account(['ROLE_ADMIN'], 'taken@example.com');
+        $tester = new CommandTester(new Application(self::$kernel ?? throw new \LogicException('No kernel'))->find('core:user:invite'));
+
+        self::assertSame(Command::INVALID, $tester->execute(['email' => 'new@example.com', '--role' => ['admin']]));
+        self::assertSame(Command::FAILURE, $tester->execute(['email' => 'taken@example.com']));
+
+        self::assertCount($before, self::getMailerMessages());
     }
 
     public function testBreachedPasswordIsRefusedWhereverOneIsChosen(): void
