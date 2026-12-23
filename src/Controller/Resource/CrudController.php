@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\PropertyAccess\PropertyAccess;
+use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -50,6 +50,7 @@ class CrudController extends AbstractController
             BulkActions::class,
             'validator' => ValidatorInterface::class,
             'translator' => TranslatorInterface::class,
+            'property_accessor' => PropertyAccessorInterface::class,
         ];
     }
 
@@ -442,7 +443,8 @@ class CrudController extends AbstractController
      */
     private function applyBulkEdit(ResourceDefinition $definition, array $items, array $fields): array
     {
-        $accessor = PropertyAccess::createPropertyAccessor();
+        // The framework one: its property paths are cached
+        $accessor = $this->service(PropertyAccessorInterface::class, 'property_accessor');
         $validator = $this->service(ValidatorInterface::class, 'validator');
         $ids = $this->ids($definition, $items);
         $errors = [];
