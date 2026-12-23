@@ -269,6 +269,12 @@ Direction choisie sur les maquettes (artifact « CrudKit UI proposals », page �
 
 - [x] 10.1 Option `crud_kit.dashboard.menu_tiles` (booléen, `true` par défaut) : à `false`, le tableau de bord n'affiche plus une tuile par entrée du menu, seulement les widgets et les slots. Le menu ne change pas.
 - [x] 10.2 Test fonctionnel dans un environnement de test où l'option vaut `false`, doc (README, guide d'extension) et CHANGELOG.
+- Publié en 0.1.1.
+
+### Étape 11 : colonne principale et colonne de droite dans les formulaires (branche `step-11-form-columns`)
+
+- [x] 11.1 Option `column` de `SectionType` : `main` (par défaut) ou `side`. Dès qu'une section est en `side`, le formulaire a deux colonnes indépendantes, 8 sur 12 pour la principale et 4 sur 12 pour la droite ; chaque colonne empile ses sections. Sur un écran de moins de 64rem, la colonne de droite passe sous la principale. Sans section `side`, rien ne change (les `width` des sections restent).
+- [x] 11.2 Tests du rendu, doc des sections et des largeurs dans le guide d'extension (elles n'y étaient pas), CHANGELOG.
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.

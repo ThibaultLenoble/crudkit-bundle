@@ -57,6 +57,28 @@ The pages are built with Twig components that you can use in your own templates:
 
 The style follows the brand colour (`crud_kit.brand.color`) and the light, dark or system theme. Your own CSS can use the same custom properties (`--core-primary`, `--core-surface`, `--core-space-4`…).
 
+## Form layout
+
+The fields of a form sit on a 12-column grid. The `width` option of any field sets its share of the line: `full` (default), `two_thirds`, `half`, `third` or `quarter`. On a small screen every field takes the whole line.
+
+`SectionType` groups fields in a card with a title. Its fields edit the object of the form itself, so the entity and the API do not see the sections:
+
+```php
+use CrudKit\Bundle\Form\Ui\SectionType;
+
+$builder
+    ->add('general', SectionType::class, ['label' => 'resource.product.section.general'])
+    ->add('publication', SectionType::class, ['label' => 'resource.product.section.publication', 'column' => 'side']);
+$builder->get('general')
+    ->add('name', TextType::class)
+    ->add('description', TextareaType::class);
+$builder->get('publication')
+    ->add('active', CheckboxType::class, ['required' => false])
+    ->add('category', AutocompleteType::class);
+```
+
+As soon as one section has `'column' => 'side'`, the form has two columns: the main one takes 8 of the 12 columns, the side one 4, and each stacks its own sections in the order of the form. Sections without the option go in the main column. Below 64rem the side column comes under the main one. Without any `side` section, the sections share the grid of the form through their `width`.
+
 ## Controller
 
 `->controller(ProductController::class)` serves the pages of the resource with your class. It extends the generic controller and overrides only what it needs:
