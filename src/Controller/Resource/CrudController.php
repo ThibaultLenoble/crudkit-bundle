@@ -390,6 +390,11 @@ class CrudController extends AbstractController
 
                     return $this->redirect($this->service(ListState::class)->url($definition), Response::HTTP_SEE_OTHER);
                 }
+                // The values were set on managed items: a later flush must not save them
+                $entityManager = $this->entityManager($definition);
+                foreach ($items as $item) {
+                    $entityManager->refresh($item);
+                }
                 foreach ($errors as $error) {
                     $form->addError(new FormError($error));
                 }
