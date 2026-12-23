@@ -1,9 +1,26 @@
-/* Component: page header and back link */
+/*
+ * Component: page header and back link. The header sits on a band of colour that spans the
+ * width of the page; the block after it overlaps the band.
+ */
 @layer components {
-    .c-page-header { display: flex; flex-wrap: wrap; align-items: end; gap: var(--core-space-3) var(--core-space-4); }
+    .c-page-header {
+        --_overlap: 3.25rem;
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: start;
+        gap: var(--core-space-3) var(--core-space-4);
+        margin-block-start: calc(-1 * var(--core-main-top, 0px));
+        padding-block: calc(var(--core-main-top, 0px) + var(--core-space-4)) calc(var(--_overlap) + var(--core-space-6));
+        color: var(--core-band-text);
+    }
+    .c-page-header::before { content: ""; position: absolute; inset: 0 -100vmax; z-index: -1; background: var(--core-band); }
+    /* After a message: the band starts below it */
+    .c-page-header:not(:first-child) { margin-block-start: var(--core-space-5); padding-block-start: var(--core-space-5); }
+    .l-main > .c-page-header + * { position: relative; margin-block-start: calc(-1 * var(--_overlap, 3.25rem)); }
     .c-page-header__text { flex: 1 1 18rem; min-width: 0; }
     .c-page-header__text > * + * { margin-block-start: var(--core-space-1); }
-    .c-page-header__subtitle { color: var(--core-text-muted); }
+    .c-page-header__subtitle { color: var(--core-band-muted); }
     .c-page-header__actions { display: flex; flex-wrap: wrap; gap: var(--core-space-2); }
 
     .c-back {
@@ -13,7 +30,7 @@
         margin-block-end: var(--core-space-2);
         font-size: var(--core-text-sm);
         font-weight: 500;
-        color: var(--core-text-muted);
+        color: var(--core-band-muted);
         text-decoration: none;
         transition: color var(--core-speed);
     }
