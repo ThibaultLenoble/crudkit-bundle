@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Tests\Functional\User;
 
+use CrudKit\Bundle\Entity\Audit\AuditEntry;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -99,6 +100,18 @@ final class TwoFactorTest extends WebTestCase
         self::assertResponseRedirects('http://localhost/admin/2fa');
     }
 
+    public function testLoginIsLoggedOnceTheCodeIsAccepted(): void
+    {
+        $secret = $this->enrolledUser('audit@example.com')[0];
+
+        $this->submitPassword('audit@example.com');
+        self::assertSame([], $this->logins());
+        $this->submitCode('000000');
+        $this->submitCode(self::code($secret));
+
+        self::assertSame([['login_failure', 'audit@example.com'], ['login', 'audit@example.com']], $this->logins());
+    }
+
     public function testBackupCodeWorksOnlyOnce(): void
     {
         [, $codes, $user] = $this->enrolledUser('backup@example.com');
@@ -192,6 +205,16 @@ final class TwoFactorTest extends WebTestCase
     {
         $this->client->request('GET', '/admin/2fa');
         $this->client->submitForm('Verify', ['_auth_code' => $code]);
+    }
+
+    /**
+     * @return list<array{string, ?string}> action and author of the login lines of the activity log
+     */
+    private function logins(): array
+    {
+        $entries = $this->entityManager()->getRepository(AuditEntry::class)->findBy(['entityType' => null], ['id' => 'ASC']);
+
+        return array_map(static fn (AuditEntry $entry): array => [$entry->getAction()->value, $entry->getActor()], $entries);
     }
 
     private function reload(AbstractUser $user): AbstractUser

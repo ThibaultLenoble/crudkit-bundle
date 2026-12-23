@@ -19,6 +19,8 @@ return static function (ContainerConfigurator $container): void {
         ->exclude([
             '../src/CrudKitBundle.php',
             '../src/Entity/',
+            '../src/Audit/{AuditAction,AuditRecord}.php',
+            '../src/Audit/Attribute/',
             '../src/User/InvalidUserException.php',
             '../src/Access/SecurityChangeException.php',
             '../src/Ui/Menu/{AsMenuItem,MenuItem,MenuGroup}.php',

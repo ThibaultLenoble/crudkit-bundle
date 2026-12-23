@@ -1,4 +1,17 @@
 core:
+    audit:
+        changes: Modifications
+        field: Champ
+        before: Avant
+        after: Après
+        masked: Modifié (valeur non enregistrée)
+        see_item: Voir l'élément
+        action:
+            create: Création
+            update: Modification
+            delete: Suppression
+            login: Connexion
+            login_failure: Connexion refusée
     security:
         title: Sécurité
         roles: Rôles
