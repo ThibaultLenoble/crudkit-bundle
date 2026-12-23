@@ -6,6 +6,7 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ### Added
 
+- Choice fields with several choices in a select (`multiple`, not `expanded`) are shown as tags with a search, like the autocomplete field.
 - `column` option of `SectionType`: `side` puts a section in a right column (4 of 12), the others stay in the main column (8 of 12), and each column stacks its own sections.
 
 ## [0.1.1] - 2026-12-23

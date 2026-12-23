@@ -83,6 +83,6 @@ final class LayoutExtension
     #[AsTwigFunction('core_scripts')]
     public function scripts(): array
     {
-        return ['crud_kit/scripts/display.js', 'crud_kit/scripts/autocomplete.js'];
+        return ['crud_kit/scripts/display.js', 'crud_kit/scripts/autocomplete.js', 'crud_kit/scripts/tags.js'];
     }
 }

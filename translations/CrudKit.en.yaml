@@ -115,6 +115,9 @@ core:
         link_fallback: 'Button not working? Copy this link into your browser:'
     autocomplete:
         empty: No match
+    tags:
+        placeholder: Add…
+        remove: 'Remove %label%'
     filter:
         all: '+ %count% filters'
         in_use: '%count% in use'

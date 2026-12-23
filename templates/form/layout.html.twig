@@ -8,6 +8,8 @@
  #   and the side one (4 of 12), each stacking its own sections.
  # - A single checkbox is a toggle switch (.c-switch); expanded choices are
  #   styled checkboxes or radios (.c-check) in a .c-choices grid.
+ # - A select with several choices (multiple, not expanded) gets data-core-tags: tags.js
+ #   shows the chosen items as tags in front of it, with a search for the others.
  # Override blocks in an application theme.
  #}
 {% use 'form_div_layout.html.twig' %}
@@ -91,6 +93,19 @@
         {{- form_errors(form) -}}
     </div>
 {%- endblock checkbox_row -%}
+
+{# Several choices in a select: tags.js turns it into tags and a search; the select stays the value #}
+{%- block choice_widget_collapsed -%}
+    {%- if multiple -%}
+        {%- set attr = attr|merge({
+            'data-core-tags': '',
+            'data-placeholder': 'core.tags.placeholder'|trans({}, 'CrudKit'),
+            'data-empty': 'core.autocomplete.empty'|trans({}, 'CrudKit'),
+            'data-remove': 'core.tags.remove'|trans({}, 'CrudKit'),
+        }) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock choice_widget_collapsed -%}
 
 {%- block choice_widget_expanded -%}
     {%- set attr = attr|merge({class: ('c-choices ' ~ attr.class|default(''))|trim}) -%}
