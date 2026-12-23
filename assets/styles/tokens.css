@@ -5,18 +5,11 @@
  */
 @layer tokens {
     @font-face {
-        font-family: "Plus Jakarta Sans";
+        font-family: "Figtree";
         font-style: normal;
-        font-weight: 200 800;
+        font-weight: 300 900;
         font-display: swap;
-        src: url("../fonts/plus-jakarta-sans.woff2") format("woff2");
-    }
-    @font-face {
-        font-family: "Bricolage Grotesque";
-        font-style: normal;
-        font-weight: 200 800;
-        font-display: swap;
-        src: url("../fonts/bricolage-grotesque.woff2") format("woff2");
+        src: url("../fonts/figtree.woff2") format("woff2");
     }
 
     :root {
@@ -67,8 +60,8 @@
         --core-pastel-6: light-dark(#f6efd6, #34301c); --core-ink-6: light-dark(#7a6312, #e8d48c); --core-vivid-6: light-dark(#bf9a1e, #dcc05a);
         --core-on-vivid: light-dark(#fff, #121720);
 
-        --core-font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        --core-font-heading: "Bricolage Grotesque", var(--core-font);
+        --core-font: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --core-font-heading: var(--core-font);
         --core-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
         --core-text-xs: .75rem;
         --core-text-sm: .875rem;
