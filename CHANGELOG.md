@@ -1,0 +1,24 @@
+# Changelog
+
+Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a minor version may break compatibility: each break is listed here.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-23
+
+First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
+
+### Added
+
+- **Users and authentication**: an abstract user entity to extend, form login with rate limiting, password reset by e-mail, invitations, refusal of breached passwords, optional two-factor authentication (TOTP and backup codes), an account page (language, password, sessions, API tokens). Console commands to create and invite users.
+- **Roles and permissions**: managed in the back-office one role at a time, on top of the roles of the configuration. Every CRUD and API action goes through a voter, and no rule means access denied.
+- **Resources**: one definition per entity, compiled into the container, gives the list, show, new, edit and delete pages. Sort, search and filters (text, number and date ranges, boolean, entity, autocomplete, custom types) declared with attributes, the primary filters chosen per resource. Bulk delete and bulk edit of chosen fields, custom bulk actions. Templates, controller and services can be overridden.
+- **JSON API**: optional per resource, with personal tokens, rate limiting, explicit field whitelists and a generated OpenAPI document.
+- **Activity log**: creations, changes, deletions and logins, with masked sensitive fields and a purge command.
+- **Interface**: light and dark themes, a rail menu declared with attributes, a dashboard of widgets, slots to add content to the pages, a component library in plain CSS with no build step. English and French.
+- **Maker**: `make:core:resource` generates the entity, form, definition, translations and a functional test, with extensible generators and overridable skeletons.
+- **Security headers**: strict CSP with nonces, secure cookies and the usual headers.
+- **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
+
+[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ThibaultLenoble/crudkit-bundle/releases/tag/v0.1.0
