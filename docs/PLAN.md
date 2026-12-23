@@ -2,7 +2,7 @@
 
 ## Socle technique
 - Écrit entièrement de zéro : aucun code repris de `gingerminds/symfony-core`. De MAJ2028, on ne garde que l'organisation Docker et Traefik.
-- Paquet `tlenoble/core-bundle`, namespace `Tlenoble\CoreBundle`.
+- Paquet `crudkit/crudkit-bundle`, namespace `CrudKit\Bundle`.
 - PHP 8.5, Symfony 8.2, Doctrine ORM 3. Le bundle est un `AbstractBundle` avec sa config en PHP.
 - Une petite app hôte dans `tests/App` pour les tests fonctionnels automatisés.
 - Une app de démo dans `demo/` pour tester le front à la main : une vraie app Symfony qui charge le bundle par un dépôt Composer `path` (les modifications sont visibles tout de suite). Elle a 2 ou 3 resources d'exemple générées par le maker, des fixtures et un compte admin, et elle est servie sur `core.dev.localhost`. Elle n'est pas publiée sur Packagist.
@@ -82,7 +82,7 @@ Choix : une commande à nous plutôt que symfony/maker-bundle (son API se prête
 
 - [x] 3.1 `make:core:resource Product --field=name:string:120 --field=price:integer --field=category:relation:Category.name --sortable=name,price --search=name [--filter=price,category] [--api]`. Sans `--field`, les champs sont demandés un par un. Types : string, email, text, integer, decimal, boolean, date, datetime, relation (ManyToOne). Suffixe `?` pour un champ facultatif.
 - [x] 3.2 Générateurs tagués (`ResourceFileGeneratorInterface`) : entité (UUID v7, contraintes, index sur chaque colonne triable ou recherchée), FormType (liste blanche explicite, `empty_data ''` sur les textes), définition, test fonctionnel (droits refusés et accordés, nombre de requêtes), traductions en/fr. Un projet ajoute un générateur en implémentant l'interface, en remplace un en le décorant, en saute un avec `--skip=test`.
-- [x] 3.3 Squelettes PHP surchargeables dans `templates/bundles/TlenobleCoreBundle/maker/<nom>.tpl.php`. Les fichiers existants ne sont jamais écrasés.
+- [x] 3.3 Squelettes PHP surchargeables dans `templates/bundles/CrudKitBundle/maker/<nom>.tpl.php`. Les fichiers existants ne sont jamais écrasés.
 - [x] 3.4 La commande affiche la suite : `doctrine:migrations:diff`, puis `migrate`.
 - [x] 3.5 Démo : 3 resources générées (catégorie, produit avec `--api`, client), fixtures, phpunit dans la démo pour lancer les tests générés.
 
@@ -96,12 +96,12 @@ Choix : une commande à nous plutôt que symfony/maker-bundle (son API se prête
 Choix : CSS sur mesure en couches (`@layer reset, tokens, base, layout, components, utilities`), découpé en un fichier par couche et par composant (`assets/styles/`, `components/*.css`), servi par AssetMapper sans étape de build. Aucun JavaScript : le menu mobile est un tiroir piloté par une case à cocher en CSS, le thème est un formulaire POST (CSRF) qui pose un cookie. La couleur de marque passe par un `<style>` avec le nonce de la CSP. Aucun attribut `style` ni script inline (vérifié par un test sur toutes les pages).
 
 - [x] 4.1 Socle : AssetMapper (chemin `assets/` du bundle), design tokens (couleurs, espacements, rayons, typographie), thèmes clair et sombre (préférence du système, puis choix mémorisé), layout responsive mobile d'abord : barre latérale repliable en tiroir sur mobile, barre du haut, zone de contenu.
-- [x] 4.2 Composants Twig anonymes (`<twig:TlenobleCore:Button>`, `Card`, `Badge`, `PageHeader`, `Flash`, `EmptyState`, `Pagination`, `DataTable`) et thème de formulaire. Chacun se surcharge dans `templates/bundles/TlenobleCoreBundle/components/`. Les tableaux deviennent des cartes empilées sur mobile.
+- [x] 4.2 Composants Twig anonymes (`<twig:CrudKit:Button>`, `Card`, `Badge`, `PageHeader`, `Flash`, `EmptyState`, `Pagination`, `DataTable`) et thème de formulaire. Chacun se surcharge dans `templates/bundles/CrudKitBundle/components/`. Les tableaux deviennent des cartes empilées sur mobile.
 - [x] 4.3 Menu d'administration : chaque resource y figure d'office (groupe, ordre, icône via `->menu()` dans la définition) ; `#[AsMenuItem]` sur une action de contrôleur routée y ajoute une entrée ; `MenuProviderInterface` pour les cas dynamiques. Menu compilé dans le conteneur, filtré par les voters à l'affichage, template surchargeable.
 - [x] 4.4 Emplacements de templates : `core_slot('crud.index.toolbar', context)` rend les contenus déclarés par `#[AsSlotContent(slot, template, priority)]` (un projet ou un bundle s'y branche sans surcharger le template), plus des blocs Twig dans chaque template.
 - [x] 4.5 Accueil en bento : cartes par groupe du menu, accès rapides.
 - [x] 4.6 Page « Mon compte » : langue, mot de passe (mot de passe actuel demandé, sessions fermées), lien vers la 2FA.
-- [x] 4.7 Marque : `tlenoble_core.brand` (nom, logo, couleur principale) utilisée par l'interface et par un gabarit d'e-mail commun aux couleurs de l'interface (CSS inliné), appliqué à l'e-mail de réinitialisation.
+- [x] 4.7 Marque : `crud_kit.brand` (nom, logo, couleur principale) utilisée par l'interface et par un gabarit d'e-mail commun aux couleurs de l'interface (CSS inliné), appliqué à l'e-mail de réinitialisation.
   - Fait : la config `brand` (couleur validée en `#rrggbb`, logo en chemin d'asset simple) et son usage dans l'interface.
   - Fait : `twig/cssinliner-extra` (filtre `inline_css`), `email/layout.html.twig` (tableaux, CSS inliné, logo ou initiale, couleur, pied de page traduit) et `email/_button.html.twig` ; l'e-mail de réinitialisation l'utilise, dans la langue de l'utilisateur.
 - [x] 4.9 Retours sur l'interface :
@@ -162,7 +162,7 @@ class Product
 ### Étape 6 : correctifs et améliorations (branche `step-6-layout` pour 6.1)
 
 - [x] 6.1 Arborescence : un seul dossier par sorte de classe (`Controller/`, `Entity/`, `Form/`, `Command/`, `DependencyInjection/`, `EventListener/`, `Security/`, `Twig/`, `Routing/`), subdivisé par fonctionnalité : `Resource` (CRUD, listes, filtres, autocomplétion), `Api`, `User` (comptes, connexion, mot de passe, 2FA), `Access` (rôles et permissions), `Ui` (accueil, thème, menu, slots, sections et largeurs de champs), `Http` (CSP, en-têtes). Le code métier reste dans le dossier de sa fonctionnalité (`Resource/`, `Api/`, `User/`, `Access/`, `Ui/Menu`, `Ui/Slot`, `Maker/`). Les tests suivent la même découpe. Un commit par fonctionnalité.
-- [ ] 6.2 Nom : remplacer « tlenoble » (paquet, namespace, classe du bundle, `@TlenobleCore`, composants, clé de config, domaine de traduction). Nom à choisir (pas « Symfony… » : namespace et marque réservés).
+- [x] 6.2 Nom : CrudKit. Paquet `crudkit/crudkit-bundle`, namespace `CrudKit\Bundle`, classe `CrudKitBundle`, gabarits `@CrudKit` (surcharge dans `templates/bundles/CrudKitBundle/`), composants `<twig:CrudKit:…>`, clé de config `crud_kit`, domaine de traduction `CrudKit`. Les routes (`core_…`) et les clés de traduction (`core.…`) gardent leur préfixe.
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
