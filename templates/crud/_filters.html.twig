@@ -40,7 +40,7 @@
         {# Phones: every filter behind one button #}
         <button type="button" class="c-pill c-pill--more c-pill--all" popovertarget="core-filters-all">
             {{- 'core.filter.all'|trans({'%count%': filters|length}, 'CrudKit') -}}
-            {%- if active_count %} · <strong>{{ 'core.filter.in_use'|trans({'%count%': active_count}, 'CrudKit') }}</strong>{% endif -%}
+            {%- if active_count %}<span class="c-pill__count" aria-hidden="true">{{ active_count }}</span><span class="visually-hidden">{{ 'core.filter.in_use'|trans({'%count%': active_count}, 'CrudKit') }}</span>{% endif -%}
         </button>
         <div class="c-filters__more" id="core-filters-all" popover>
             {% for f in filters %}
