@@ -280,6 +280,8 @@ Direction choisie sur les maquettes (artifact « CrudKit UI proposals », page �
 
 - [x] 12.1 Un `select` à choix multiples (`multiple`, pas `expanded`) reçoit `data-core-tags` dans le thème ; `tags.js` met devant lui les choix en tags (bouton pour retirer chacun, Retour arrière retire le dernier) et un champ de recherche parmi les autres, avec la liste de l'autocomplétion (combobox ARIA). Le select reste la valeur envoyée et marche seul sans JavaScript. Même cadre que les autres champs.
 - [x] 12.2 Tests du rendu (attribut posé seulement sur les selects multiples, choix gardés) et du chargement du script, doc et CHANGELOG.
+- [x] 12.3 (0.1.3) Recherche sans accents et sur tous les mots tapés, dans les tags et dans la recherche locale de l'autocomplétion ; les `attr` du champ l'emportent sur ceux du thème (`data-placeholder`, `data-core-tags: false` pour garder le select). Vu sur maj2028-crudkit, dont le picker maison est remplacé par les tags.
+- Publié en 0.1.2 (étapes 11 et 12, correctifs CSP et routes).
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
