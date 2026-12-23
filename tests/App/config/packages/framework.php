@@ -65,6 +65,8 @@ return static function (ContainerConfigurator $container): void {
         'password_reset' => ['from_email' => 'no-reply@example.com'],
         'api' => ['rate_limit' => 30],
         'two_factor' => ['issuer' => 'Core tests'],
+        // The test_no_menu_tiles environment checks the dashboard without the menu tiles
+        'dashboard' => ['menu_tiles' => 'test_no_menu_tiles' !== $container->env()],
     ]);
 
     // Each test runs in a transaction rolled back at its end: isolated and fast

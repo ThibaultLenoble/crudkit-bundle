@@ -75,6 +75,31 @@ final class DashboardTest extends CrudTestCase
         self::assertCount(3, $crawler->filter('.c-dashboard__tile'));
     }
 
+    public function testMenuEntriesHaveATileByDefault(): void
+    {
+        $this->logIn(['ROLE_SUPER_ADMIN']);
+
+        $crawler = $this->client->request('GET', '/admin/');
+
+        self::assertResponseIsSuccessful();
+        self::assertContains('/admin/product', $crawler->filter('main .c-tile a')->each(static fn ($link): string => (string) $link->attr('href')));
+    }
+
+    public function testMenuTilesCanBeTurnedOff(): void
+    {
+        self::ensureKernelShutdown();
+        $this->client = self::createClient(['environment' => 'test_no_menu_tiles']);
+        $this->logIn(['ROLE_SUPER_ADMIN']);
+
+        $crawler = $this->client->request('GET', '/admin/');
+
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $crawler->filter('main .c-tile'));
+        // The widgets and the menu stay
+        self::assertCount(4, $crawler->filter('.c-dashboard__tile'));
+        self::assertContains('/admin/product', $crawler->filter('.c-menu a')->each(static fn ($link): string => (string) $link->attr('href')));
+    }
+
     public function testEachResourceWidgetCostsOneQuery(): void
     {
         foreach (range(1, 8) as $i) {

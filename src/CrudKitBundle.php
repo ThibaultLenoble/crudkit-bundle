@@ -185,6 +185,9 @@ final class CrudKitBundle extends AbstractBundle
             'color' => \is_string($brand['color'] ?? null) ? strtolower($brand['color']) : '#2f6fd6',
         ]);
 
+        $dashboard = self::array($config, 'dashboard');
+        $container->parameters()->set('crud_kit.dashboard.menu_tiles', false !== ($dashboard['menu_tiles'] ?? null));
+
         $api = self::array($config, 'api');
         $container->parameters()->set('crud_kit.api.role', \is_string($api['role'] ?? null) ? $api['role'] : 'ROLE_API');
 
