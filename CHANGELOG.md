@@ -4,10 +4,12 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-24
+
 ### Fixed
 
 - Tags field: in the panel of a filter, the list of suggestions opened inside the field instead of under it, and the field turned into an oval once its tags took two lines. The list now sits outside the frame, and the frame is as round as a one-line field.
-- Filter bar: once filled, the pills wrapped one by one with the rest of the bar, which could leave "Clear all" alone on a line or break the row among the filters. The pills are now a group of their own that wraps between the search and "Clear all".
+- Filter bar: once filled, the pills wrapped one by one with the rest of the bar, which could leave "Clear all" alone on a line or break the row among the filters. The pills are now a group of their own that wraps between the search and "Clear all". A copy of `crud/_filters.html.twig` in an application should put its pills in `<div class="c-filters__pills">` too.
 
 ## [0.1.6] - 2026-12-24
 
@@ -75,7 +77,8 @@ First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
 - **Security headers**: strict CSP with nonces, secure cookies and the usual headers.
 - **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
 
-[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.7...HEAD
+[0.1.7]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.3...v0.1.4
