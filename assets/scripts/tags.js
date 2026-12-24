@@ -20,8 +20,11 @@ const enhance = (select) => {
     const listId = `${id}-list`;
     const required = select.required;
 
+    // The frame holds the tags and the search field; the list opens under it
     const wrapper = document.createElement('div');
-    wrapper.className = 'c-combo c-tags c-input';
+    wrapper.className = 'c-combo';
+    const frame = document.createElement('div');
+    frame.className = 'c-tags c-input';
     const chips = document.createElement('ul');
     chips.className = 'c-tags__chips';
     const input = document.createElement('input');
@@ -46,7 +49,8 @@ const enhance = (select) => {
 
     // The label of the field now names the text field
     select.parentNode.insertBefore(wrapper, select);
-    wrapper.append(chips, input, list, select);
+    frame.append(chips, input);
+    wrapper.append(frame, list, select);
     select.id = `${id}-value`;
     input.id = id;
     select.classList.add('c-combo__value');
@@ -220,8 +224,8 @@ const enhance = (select) => {
         close();
     });
     // A click in the frame, beside the tags, goes to the text field
-    wrapper.addEventListener('click', (event) => {
-        if (event.target === wrapper || event.target === chips) {
+    frame.addEventListener('click', (event) => {
+        if (event.target === frame || event.target === chips) {
             input.focus();
         }
     });
