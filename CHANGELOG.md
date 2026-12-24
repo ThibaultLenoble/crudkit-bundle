@@ -4,6 +4,11 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- Tags field: in the panel of a filter, the list of suggestions opened inside the field instead of under it, and the field turned into an oval once its tags took two lines. The list now sits outside the frame, and the frame is as round as a one-line field.
+- Filter bar: once filled, the pills wrapped one by one with the rest of the bar, which could leave "Clear all" alone on a line or break the row among the filters. The pills are now a group of their own that wraps between the search and "Clear all".
+
 ## [0.1.6] - 2026-12-24
 
 ### Changed
