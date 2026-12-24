@@ -167,7 +167,7 @@ final class CrudFilterTest extends CrudTestCase
 
         $crawler = $this->client->request('GET', '/admin/product');
         // primaryFilters('category', 'price'), in this order; "active" and "releasedOn" behind "more"
-        self::assertSame(['category', 'price'], $crawler->filter('.c-filters > .c-pill[data-filter]')->each(static fn ($pill): string => (string) $pill->attr('data-filter')));
+        self::assertSame(['category', 'price'], $crawler->filter('.c-filters__pills > .c-pill[data-filter]')->each(static fn ($pill): string => (string) $pill->attr('data-filter')));
         $more = $crawler->filter('#core-filters-more [data-filter]')->each(static fn ($item): string => (string) $item->attr('data-filter'));
         self::assertSame(['active', 'releasedOn'], $more);
         // Phones: one "Filters" button lists every filter, primary ones first
@@ -188,7 +188,7 @@ final class CrudFilterTest extends CrudTestCase
 
         // A filter in use joins the row, with its value
         $crawler = $this->client->request('GET', '/admin/product?f[active]=1&q=de');
-        $pills = $crawler->filter('.c-filters > .c-pill[data-filter]')->each(static fn ($pill): string => (string) $pill->attr('data-filter'));
+        $pills = $crawler->filter('.c-filters__pills > .c-pill[data-filter]')->each(static fn ($pill): string => (string) $pill->attr('data-filter'));
         self::assertSame(['category', 'price', 'active'], $pills);
         // "releasedOn" still waits behind "more"
         self::assertStringContainsString('1', $crawler->filter('.c-pill--more:not(.c-pill--all)')->text());

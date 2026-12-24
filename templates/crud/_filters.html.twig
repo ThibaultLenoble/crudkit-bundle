@@ -1,6 +1,7 @@
 {#
  # Search and filters of a list, in one row: the search, a pill per primary filter (or filter in
- # use), "+ N more" for the others, and "Clear all". A pill opens the fields of its filter in a
+ # use), "+ N more" for the others, and "Clear all". The pills are a group of their own, which
+ # wraps between the search and "Clear all" when they no longer fit. A pill opens the fields of its filter in a
  # panel (popover: a click outside or Escape closes it). On a phone the pills give way to one
  # "+ N filters" button that lists them all. One GET form: it works without script.
  # Context: definition, page, filters (core_filters()), route.
@@ -21,6 +22,7 @@
             <input type="search" name="q" value="{{ page.search }}" maxlength="100" placeholder="{{ 'core.crud.search'|trans({}, 'CrudKit') }}">
         </label>
     {% endif %}
+    <div class="c-filters__pills">
     {% for f in primary %}
         <button type="button" class="c-pill{{ f.active ? ' is-active' }}" popovertarget="{{ f.id }}-panel" data-filter="{{ f.key }}">
             {{- f.label -}}
@@ -36,6 +38,7 @@
             {% endfor %}
         </div>
     {% endif %}
+    </div>
     {% if filters is not empty %}
         {# Phones: every filter behind one button #}
         <button type="button" class="c-pill c-pill--more c-pill--all" popovertarget="core-filters-all">
