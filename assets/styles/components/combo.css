@@ -33,7 +33,16 @@
     .c-combo__empty { color: var(--core-text-muted); }
     /* Tags (tags.js): the chosen items of a select with several choices, then a search field,
        in a frame that looks like the other fields */
-    .c-tags.c-input { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; padding: .375rem .75rem .375rem .375rem; cursor: text; }
+    .c-tags.c-input {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .375rem;
+        padding: .375rem .75rem .375rem .375rem;
+        /* Round like the other fields on one line (half its height), not an oval on several */
+        border-radius: min(var(--core-radius-control), 1.375rem);
+        cursor: text;
+    }
     .c-tags.c-input:focus-within { border-color: var(--core-primary); box-shadow: 0 0 0 4px var(--core-focus); }
     .c-tags__chips { display: contents; list-style: none; }
     .c-tag {

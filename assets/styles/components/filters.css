@@ -7,7 +7,8 @@
     .c-filters {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
+        /* The search and "Clear all" stay on the first line of the pills */
+        align-items: flex-start;
         --_inset: .375rem;
         gap: var(--core-space-2);
         padding: var(--_inset);
@@ -33,6 +34,16 @@
         color: var(--core-text-muted);
     }
     .c-filters__search:focus-within { border-color: var(--core-primary); box-shadow: 0 0 0 4px var(--core-focus); }
+    /* The pills wrap among themselves; the whole group goes under the search only when even one
+       pill would not fit beside it */
+    .c-filters__pills {
+        display: flex;
+        flex: 1 1 0;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--core-space-2);
+        min-inline-size: min(100%, 16rem);
+    }
     .c-filters__search input {
         flex: 1;
         min-inline-size: 0;
@@ -62,6 +73,8 @@
         cursor: pointer;
         transition: background var(--core-speed), border-color var(--core-speed);
     }
+    .c-filters__pills .c-pill { max-inline-size: 100%; }
+    .c-pill strong { min-inline-size: 0; }
     .c-pill .c-icon { inline-size: .9rem; block-size: .9rem; opacity: .6; }
     .c-pill:hover { border-color: var(--core-primary-light); }
     .c-pill strong { max-inline-size: 14rem; overflow: hidden; text-overflow: ellipsis; }
@@ -71,7 +84,7 @@
     .c-pill--more:hover { color: var(--core-text); }
     /* Number of filters in use, on the phone button */
     .c-pill__count { display: inline-grid; place-items: center; min-inline-size: 1.25rem; block-size: 1.25rem; margin-inline-start: var(--core-space-1); padding-inline: .3rem; border-radius: 999px; background: var(--core-primary); color: var(--core-on-primary); font-size: var(--core-text-xs); font-weight: 800; }
-    .c-filters__clear { margin-inline-start: auto; padding: 0 var(--core-space-4); font-size: var(--core-text-sm); font-weight: 700; color: var(--core-primary-ink); text-decoration: none; white-space: nowrap; }
+    .c-filters__clear { display: inline-flex; align-items: center; min-block-size: 2.5rem; margin-inline-start: auto; padding: 0 var(--core-space-4); font-size: var(--core-text-sm); font-weight: 700; color: var(--core-primary-ink); text-decoration: none; white-space: nowrap; }
     .c-filters__clear:hover { text-decoration: underline; }
 
     /* Panels: the fields of one filter, and the list of the other filters */
@@ -128,10 +141,10 @@
        a panel is a sheet at the bottom of the screen, over a dimmed page */
     @media (max-width: 47.99rem) {
         .c-filters__search { flex: 1 1 0; min-inline-size: 0; }
-        .c-filters > .c-pill { display: none; }
+        .c-filters__pills { display: none; }
         .c-filters > .c-pill--all { display: inline-flex; flex: none; padding-inline: var(--core-space-2) var(--core-space-3); }
         /* Under the row, centred */
-        .c-filters__clear { flex: 1 1 100%; margin: 0; padding-block: var(--core-space-1); text-align: center; }
+        .c-filters__clear { flex: 1 1 100%; justify-content: center; min-block-size: 0; margin: 0; padding-block: var(--core-space-1); }
         .c-filters__panel, .c-filters__more {
             position-area: none;
             inset: auto 0 0;
