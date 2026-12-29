@@ -52,7 +52,7 @@ crud_kit:
         index_key: '%env(CRUD_KIT_INDEX_KEY)%'
 ```
 
-Declare `CRUD_KIT_INDEX_KEY=` empty, then give it the value printed by this command. It finds a user by address and never changes. It is useless without the master key, but keep a backup:
+Declare `CRUD_KIT_INDEX_KEY=` empty, then give it the value printed by this command. It finds a user by address, and only changes along with the master key. It is useless without the master key, but keep a backup:
 
 ```bash
 php bin/console core:encryption:index-key
@@ -90,3 +90,7 @@ To find a user, use `UserLookup::byEmail()`. `findOneBy(['email' => …])` finds
    php bin/console core:audit:anonymize
    ```
 5. Delete the old backups and sessions: they still hold everything in clear.
+
+## Changing the master key
+
+`core:encryption:rotate-key` reads every value with the former key and encrypts it again with the one now configured. The steps are in [After an intrusion](incident.md#4-change-the-keys-of-the-server).
