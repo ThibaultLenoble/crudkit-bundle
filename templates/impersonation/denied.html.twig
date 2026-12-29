@@ -1,0 +1,9 @@
+{# A page of the back-office closed to the impersonated user #}
+{% extends '@CrudKit/layout/auth.html.twig' %}
+
+{% block title %}{{ 'core.impersonation.denied'|trans({}, 'CrudKit') }}{% endblock %}
+
+{% block content %}
+    <p>{{ 'core.impersonation.denied'|trans({}, 'CrudKit') }}</p>
+    {{ include('@CrudKit/layout/_impersonation.html.twig') }}
+{% endblock %}

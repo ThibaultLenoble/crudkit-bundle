@@ -27,6 +27,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[Route(defaults: ['_core_api' => '', '_format' => 'json'])]
 final class ApiAuthController extends AbstractApiController
 {
+    /** Of the column: checked before the address is parsed, which costs more the longer it is */
+    private const int MAX_EMAIL_LENGTH = 180;
+
     public function __construct(
         private readonly TranslatorInterface $translator,
         #[Autowire(param: 'crud_kit.password_reset.enabled')]
@@ -71,7 +74,7 @@ final class ApiAuthController extends AbstractApiController
         $this->throttle();
         $this->assertEnabled($this->passwordReset);
         $email = self::text(self::payload($request), 'email');
-        if ($mailer->allows($email, (string) $request->getClientIp())) {
+        if (mb_strlen($email) <= self::MAX_EMAIL_LENGTH && $mailer->allows($email, (string) $request->getClientIp())) {
             $mailer->send($email);
         }
 
@@ -110,6 +113,9 @@ final class ApiAuthController extends AbstractApiController
         $this->throttle();
         $this->assertEnabled($this->registration);
         $data = self::payload($request);
+        if (mb_strlen(self::text($data, 'email')) > self::MAX_EMAIL_LENGTH) {
+            return self::violation('email', 'This address is too long.');
+        }
 
         try {
             $registration->register(self::text($data, 'email'), self::text($data, 'locale'), (string) $request->getClientIp());

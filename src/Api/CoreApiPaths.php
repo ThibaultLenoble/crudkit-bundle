@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CrudKit\Bundle\Api;
 
 use CrudKit\Bundle\Access\SecurityModel;
+use CrudKit\Bundle\User\ImpersonationManager;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
@@ -19,8 +20,8 @@ final class CoreApiPaths
         ['post', '/login', 'Log in with a password, a two-factor code, or both', ['email', 'password', 'code'], 200, ['token', 'expires_at']],
         ['post', '/password/forgot', 'Send a password reset link', ['email'], 202, null],
         ['post', '/password/reset', 'Choose a password with the token of an e-mail', ['token', 'password'], 204, null],
-        ['get', '/account', 'Read my account', [], 200, ['id', 'email', 'locale', 'roles', 'two_factor', 'backup_codes_left']],
-        ['patch', '/account', 'Change my language', ['locale'], 200, ['id', 'email', 'locale', 'roles', 'two_factor', 'backup_codes_left']],
+        ['get', '/account', 'Read my account', [], 200, ['id', 'email', 'locale', 'roles', 'two_factor', 'impersonated', 'backup_codes_left']],
+        ['patch', '/account', 'Change my language', ['locale'], 200, ['id', 'email', 'locale', 'roles', 'two_factor', 'impersonated', 'backup_codes_left']],
         ['post', '/account/password', 'Change my password; ends every login', ['current', 'password'], 200, ['token', 'expires_at']],
         ['post', '/account/logout', 'Log out', [], 204, null],
         ['post', '/account/sessions/close-others', 'End my other logins', [], 204, null],
@@ -49,6 +50,10 @@ final class CoreApiPaths
         ['patch', '/security/users/{id}', 'Change the roles or the status of a user', ['roles', 'enabled'], 200, self::USER],
     ];
 
+    private const array IMPERSONATION = [
+        ['post', '/impersonation/{id}', 'Use the account of a user, with a short token', ['code'], 201, ['token', 'expires_at']],
+    ];
+
     private const array ROLE = ['id', 'code', 'label', 'parents', 'permissions'];
     private const array USER = ['id', 'email', 'roles', 'enabled', 'locale', 'two_factor', 'created_at'];
 
@@ -61,6 +66,7 @@ final class CoreApiPaths
         'items' => ['type' => 'array', 'items' => ['type' => 'object']],
         'enabled' => ['type' => 'boolean'],
         'two_factor' => ['type' => 'boolean'],
+        'impersonated' => ['type' => 'boolean'],
         'backup_codes_left' => ['type' => 'integer'],
         'total' => ['type' => 'integer'],
         'page' => ['type' => 'integer'],
@@ -86,6 +92,8 @@ final class CoreApiPaths
         private readonly bool $twoFactor,
         #[Autowire(param: 'crud_kit.api.admin')]
         private readonly bool $admin,
+        #[Autowire(param: 'crud_kit.impersonation.enabled')]
+        private readonly bool $impersonation,
     ) {
     }
 
@@ -99,6 +107,7 @@ final class CoreApiPaths
             ...$this->auth && $this->registration ? self::REGISTRATION : [],
             ...$this->auth && $this->twoFactor ? self::TWO_FACTOR : [],
             ...$this->admin && $this->authorizationChecker->isGranted(SecurityModel::MANAGE) ? self::ADMIN : [],
+            ...$this->auth && $this->impersonation && $this->authorizationChecker->isGranted(ImpersonationManager::PERMISSION) ? self::IMPERSONATION : [],
         ];
 
         $paths = [];
@@ -118,7 +127,7 @@ final class CoreApiPaths
     private static function operation(string $path, string $summary, array $body, int $status, ?array $answer): array
     {
         $problem = ['content' => ['application/problem+json' => ['schema' => ['$ref' => '#/components/schemas/Problem']]]];
-        $operation = ['tags' => [str_starts_with($path, '/security') ? 'security' : 'account'], 'summary' => $summary];
+        $operation = ['tags' => [str_starts_with($path, '/security') || str_starts_with($path, '/impersonation') ? 'security' : 'account'], 'summary' => $summary];
         if (\in_array($path, self::ANONYMOUS, true)) {
             $operation['security'] = [];
         }

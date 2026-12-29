@@ -7,6 +7,7 @@ namespace CrudKit\Bundle\DependencyInjection\Access;
 use CrudKit\Bundle\Access\PermissionRegistry;
 use CrudKit\Bundle\Access\SecurityModel;
 use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\User\ImpersonationManager;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
@@ -26,6 +27,14 @@ final class PermissionPass implements CompilerPassInterface
 
         $actions = array_map(static fn (Action $action): string => $action->value, Action::cases());
         $permissions = [];
+        if ($container->hasParameter('crud_kit.impersonation.enabled') && true === $container->getParameter('crud_kit.impersonation.enabled')) {
+            $permissions[ImpersonationManager::PERMISSION] = [
+                'label' => 'core.impersonation.permission',
+                'group' => 'administration',
+                'roles' => [],
+                'translationDomain' => 'CrudKit',
+            ];
+        }
         foreach ($container->findTaggedServiceIds(self::TAG) as $id => $tags) {
             foreach ($tags as $tag) {
                 $name = \is_array($tag) && \is_string($tag['name'] ?? null) ? $tag['name'] : '';

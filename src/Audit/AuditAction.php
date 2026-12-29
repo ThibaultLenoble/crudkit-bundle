@@ -17,6 +17,8 @@ enum AuditAction: string implements TranslatableInterface
     case Delete = 'delete';
     case Login = 'login';
     case LoginFailure = 'login_failure';
+    case Impersonate = 'impersonate';
+    case ImpersonateEnd = 'impersonate_end';
 
     public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {

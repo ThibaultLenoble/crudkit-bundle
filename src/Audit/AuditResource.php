@@ -30,6 +30,7 @@ final class AuditResource implements ResourceInterface
             ->showField('occurredAt')
             ->showField('action')
             ->showField('actor')
+            ->showField('actingAs')
             ->showField('ip')
             ->showField('entityType')
             ->showField('entityId')

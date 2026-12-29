@@ -19,6 +19,7 @@ use CrudKit\Bundle\Resource\ResourceLister;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Security\Resource\ResourceVoter;
 use CrudKit\Bundle\Ui\Menu\AsMenuItem;
+use CrudKit\Bundle\User\ImpersonationManager;
 use CrudKit\Bundle\User\InvalidUserException;
 use CrudKit\Bundle\User\UserInvitation;
 use CrudKit\Bundle\User\UserManager;
@@ -208,8 +209,13 @@ final class SecurityAdminController extends AbstractController
     }
 
     #[Route('/users/{id}', name: 'user_edit', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
-    public function editUser(Request $request, string $id): Response
-    {
+    public function editUser(
+        Request $request,
+        string $id,
+        ImpersonationManager $impersonation,
+        #[Autowire(param: 'crud_kit.impersonation.enabled')]
+        bool $impersonationEnabled,
+    ): Response {
         $user = $this->entityManager->find($this->userClass, $id) ?? throw $this->createNotFoundException();
         $roles = $this->manager->assignableRoles();
         if ($this->isGranted(SecurityModel::SUPER_ADMIN)) {
@@ -239,7 +245,12 @@ final class SecurityAdminController extends AbstractController
             }
         }
 
-        return $this->render('@CrudKit/security_admin/user_form.html.twig', ['user' => $user, 'form' => $form], new Response(status: $status));
+        return $this->render('@CrudKit/security_admin/user_form.html.twig', [
+            'user' => $user,
+            'form' => $form,
+            'can_impersonate' => $impersonationEnabled && $impersonation->isAllowed($this->token(), $user),
+            'impersonation_code' => $impersonation->needsCode(),
+        ], new Response(status: $status));
     }
 
     private function roleForm(Request $request, Role $role, bool $isNew): Response

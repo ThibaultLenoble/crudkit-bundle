@@ -65,6 +65,7 @@ Every option, with its default, is listed by `bin/console config:dump-reference 
 | `api.role` | `ROLE_API` | Role needed for any API call |
 | `api.admin` | `false` | Roles, permissions, users and activity log through the API |
 | `api.auth` | disabled | Login, password reset, registration and account through the API: see [Without the back-office](docs/headless.md) |
+| `impersonation` | disabled | Use the account of another user, from the back-office or the API: see [Impersonation](docs/extending.md#impersonation) |
 | `two_factor.require_password` | `false` | `true` asks for the password and the code. By default a code replaces the password of the accounts that turned two-factor authentication on |
 | `api.rate_limit` | `600` | API requests per minute and per user |
 | `security_headers.csp` | | Sources added to the policy, per directive |
@@ -113,6 +114,7 @@ security:
                 enable_csrf: true
     access_control:
         - { path: ^/admin/(login$|password/), roles: PUBLIC_ACCESS }
+        - { path: ^/admin/impersonation/exit$, roles: IS_IMPERSONATOR }   # only with crud_kit.impersonation
         - { path: ^/admin/2fa, roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
         - { path: ^/admin/api/, roles: ROLE_API }
         - { path: ^/admin, roles: ROLE_ADMIN }

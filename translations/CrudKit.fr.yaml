@@ -12,6 +12,8 @@ core:
             delete: Suppression
             login: Connexion
             login_failure: Connexion refusée
+            impersonate: "Impersonation"
+            impersonate_end: "Fin d'impersonation"
     security:
         title: Sécurité
         roles: Rôles
@@ -64,6 +66,16 @@ core:
         is_enabled: '{0} Activée. Plus aucun code de secours.|{1} Activée. 1 code de secours restant.|]1,Inf[ Activée. %count% codes de secours restants.'
         disable: Désactiver
         disabled: Double authentification désactivée. Reconnectez-vous.
+    impersonation:
+        permission: "Utiliser le compte d'un utilisateur"
+        title: "Utiliser ce compte"
+        help: "Vous voyez l'application comme cette personne, sans son mot de passe. Tout ce que vous faites est enregistré à votre nom."
+        code: "Code donné par l'utilisateur"
+        start: "Utiliser ce compte"
+        banner: "Vous utilisez le compte de %email%."
+        exit: "Revenir à mon compte"
+        refused: "L'utilisateur ne l'a pas permis, ou le code est faux."
+        denied: "Ce compte ne peut pas ouvrir cette page."
     registration:
         email:
             subject: "Confirmez votre inscription"

@@ -12,6 +12,8 @@ core:
             delete: Deletion
             login: Login
             login_failure: Failed login
+            impersonate: "Impersonation"
+            impersonate_end: "End of impersonation"
     security:
         title: Security
         roles: Roles
@@ -64,6 +66,16 @@ core:
         is_enabled: '{0} Enabled. No backup code left.|{1} Enabled. 1 backup code left.|]1,Inf[ Enabled. %count% backup codes left.'
         disable: Disable
         disabled: Two-factor authentication disabled. Log in again.
+    impersonation:
+        permission: "Use the account of a user"
+        title: "Use this account"
+        help: "You see the application as this person does, without their password. Everything you do is logged under your name."
+        code: "Code given by the user"
+        start: "Use this account"
+        banner: "You are using the account of %email%."
+        exit: "Back to my account"
+        refused: "The user did not allow it, or the code is wrong."
+        denied: "This account cannot open this page."
     registration:
         email:
             subject: "Confirm your registration"
