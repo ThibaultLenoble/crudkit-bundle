@@ -1,12 +1,14 @@
 {% extends '@CrudKit/email/layout.html.twig' %}
 
-{% block preheader %}{{ 'core.invitation.email.intro'|trans({'%email%': address}, 'CrudKit') }}{% endblock %}
+{% set wording = wording|default('core.invitation') %}
+
+{% block preheader %}{{ (wording ~ '.email.intro')|trans({'%email%': address}, 'CrudKit') }}{% endblock %}
 
 {% block content %}
-    <h1>{{ 'core.invitation.email.subject'|trans({}, 'CrudKit') }}</h1>
-    <p>{{ 'core.invitation.email.intro'|trans({'%email%': address}, 'CrudKit') }}</p>
+    <h1>{{ (wording ~ '.email.subject')|trans({}, 'CrudKit') }}</h1>
+    <p>{{ (wording ~ '.email.intro')|trans({'%email%': address}, 'CrudKit') }}</p>
     {{ include('@CrudKit/email/_button.html.twig', {url: url, label: 'core.invitation.email.action'|trans({}, 'CrudKit')}) }}
     <p class="muted">{{ 'core.invitation.email.expiry'|trans({'%days%': days}, 'CrudKit') }}</p>
-    <p class="muted">{{ 'core.invitation.email.ignore'|trans({}, 'CrudKit') }}</p>
+    <p class="muted">{{ (wording ~ '.email.ignore')|trans({}, 'CrudKit') }}</p>
     <p class="muted">{{ 'core.email.link_fallback'|trans({}, 'CrudKit') }}<br><a class="link" href="{{ url }}">{{ url }}</a></p>
 {% endblock %}

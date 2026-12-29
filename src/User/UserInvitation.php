@@ -37,9 +37,10 @@ final class UserInvitation
     }
 
     /**
-     * Sends the invitation of a saved user (a new one, or one who never chose a password).
+     * Sends the invitation of a saved user (a new one, or one who never chose a password), or
+     * the confirmation of the address of someone who signed up.
      */
-    public function send(AbstractUser $user): void
+    public function send(AbstractUser $user, bool $registration = false): void
     {
         if (!$this->enabled) {
             throw new \LogicException('Invitations need crud_kit.password_reset to be enabled.');
@@ -47,15 +48,17 @@ final class UserInvitation
 
         $token = $this->passwordResetManager->startInvitation($user);
         $locale = $user->getLocale();
+        $wording = $registration ? 'core.registration' : 'core.invitation';
         $message = new TemplatedEmail()
             ->from(new Address($this->fromEmail, $this->fromName))
             ->to($user->getEmail())
-            ->subject($this->translator->trans('core.invitation.email.subject', [], 'CrudKit', $locale))
+            ->subject($this->translator->trans($wording . '.email.subject', [], 'CrudKit', $locale))
             ->htmlTemplate('@CrudKit/email/invitation.html.twig')
             ->textTemplate('@CrudKit/email/invitation.txt.twig')
             ->context([
                 'url' => $this->link->create($token),
                 'days' => intdiv(PasswordResetManager::INVITATION_LIFETIME, 86400),
+                'wording' => $wording,
                 'address' => $user->getEmail(),
             ]);
         if (null !== $locale) {

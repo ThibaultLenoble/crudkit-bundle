@@ -37,6 +37,9 @@ class ApiToken
         private string $tokenHash,
         #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
         private ?\DateTimeImmutable $expiresAt = null,
+        /** Given by a login through the API, not created as a personal token */
+        #[ORM\Column(options: ['default' => false])]
+        private bool $login = false,
     ) {
         $this->id = Uuid::v7();
         $this->createdAt = new \DateTimeImmutable();
@@ -65,6 +68,11 @@ class ApiToken
     public function getExpiresAt(): ?\DateTimeImmutable
     {
         return $this->expiresAt;
+    }
+
+    public function isLogin(): bool
+    {
+        return $this->login;
     }
 
     public function isValid(\DateTimeImmutable $now): bool

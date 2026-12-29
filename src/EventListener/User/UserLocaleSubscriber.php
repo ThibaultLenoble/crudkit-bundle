@@ -53,7 +53,8 @@ final class UserLocaleSubscriber implements EventSubscriberInterface
     public function onLoginSuccess(LoginSuccessEvent $event): void
     {
         $user = $event->getUser();
-        if (!$user instanceof AbstractUser) {
+        // The API is stateless: it must not open a session
+        if (!$user instanceof AbstractUser || $event->getRequest()->attributes->getBoolean('_stateless')) {
             return;
         }
 

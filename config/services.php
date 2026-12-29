@@ -21,7 +21,7 @@ return static function (ContainerConfigurator $container): void {
             '../src/Entity/',
             '../src/Audit/{AuditAction,AuditRecord}.php',
             '../src/Audit/Attribute/',
-            '../src/User/InvalidUserException.php',
+            '../src/User/{InvalidUserException,LoginException}.php',
             '../src/Access/SecurityChangeException.php',
             '../src/Ui/Menu/{AsMenuItem,MenuItem,MenuGroup}.php',
             '../src/Ui/Slot/AsSlotContent.php',

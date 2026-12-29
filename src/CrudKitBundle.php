@@ -115,6 +115,14 @@ final class CrudKitBundle extends AbstractBundle
             'rate_limiter' => [
                 'crud_kit_api' => ['policy' => 'sliding_window', 'limit' => $apiRateLimit, 'interval' => '1 minute'],
                 'crud_kit_two_factor' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes'],
+                // A code alone opens the account: few attempts, and few a day, however many clients try
+                'crud_kit_code_login' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes'],
+                'crud_kit_code_login_day' => ['policy' => 'sliding_window', 'limit' => 20, 'interval' => '1 day'],
+                // Longer than a code stays valid: each one works once
+                'crud_kit_code_reuse' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '2 minutes'],
+                // Login through the API, as login_throttling does for the form
+                'crud_kit_login' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes'],
+                'crud_kit_login_ip' => ['policy' => 'fixed_window', 'limit' => 25, 'interval' => '15 minutes'],
                 // Search as one types: a few requests per field, many fields a day
                 'crud_kit_autocomplete' => ['policy' => 'sliding_window', 'limit' => 120, 'interval' => '1 minute'],
                 // Password reset requests: per address (no mail bombing of one inbox) and per client IP
@@ -198,8 +206,15 @@ final class CrudKitBundle extends AbstractBundle
         $container->parameters()->set('crud_kit.api.prefix', \is_string($api['prefix'] ?? null) ? $api['prefix'] : self::string($config, 'route_prefix') . '/api');
         $container->parameters()->set('crud_kit.api.role', \is_string($api['role'] ?? null) ? $api['role'] : 'ROLE_API');
 
+        $auth = self::array($api, 'auth');
+        $container->parameters()
+            ->set('crud_kit.api.auth.enabled', true === ($auth['enabled'] ?? null))
+            ->set('crud_kit.api.auth.registration', true === ($auth['registration'] ?? null))
+            ->set('crud_kit.api.auth.token_lifetime', \is_int($auth['token_lifetime'] ?? null) ? $auth['token_lifetime'] : 604_800);
+
         $twoFactor = self::array($config, 'two_factor');
         $container->parameters()
+            ->set('crud_kit.two_factor.require_password', true === ($twoFactor['require_password'] ?? null))
             ->set('crud_kit.two_factor.enabled', true === ($twoFactor['enabled'] ?? null))
             ->set('crud_kit.two_factor.issuer', \is_string($twoFactor['issuer'] ?? null) ? $twoFactor['issuer'] : 'Back-office');
 
