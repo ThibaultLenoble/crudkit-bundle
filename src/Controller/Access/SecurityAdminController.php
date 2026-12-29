@@ -102,7 +102,7 @@ final class SecurityAdminController extends AbstractController
         }
 
         try {
-            $this->manager->deleteRole($role);
+            $this->manager->deleteRole($role, $this->token());
             $this->addFlash('success', 'core.security.saved');
         } catch (SecurityChangeException $exception) {
             $this->addFlash('error', $exception->getMessage());
@@ -174,7 +174,7 @@ final class SecurityAdminController extends AbstractController
         if (!$this->invitation->isEnabled()) {
             throw $this->createNotFoundException('Invitations need crud_kit.password_reset.');
         }
-        $roles = $this->manager->assignableRoles();
+        $roles = $this->manager->assignableRoles($this->token());
         if ($this->isGranted(SecurityModel::SUPER_ADMIN)) {
             array_unshift($roles, SecurityModel::SUPER_ADMIN);
         }
@@ -217,7 +217,7 @@ final class SecurityAdminController extends AbstractController
         bool $impersonationEnabled,
     ): Response {
         $user = $this->entityManager->find($this->userClass, $id) ?? throw $this->createNotFoundException();
-        $roles = $this->manager->assignableRoles();
+        $roles = $this->manager->assignableRoles($this->token());
         if ($this->isGranted(SecurityModel::SUPER_ADMIN)) {
             array_unshift($roles, SecurityModel::SUPER_ADMIN);
         }
@@ -257,7 +257,7 @@ final class SecurityAdminController extends AbstractController
     {
         $form = $this->createForm(RoleType::class, $role, [
             'is_new' => $isNew,
-            'roles' => $this->manager->assignableRoles(),
+            'roles' => $this->manager->assignableRoles($this->token()),
             'permission_options' => $this->permissionOptions(),
             'granted' => $isNew ? [] : $this->manager->permissionsOf($role->getCode()),
         ]);
@@ -267,7 +267,7 @@ final class SecurityAdminController extends AbstractController
             $status = Response::HTTP_UNPROCESSABLE_ENTITY;
             if ($form->isValid()) {
                 try {
-                    $this->manager->saveRole($role);
+                    $this->manager->saveRole($role, $this->token());
                     $this->manager->saveRolePermissions($role->getCode(), self::selected($form->get('permissions')->getData()), $this->token());
                     $this->addFlash('success', 'core.security.saved');
 
@@ -355,7 +355,7 @@ final class SecurityAdminController extends AbstractController
             'required' => false,
             'mapped' => false,
             'choice_name' => self::choiceName(...),
-            'choice_attr' => static fn (string $permission): array => SecurityModel::MANAGE === $permission && !$superAdmin ? ['disabled' => 'disabled'] : [],
+            'choice_attr' => static fn (string $permission): array => \in_array($permission, SecurityManager::SUPER_ADMIN_ONLY, true) && !$superAdmin ? ['disabled' => 'disabled'] : [],
         ];
     }
 

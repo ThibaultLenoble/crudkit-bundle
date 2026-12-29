@@ -348,7 +348,7 @@ final class SecurityAdminTest extends WebTestCase
         $this->account(['ROLE_SECURITY']);
 
         try {
-            $this->manager()->deleteRole($role);
+            $this->manager()->deleteRole($role, $this->token(new User()->setRoles(['ROLE_SUPER_ADMIN'])));
             self::fail('The only managing role was deleted.');
         } catch (SecurityChangeException $exception) {
             self::assertSame('core.security.last_manager', $exception->getMessage());
@@ -368,7 +368,7 @@ final class SecurityAdminTest extends WebTestCase
         $this->entityManager()->clear();
         $role = $this->findRole('ROLE_GONE');
 
-        $this->manager()->deleteRole($role);
+        $this->manager()->deleteRole($role, $this->token(new User()->setRoles(['ROLE_SUPER_ADMIN'])));
 
         $loaded = $this->entityManager()->getUnitOfWork()->getIdentityMap()[User::class] ?? [];
         self::assertSame([(string) $holder->getId()], array_map(strval(...), array_keys($loaded)));
@@ -381,7 +381,7 @@ final class SecurityAdminTest extends WebTestCase
         $this->grant('product.index', ['ROLE_ADMIN', 'ROLE_GONE']);
         $user = $this->account(['ROLE_GONE', 'ROLE_ADMIN']);
 
-        $this->manager()->deleteRole($role);
+        $this->manager()->deleteRole($role, $this->token(new User()->setRoles(['ROLE_SUPER_ADMIN'])));
 
         $this->entityManager()->refresh($user);
         self::assertNotContains('ROLE_GONE', $user->getRoles());
