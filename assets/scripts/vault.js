@@ -84,6 +84,15 @@ const run = async () => {
         return vault.unseal(value, (await keysOf(sealed.owner)).get(sealed.key));
     };
 
+    /** A permission that ended closes the access, but its key is known: change it before anything is sealed or shared */
+    const closeEnded = async () => {
+        for (const id of (await state()).ended) {
+            await call(`readers/${id}/remove`, await vault.rotate(session, (await state()).readers));
+            known = undefined;
+            granted.delete(user);
+        }
+    };
+
     const showError = (element, error) => {
         element.textContent = error instanceof Refusal ? error.message : messages.failed;
         element.hidden = false;
@@ -147,12 +156,7 @@ const run = async () => {
         event.stopImmediatePropagation();
         const { submitter } = event;
         try {
-            // A permission that ended closes the access, but its key is known: change it first
-            for (const id of (await state()).ended) {
-                await call(`readers/${id}/remove`, await vault.rotate(session, (await state()).readers));
-                known = undefined;
-                granted.delete(user);
-            }
+            await closeEnded();
             const current = (await state()).vault.current_key;
             const raw = (await keysOf(user)).get(current);
             for (const field of fields) {
@@ -223,12 +227,12 @@ const run = async () => {
             button.disabled = false;
         };
 
-        const newPassphrase = () => {
-            const passphrase = value('vault-new');
+        const newPassphrase = (prefix = 'vault') => {
+            const passphrase = value(`${prefix}-new`);
             if (passphrase.length < MIN_PASSPHRASE) {
                 throw new Refusal(messages.short);
             }
-            if (passphrase !== value('vault-repeat')) {
+            if (passphrase !== value(`${prefix}-repeat`)) {
                 throw new Refusal(messages.differ);
             }
             return passphrase;
@@ -250,6 +254,32 @@ const run = async () => {
             }
         };
 
+        const openWith = async (current) => {
+            const { vault: mine } = await state();
+            return vault.openSecrets(mine.private_key, vault.normalizePassphrase(current), user)
+                .catch(() => vault.openSecrets(mine.recovery_key, vault.normalizeCode(current), user))
+                .catch(() => {
+                    throw new Refusal(messages.wrong);
+                });
+        };
+
+        /** Only this page seals meanwhile: the others learn the new key when they load */
+        const resealAll = async () => {
+            const progress = page.querySelector('[data-core-vault-progress]');
+            progress.hidden = false;
+            page.querySelector('[data-core-vault-unfinished]').hidden = true;
+            known = undefined;
+            granted.delete(user);
+            const left = await vault.reseal(user, (await state()).vault.current_key, await keysOf(user), (body) => call('reseal', body), (done) => {
+                progress.textContent = `${messages.renewing} ${done}`;
+            });
+            progress.hidden = true;
+            if (left > 0) {
+                throw new Refusal(messages.left.replace('%count%', left));
+            }
+            window.location.reload();
+        };
+
         const actions = {
             create: async () => {
                 const created = await vault.createVault(user, newPassphrase());
@@ -260,21 +290,28 @@ const run = async () => {
             },
             passphrase: async () => {
                 const passphrase = newPassphrase();
-                const { vault: mine } = await state();
-                const current = value('vault-current');
-                const secrets = await vault.openSecrets(mine.private_key, vault.normalizePassphrase(current), user)
-                    .catch(() => vault.openSecrets(mine.recovery_key, vault.normalizeCode(current), user))
-                    .catch(() => {
-                        throw new Refusal(messages.wrong);
-                    });
+                const secrets = await openWith(value('vault-current'));
                 const recovery = await vault.createRecovery(secrets, user);
                 await showRecovery(recovery.code);
                 await call('passphrase', { private_key: await vault.lockWithPassphrase(secrets, passphrase, user), recovery_key: recovery.blob });
                 await remember(await vault.openSession(secrets, user));
                 window.location.reload();
             },
+            renew: async () => {
+                const passphrase = newPassphrase('vault-renew');
+                const former = await vault.openSession(await openWith(value('vault-renew-current')), user);
+                const renewed = await vault.renewVault(former, passphrase, (await state()).vault.keys);
+                await showRecovery(renewed.recoveryCode);
+                await call('renew', renewed.payload);
+                session = renewed.session;
+                await remember(session);
+                document.querySelector('[data-core-vault-recovery]').hidden = true;
+                page.hidden = false;
+                await resealAll();
+            },
             allow: async () => {
                 unlocked();
+                await closeEnded();
                 const code = value('vault-code');
                 const reader = await call('readers/look-up', { code });
                 const permission = await vault.grant(session, reader, code, (await state()).vault.keys).catch(() => {
@@ -302,6 +339,14 @@ const run = async () => {
                 await call(`readers/${id}/remove`, change);
                 window.location.reload();
             }));
+        }
+        /* Former keys left by a removal, or by a renewal that was cut */
+        page.querySelector('[data-core-vault-finish]')?.addEventListener('click', guard(async () => {
+            unlocked();
+            await resealAll();
+        }));
+        if (page.querySelector('[data-core-vault-unfinished]')) {
+            page.querySelector('[data-core-vault-unfinished]').hidden = (await state()).vault.keys.length < 2;
         }
         page.querySelector('[data-core-vault-reset]')?.addEventListener('click', guard(async () => {
             if (window.confirm(messages.confirm_reset)) {

@@ -19,7 +19,6 @@ use Symfony\Component\Uid\Uuid;
  */
 final class VaultManager
 {
-    private const int MIN_ITERATIONS = 600_000;
     private const int MAX_READERS = 50;
 
     public function __construct(
@@ -83,15 +82,15 @@ final class VaultManager
         if ($this->find($user) instanceof Vault) {
             throw new VaultException('', 'core.vault.exists');
         }
-        $publicKey = self::encoded($data['public_key'] ?? null, 'public_key', 500, 1000);
-        [$key, $wrapped] = self::key($data['key'] ?? null, 'key');
+        $publicKey = VaultPayload::encoded($data['public_key'] ?? null, 'public_key', 500, 1000);
+        [$key, $wrapped] = VaultPayload::key($data['key'] ?? null, 'key');
 
         $this->entityManager->persist(new Vault(
             $user,
             $publicKey,
-            self::codeOf($publicKey),
-            self::blob($data['private_key'] ?? null, 'private_key'),
-            self::blob($data['recovery_key'] ?? null, 'recovery_key'),
+            VaultPayload::codeOf($publicKey),
+            VaultPayload::blob($data['private_key'] ?? null, 'private_key'),
+            VaultPayload::blob($data['recovery_key'] ?? null, 'recovery_key'),
             $key,
         ));
         $this->entityManager->persist(new VaultKey($user, $user, $key, $wrapped));
@@ -108,9 +107,9 @@ final class VaultManager
     public function changePassphrase(AbstractUser $user, array $data): void
     {
         $vault = $this->vault($user);
-        $privateKey = self::blob($data['private_key'] ?? null, 'private_key');
+        $privateKey = VaultPayload::blob($data['private_key'] ?? null, 'private_key');
         if (isset($data['recovery_key'])) {
-            $vault->setRecoveryKey(self::blob($data['recovery_key'], 'recovery_key'));
+            $vault->setRecoveryKey(VaultPayload::blob($data['recovery_key'], 'recovery_key'));
         }
         $vault->setPrivateKey($privateKey);
         $this->entityManager->flush();
@@ -141,18 +140,9 @@ final class VaultManager
     {
         $this->vault($owner);
         $reader = $this->byCode($owner, \is_string($data['code'] ?? null) ? $data['code'] : '')->getUser();
-        $proof = self::wrapped($data['proof'] ?? null, 'proof');
+        $proof = VaultPayload::wrapped($data['proof'] ?? null, 'proof');
         $expiresAt = $this->until($data['until'] ?? null);
-        $keys = [];
-        foreach (\is_array($data['keys'] ?? null) ? $data['keys'] : [] as $item) {
-            [$key, $wrapped] = self::key($item, 'keys');
-            $keys[$key->toRfc4122()] = $wrapped;
-        }
-        // All of them, or part of the data could not be read
-        $own = array_column($this->keys($owner, $owner), 'id');
-        if (\count($keys) !== \count($own) || [] !== array_diff($own, array_keys($keys))) {
-            throw new VaultException('keys', 'core.vault.stale');
-        }
+        $keys = $this->allOf($owner, $data['keys'] ?? null);
 
         $this->entityManager->wrapInTransaction(function () use ($owner, $reader, $proof, $expiresAt, $keys): void {
             $this->forget($owner, $reader);
@@ -190,7 +180,7 @@ final class VaultManager
             if (!isset($data['key'])) {
                 return;
             }
-            [$key, $wrapped] = self::key($data['key'], 'key');
+            [$key, $wrapped] = VaultPayload::key($data['key'], 'key');
             $this->entityManager->persist(new VaultKey($owner, $owner, $key, $wrapped));
             $vault->setCurrentKey($key);
 
@@ -199,7 +189,7 @@ final class VaultManager
                 $remaining[$reader->getReader()->getId()->toRfc4122()] = $reader->getReader();
             }
             foreach (\is_array($data['readers'] ?? null) ? $data['readers'] : [] as $item) {
-                [$id, $wrapped] = self::key($item, 'readers');
+                [$id, $wrapped] = VaultPayload::key($item, 'readers');
                 $reader = $remaining[$id->toRfc4122()] ?? throw new VaultException('readers', 'core.vault.stale');
                 unset($remaining[$id->toRfc4122()]);
                 $this->entityManager->persist(new VaultKey($owner, $reader, $key, $wrapped));
@@ -328,6 +318,28 @@ final class VaultManager
         ));
     }
 
+    /**
+     * Every key of the owner, wrapped for someone: one missing, and part of the data could not be read.
+     *
+     * @return array<string, string> wrapped, by id
+     *
+     * @throws VaultException
+     */
+    public function allOf(AbstractUser $owner, mixed $items): array
+    {
+        $keys = [];
+        foreach (\is_array($items) ? $items : [] as $item) {
+            [$key, $wrapped] = VaultPayload::key($item, 'keys');
+            $keys[$key->toRfc4122()] = $wrapped;
+        }
+        $own = array_column($this->keys($owner, $owner), 'id');
+        if (\count($keys) !== \count($own) || [] !== array_diff($own, array_keys($keys))) {
+            throw new VaultException('keys', 'core.vault.stale');
+        }
+
+        return $keys;
+    }
+
     private function forget(AbstractUser $owner, AbstractUser $reader): void
     {
         foreach ([VaultReader::class, VaultKey::class] as $class) {
@@ -369,71 +381,5 @@ final class VaultManager
         }
 
         return $date->modify('+1 day');
-    }
-
-    /**
-     * First 125 bits of the SHA-256 of the key, in base32: the same as codeOf() in crypto.js.
-     */
-    private static function codeOf(string $publicKey): string
-    {
-        $bits = '';
-        foreach (str_split(hash('sha256', (string) base64_decode(strtr($publicKey, '-_', '+/'), true), true)) as $byte) {
-            $bits .= str_pad(decbin(\ord($byte[0])), 8, '0', \STR_PAD_LEFT);
-        }
-        $code = '';
-        foreach (str_split(substr($bits, 0, 125), 5) as $five) {
-            $code .= 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'[(int) bindec($five)];
-        }
-
-        return $code;
-    }
-
-    /**
-     * @return array{salt: string, iterations: int, iv: string, data: string}
-     */
-    private static function blob(mixed $value, string $field): array
-    {
-        $iterations = \is_array($value) ? $value['iterations'] ?? null : null;
-        if (!\is_array($value) || !\is_int($iterations) || $iterations < self::MIN_ITERATIONS || $iterations > 100 * self::MIN_ITERATIONS) {
-            throw new VaultException($field, 'core.vault.malformed');
-        }
-
-        return [
-            'salt' => self::encoded($value['salt'] ?? null, $field, 22, 64),
-            'iterations' => $iterations,
-            'iv' => self::encoded($value['iv'] ?? null, $field, 16, 16),
-            'data' => self::encoded($value['data'] ?? null, $field, 1000, 8000),
-        ];
-    }
-
-    /**
-     * @return array{Uuid, string}
-     */
-    private static function key(mixed $value, string $field): array
-    {
-        $id = \is_array($value) ? $value['id'] ?? null : null;
-        if (!\is_array($value) || !\is_string($id) || !Uuid::isValid($id)) {
-            throw new VaultException($field, 'core.vault.malformed');
-        }
-
-        return [Uuid::fromString($id), self::wrapped($value['wrapped'] ?? null, $field)];
-    }
-
-    private static function wrapped(mixed $value, string $field): string
-    {
-        if (!\is_string($value) || 1 !== preg_match('/^(?:[\w-]{16}\.[\w-]{22,200}|[\w-]{500,1000})$/D', $value)) {
-            throw new VaultException($field, 'core.vault.malformed');
-        }
-
-        return $value;
-    }
-
-    private static function encoded(mixed $value, string $field, int $min, int $max): string
-    {
-        if (!\is_string($value) || \strlen($value) < $min || \strlen($value) > $max || 1 !== preg_match('/^[\w-]+$/D', $value)) {
-            throw new VaultException($field, 'core.vault.malformed');
-        }
-
-        return $value;
     }
 }

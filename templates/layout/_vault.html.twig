@@ -8,6 +8,7 @@
         failed: 'core.vault.failed', wrong: 'core.vault.wrong', mismatch: 'core.vault.mismatch',
         short: 'core.vault.short', differ: 'core.vault.differ', confirm_remove: 'core.vault.confirm_remove', confirm_reset: 'core.vault.confirm_reset',
         denied: 'core.vault.denied', locked_field: 'core.vault.locked_field',
+        renewing: 'core.vault.renewing', left: 'core.vault.left',
     }|map(key => key|trans({}, 'CrudKit')) %}
     <div class="c-flash c-vault-bar" data-core-vault hidden
          data-user="{{ app.user.id }}" data-url="{{ path('core_account_vault') }}" data-token="{{ csrf_token('core-vault') }}"

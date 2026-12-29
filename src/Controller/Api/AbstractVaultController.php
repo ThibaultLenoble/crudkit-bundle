@@ -7,6 +7,7 @@ namespace CrudKit\Bundle\Controller\Api;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Vault\VaultException;
 use CrudKit\Bundle\Vault\VaultManager;
+use CrudKit\Bundle\Vault\VaultRenewal;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,6 +28,7 @@ abstract class AbstractVaultController extends AbstractApiController
      */
     public function __construct(
         private readonly VaultManager $vaults,
+        private readonly VaultRenewal $renewal,
         private readonly EntityManagerInterface $entityManager,
         private readonly TranslatorInterface $translator,
         #[Autowire(param: 'crud_kit.user_class')]
@@ -57,6 +59,36 @@ abstract class AbstractVaultController extends AbstractApiController
     public function passphrase(Request $request): Response
     {
         return $this->change($request, $this->vaults->changePassphrase(...), 'private_key', 'recovery_key');
+    }
+
+    /**
+     * Everything new: the pair, the keys, the passphrase and the recovery code. Every access ends.
+     */
+    #[Route('/renew', name: 'renew', methods: ['POST'])]
+    public function renew(Request $request): Response
+    {
+        return $this->change($request, $this->renewal->renew(...), 'public_key', 'private_key', 'recovery_key', 'key', 'keys');
+    }
+
+    /**
+     * {values: [{id, from, to}], after}: saves what the browser sealed again, and answers with
+     * the next values to seal again. Until there is none.
+     */
+    #[Route('/reseal', name: 'reseal', methods: ['POST'])]
+    public function reseal(Request $request): JsonResponse
+    {
+        $this->throttle();
+        $user = $this->authorize($request);
+        $data = self::payload($request);
+        if (($unexpected = self::unexpected($data, 'values', 'after')) instanceof JsonResponse) {
+            return $unexpected;
+        }
+
+        try {
+            return $this->json($this->renewal->reseal($user, $data['values'] ?? [], $data['after'] ?? null));
+        } catch (VaultException $exception) {
+            return $this->refuse($exception);
+        }
     }
 
     /**

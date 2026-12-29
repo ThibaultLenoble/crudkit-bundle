@@ -128,6 +128,13 @@ core:
         too_many: "Trop de personnes peuvent déjà lire vos données."
         past: "Cette date est passée."
         confirm: "Confirmez la perte des données."
+        not_new: "Ces clés ne sont pas nouvelles."
+        renew: "Renouveler mon coffre"
+        renew_help: "Si quelqu’un a pu connaître vos clés : après une intrusion, ou la perte d’un appareil. Nouvelles clés, nouvelle phrase secrète et nouveau code de secours, puis tout est rechiffré ici. Les accès donnés et reçus s’arrêtent. Enregistrez et fermez d’abord cette application sur vos autres appareils."
+        renewing: "Rechiffrement en cours… Gardez cette page ouverte."
+        unfinished: "Une partie de vos données est encore chiffrée avec une ancienne clé."
+        finish: "Les rechiffrer"
+        left: "%count% valeur(s) n’ont pas pu être ouvertes et gardent leur ancienne clé."
         malformed: "Valeur mal formée."
     registration:
         email:

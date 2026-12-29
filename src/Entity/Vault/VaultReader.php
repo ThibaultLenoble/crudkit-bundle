@@ -79,4 +79,14 @@ class VaultReader
     {
         return !$this->expiresAt instanceof \DateTimeImmutable || $this->expiresAt > $now;
     }
+
+    /**
+     * Over now. The line stays, so that the browser of the owner changes the key.
+     */
+    public function end(\DateTimeImmutable $now): void
+    {
+        if ($this->isActive($now)) {
+            $this->expiresAt = $now;
+        }
+    }
 }
