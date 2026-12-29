@@ -98,6 +98,25 @@ final class ProductController extends CrudController
 
 Protected methods: `createItem()`, `buildForm()`, `save()`, `remove()`, `saveMany()`, `removeMany()`, `find()`, `findMany()`, `redirectAfterSave()`, `entityManager()`. The access checks (voter, CSRF, POST) stay in the public actions, out of reach of a mistake in an override.
 
+## Large tables
+
+A list costs two queries whatever the number of rows, and filters use the indexes of their columns. Two things grow with the table. Measured on PostgreSQL with 200,000 rows:
+
+- **The search** reads every row, because it ignores case and looks anywhere in the text: about 0.4 s for the whole request. A plain index does not help. With the right one, the query takes less than a millisecond:
+
+```sql
+-- #[Searchable], anywhere in the text
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX product_name_search ON product USING gin (LOWER(name) gin_trgm_ops);
+-- #[Searchable(mode: SearchMode::StartsWith)]
+CREATE INDEX product_name_start ON product (LOWER(name) text_pattern_ops);
+```
+
+  PostgreSQL only uses them when every searched field belongs to the table of the resource. Searching a field of an association too (`#[Searchable(path: 'name')]`) reads all the rows again: filter by the association instead.
+- **The last pages** sort everything that comes before them: about 0.3 s for page 4,000. Let people filter rather than turn pages.
+
+Add these indexes in a migration, once a table passes some tens of thousands of rows.
+
 ## Access rights
 
 Each action of a resource has a voter attribute, `core.resource.<action>` (`index`, `show`, `new`, `edit`, `delete`). It is granted to the role of the action (`->role()`, else the role of the resource), then to the roles chosen on the role screen of the back-office.

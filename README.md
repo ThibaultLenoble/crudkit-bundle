@@ -166,7 +166,7 @@ final class ProductResource implements ResourceInterface
 }
 ```
 
-Sorting, search and filters are declared on the entity, and each of these columns needs an index:
+Sorting, search and filters are declared on the entity. Each sorted or filtered column needs an index; for the search, see [Large tables](docs/extending.md#large-tables):
 
 ```php
 #[ORM\Index(fields: ['name'])]

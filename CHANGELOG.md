@@ -4,6 +4,10 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- `make:core:resource` no longer indexes the searched fields: a plain index does not serve a search. See "Large tables" in the extension guide for the ones that do.
+
 ## [2.0.0] - 2026-12-29
 
 Update from 0.1 in this order:
