@@ -36,7 +36,7 @@
         transition: color var(--core-speed);
     }
     .c-back:hover { color: var(--core-primary); }
-    .c-back .c-icon { transition: translate var(--core-speed) var(--core-ease); }
+    .c-back .c-icon { transition: translate var(--core-speed-move) var(--core-ease); }
     .c-back:hover .c-icon { translate: -3px 0; }
 
     /* Section title inside a page (dashboard groups) */

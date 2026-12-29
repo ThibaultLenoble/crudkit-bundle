@@ -71,7 +71,6 @@
         font-weight: 600;
         white-space: nowrap;
         cursor: pointer;
-        transition: background var(--core-speed), border-color var(--core-speed);
     }
     .c-filters__pills .c-pill { max-inline-size: 100%; }
     .c-pill strong { min-inline-size: 0; }
@@ -156,10 +155,7 @@
             border-width: 1px 0 0;
             border-radius: var(--core-radius-lg) var(--core-radius-lg) 0 0;
             overflow-y: auto;
-            transition: translate var(--core-speed) var(--core-ease), overlay var(--core-speed) allow-discrete, display var(--core-speed) allow-discrete;
         }
-        .c-filters__panel:not(:popover-open), .c-filters__more:not(:popover-open) { translate: 0 100%; }
-        @starting-style { .c-filters__panel:popover-open, .c-filters__more:popover-open { translate: 0 100%; } }
         .c-filters__panel::backdrop, .c-filters__more::backdrop { background: rgb(10 20 40 / .35); }
         .c-filters__panel:has(.c-range--dates) { inline-size: 100%; }
         /* A grab handle on top */

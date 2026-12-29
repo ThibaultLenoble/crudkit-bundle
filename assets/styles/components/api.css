@@ -48,7 +48,7 @@
     }
     .c-operation__summary::-webkit-details-marker { display: none; }
     .c-operation__summary:hover { background: var(--core-surface-2); }
-    .c-operation__summary > .c-icon { margin-inline-start: auto; color: var(--core-text-muted); transition: rotate var(--core-speed); }
+    .c-operation__summary > .c-icon { margin-inline-start: auto; color: var(--core-text-muted); transition: rotate var(--core-speed-move) var(--core-ease); }
     .c-operation[open] > .c-operation__summary > .c-icon { rotate: 180deg; }
     .c-operation__path { font-family: var(--core-font-mono); font-size: var(--core-text-sm); font-weight: 600; overflow-wrap: anywhere; }
     .c-operation__text { color: var(--core-text-muted); font-size: var(--core-text-sm); }

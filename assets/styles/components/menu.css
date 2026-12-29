@@ -31,7 +31,6 @@
         border-radius: var(--core-radius-control);
         background: var(--core-tone, var(--core-surface-2));
         color: var(--core-text);
-        transition: background var(--core-speed), color var(--core-speed), box-shadow var(--core-speed);
     }
     .c-rail__tile .c-icon { inline-size: 1.15rem; block-size: 1.15rem; }
     .c-rail__group:hover { color: var(--core-text); }
@@ -54,10 +53,7 @@
         color: var(--core-text);
         box-shadow: 12px 0 40px light-dark(rgb(30 60 110 / .14), rgb(0 0 0 / .45));
         overflow-y: auto;
-        transition: translate var(--core-speed) var(--core-ease), opacity var(--core-speed), overlay var(--core-speed) allow-discrete, display var(--core-speed) allow-discrete;
     }
-    .c-menu__column:not(:popover-open) { translate: -1rem 0; opacity: 0; }
-    @starting-style { .c-menu__column:popover-open { translate: -1rem 0; opacity: 0; } }
     .c-menu__column::backdrop { background: transparent; }
     .c-menu__title { margin: 0 0 1.125rem .875rem; font: 700 1.5rem/1.2 var(--core-font-heading); letter-spacing: -.02em; }
 
@@ -73,7 +69,6 @@
         text-decoration: none;
         font-size: var(--core-text-sm);
         font-weight: 500;
-        transition: background var(--core-speed), color var(--core-speed);
     }
     .c-menu__link .c-icon { inline-size: 1rem; block-size: 1rem; color: var(--core-text-muted); }
     .c-menu__link:is(.is-active, [aria-current="page"]) .c-icon { color: currentColor; }

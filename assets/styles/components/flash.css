@@ -12,12 +12,9 @@
         background: color-mix(in oklab, var(--_color) 8%, var(--core-surface));
         font-size: var(--core-text-sm);
         box-shadow: var(--core-shadow-sm);
-        animation: core-flash-in .3s var(--core-ease);
     }
     .c-flash--success { --_color: var(--core-success); }
     .c-flash--error { --_color: var(--core-danger); }
     .c-flash--warning { --_color: var(--core-warning); }
     .c-flash .c-icon { color: var(--_color); margin-block-start: .05em; }
-
-    @keyframes core-flash-in { from { opacity: 0; translate: 0 -4px; } }
 }
