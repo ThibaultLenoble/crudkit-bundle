@@ -10,7 +10,7 @@ return static function (DefinitionConfigurator $definition): void {
     $definition->rootNode()
         ->children()
             ->scalarNode('user_class')
-                ->info('The application user entity, extending CrudKit\\Bundle\\Entity\\User\\AbstractUser.')
+                ->info('The application user entity, extending ' . AbstractUser::class . '.')
                 ->isRequired()
                 ->cannotBeEmpty()
                 ->validate()
