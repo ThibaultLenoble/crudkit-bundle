@@ -4,6 +4,18 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- *Renew my vault*: new pair, new keys, new passphrase and new recovery code, then every value is sealed again by the browser. In the back-office, and in the API with `POST /account/vault/renew` and `/account/vault/reseal`. `crypto.js` gets `renewVault()` and `reseal()`.
+- `core:encryption:rotate-key` encrypts every `#[Encrypted]` value and the addresses again with a new master key.
+- `core:user:close-sessions` ends every session, API token and reset link, and with `--forget-credentials` forgets the passwords and the two-factor secrets.
+- [docs/incident.md](docs/incident.md): what to do after an intrusion, in which order.
+
+### Fixed
+
+- Giving an access again to someone whose access had ended changes the key first, as sealing a value does.
+- `core:encryption:encrypt-existing` locks the rows it reads: a value saved meanwhile by the application is no longer lost.
+
 ## [2.0.1] - 2026-12-29
 
 ### Changed
