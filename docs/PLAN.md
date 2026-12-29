@@ -380,6 +380,7 @@ Décidé le 29/12/2026 : pouvoir repartir de clés neuves après la compromissio
 - [x] 24.5 `core:user:close-sessions` : ferme toutes les sessions et tous les jetons, et peut oublier mots de passe et 2FA.
 - [x] 24.6 `docs/incident.md` : la marche à suivre, dans l'ordre. Le renouvellement des coffres vient en dernier, sur un serveur sain.
 - [x] 24.7 Audit de l'ensemble, une fois la toolbox branchée dessus : sécurité, performances, qualité (`docs/security-audit.md`).
+- Publié en 2.1.0.
 
 ### Version 2.0.0 (branche `release-2.0.0`)
 

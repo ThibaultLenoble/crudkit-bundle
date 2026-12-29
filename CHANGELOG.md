@@ -4,6 +4,8 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-29
+
 ### Added
 
 - *Renew my vault*: new pair, new keys, new passphrase and new recovery code, then every value is sealed again by the browser. In the back-office, and in the API with `POST /account/vault/renew` and `/account/vault/reseal`. `crypto.js` gets `renewVault()` and `reseal()`.
@@ -152,7 +154,8 @@ First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
 - **Security headers**: strict CSP with nonces, secure cookies and the usual headers.
 - **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
 
-[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.7...v2.0.0
 [0.1.7]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.6...v0.1.7
