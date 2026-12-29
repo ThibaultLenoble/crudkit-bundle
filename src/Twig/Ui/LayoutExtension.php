@@ -24,7 +24,7 @@ final class LayoutExtension
         'components/icon', 'components/button', 'components/badge', 'components/card', 'components/page-header',
         'components/flash', 'components/menu', 'components/sidebar', 'components/table', 'components/filters',
         'components/combo', 'components/details',
-        'components/form', 'components/modal', 'components/empty', 'components/codes', 'components/api',
+        'components/form', 'components/modal', 'components/empty', 'components/codes', 'components/vault', 'components/api',
         'utilities',
     ];
 
@@ -36,6 +36,8 @@ final class LayoutExtension
         private readonly RequestStack $requestStack,
         #[Autowire(param: 'crud_kit.brand')]
         private readonly array $brand,
+        #[Autowire(param: 'crud_kit.vault.enabled')]
+        private readonly bool $vault,
     ) {
     }
 
@@ -77,12 +79,18 @@ final class LayoutExtension
         return array_map(static fn (string $name): string => 'crud_kit/styles/' . $name . '.css', self::STYLESHEETS);
     }
 
+    #[AsTwigFunction('core_vault_enabled')]
+    public function vaultEnabled(): bool
+    {
+        return $this->vault;
+    }
+
     /**
-     * @return list<string> asset paths of the ES modules (progressive enhancement: every page works without them)
+     * @return list<string> asset paths of the ES modules (progressive enhancement: every page works without them, but the vault)
      */
     #[AsTwigFunction('core_scripts')]
     public function scripts(): array
     {
-        return ['crud_kit/scripts/display.js', 'crud_kit/scripts/autocomplete.js', 'crud_kit/scripts/tags.js'];
+        return ['crud_kit/scripts/display.js', 'crud_kit/scripts/autocomplete.js', 'crud_kit/scripts/tags.js', ...$this->vault ? ['crud_kit/scripts/vault.js'] : []];
     }
 }

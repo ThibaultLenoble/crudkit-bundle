@@ -10,6 +10,7 @@ use CrudKit\Bundle\EventListener\User\UserLocaleSubscriber;
 use CrudKit\Bundle\Form\User\AccountPreferencesType;
 use CrudKit\Bundle\Form\User\ChangePasswordType;
 use CrudKit\Bundle\User\UserManager;
+use CrudKit\Bundle\Vault\VaultManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -89,6 +90,24 @@ final class AccountController extends AbstractController
             'two_factor' => $this->twoFactor,
             'tokens' => $this->tokens->forUser($user),
         ], new Response(status: $invalid ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+    }
+
+    /**
+     * My vault: the page only, everything else happens in the browser (vault.js, VaultController).
+     */
+    #[Route('/vault', name: '_vault', methods: ['GET'])]
+    public function vault(VaultManager $vaults, #[Autowire(param: 'crud_kit.vault.enabled')] bool $enabled): Response
+    {
+        if (!$enabled) {
+            throw $this->createNotFoundException('crud_kit.vault is disabled.');
+        }
+        $user = $this->currentUser();
+
+        return $this->render('@CrudKit/account/vault.html.twig', [
+            'vault' => $vaults->find($user),
+            'readers' => $vaults->readers($user),
+            'owners' => $vaults->owners($user),
+        ]);
     }
 
     /**

@@ -14,6 +14,7 @@ use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourcePage;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Resource\ResourceSubject;
+use CrudKit\Bundle\Vault\SealedValue;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -205,6 +206,7 @@ final class ResourceExtension
     {
         return match (true) {
             null === $value, '' === $value => '—',
+            SealedValue::parse($value) instanceof SealedValue => $this->translator->trans('core.vault.sealed', [], 'CrudKit'),
             \is_bool($value) => $this->translator->trans($value ? 'core.yes' : 'core.no', [], 'CrudKit'),
             // A date without time (a date column) shows the day only
             $value instanceof \DateTimeInterface => '00:00:00' === $value->format('H:i:s') ? $value->format('Y-m-d') : $value->format('Y-m-d H:i'),
@@ -214,6 +216,15 @@ final class ResourceExtension
             \is_scalar($value), $value instanceof \Stringable => (string) $value,
             default => '…',
         };
+    }
+
+    /**
+     * Whether the value is one only a browser can open: templates/vault/_sealed.html.twig shows it.
+     */
+    #[AsTwigFunction('core_is_sealed')]
+    public function isSealed(mixed $value): bool
+    {
+        return SealedValue::parse($value) instanceof SealedValue;
     }
 
     private function translate(string $key, string $fallback): string

@@ -1,0 +1,19 @@
+{#
+ # What vault.js needs to open the sealed values of the page (crud_kit.vault), and the bar that
+ # offers to unlock. Include it in the layout of your own pages too, with _vault_dialog.html.twig
+ # after the content. Nothing during an impersonation: the vault is not part of it.
+ #}
+{% if core_vault_enabled() and app.user and not is_granted('IS_IMPERSONATOR') %}
+    {% set messages = {
+        failed: 'core.vault.failed', wrong: 'core.vault.wrong', mismatch: 'core.vault.mismatch',
+        short: 'core.vault.short', differ: 'core.vault.differ', confirm_remove: 'core.vault.confirm_remove', confirm_reset: 'core.vault.confirm_reset',
+        denied: 'core.vault.denied', locked_field: 'core.vault.locked_field',
+    }|map(key => key|trans({}, 'CrudKit')) %}
+    <div class="c-flash c-vault-bar" data-core-vault hidden
+         data-user="{{ app.user.id }}" data-url="{{ path('core_account_vault') }}" data-token="{{ csrf_token('core-vault') }}"
+         data-crypto="{{ asset('crud_kit/scripts/vault/crypto.js') }}" data-messages="{{ messages|json_encode }}">
+        <twig:CrudKit:Icon name="key"/>
+        <span>{{ 'core.vault.bar'|trans({}, 'CrudKit') }}</span>
+        <twig:CrudKit:Button type="button" size="small" data-core-vault-open="">{{ 'core.vault.unlock'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+    </div>
+{% endif %}

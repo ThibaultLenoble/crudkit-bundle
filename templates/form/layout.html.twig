@@ -128,6 +128,19 @@
     </select>
 {%- endblock core_autocomplete_widget -%}
 
+{# Sealed by vault.js: the hidden field holds the sealed value, the visible one has no name and is
+ # never sent. HiddenType renders no row: this one has a label, a help and errors. #}
+{%- block core_sealed_row -%}{{- block('form_row') -}}{%- endblock core_sealed_row -%}
+
+{%- block core_sealed_widget -%}
+    <div data-core-sealed-field>
+        <input type="hidden" name="{{ full_name }}" value="{{ value }}" data-core-sealed-value>
+        {%- set attr = attr|merge({id: id, class: (attr.class|default('') ~ ' c-input')|trim, placeholder: (readonly ? 'core.vault.not_yours' : 'core.vault.locked_field')|trans({}, 'CrudKit')}) -%}
+        {%- set input %}{% for name, content in attr %} {{ name }}="{{ content }}"{% endfor %}{% if required %} required{% endif %} disabled data-core-sealed-input{% if readonly %} data-readonly{% endif %}{% endset -%}
+        {%- if multiline -%}<textarea rows="4"{{ input }}></textarea>{%- else -%}<input type="text" autocomplete="off"{{ input }}>{%- endif -%}
+    </div>
+{%- endblock core_sealed_widget -%}
+
 {%- block form_help -%}
     {%- if help is not empty -%}
         <p id="{{ id }}_help" class="c-field__help">{{ translation_domain is same as(false) or help_translation_parameters is empty and help is not iterable ? help|trans(help_translation_parameters, translation_domain) : help }}</p>

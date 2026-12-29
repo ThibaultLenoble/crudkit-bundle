@@ -1,0 +1,9 @@
+/* Component: values sealed end to end, and the page of the vault */
+@layer components {
+    .c-sealed:not([data-open]) { color: var(--core-text-muted); font-style: italic; }
+    .c-sealed[data-open] { white-space: pre-line; }
+    .c-vault-error { color: var(--core-danger); font-size: var(--core-text-sm); }
+    .c-vault-bar .c-button { margin-inline-start: auto; }
+    .c-vault > .c-card { align-content: start; }
+    .c-vault-code code { display: block; padding: var(--core-space-3); text-align: center; background: var(--core-surface-2); border-radius: var(--core-radius-sm); font-size: var(--core-text-md); letter-spacing: .08em; overflow-wrap: anywhere; }
+}

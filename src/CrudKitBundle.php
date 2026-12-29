@@ -241,6 +241,8 @@ final class CrudKitBundle extends AbstractBundle
             ->set('crud_kit.encryption.key', \is_string($encryption['key'] ?? null) ? $encryption['key'] : 'app')
             ->set('crud_kit.encryption.index_key', \is_string($encryption['index_key'] ?? null) ? $encryption['index_key'] : '');
 
+        $container->parameters()->set('crud_kit.vault.enabled', true === (self::array($config, 'vault')['enabled'] ?? null));
+
         $twoFactor = self::array($config, 'two_factor');
         $container->parameters()
             ->set('crud_kit.two_factor.require_password', true === ($twoFactor['require_password'] ?? null))

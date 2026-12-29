@@ -54,6 +54,17 @@ final class CoreApiPaths
         ['post', '/impersonation/{id}', 'Use the account of a user, with a short token', ['code'], 201, ['token', 'expires_at']],
     ];
 
+    private const array VAULT = [
+        ['get', '/account/vault/state', 'Read my wrapped keys and who may read my vault', [], 200, ['user', 'vault', 'readers', 'ended', 'owners']],
+        ['post', '/account/vault/create', 'Create my vault', ['public_key', 'private_key', 'recovery_key', 'key'], 204, null],
+        ['post', '/account/vault/passphrase', 'Change my passphrase', ['private_key', 'recovery_key'], 204, null],
+        ['post', '/account/vault/readers/look-up', 'Get the public key of the person who gave a code', ['code'], 200, ['id', 'public_key']],
+        ['post', '/account/vault/readers', 'Let someone read my vault', ['code', 'keys', 'proof', 'until'], 204, null],
+        ['post', '/account/vault/readers/{id}/remove', 'End the access of someone', ['key', 'readers'], 204, null],
+        ['get', '/account/vault/keys/{id}', 'Get the wrapped keys of someone who lets me read', [], 200, ['keys']],
+        ['post', '/account/vault/reset', 'Start over; what was sealed is lost', ['confirm'], 204, null],
+    ];
+
     private const array ROLE = ['id', 'code', 'label', 'parents', 'permissions'];
     private const array USER = ['id', 'email', 'roles', 'enabled', 'locale', 'two_factor', 'created_at'];
 
@@ -64,6 +75,16 @@ final class CoreApiPaths
         'permissions' => ['type' => 'array', 'items' => ['type' => 'string']],
         'backup_codes' => ['type' => 'array', 'items' => ['type' => 'string']],
         'items' => ['type' => 'array', 'items' => ['type' => 'object']],
+        'vault' => ['type' => ['object', 'null']],
+        'private_key' => ['type' => 'object'],
+        'recovery_key' => ['type' => 'object'],
+        'key' => ['type' => 'object'],
+        'keys' => ['type' => 'array', 'items' => ['type' => 'object']],
+        'readers' => ['type' => 'array', 'items' => ['type' => 'object']],
+        'ended' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
+        'owners' => ['type' => 'array', 'items' => ['type' => 'object']],
+        'until' => ['type' => ['string', 'null'], 'format' => 'date'],
+        'confirm' => ['type' => 'boolean'],
         'enabled' => ['type' => 'boolean'],
         'two_factor' => ['type' => 'boolean'],
         'impersonated' => ['type' => 'boolean'],
@@ -94,6 +115,8 @@ final class CoreApiPaths
         private readonly bool $admin,
         #[Autowire(param: 'crud_kit.impersonation.enabled')]
         private readonly bool $impersonation,
+        #[Autowire(param: 'crud_kit.vault.enabled')]
+        private readonly bool $vault,
     ) {
     }
 
@@ -106,6 +129,7 @@ final class CoreApiPaths
             ...$this->auth ? self::AUTH : [],
             ...$this->auth && $this->registration ? self::REGISTRATION : [],
             ...$this->auth && $this->twoFactor ? self::TWO_FACTOR : [],
+            ...$this->auth && $this->vault ? self::VAULT : [],
             ...$this->admin && $this->authorizationChecker->isGranted(SecurityModel::MANAGE) ? self::ADMIN : [],
             ...$this->auth && $this->impersonation && $this->authorizationChecker->isGranted(ImpersonationManager::PERMISSION) ? self::IMPERSONATION : [],
         ];

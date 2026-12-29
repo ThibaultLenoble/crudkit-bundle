@@ -5,18 +5,19 @@ declare(strict_types=1);
 namespace CrudKit\Bundle\DependencyInjection\Resource;
 
 use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\Validator\Vault\Sealed;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted;
 
 /**
- * Properties the database only holds encrypted: #[Encrypted] ones, and those of the users with
+ * Properties the database only holds encrypted: #[Encrypted] and #[Sealed] ones, and those of the users with
  * crud_kit.encryption (EncryptedUserListener).
  */
 final class EncryptedProperty
 {
     public static function is(\ReflectionProperty $property, ContainerBuilder $container): bool
     {
-        if ([] !== $property->getAttributes(Encrypted::class)) {
+        if ([] !== $property->getAttributes(Encrypted::class) || [] !== $property->getAttributes(Sealed::class)) {
             return true;
         }
 

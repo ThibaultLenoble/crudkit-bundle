@@ -34,6 +34,8 @@ final class CoreRouteLoader extends Loader
         private readonly bool $apiAdmin,
         #[Autowire(param: 'crud_kit.impersonation.enabled')]
         private readonly bool $impersonation,
+        #[Autowire(param: 'crud_kit.vault.enabled')]
+        private readonly bool $vault,
     ) {
         parent::__construct();
     }
@@ -49,10 +51,11 @@ final class CoreRouteLoader extends Loader
             'crud_kit.api.auth.enabled' => $this->apiAuth,
             'crud_kit.api.admin' => $this->apiAdmin,
             'crud_kit.impersonation.enabled' => $this->impersonation,
+            'crud_kit.vault.enabled' => $this->vault,
         ]));
 
         // The API first: under the back-office prefix, its paths win over those of the pages
-        $controllers = [...$this->apiAuth ? ['ApiAuthController', 'ApiAccountController'] : [], ...$this->apiAdmin ? ['ApiSecurityController'] : [], ...$this->apiAuth && $this->impersonation ? ['ApiImpersonationController'] : []];
+        $controllers = [...$this->apiAuth ? ['ApiAuthController', 'ApiAccountController'] : [], ...$this->apiAdmin ? ['ApiSecurityController'] : [], ...$this->apiAuth && $this->impersonation ? ['ApiImpersonationController'] : [], ...$this->apiAuth && $this->vault ? ['ApiVaultController'] : []];
         foreach ($controllers as $controller) {
             $routes->addCollection($this->routes(__DIR__ . '/../Controller/Api/' . $controller . '.php', 'attribute', $this->apiPrefix));
         }
@@ -60,6 +63,9 @@ final class CoreRouteLoader extends Loader
         if ($this->admin) {
             if ($this->impersonation) {
                 $routes->addCollection($this->routes(__DIR__ . '/../Controller/Access/ImpersonationController.php', 'attribute', $this->adminPrefix));
+            }
+            if ($this->vault) {
+                $routes->addCollection($this->routes(__DIR__ . '/../Controller/User/VaultController.php', 'attribute', $this->adminPrefix));
             }
             $routes->addCollection($this->routes(\dirname(__DIR__, 2) . '/config/routes/admin.php', 'php', $this->adminPrefix));
             $routes->addCollection($this->routes('.', ResourceRouteLoader::TYPE, $this->adminPrefix));
