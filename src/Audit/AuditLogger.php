@@ -101,6 +101,10 @@ final class AuditLogger
      */
     private function identity(UserInterface|string|null $actor): ?string
     {
+        // Not an address: often a password typed in the wrong field
+        if (\is_string($actor) && !str_contains($actor, '@')) {
+            $actor = '';
+        }
         if ($this->index->isEnabled() && \is_string($actor)) {
             $actor = '' === $actor ? null : $this->lookup->byEmail($actor);
         }

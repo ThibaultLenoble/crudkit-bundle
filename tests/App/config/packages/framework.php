@@ -24,7 +24,7 @@ return static function (ContainerConfigurator $container): void {
         'http_method_override' => false,
         'handle_all_throwables' => true,
         'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
-        'router' => ['utf8' => true],
+        'router' => ['utf8' => true, 'default_uri' => 'http://localhost'],
         'csrf_protection' => true,
         'mailer' => ['dsn' => 'null://null'],
         // No network: the breached password service answers from LeakedPasswords
@@ -121,6 +121,8 @@ return static function (ContainerConfigurator $container): void {
         'role_hierarchy' => [
             'ROLE_ADMIN' => ['ROLE_EDITOR'],
             'ROLE_SUPER_ADMIN' => ['ROLE_ADMIN'],
+            // A role of the application above the super admin
+            ...'test_impersonation' === $container->env() ? ['ROLE_OWNER' => ['ROLE_SUPER_ADMIN']] : [],
         ],
         // README: the way back stays open to an account that may not enter the back-office
         'access_control' => $headless ? [

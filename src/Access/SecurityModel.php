@@ -9,6 +9,7 @@ use CrudKit\Bundle\Entity\Access\Role;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
@@ -23,6 +24,8 @@ final class SecurityModel implements ResetInterface
     public const string MANAGE = 'core.security.manage';
     public const string CACHE_POOL = 'crud_kit.security_cache';
     private const string CACHE_KEY = 'model';
+    /** A right taken away is refused everywhere within this delay, in seconds */
+    private const int LIFETIME = 60;
 
     /** @var Snapshot|null */
     private ?array $snapshot = null;
@@ -98,7 +101,12 @@ final class SecurityModel implements ResetInterface
      */
     private function snapshot(): array
     {
-        return $this->snapshot ??= $this->cache->get(self::CACHE_KEY, $this->load(...));
+        return $this->snapshot ??= $this->cache->get(self::CACHE_KEY, function (ItemInterface $item): array {
+            // Another server may have changed them, with a cache of its own
+            $item->expiresAfter(self::LIFETIME);
+
+            return $this->load();
+        });
     }
 
     /**

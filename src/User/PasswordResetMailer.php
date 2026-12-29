@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\User;
 
+use CrudKit\Bundle\Security\Http\ClientIp;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -22,6 +23,7 @@ final class PasswordResetMailer
         private readonly PasswordResetManager $passwordResetManager,
         private readonly PasswordLink $link,
         private readonly UserLookup $lookup,
+        private readonly AfterResponse $afterResponse,
         private readonly MailerInterface $mailer,
         private readonly TranslatorInterface $translator,
         #[Target('crud_kit_password_reset_email.limiter')]
@@ -41,15 +43,21 @@ final class PasswordResetMailer
     public function allows(string $email, string $ip): bool
     {
         $byEmail = $this->emailLimiter->create($this->lookup->key($email))->consume();
-        $byIp = $this->ipLimiter->create($ip)->consume();
+        $byIp = $this->ipLimiter->create(ClientIp::network($ip))->consume();
 
         return $byEmail->isAccepted() && $byIp->isAccepted();
     }
 
     /**
-     * Sends the link to a known, enabled account; does nothing for any other address.
+     * Sends the link to a known, enabled account, once the answer left; does nothing for any
+     * other address.
      */
     public function send(string $email): void
+    {
+        $this->afterResponse->run(fn () => $this->sendNow($email));
+    }
+
+    private function sendNow(string $email): void
     {
         $result = $this->passwordResetManager->request($email);
         if (null === $result) {

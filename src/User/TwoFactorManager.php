@@ -196,11 +196,11 @@ final class TwoFactorManager
     }
 
     /**
-     * 6 digits, or a backup code: anything else is a password, and costs no attempt.
+     * 6 digits, or a backup code (of 10 characters before 0.2): anything else is a password, and costs no attempt.
      */
     private static function looksLikeACode(#[\SensitiveParameter] string $code): bool
     {
-        return 1 === preg_match('/^(?:\d{3}\s?\d{3}|[a-z0-9]{10})$/', trim($code));
+        return 1 === preg_match('/^(?:\d{3}\s?\d{3}|[a-z0-9]{10}(?:[a-z0-9]{6})?)$/', trim($code));
     }
 
     /**
@@ -222,7 +222,7 @@ final class TwoFactorManager
     }
 
     /**
-     * @return list<string> 10 codes of 10 characters from an alphabet without look-alikes (~50 bits each)
+     * @return list<string> 10 codes of 16 characters from an alphabet without look-alikes (79 bits each: their hashes, if leaked, cannot be searched)
      */
     private static function backupCodes(): array
     {
@@ -230,7 +230,7 @@ final class TwoFactorManager
         $codes = [];
         for ($i = 0; $i < self::BACKUP_CODES; ++$i) {
             $code = '';
-            for ($j = 0; $j < 10; ++$j) {
+            for ($j = 0; $j < 16; ++$j) {
                 $code .= $alphabet[random_int(0, \strlen($alphabet) - 1)];
             }
             $codes[] = $code;

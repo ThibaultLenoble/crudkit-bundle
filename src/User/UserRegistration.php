@@ -20,6 +20,7 @@ final class UserRegistration
         private readonly UserInvitation $invitation,
         private readonly PasswordResetMailer $resetMailer,
         private readonly UserLookup $lookup,
+        private readonly AfterResponse $afterResponse,
     ) {
     }
 
@@ -39,8 +40,11 @@ final class UserRegistration
             return;
         }
 
-        $this->entityManager->persist($user);
-        $this->entityManager->flush();
-        $this->invitation->send($user, true);
+        // Known or not, the answer takes as long
+        $this->afterResponse->run(function () use ($user): void {
+            $this->entityManager->persist($user);
+            $this->entityManager->flush();
+            $this->invitation->send($user, true);
+        });
     }
 }

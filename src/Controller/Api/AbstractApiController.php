@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CrudKit\Bundle\Controller\Api;
 
 use CrudKit\Bundle\EventListener\Api\ApiExceptionSubscriber;
+use CrudKit\Bundle\Security\Http\ClientIp;
 use CrudKit\Bundle\User\InvalidUserException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -69,7 +70,7 @@ abstract class AbstractApiController extends AbstractController
     {
         $user = $this->getUser();
         // Anonymous calls (login, registration) by client: one must not use up the others'
-        $limit = $this->limiter->create($user?->getUserIdentifier() ?? 'ip-' . $this->requestStack->getMainRequest()?->getClientIp())->consume();
+        $limit = $this->limiter->create($user?->getUserIdentifier() ?? 'ip-' . ClientIp::network($this->requestStack->getMainRequest()?->getClientIp()))->consume();
         if (!$limit->isAccepted()) {
             throw new TooManyRequestsHttpException(max(1, $limit->getRetryAfter()->getTimestamp() - time()));
         }

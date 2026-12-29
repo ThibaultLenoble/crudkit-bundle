@@ -7,6 +7,7 @@ namespace CrudKit\Bundle\Controller\Api;
 use CrudKit\Bundle\Api\ApiTokenManager;
 use CrudKit\Bundle\Entity\Api\ApiToken;
 use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\User\IdentityCheck;
 use CrudKit\Bundle\User\ImpersonationManager;
 use CrudKit\Bundle\User\InvalidUserException;
 use CrudKit\Bundle\User\TwoFactorManager;
@@ -14,13 +15,10 @@ use CrudKit\Bundle\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -46,12 +44,8 @@ final class ApiAccountController extends AbstractApiController
         private readonly ApiTokenManager $tokens,
         private readonly UserManager $users,
         private readonly TwoFactorManager $twoFactor,
-        private readonly UserPasswordHasherInterface $passwordHasher,
+        private readonly IdentityCheck $identity,
         private readonly TranslatorInterface $translator,
-        #[Target('crud_kit_login.limiter')]
-        private readonly RateLimiterFactoryInterface $passwordLimiter,
-        #[Target('crud_kit_two_factor.limiter')]
-        private readonly RateLimiterFactoryInterface $codeLimiter,
         #[Autowire(service: 'cache.app')]
         private readonly CacheItemPoolInterface $cache,
         #[Autowire(param: 'kernel.enabled_locales')]
@@ -267,24 +261,14 @@ final class ApiAccountController extends AbstractApiController
         $this->tokens->revokeLogins($user, $current);
     }
 
-    /**
-     * A stolen token must not serve to guess the password: as few attempts as at login.
-     */
     private function isPasswordValid(AbstractUser $user, #[\SensitiveParameter] string $password): bool
     {
-        $limiter = $this->passwordLimiter->create('account-' . $user->getId()->toRfc4122());
-        self::assertAccepted($limiter->consume()->isAccepted());
-        if (!$this->passwordHasher->isPasswordValid($user, $password)) {
-            return false;
-        }
-        $limiter->reset();
-
-        return true;
+        return $this->identity->password($user, $password) ?? throw new TooManyRequestsHttpException();
     }
 
     private function countCode(AbstractUser $user): void
     {
-        self::assertAccepted($this->codeLimiter->create('account-' . $user->getId()->toRfc4122())->consume()->isAccepted());
+        self::assertAccepted($this->identity->allowsCode($user));
     }
 
     private static function assertAccepted(bool $accepted): void

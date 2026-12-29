@@ -10,6 +10,7 @@ use CrudKit\Bundle\Access\SecurityModel;
 use CrudKit\Bundle\Entity\Access\Role;
 use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Contracts\Cache\CacheInterface;
 
 final class RoleHierarchyTest extends KernelTestCase
@@ -34,12 +35,12 @@ final class RoleHierarchyTest extends KernelTestCase
         $this->account(['ROLE_SUPER_ADMIN']);
 
         $role = new Role()->setCode('ROLE_SALES')->setLabel('Sales');
-        $this->manager()->saveRole($role);
+        $this->manager()->saveRole($role, new UsernamePasswordToken($this->account(['ROLE_SUPER_ADMIN']), 'main', ['ROLE_SUPER_ADMIN']));
         self::assertSame(['ROLE_SALES'], $this->hierarchy()->getReachableRoleNames(['ROLE_SALES']));
 
         // Remembered between two votes, recomputed once the model changed
         $role->setParents(['ROLE_EDITOR']);
-        $this->manager()->saveRole($role);
+        $this->manager()->saveRole($role, new UsernamePasswordToken($this->account(['ROLE_SUPER_ADMIN']), 'main', ['ROLE_SUPER_ADMIN']));
 
         self::assertSame(['ROLE_SALES', 'ROLE_EDITOR'], $this->hierarchy()->getReachableRoleNames(['ROLE_SALES']));
     }

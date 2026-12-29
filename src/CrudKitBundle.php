@@ -152,6 +152,9 @@ final class CrudKitBundle extends AbstractBundle
                 'security_tokens' => [UsernamePasswordToken::class, PostAuthenticationToken::class],
                 'totp' => ['enabled' => true, 'leeway' => 10, 'template' => '@CrudKit/security/two_factor.html.twig'],
                 'backup_codes' => ['enabled' => true],
+                // Longer than a code stays valid: each one works once
+                'code_reuse_cache' => 'cache.app',
+                'code_reuse_cache_duration' => 120,
             ]);
         }
 

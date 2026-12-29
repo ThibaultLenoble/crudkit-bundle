@@ -10,6 +10,7 @@ use CrudKit\Bundle\Entity\Vault\VaultKey;
 use CrudKit\Bundle\Entity\Vault\VaultReader;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -40,6 +41,11 @@ final class VaultManager
     public function state(AbstractUser $user): array
     {
         $vault = $this->find($user);
+        $readers = $this->readers($user);
+        $publicKeys = [];
+        foreach ($this->entityManager->getRepository(Vault::class)->findBy(['user' => array_map(static fn (VaultReader $reader): AbstractUser => $reader->getReader(), $readers)]) as $other) {
+            $publicKeys[$other->getUser()->getId()->toRfc4122()] = $other->getPublicKey();
+        }
 
         return [
             'user' => $user->getId()->toRfc4122(),
@@ -50,13 +56,13 @@ final class VaultManager
                 'current_key' => $vault->getCurrentKey()->toRfc4122(),
                 'keys' => $this->keys($user, $user),
             ] : null,
-            'readers' => array_map(fn (VaultReader $reader): array => [
+            'readers' => array_map(static fn (VaultReader $reader): array => [
                 'id' => $reader->getReader()->getId()->toRfc4122(),
                 'email' => $reader->getReader()->getEmail(),
-                'public_key' => $this->find($reader->getReader())?->getPublicKey(),
+                'public_key' => $publicKeys[$reader->getReader()->getId()->toRfc4122()] ?? null,
                 'proof' => $reader->getProof(),
                 'expires_at' => $reader->getExpiresAt()?->format(\DATE_ATOM),
-            ], $this->readers($user)),
+            ], $readers),
             // Their date is over: the browser removes them, with a new key, before it seals anything
             'ended' => $this->ended($user),
             'owners' => array_map(static fn (VaultReader $reader): array => [
@@ -295,7 +301,7 @@ final class VaultManager
     }
 
     /**
-     * @param array<string, AbstractUser> $criteria
+     * @param array{owner?: AbstractUser, reader?: AbstractUser} $criteria
      *
      * @return list<VaultReader>
      */
@@ -303,8 +309,21 @@ final class VaultManager
     {
         $now = $this->clock->now();
 
+        // Both people in the same query: their addresses are shown
+        $builder = $this->entityManager->createQueryBuilder()
+            ->select('r', 'o', 'p')
+            ->from(VaultReader::class, 'r')
+            ->join('r.owner', 'o')
+            ->join('r.reader', 'p')
+            ->orderBy('r.id');
+        foreach ($criteria as $field => $user) {
+            $builder->andWhere('r.' . $field . ' = :' . $field)->setParameter($field, $user->getId(), UuidType::NAME);
+        }
+        /** @var list<VaultReader> $readers */
+        $readers = $builder->getQuery()->getResult();
+
         return array_values(array_filter(
-            $this->entityManager->getRepository(VaultReader::class)->findBy($criteria, ['id' => 'ASC']),
+            $readers,
             static fn (VaultReader $reader): bool => $reader->isActive($now),
         ));
     }

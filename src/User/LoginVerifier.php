@@ -8,6 +8,7 @@ use CrudKit\Bundle\Audit\AuditAction;
 use CrudKit\Bundle\Audit\AuditLogger;
 use CrudKit\Bundle\Audit\AuditRecord;
 use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\Security\Http\ClientIp;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -43,6 +44,7 @@ final class LoginVerifier
      */
     public function verify(string $email, #[\SensitiveParameter] string $password, #[\SensitiveParameter] string $code, string $ip): AbstractUser
     {
+        $ip = ClientIp::network($ip);
         $limiter = $this->limiter->create($this->lookup->key($email) . '-' . $ip);
         if (!$this->ipLimiter->create($ip)->consume()->isAccepted() || !$limiter->consume()->isAccepted()) {
             throw new LoginException(LoginException::THROTTLED);

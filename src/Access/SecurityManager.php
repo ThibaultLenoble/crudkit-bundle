@@ -9,6 +9,7 @@ use CrudKit\Bundle\Entity\Access\Role;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Security\Resource\ResourceVoter;
+use CrudKit\Bundle\User\ImpersonationManager;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -24,6 +25,9 @@ use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface
  */
 final class SecurityManager
 {
+    /** Permissions only a super admin gives: they lead to every account, or to everything */
+    public const array SUPER_ADMIN_ONLY = [SecurityModel::MANAGE, ImpersonationManager::PERMISSION];
+
     /**
      * @param class-string<AbstractUser> $userClass
      */
@@ -64,12 +68,17 @@ final class SecurityManager
 
     /**
      * Roles that can be granted or assigned (ROLE_SUPER_ADMIN apart: it always has everything).
+     * With an actor, those they may give: a role that includes ROLE_SUPER_ADMIN takes a super admin.
      *
      * @return list<string>
      */
-    public function assignableRoles(): array
+    public function assignableRoles(?TokenInterface $actor = null): array
     {
-        $roles = array_values(array_filter($this->hierarchy->knownRoles(), static fn (string $role): bool => SecurityModel::SUPER_ADMIN !== $role));
+        $all = !$actor instanceof TokenInterface || $this->isSuperAdmin($actor);
+        $roles = array_values(array_filter(
+            $this->hierarchy->knownRoles(),
+            fn (string $role): bool => SecurityModel::SUPER_ADMIN !== $role && ($all || !$this->includesSuperAdmin($role)),
+        ));
         sort($roles);
 
         return $roles;
@@ -83,13 +92,17 @@ final class SecurityManager
         return isset($this->model->roles()[$code]);
     }
 
-    public function saveRole(Role $role): void
+    public function saveRole(Role $role, TokenInterface $actor): void
     {
         if (\in_array($role->getCode(), Role::RESERVED, true)) {
             throw new SecurityChangeException('core.security.role.code_reserved');
         }
         if ([] !== array_diff($role->getParents(), $this->assignableRoles())) {
             throw new SecurityChangeException('core.security.invalid');
+        }
+        // As it is stored, and as it would become
+        if (!$this->isSuperAdmin($actor) && array_any([$role->getCode(), ...$role->getParents()], $this->includesSuperAdmin(...))) {
+            throw new SecurityChangeException('core.security.super_admin_only');
         }
         if ($this->inheritsFrom($role)) {
             throw new SecurityChangeException('core.security.role.cycle');
@@ -100,8 +113,11 @@ final class SecurityManager
         });
     }
 
-    public function deleteRole(Role $role): void
+    public function deleteRole(Role $role, TokenInterface $actor): void
     {
+        if (!$this->isSuperAdmin($actor) && $this->includesSuperAdmin($role->getCode())) {
+            throw new SecurityChangeException('core.security.super_admin_only');
+        }
         $this->commit(function () use ($role): void {
             $code = $role->getCode();
 
@@ -128,7 +144,8 @@ final class SecurityManager
 
     /**
      * Grants exactly these permissions to the role, and leaves the other roles as they are.
-     * Only a super admin changes who manages security: for anyone else that permission is kept.
+     * Only a super admin changes who manages security or uses the account of others: for anyone
+     * else these permissions are kept.
      *
      * @param list<string> $permissions
      */
@@ -143,7 +160,7 @@ final class SecurityManager
         $changes = [];
         foreach ($matrix as $permission => $roles) {
             $has = \in_array($code, $roles, true);
-            $wanted = SecurityModel::MANAGE === $permission && !$superAdmin ? $has : \in_array($permission, $permissions, true);
+            $wanted = \in_array($permission, self::SUPER_ADMIN_ONLY, true) && !$superAdmin ? $has : \in_array($permission, $permissions, true);
             if ($has !== $wanted) {
                 $roles = $wanted ? [...$roles, $code] : array_values(array_diff($roles, [$code]));
                 sort($roles);
@@ -210,8 +227,8 @@ final class SecurityManager
             throw new SecurityChangeException('core.security.invalid');
         }
 
-        $wasSuperAdmin = \in_array(SecurityModel::SUPER_ADMIN, $user->getRoles(), true);
-        $becomesSuperAdmin = \in_array(SecurityModel::SUPER_ADMIN, $roles, true);
+        $wasSuperAdmin = array_any($user->getRoles(), $this->includesSuperAdmin(...));
+        $becomesSuperAdmin = array_any($roles, $this->includesSuperAdmin(...));
         if (($wasSuperAdmin || $becomesSuperAdmin) && !$this->isSuperAdmin($actor)) {
             throw new SecurityChangeException('core.security.super_admin_only');
         }
@@ -283,6 +300,14 @@ final class SecurityManager
 
         return \in_array(SecurityModel::SUPER_ADMIN, $reached, true)
             || [] !== array_intersect($reached, $this->model->rolesFor(SecurityModel::MANAGE) ?? []);
+    }
+
+    /**
+     * ROLE_SUPER_ADMIN, or a role of the application above it.
+     */
+    private function includesSuperAdmin(string $role): bool
+    {
+        return \in_array(SecurityModel::SUPER_ADMIN, $this->hierarchy->getReachableRoleNames([$role]), true);
     }
 
     private function isSuperAdmin(TokenInterface $actor): bool

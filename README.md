@@ -68,7 +68,7 @@ Every option, with its default, is listed by `bin/console config:dump-reference 
 | `impersonation` | disabled | Use the account of another user, from the back-office or the API: see [Impersonation](docs/extending.md#impersonation) |
 | `vault` | disabled | End-to-end encryption: `#[Sealed]` values that only their author, and the people they allow, can read: see [Vault](docs/vault.md) |
 | `encryption` | disabled | Encrypt the addresses and two-factor secrets of the users, and take personal data out of the activity log and the sessions: see [Encryption](docs/encryption.md) |
-| `two_factor.require_password` | `false` | `true` asks for the password and the code. By default a code replaces the password of the accounts that turned two-factor authentication on |
+| `two_factor.require_password` | `false` | `true` asks for the password and the code. By default a code replaces the password of the accounts that turned two-factor authentication on: turn `encryption` on too, or whoever reads the database can compute the codes |
 | `api.rate_limit` | `600` | API requests per minute and per user |
 | `security_headers.csp` | | Sources added to the policy, per directive |
 | `security_headers.hsts_max_age` | one year | `0` disables HSTS |
@@ -204,6 +204,17 @@ Other definition methods: `actions()` (enabled actions), `search()`/`searchField
 | `core:audit:anonymize` | Remove the personal data from the activity log, for good |
 | `core:encryption:index-key`, `core:encryption:encrypt-existing` | See [Encryption](docs/encryption.md) |
 | `make:core:resource CLASS` | Generate a resource |
+
+## Before going live
+
+- Set `framework.router.default_uri` to the address of the site, or `framework.trusted_hosts` when it has several. The links of the e-mails are built from it: without either, sending one fails rather than trust the request.
+- Behind a proxy, set `framework.trusted_proxies`. Without it every visitor has the address of the proxy, so one of them can use up the login attempts of all, and HTTPS is not detected.
+- Serve HTTPS only. HSTS is sent for a year, subdomains included: set `security_headers.hsts_max_age` to `0` until they all have HTTPS.
+- Turn `encryption` on, or set `two_factor.require_password`: the two-factor secrets are in clear in the database otherwise, and a code opens the account.
+- With several servers, share `cache.app` and `lock` between them (Redis, say): the attempts are counted there.
+- Keep `APP_SECRET` and the master key out of the repository, and `APP_DEBUG` off.
+- A list shows every item of the resource to whoever may list it. When people must only see their own, do not give them that list: write your own page or API call.
+- Run `composer audit` regularly.
 
 ## Going further
 

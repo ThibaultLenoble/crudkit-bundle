@@ -123,7 +123,7 @@ final class ApiSecurityController extends AbstractApiController
         $this->authorize();
         $role = $this->findRole($id);
         try {
-            $this->manager->deleteRole($role);
+            $this->manager->deleteRole($role, $this->token());
         } catch (SecurityChangeException $exception) {
             return $this->refusal($exception);
         }
@@ -248,7 +248,7 @@ final class ApiSecurityController extends AbstractApiController
 
         $form = $this->formFactory->createNamed('', RoleType::class, $role, [
             'is_new' => $isNew,
-            'roles' => $this->manager->assignableRoles(),
+            'roles' => $this->manager->assignableRoles($this->token()),
             'csrf_protection' => false,
         ]);
         $form->submit($data, $isNew);
@@ -257,7 +257,7 @@ final class ApiSecurityController extends AbstractApiController
         }
 
         try {
-            $this->manager->saveRole($role);
+            $this->manager->saveRole($role, $this->token());
             if (null !== $permissions) {
                 $this->manager->saveRolePermissions($role->getCode(), $permissions, $this->token());
             }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Controller\User;
 
+use CrudKit\Bundle\Api\ApiTokenManager;
 use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\User\IdentityCheck;
 use CrudKit\Bundle\User\TwoFactorManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -21,6 +23,8 @@ final class TwoFactorController extends AbstractController
 
     public function __construct(
         private readonly TwoFactorManager $twoFactor,
+        private readonly IdentityCheck $identity,
+        private readonly ApiTokenManager $tokens,
     ) {
     }
 
@@ -42,20 +46,27 @@ final class TwoFactorController extends AbstractController
             $session->set(self::SESSION_SECRET, $secret);
         }
 
-        $error = false;
+        $error = null;
         if ($request->isMethod('POST')) {
             if (!$this->isCsrfTokenValid('core-2fa-enable', $request->getPayload()->getString('_token'))) {
                 throw $this->createAccessDeniedException('Invalid CSRF token.');
             }
 
-            $codes = $this->twoFactor->enable($user, $secret, $request->getPayload()->getString('code'));
+            // A code will then open the account on its own: an open session is not enough
+            $valid = $this->identity->password($user, $request->getPayload()->getString('password'));
+            $codes = true === $valid ? $this->twoFactor->enable($user, $secret, $request->getPayload()->getString('code')) : null;
             if (null !== $codes) {
                 $session->remove(self::SESSION_SECRET);
+                $this->tokens->revokeLogins($user);
 
                 // Shown once; the session ends with the next request (security setting changed)
                 return $this->render('@CrudKit/account/two_factor_codes.html.twig', ['codes' => $codes]);
             }
-            $error = true;
+            $error = match ($valid) {
+                true => 'core.two_factor.invalid_code',
+                false => 'core.api_error.wrong_password',
+                null => 'core.login.error.throttled',
+            };
         }
 
         $uri = $this->twoFactor->provisioningUri($user, $secret);
@@ -66,7 +77,7 @@ final class TwoFactorController extends AbstractController
             'provisioning_uri' => $uri,
             'qr_code' => TwoFactorManager::qrCode($uri),
             'error' => $error,
-        ], $error ? new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY) : null);
+        ], null !== $error ? new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY) : null);
     }
 
     public function disable(Request $request): RedirectResponse
@@ -76,12 +87,18 @@ final class TwoFactorController extends AbstractController
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
+        if (!$this->identity->allowsCode($user)) {
+            $this->addFlash('error', 'core.login.error.throttled');
+
+            return $this->redirectToRoute('core_account_two_factor', status: Response::HTTP_SEE_OTHER);
+        }
         if (!$this->twoFactor->disable($user, $request->getPayload()->getString('code'))) {
             $this->addFlash('error', 'core.two_factor.invalid_code');
 
             return $this->redirectToRoute('core_account_two_factor', status: Response::HTTP_SEE_OTHER);
         }
 
+        $this->tokens->revokeLogins($user);
         $this->addFlash('success', 'core.two_factor.disabled');
 
         return $this->redirectToRoute('core_login', status: Response::HTTP_SEE_OTHER);
