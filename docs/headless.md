@@ -13,6 +13,10 @@ crud_kit:
     api:
         prefix: /api             # /admin/api by default
         role: ROLE_USER          # any account may call the API; the rights of each action still apply
+        auth:                    # login and account through the API
+            enabled: true
+            registration: true   # anyone may sign up, without any role
+            token_lifetime: 604800
     password_reset:
         from_email: no-reply@example.com
         url: 'https://app.example.com/reset?token={token}'   # required without the back-office
@@ -39,7 +43,45 @@ security:
             access_token:
                 token_handler: CrudKit\Bundle\Security\Api\ApiTokenHandler
     access_control:
+        - { path: '^/api/(login$|password/|account/register$)', roles: PUBLIC_ACCESS }
         - { path: ^/api/, roles: ROLE_USER }
 ```
 
 Calls are authenticated by a token in the `Authorization: Bearer` header, never by a cookie. A front end served from another origin needs CORS headers, which your application adds (`nelmio/cors-bundle`, or the reverse proxy).
+
+## Login and accounts
+
+With `api.auth`. Bodies are JSON objects, errors are RFC 9457 problem details, and invalid fields come as `violations`.
+
+| Call | Body | Answer |
+|---|---|---|
+| `POST /login` | `email` and `password`, `code`, or both | `token`, `expires_at` |
+| `POST /password/forgot` | `email` | 202, whether the account exists or not |
+| `POST /password/reset` | `token` (from the e-mail), `password` | 204 |
+| `POST /account/register` | `email`, `locale` | 202, whether the address is taken or not |
+| `GET /account` | | `id`, `email`, `locale`, `roles`, `two_factor`, `backup_codes_left` |
+| `PATCH /account` | `locale` | The account |
+| `POST /account/password` | `current`, `password` | A new `token`: every other login ends |
+| `POST /account/logout` | | 204 |
+| `POST /account/sessions/close-others` | | 204 |
+| `GET /account/tokens` | | Logins and personal tokens |
+| `DELETE /account/tokens/{id}` | | 204 |
+| `POST /account/two-factor/start` | `password` | `secret`, `provisioning_uri`, `qr_code` (data URI) |
+| `POST /account/two-factor/enable` | `code` | `backup_codes`, shown once |
+| `POST /account/two-factor/disable` | `code` | 204 |
+
+Someone who signs up gives an address only, and chooses the password from the link they receive. An account is therefore always tied to an address its owner reads. Your front end needs one page for that link, the one of `password_reset.url`: it sends the token back with `POST /password/reset`.
+
+Changing the password, the two-factor authentication or the tokens needs the token of a login. A personal token (`core:api-token:create`) is refused there.
+
+### Two-factor authentication
+
+An account with two-factor authentication logs in with `{email, code}`, where the code comes from the app or is a backup code. With `{email, password}`, the answer is a 401 with `code_required: true`: ask for the code, then send the three fields. The login form of the back-office follows the same rules, in one field.
+
+A code alone is one factor, and six digits are easier to guess than a good password. CrudKit allows 5 attempts per 15 minutes and 20 a day for each account, accepts each code once, and answers a wrong code like a wrong password. To ask for the password and the code each time:
+
+```yaml
+crud_kit:
+    two_factor:
+        require_password: true
+```

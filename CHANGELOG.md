@@ -9,6 +9,17 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 - `crud_kit.admin.enabled`: `false` removes every route of the back-office, for an API only or a front end of your own.
 - `crud_kit.api.prefix`: the API no longer has to live under the back-office. Adapt the firewall and the `access_control` rules when you change it.
 - `crud_kit.password_reset.url`: the page of your front end that the reset and invitation e-mails link to. Required without the back-office.
+- `crud_kit.api.auth`: login, logout, password reset, registration (`api.auth.registration`) and account of the user (language, password, tokens, two-factor authentication) through the API. Disabled by default. **Migration needed**: `core_api_token` gets a `login` column (boolean, `false` by default).
+- `crud_kit.two_factor.require_password`.
+
+### Changed
+
+- **Two-factor authentication: a code replaces the password.** An account that turned it on logs in with its e-mail and a code from the app (or a backup code). The password alone still never opens it: it leads to the code. Set `crud_kit.two_factor.require_password: true` to keep asking for both, as before; a code alone is a single, weaker factor.
+- Closing the other sessions of an account, or changing its password, also ends its logins through the API. Personal tokens are kept.
+
+### Fixed
+
+- A call to the API no longer opens a session for a user who chose a language.
 
 ## [0.1.7] - 2026-12-24
 

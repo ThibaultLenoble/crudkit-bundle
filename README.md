@@ -63,6 +63,8 @@ Every option, with its default, is listed by `bin/console config:dump-reference 
 | `dashboard.menu_tiles` | `true` | `false` keeps only the widgets on the dashboard, without a tile per menu entry |
 | `api.prefix` | `{route_prefix}/api` | URL prefix of the API |
 | `api.role` | `ROLE_API` | Role needed for any API call |
+| `api.auth` | disabled | Login, password reset, registration and account through the API: see [Without the back-office](docs/headless.md) |
+| `two_factor.require_password` | `false` | `true` asks for the password and the code. By default a code replaces the password of the accounts that turned two-factor authentication on |
 | `api.rate_limit` | `600` | API requests per minute and per user |
 | `security_headers.csp` | | Sources added to the policy, per directive |
 | `security_headers.hsts_max_age` | one year | `0` disables HSTS |
