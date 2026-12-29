@@ -27,7 +27,8 @@ The commands are [just](https://just.systems) recipes (`justfile`); `just` lists
 
 - `src/` has one folder per kind of class (`Controller/`, `Entity/`, `Form/`, `Command/`, `DependencyInjection/`, `EventListener/`, `Security/`, `Twig/`, `Routing/`), each split by feature: `Resource` (CRUD, lists, filters, autocompletion), `Api`, `User` (accounts, login, password, 2FA), `Access` (roles and permissions), `Ui` (home, theme, menu, slots, form layout), `Http` (CSP, headers). Business code stays in its feature folder (`Resource/`, `Api/`, `User/`, `Access/`, `Ui/Menu`, `Ui/Slot`, `Maker/`). Tests follow the same split.
 - The repository root is the bundle: `src/`, `config/` (`definition.php` is the config tree, `services.php` the services, both PHP), `templates/`, `translations/`.
-- `tests/App/` is a minimal host kernel (`Tests\App\Kernel`, config in `tests/App/config/packages/*.php`) used by the functional tests. `tests/console` is its console, used by `just lint`. Tests use the `<db>_test` database (`dbname_suffix`).
+- Routes: `CoreRouteLoader` decides what exists, from the configuration (back-office, API, `api.auth`, `api.admin`). The pages of the core are in `config/routes/admin.php`, its API controllers extend `AbstractApiController`. A feature of the back-office gets its API call too, documented in `docs/headless.md` and in `CoreApiPaths` (OpenAPI).
+- `tests/App/` is a minimal host kernel (`Tests\App\Kernel`, config in `tests/App/config/packages/*.php`) used by the functional tests. `tests/console` is its console, used by `just lint`. Tests use the `<db>_test` database (`dbname_suffix`). The `test_headless` environment has no back-office and serves the API under `/api`. `TEST_TOKEN` gives a run its own database and cache, to run several at the same time.
 - Symfony generates `config/reference.php` and `config/schema.json` in the tests kernel. They are git-ignored and excluded from every tool. Never import them.
 
 ## Non-negotiable principles
