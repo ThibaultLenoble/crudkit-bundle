@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\DependencyInjection\Resource;
 
+use CrudKit\Bundle\Audit\AuditResource;
 use CrudKit\Bundle\Controller\Resource\CrudController;
 use CrudKit\Bundle\Resource\Action;
 use CrudKit\Bundle\Resource\Bulk\BulkActionInterface;
@@ -65,6 +66,9 @@ final class ResourcePass implements CompilerPassInterface
                 // #[Sortable] and #[Searchable] of the entity join the definition
                 $definition = ListAttributeReader::apply($definition, $entity);
                 ListAttributeReader::track($container, $entity);
+            }
+            if (AuditResource::NAME === $definition->getName() && $container->hasParameter('crud_kit.api.admin') && true === $container->getParameter('crud_kit.api.admin')) {
+                $definition = $definition->api();
             }
             foreach ($bulkActions[$definition->getName()] ?? [] as $bulk) {
                 $definition = $definition->withBulkAction($bulk['name'], $bulk['label'], $bulk['requires'], $bulk['translationDomain']);

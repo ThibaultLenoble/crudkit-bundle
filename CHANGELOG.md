@@ -11,11 +11,16 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 - `crud_kit.password_reset.url`: the page of your front end that the reset and invitation e-mails link to. Required without the back-office.
 - `crud_kit.api.auth`: login, logout, password reset, registration (`api.auth.registration`) and account of the user (language, password, tokens, two-factor authentication) through the API. Disabled by default. **Migration needed**: `core_api_token` gets a `login` column (boolean, `false` by default).
 - `crud_kit.two_factor.require_password`.
+- `crud_kit.api.admin`: roles, permissions, users, invitations and activity log through the API, for whoever holds `core.security.manage`. Disabled by default.
+- Bulk actions through the API, `POST /{resource}/bulk`, for the resources with an API that have some. The right is checked on every item.
+- The OpenAPI document describes the calls of the core that are enabled and that the caller may use.
 
 ### Changed
 
 - **Two-factor authentication: a code replaces the password.** An account that turned it on logs in with its e-mail and a code from the app (or a backup code). The password alone still never opens it: it leads to the code. Set `crud_kit.two_factor.require_password: true` to keep asking for both, as before; a code alone is a single, weaker factor.
 - Closing the other sessions of an account, or changing its password, also ends its logins through the API. Personal tokens are kept.
+
+- API: a field that holds a list (a JSON column) is returned as is. It was `null`.
 
 ### Fixed
 

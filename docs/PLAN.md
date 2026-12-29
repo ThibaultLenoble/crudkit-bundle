@@ -309,10 +309,25 @@ Deux usages : l'API seule (full headless), ou un front de l'application qui se s
 
 ### Étape 16 : le back-office par l'API (branche `step-16-admin-api`)
 
-- [ ] 16.1 `crud_kit.api.admin` (désactivé par défaut) : rôles, rôles de la configuration, permissions, utilisateurs et invitations, sous la permission `core.security.manage` et avec les garde-fous de `SecurityManager` ; journal d'activité.
-- [ ] 16.2 Actions groupées des resources (`POST /{resource}/bulk`), avec le droit vérifié sur chaque élément.
-- [ ] 16.3 Ces routes dans l'OpenAPI, filtrées selon les droits. Tests, doc, CHANGELOG.
+- [x] 16.1 `crud_kit.api.admin` (désactivé par défaut) : rôles, rôles de la configuration, permissions, utilisateurs et invitations, sous la permission `core.security.manage` et avec les garde-fous de `SecurityManager` ; journal d'activité.
+- [x] 16.2 Actions groupées des resources (`POST /{resource}/bulk`), avec le droit vérifié sur chaque élément.
+- [x] 16.3 Ces routes dans l'OpenAPI, filtrées selon les droits. Tests, doc, CHANGELOG.
 - Hors périmètre : les widgets du tableau de bord (leurs données sont faites pour Twig), le thème et le menu (affaire du front).
+
+### Étape 17 : impersonation (branche `step-17-impersonation`)
+
+- [ ] 17.1 Permission `core.user.impersonate`, à `ROLE_SUPER_ADMIN` seul par défaut, attribuable à d'autres rôles. Jamais vers soi-même, un compte désactivé, un super admin ou quelqu'un qui gère les droits, et jamais depuis une impersonation.
+- [ ] 17.2 Back-office : bouton sur la page d'un utilisateur (POST, CSRF), bandeau visible sur toutes les pages avec « Revenir à mon compte ». API : un jeton court, lié à l'utilisateur et à son auteur, refusé dès que l'auteur perd le droit.
+- [ ] 17.3 Pendant l'impersonation, rien de ce qui touche à la sécurité du compte (mot de passe, 2FA, jetons, sessions). Le journal d'activité garde les deux identités, le début et la fin.
+- [ ] 17.4 Point d'accroche `ImpersonationPolicyInterface` : le core l'appelle après ses propres règles, avec le code saisi. L'application le remplace (`#[AsAlias]`) pour exiger l'accord de l'utilisateur. Un voter ne suffirait pas : avec la stratégie par défaut de Symfony, il peut accorder mais pas bloquer.
+
+### Étape 18 : chiffrer les données personnelles (branche `step-18-encryption`)
+
+- Symfony 8.2 fournit `#[Encrypted]` et `#[BlindIndexed]` (`symfony/key-management` et `symfony/doctrine-orm-key-management`, composant expérimental, hors promesse de compatibilité). Doc : https://symfony.com/doc/8.2/key_management/doctrine.html
+- Le core n'a que l'e-mail ; nom et prénom sont dans l'entité de l'application, qui pose `#[Encrypted]` elle-même.
+- L'e-mail est l'identifiant de connexion : il faut une colonne d'empreinte (`BlindIndexed`), qui porte l'unicité et sert à toutes les recherches de compte. La liste des utilisateurs perd le tri et la recherche partielle sur l'e-mail (recherche exacte seulement).
+- À vérifier : les attributs ne sont lus que dans les dossiers des services de l'application, donc sans doute pas sur `AbstractUser`. Autres copies de l'e-mail à traiter : journal d'activité (auteur, libellé, avant / après), sessions.
+- Les lignes existantes ne sont pas chiffrées par la migration : il faut une commande de reprise.
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.

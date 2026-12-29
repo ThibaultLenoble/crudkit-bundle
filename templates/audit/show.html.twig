@@ -15,7 +15,14 @@
 {% endblock %}
 
 {% block details %}
-    {{ parent() }}
+    <div class="c-card">
+        <dl class="c-details">
+            {% for field in definition.showFields|filter(field => field.path != 'changes') %}
+                <dt>{{ core_field_label(definition, field) }}</dt>
+                <dd>{{ core_field_value(item, field)|core_format }}</dd>
+            {% endfor %}
+        </dl>
+    </div>
 
     {% if item.changes is not empty %}
         <div class="c-card">

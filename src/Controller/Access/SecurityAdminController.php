@@ -157,15 +157,8 @@ final class SecurityAdminController extends AbstractController
     )]
     public function users(Request $request): Response
     {
-        $definition = ResourceDefinition::create('user', $this->userClass)
-            ->listField('email', sortable: true)
-            ->listField('roles')
-            ->listField('enabled', sortable: true)
-            ->search('email')
-            ->sortBy('email');
-
         return $this->render('@CrudKit/security_admin/users.html.twig', [
-            'page' => $this->lister->list($definition, ListQuery::fromRequest($request)),
+            'page' => $this->lister->list($this->manager->usersList(), ListQuery::fromRequest($request)),
             'can_invite' => $this->invitation->isEnabled(),
         ]);
     }

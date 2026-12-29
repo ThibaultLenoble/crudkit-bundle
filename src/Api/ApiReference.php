@@ -42,7 +42,8 @@ final class ApiReference
             foreach (self::map($methods) as $method => $spec) {
                 $spec = self::map($spec);
                 $tag = self::list($spec['tags'] ?? null)[0] ?? null;
-                if (!\is_string($tag)) {
+                // The page shows the resources; the calls of the core are in the document only
+                if (!\is_string($tag) || !$this->registry->has($tag)) {
                     continue;
                 }
                 $operations[$tag][] = self::operation((string) $path, (string) $method, $spec, $schemas);

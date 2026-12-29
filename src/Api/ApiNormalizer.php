@@ -60,6 +60,7 @@ final class ApiNormalizer
             $value instanceof AbstractUid => $value->toRfc4122(),
             $value instanceof \BackedEnum => $value->value,
             $value instanceof \UnitEnum => $value->name,
+            \is_array($value) => array_map($this->value(...), $value),
             $value instanceof \Stringable => (string) $value,
             default => null,
         };

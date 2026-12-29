@@ -17,6 +17,7 @@ crud_kit:
             enabled: true
             registration: true   # anyone may sign up, without any role
             token_lifetime: 604800
+        admin: true              # roles, permissions, users and activity log through the API
     password_reset:
         from_email: no-reply@example.com
         url: 'https://app.example.com/reset?token={token}'   # required without the back-office
@@ -85,3 +86,30 @@ crud_kit:
     two_factor:
         require_password: true
 ```
+
+## Administration
+
+With `api.admin`, for whoever holds `core.security.manage` and the API role. The safeguards are those of the back-office: only a super admin makes another one or changes who manages security, and the last person able to do it is kept.
+
+| Call | Body |
+|---|---|
+| `GET /security/permissions` | |
+| `GET /security/roles`, `GET /security/roles/{id}` | |
+| `POST /security/roles` | `code`, `label`, `parents`, `permissions` |
+| `PATCH /security/roles/{id}` | `label`, `parents`, `permissions` |
+| `PATCH /security/roles/{code}` | `permissions` of a role declared in the configuration |
+| `DELETE /security/roles/{id}` | |
+| `GET /security/users`, `GET /security/users/{id}` | |
+| `POST /security/users` | `email`, `roles`: sends an invitation |
+| `PATCH /security/users/{id}` | `roles`, `enabled` |
+| `GET /audit_log`, `GET /audit_log/{id}` | Needs `audit_log.index` and `audit_log.show` |
+
+`permissions` replaces the whole list; a field left out keeps its value.
+
+## Bulk actions
+
+`POST /{resource}/bulk` with `{"action": "delete", "ids": ["..."]}`. The actions are those of the list in the back-office: `delete`, `edit` with the `values` of the `bulkEdit()` fields, and your `#[AsBulkAction]`. When one item is refused or invalid, nothing changes.
+
+## What stays in the back-office
+
+The widgets of the dashboard have no API: they hand their data to a Twig template. The theme and the menu are up to your front end. `GET /openapi.json` lists every call open to the caller.

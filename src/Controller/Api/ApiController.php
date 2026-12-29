@@ -10,11 +10,13 @@ use CrudKit\Bundle\Form\Ui\FormSections;
 use CrudKit\Bundle\Resource\Action;
 use CrudKit\Bundle\Resource\Autocompleter;
 use CrudKit\Bundle\Resource\AutocompleteSources;
+use CrudKit\Bundle\Resource\Bulk\BulkActions;
 use CrudKit\Bundle\Resource\ListQuery;
 use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceLister;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Resource\ResourceSubject;
+use CrudKit\Bundle\Routing\Resource\ResourceRouteLoader;
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
@@ -24,6 +26,7 @@ use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -89,7 +92,7 @@ final class ApiController extends AbstractApiController
 
         $class = $definition->getEntityClass();
         $item = new $class();
-        $form = $this->submit($definition, $item, $request, true);
+        $form = $this->submit($definition, $item, self::payload($request), true);
         if (!$form->isValid()) {
             return self::violations($form);
         }
@@ -111,7 +114,7 @@ final class ApiController extends AbstractApiController
         $this->denyAccessUnlessGranted(Action::Edit->attribute(), new ResourceSubject($definition, $item));
 
         // PATCH: fields missing from the payload keep their value
-        $form = $this->submit($definition, $item, $request, false);
+        $form = $this->submit($definition, $item, self::payload($request), false);
         if (!$form->isValid()) {
             return self::violations($form);
         }
@@ -134,6 +137,96 @@ final class ApiController extends AbstractApiController
         return new Response(status: Response::HTTP_NO_CONTENT);
     }
 
+    /**
+     * {action, ids, values?}: an action of the list on many items, all or none. "edit" sets the
+     * values of the bulkEdit() fields.
+     */
+    public function bulk(Request $request, BulkActions $actions): JsonResponse
+    {
+        $definition = $this->definition($request);
+        $data = self::payload($request);
+        $name = self::text($data, 'action');
+        $bulk = $definition->getBulkActions()[$name] ?? throw new BadRequestHttpException('Unknown bulk action.');
+        $items = $this->findMany($definition, self::texts($data, 'ids') ?? []);
+        // Before "no item": the answer must not depend on what exists
+        $this->denyAccessUnlessGranted($bulk['requires']->attribute(), ResourceSubject::anyItem($definition));
+        foreach ($items as $item) {
+            $this->denyAccessUnlessGranted($bulk['requires']->attribute(), new ResourceSubject($definition, $item));
+        }
+
+        $entityManager = $this->entityManager($definition);
+        if ('edit' === $name) {
+            $refusal = $this->bulkEdit($definition, $items, $data['values'] ?? null);
+            if ($refusal instanceof JsonResponse) {
+                return $refusal;
+            }
+        } elseif ('delete' === $name) {
+            foreach ($items as $item) {
+                $entityManager->remove($item);
+            }
+        } elseif ([] !== $items) {
+            $actions->get($definition->getName(), $name)->execute($definition, $items);
+        }
+        $entityManager->flush();
+
+        return $this->json(['count' => \count($items)]);
+    }
+
+    /**
+     * @param list<object> $items
+     */
+    private function bulkEdit(ResourceDefinition $definition, array $items, mixed $values): ?JsonResponse
+    {
+        if (!\is_array($values) || [] === $values) {
+            throw new BadRequestHttpException('"values" must be an object of the fields to change.');
+        }
+        if (($unexpected = self::unexpected($values, ...$definition->getBulkEditFields())) instanceof JsonResponse) {
+            return $unexpected;
+        }
+
+        foreach ($items as $item) {
+            $form = $this->submit($definition, $item, $values, false);
+            if (!$form->isValid()) {
+                // The values were set on managed items: a later flush must not save them
+                foreach ($items as $changed) {
+                    $this->entityManager($definition)->refresh($changed);
+                }
+
+                return self::violations($form);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Items in one query. Unknown identifiers are left out (deleted meanwhile).
+     *
+     * @param list<string> $ids
+     *
+     * @return list<object>
+     */
+    private function findMany(ResourceDefinition $definition, array $ids): array
+    {
+        if (\count($ids) > ResourceDefinition::MAX_PER_PAGE) {
+            throw new BadRequestHttpException(\sprintf('At most %d items at once.', ResourceDefinition::MAX_PER_PAGE));
+        }
+        if (!array_all($ids, static fn (string $id): bool => 1 === preg_match('/^(?:' . ResourceRouteLoader::ID_REQUIREMENT . ')$/', $id))) {
+            throw new BadRequestHttpException('Malformed identifier.');
+        }
+        if ([] === $ids) {
+            return [];
+        }
+
+        $entityManager = $this->entityManager($definition);
+        $field = $entityManager->getClassMetadata($definition->getEntityClass())->getSingleIdentifierFieldName();
+        try {
+            return array_values($entityManager->getRepository($definition->getEntityClass())->findBy([$field => array_values(array_unique($ids))]));
+        } catch (ConversionException $e) {
+            throw new BadRequestHttpException('Malformed identifier.', previous: $e);
+        }
+    }
+
     private function definition(Request $request): ResourceDefinition
     {
         $this->guard();
@@ -152,11 +245,12 @@ final class ApiController extends AbstractApiController
     }
 
     /**
+     * @param array<mixed> $data
+     *
      * @return FormInterface<mixed>
      */
-    private function submit(ResourceDefinition $definition, object $item, Request $request, bool $clearMissing): FormInterface
+    private function submit(ResourceDefinition $definition, object $item, array $data, bool $clearMissing): FormInterface
     {
-        $data = self::payload($request);
         $formType = $definition->getFormType();
         if (null === $formType || !is_a($formType, FormTypeInterface::class, true)) {
             throw new NotFoundHttpException();
