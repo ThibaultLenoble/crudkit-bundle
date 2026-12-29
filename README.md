@@ -68,7 +68,7 @@ Every option, with its default, is listed by `bin/console config:dump-reference 
 | `impersonation` | disabled | Use the account of another user, from the back-office or the API: see [Impersonation](docs/extending.md#impersonation) |
 | `vault` | disabled | End-to-end encryption: `#[Sealed]` values that only their author, and the people they allow, can read: see [Vault](docs/vault.md) |
 | `encryption` | disabled | Encrypt the addresses and two-factor secrets of the users, and take personal data out of the activity log and the sessions: see [Encryption](docs/encryption.md) |
-| `two_factor.require_password` | `false` | `true` asks for the password and the code. By default a code replaces the password of the accounts that turned two-factor authentication on: turn `encryption` on too, or whoever reads the database can compute the codes |
+| `two_factor.require_password` | `true` without `encryption`, `false` with it | Whether an account with two-factor authentication logs in with its password and a code, or with a code alone. Without `encryption` the secrets are in clear in the database, and whoever reads it can compute the codes |
 | `api.rate_limit` | `600` | API requests per minute and per user |
 | `security_headers.csp` | | Sources added to the policy, per directive |
 | `security_headers.hsts_max_age` | one year | `0` disables HSTS |
@@ -210,7 +210,7 @@ Other definition methods: `actions()` (enabled actions), `search()`/`searchField
 - Set `framework.router.default_uri` to the address of the site, or `framework.trusted_hosts` when it has several. The links of the e-mails are built from it: without either, sending one fails rather than trust the request.
 - Behind a proxy, set `framework.trusted_proxies`. Without it every visitor has the address of the proxy, so one of them can use up the login attempts of all, and HTTPS is not detected.
 - Serve HTTPS only. HSTS is sent for a year, subdomains included: set `security_headers.hsts_max_age` to `0` until they all have HTTPS.
-- Turn `encryption` on, or set `two_factor.require_password`: the two-factor secrets are in clear in the database otherwise, and a code opens the account.
+- Turn `encryption` on: the two-factor secrets and the addresses are in clear in the database otherwise. Do not set `two_factor.require_password` to `false` without it. For sensitive data, set it to `true` as well.
 - With several servers, share `cache.app` and `lock` between them (Redis, say): the attempts are counted there.
 - Keep `APP_SECRET` and the master key out of the repository, and `APP_DEBUG` off.
 - A list shows every item of the resource to whoever may list it. When people must only see their own, put `#[Owner]` on the entity: see [Items that belong to someone](docs/extending.md#items-that-belong-to-someone).

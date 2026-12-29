@@ -10,6 +10,7 @@ use CrudKit\Bundle\Maker\MakeResourceCommand;
 use CrudKit\Bundle\Security\Http\ContentSecurityPolicy;
 use CrudKit\Bundle\Tests\App\Entity\User;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -26,6 +27,18 @@ final class BundleConfigurationTest extends TestCase
     public function testRoutePrefixCanBeChanged(): void
     {
         self::assertSame('/back-office/v2', $this->load(['route_prefix' => '/back-office/v2'])->getParameter('crud_kit.route_prefix'));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[TestWith([[], true])]
+    #[TestWith([['encryption' => ['index_key' => 'key']], false])]
+    #[TestWith([['encryption' => ['index_key' => 'key'], 'two_factor' => ['require_password' => true]], true])]
+    #[TestWith([['two_factor' => ['require_password' => false]], false])]
+    public function testCodeReplacesThePasswordOnlyWhenItsSecretIsEncrypted(array $config, bool $passwordNeeded): void
+    {
+        self::assertSame($passwordNeeded, $this->load($config)->getParameter('crud_kit.two_factor.require_password'));
     }
 
     /**

@@ -358,6 +358,10 @@ Décidé le 29/12/2026 : les listes ne montrent que les éléments de la personn
 - [x] 21.4 Le journal d'activité ne garde ni nom ni valeur de ces éléments.
 - [x] 21.5 Tests de chaque contournement, API et back-office. Doc `docs/extending.md`.
 
+### Étape 22 : 2FA protégée par défaut (branche `step-22-two-factor-default`)
+
+- [x] 22.1 Un code remplace le mot de passe seulement avec `crud_kit.encryption`. Sans elle, les deux sont demandés, sauf `require_password: false` écrit exprès.
+
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
 - CI sur GitLab (`.gitlab-ci.yml` qui lance `make qa` et les tests), avec un miroir GitHub pour la publication sur Packagist.

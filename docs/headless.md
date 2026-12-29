@@ -77,9 +77,9 @@ Changing the password, the two-factor authentication or the tokens needs the tok
 
 ### Two-factor authentication
 
-An account with two-factor authentication logs in with `{email, code}`, where the code comes from the app or is a backup code. With `{email, password}`, the answer is a 401 with `code_required: true`: ask for the code, then send the three fields. The login form of the back-office follows the same rules, in one field.
+With `crud_kit.encryption`, an account with two-factor authentication logs in with `{email, code}`, where the code comes from the app or is a backup code. With `{email, password}`, the answer is a 401 with `code_required: true`: ask for the code, then send the three fields. The login form of the back-office follows the same rules, in one field.
 
-A code alone is one factor, and six digits are easier to guess than a good password. CrudKit allows 5 attempts per 15 minutes and 20 a day for each account, accepts each code once, and answers a wrong code like a wrong password. To ask for the password and the code each time:
+A code alone is one factor, and six digits are easier to guess than a good password. CrudKit allows 5 attempts per 15 minutes and 20 a day for each account, accepts each code once, and answers a wrong code like a wrong password. Without `encryption`, the password is always asked too, because the database would be enough to compute the codes. To ask for both with it as well:
 
 ```yaml
 crud_kit:

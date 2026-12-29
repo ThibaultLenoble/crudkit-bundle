@@ -7,3 +7,6 @@ crud_kit:
     #     from_email: no-reply@example.com
     # Two-factor authentication: TOTP app and backup codes
     # two_factor: ~
+    # Encrypts the addresses and two-factor secrets; a code then replaces the password (see docs/encryption.md)
+    # encryption:
+    #     index_key: ''  # from core:encryption:index-key
