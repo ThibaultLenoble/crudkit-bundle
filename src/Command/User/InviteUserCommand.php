@@ -65,7 +65,7 @@ final class InviteUserCommand
         $this->entityManager->flush();
         $this->invitation->send($user);
 
-        $io->success(\sprintf('Invitation sent to %s.', $user->getUserIdentifier()));
+        $io->success(\sprintf('Invitation sent to %s.', $user->getEmail()));
 
         return Command::SUCCESS;
     }
