@@ -222,8 +222,8 @@ final class ApiController extends AbstractApiController
         $field = $entityManager->getClassMetadata($definition->getEntityClass())->getSingleIdentifierFieldName();
         try {
             return array_values($entityManager->getRepository($definition->getEntityClass())->findBy([$field => array_values(array_unique($ids))]));
-        } catch (ConversionException) {
-            throw new BadRequestHttpException('Malformed identifier.');
+        } catch (ConversionException $e) {
+            throw new BadRequestHttpException('Malformed identifier.', previous: $e);
         }
     }
 
