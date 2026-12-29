@@ -6,6 +6,7 @@ namespace CrudKit\Bundle\Controller\Resource;
 
 use CrudKit\Bundle\Resource\Action;
 use CrudKit\Bundle\Resource\Bulk\BulkActions;
+use CrudKit\Bundle\Resource\ItemFinder;
 use CrudKit\Bundle\Resource\ItemOwnership;
 use CrudKit\Bundle\Resource\ListQuery;
 use CrudKit\Bundle\Resource\ListState;
@@ -13,8 +14,6 @@ use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceLister;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Resource\ResourceSubject;
-use CrudKit\Bundle\Routing\Resource\ResourceRouteLoader;
-use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -47,6 +46,7 @@ class CrudController extends AbstractController
             ResourceRegistry::class,
             ResourceLister::class,
             ItemOwnership::class,
+            ItemFinder::class,
             'doctrine' => ManagerRegistry::class,
             ListState::class,
             BulkActions::class,
@@ -316,17 +316,7 @@ class CrudController extends AbstractController
      */
     protected function find(ResourceDefinition $definition, string $id): object
     {
-        try {
-            $item = $this->entityManager($definition)->find($definition->getEntityClass(), $id);
-        } catch (ConversionException) {
-            $item = null;
-        }
-
-        if (null === $item || !$this->service(ItemOwnership::class)->canRead($item)) {
-            throw $this->createNotFoundException();
-        }
-
-        return $item;
+        return $this->service(ItemFinder::class)->find($definition, $id) ?? throw $this->createNotFoundException();
     }
 
     /**
@@ -340,28 +330,7 @@ class CrudController extends AbstractController
      */
     protected function findMany(ResourceDefinition $definition, array $ids): array
     {
-        if (\count($ids) > self::BULK_MAX) {
-            throw new BadRequestHttpException(\sprintf('At most %d items at once.', self::BULK_MAX));
-        }
-        foreach ($ids as $id) {
-            if (!\is_string($id) || 1 !== preg_match('/^(?:' . ResourceRouteLoader::ID_REQUIREMENT . ')$/', $id)) {
-                throw new BadRequestHttpException('Malformed identifier.');
-            }
-        }
-        if ([] === $ids) {
-            return [];
-        }
-
-        $entityManager = $this->entityManager($definition);
-        $field = $entityManager->getClassMetadata($definition->getEntityClass())->getSingleIdentifierFieldName();
-
-        try {
-            $items = $entityManager->getRepository($definition->getEntityClass())->findBy([$field => array_values(array_unique($ids))]);
-        } catch (ConversionException $e) {
-            throw new BadRequestHttpException('Malformed identifier.', previous: $e);
-        }
-
-        return array_values(array_filter($items, $this->service(ItemOwnership::class)->canRead(...)));
+        return $this->service(ItemFinder::class)->findMany($definition, $ids);
     }
 
     protected function entityManager(ResourceDefinition $definition): EntityManagerInterface
