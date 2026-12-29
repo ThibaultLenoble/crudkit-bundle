@@ -18,6 +18,7 @@ The commands are [just](https://just.systems) recipes (`justfile`); `just` lists
 - `just up` / `just down` / `just shell`
 - `just qa`: every check the CI runs (lint, cs, phpcs, rector, phpstan, test, audit). It must pass before every commit.
 - `just test`, `just test-unit`, `just test-functional`. One test: `just test --filter=BundleConfigurationTest`.
+- `just test-js`: tests of the encryption of the vault, with Node
 - `just fix`: Rector, then PHP-CS-Fixer
 - `just phpstan`, `just rector`, `just cs`, `just phpcs`, `just coverage`
 - `just composer require foo/bar`: bundle dependencies
@@ -63,6 +64,7 @@ The commands are [just](https://just.systems) recipes (`justfile`); `just` lists
 - Use Symfony features (attributes, autowiring, Form, Validator, Serializer, Security voters, RateLimiter) before writing infrastructure.
 - PHP attributes first. Wire services with Symfony's own (`#[AsCommand]`, `#[Route]`, `#[AsDecorator]`, `#[AsAlias]`, `#[Autowire]`, `#[Target]`, `#[AutoconfigureTag]`, `#[AsEventListener]`, `#[AsDoctrineListener]`, `#[AsTwigFunction]`…) rather than config files. The bundle's own extension points are declared with attributes too (`#[AsMenuItem]`…). They are read at compile time (autoconfiguration, compiler passes), never on the request path.
 - Find a user by address with `UserLookup`, never `findOneBy(['email' => …])`: the column may be encrypted (`docs/encryption.md`). `getUserIdentifier()` is the id. Anything new that stores or logs an address, a name or an IP must respect `crud_kit.encryption`.
+- A `#[Sealed]` value (`docs/vault.md`) is encrypted by the browser. The server never receives a passphrase, a recovery code or a key in clear: no feature may ask for one, and only the owner can let someone read. `assets/scripts/vault/crypto.js` and `VaultManager` go together (`just test-js`).
 - Database names are snake_case (`created_at`), never camelCase. The bundle prepends Doctrine's `underscore_number_aware` naming strategy. Never write an explicit camelCase column name, and turn renames into `RENAME COLUMN` in migrations, never a drop and add.
 - `readonly` is for DTOs and value objects, not for services that might become lazy.
 - Code, comments and translation keys are in English. The UI ships English (default) and French translations.

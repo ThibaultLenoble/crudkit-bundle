@@ -66,6 +66,7 @@ Every option, with its default, is listed by `bin/console config:dump-reference 
 | `api.admin` | `false` | Roles, permissions, users and activity log through the API |
 | `api.auth` | disabled | Login, password reset, registration and account through the API: see [Without the back-office](docs/headless.md) |
 | `impersonation` | disabled | Use the account of another user, from the back-office or the API: see [Impersonation](docs/extending.md#impersonation) |
+| `vault` | disabled | End-to-end encryption: `#[Sealed]` values that only their author, and the people they allow, can read: see [Vault](docs/vault.md) |
 | `encryption` | disabled | Encrypt the addresses and two-factor secrets of the users, and take personal data out of the activity log and the sessions: see [Encryption](docs/encryption.md) |
 | `two_factor.require_password` | `false` | `true` asks for the password and the code. By default a code replaces the password of the accounts that turned two-factor authentication on |
 | `api.rate_limit` | `600` | API requests per minute and per user |
@@ -206,6 +207,7 @@ Other definition methods: `actions()` (enabled actions), `search()`/`searchField
 
 ## Going further
 
+- [Vault](docs/vault.md): end-to-end encryption, letting someone read, what it does not protect from.
 - [Encryption](docs/encryption.md): what it protects, the key, an application that already has data.
 - [Extension guide](docs/extending.md): attributes, overriding templates and services, slots, dashboard, bulk actions, filter types, permissions.
 

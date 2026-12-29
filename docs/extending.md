@@ -154,6 +154,10 @@ final class ConsentPolicy implements ImpersonationPolicyInterface
 
 A voter would not do: with the default strategy of Symfony, one voter is enough to grant, so another one cannot refuse.
 
+## Vault
+
+To list the items of someone who let the user read their sealed data, ask `VaultManager::canRead($reader, $owner)` in your voter: see [Vault](vault.md).
+
 ## Menu
 
 Resources appear in the menu through `->menu(group, order, icon)`. Another page gets an entry with an attribute on its action:
