@@ -64,6 +64,15 @@ core:
         is_enabled: '{0} Activée. Plus aucun code de secours.|{1} Activée. 1 code de secours restant.|]1,Inf[ Activée. %count% codes de secours restants.'
         disable: Désactiver
         disabled: Double authentification désactivée. Reconnectez-vous.
+    registration:
+        email:
+            subject: "Confirmez votre inscription"
+            intro: "Une inscription a été faite avec %email%. Choisissez un mot de passe pour ouvrir le compte."
+            ignore: "Si vous ne vous êtes pas inscrit, ignorez cet e-mail : le compte est inutilisable sans mot de passe."
+    api_error:
+        credentials: "Identifiants invalides."
+        wrong_password: "Mot de passe incorrect."
+        invalid_link: "Ce lien est invalide ou a expiré."
     invitation:
         title: Inviter un utilisateur
         help: 'La personne reçoit un e-mail avec un lien pour choisir son mot de passe, valable %days% jours. Le compte est inutilisable d''ici là.'
@@ -184,6 +193,7 @@ core:
         title: Connexion
         email: E-mail
         password: Mot de passe
+        password_or_code: "Mot de passe, ou code de votre application d'authentification"
         submit: Se connecter
         error:
             invalid: E-mail ou mot de passe incorrect.
@@ -218,7 +228,7 @@ core:
         change_password: Changer le mot de passe
         password_changed: Mot de passe changé.
         two_factor: Double authentification
-        two_factor_help: Un code d’application d’authentification est demandé à chaque connexion.
+        two_factor_help: À la connexion, un code d’application d’authentification est demandé, seul ou après le mot de passe.
         two_factor_manage: Gérer
         two_factor_on: Activée
         two_factor_off: Désactivée

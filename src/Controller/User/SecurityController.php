@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Controller\User;
 
+use CrudKit\Bundle\User\TwoFactorManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,6 +23,7 @@ final class SecurityController extends AbstractController
         AuthenticationUtils $authenticationUtils,
         #[Autowire(param: 'crud_kit.password_reset.enabled')]
         bool $passwordResetEnabled,
+        TwoFactorManager $twoFactor,
     ): Response {
         if ($this->getUser() instanceof UserInterface) {
             return $this->redirectToRoute('core_home');
@@ -41,6 +43,7 @@ final class SecurityController extends AbstractController
             'last_email' => $authenticationUtils->getLastUsername(),
             'error_key' => $errorKey,
             'password_reset_enabled' => $passwordResetEnabled,
+            'accepts_code' => $twoFactor->acceptsCodeAlone(),
         ]);
 
         // A login page is never cached nor indexed

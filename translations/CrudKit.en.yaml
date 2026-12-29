@@ -64,6 +64,15 @@ core:
         is_enabled: '{0} Enabled. No backup code left.|{1} Enabled. 1 backup code left.|]1,Inf[ Enabled. %count% backup codes left.'
         disable: Disable
         disabled: Two-factor authentication disabled. Log in again.
+    registration:
+        email:
+            subject: "Confirm your registration"
+            intro: "Someone signed up with %email%. Choose a password to open the account."
+            ignore: "If you did not sign up, ignore this e-mail: the account cannot be used without a password."
+    api_error:
+        credentials: "Invalid credentials."
+        wrong_password: "Wrong password."
+        invalid_link: "This link is invalid or has expired."
     invitation:
         title: Invite a user
         help: 'The person receives an e-mail with a link to choose a password, valid %days% days. Until then the account cannot be used.'
@@ -184,6 +193,7 @@ core:
         title: Log in
         email: E-mail
         password: Password
+        password_or_code: "Password, or code from your authentication app"
         submit: Log in
         error:
             invalid: Invalid e-mail or password.
@@ -218,7 +228,7 @@ core:
         change_password: Change the password
         password_changed: Password changed.
         two_factor: Two-factor authentication
-        two_factor_help: A code from an authenticator app is asked at each login.
+        two_factor_help: At login, a code from an authenticator app is asked, on its own or after the password.
         two_factor_manage: Manage
         two_factor_on: Enabled
         two_factor_off: Disabled
