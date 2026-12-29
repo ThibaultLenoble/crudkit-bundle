@@ -20,7 +20,7 @@ return static function (ContainerConfigurator $container): void {
             '../src/CrudKitBundle.php',
             '../src/Entity/',
             '../src/Validator/{User/UniqueEmail,Vault/Sealed}.php',
-            '../src/Vault/{SealedValue,VaultException}.php',
+            '../src/Vault/{SealedValue,VaultException,VaultPayload}.php',
             '../src/Audit/{AuditAction,AuditRecord}.php',
             '../src/Audit/Attribute/',
             '../src/User/{InvalidUserException,LoginException}.php',

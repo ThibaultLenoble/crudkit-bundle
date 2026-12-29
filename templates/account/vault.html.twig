@@ -90,6 +90,20 @@
                 <div class="c-form__actions"><twig:CrudKit:Button>{{ 'core.vault.change'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
             </form>
 
+            <form class="c-card c-form" data-core-vault-form="renew">
+                <h2 class="c-card__title">{{ 'core.vault.renew'|trans({}, 'CrudKit') }}</h2>
+                <p class="u-muted">{{ 'core.vault.renew_help'|trans({}, 'CrudKit') }}</p>
+                <p role="status" data-core-vault-progress hidden></p>
+                <div data-core-vault-unfinished hidden>
+                    <p>{{ 'core.vault.unfinished'|trans({}, 'CrudKit') }}</p>
+                    <twig:CrudKit:Button type="button" data-core-vault-finish="">{{ 'core.vault.finish'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+                </div>
+                {{ _self.passphrase('vault-renew-current', 'core.vault.current'|trans({}, 'CrudKit')) }}
+                {{ _self.passphrase('vault-renew-new', 'core.vault.new'|trans({}, 'CrudKit')) }}
+                {{ _self.passphrase('vault-renew-repeat', 'core.vault.repeat'|trans({}, 'CrudKit')) }}
+                <div class="c-form__actions"><twig:CrudKit:Button>{{ 'core.vault.renew'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
+            </form>
+
             <section class="c-card c-form">
                 <h2 class="c-card__title">{{ 'core.vault.reset'|trans({}, 'CrudKit') }}</h2>
                 <p class="u-muted">{{ 'core.vault.reset_help'|trans({}, 'CrudKit') }}</p>

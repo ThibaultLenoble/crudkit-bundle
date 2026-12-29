@@ -128,6 +128,13 @@ core:
         too_many: "Too many people can read your data already."
         past: "This date is over."
         confirm: "Confirm that the data will be lost."
+        not_new: "These keys are not new."
+        renew: "Renew my vault"
+        renew_help: "If your keys may be known to someone: after an intrusion, or the loss of a device. New keys, new passphrase and new recovery code, then everything is encrypted again here. The accesses you gave and received end. Save and close this application on your other devices first."
+        renewing: "Encrypting again… Keep this page open."
+        unfinished: "Part of your data is still encrypted with a former key."
+        finish: "Encrypt it again"
+        left: "%count% value(s) could not be opened, and keep their former key."
         malformed: "Malformed value."
     registration:
         email:

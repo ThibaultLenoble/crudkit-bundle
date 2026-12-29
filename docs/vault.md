@@ -49,12 +49,16 @@ A reader reads everything the owner sealed, changes none of it, and cannot pass 
 
 Removing a reader closes their access at once and changes the key for what is written next. When an end date passes, the server closes the access, and the browser of the owner changes the key before it seals anything new.
 
+If the keys may be known to someone, **Renew my vault** changes all of them. The browser makes a new pair, new keys, a new passphrase and a new recovery code, then opens every value and seals it again. The accesses given and received end: the reader code is a new one. The former keys stay, wrapped by the new secrets, until no value needs them: if the page is closed in the middle, nothing is lost and the page of the vault offers to go on. After an intrusion, the server comes first: see [After an intrusion](incident.md).
+
+What is not saved yet is not renewed: save on the other devices before. The server finds the values through the `#[Sealed]` columns of the entities. A sealed value kept elsewhere, in a JSON column or a file, no longer opens after a renewal.
+
 The vault decides who can *read a value*. Which items someone can *list* is another matter: with [`#[Owner]`](extending.md#items-that-belong-to-someone) on the entity, each person only has their items, and those of the people who let them read. Without it, whoever may list the resource sees every item, sealed values apart.
 
 ## What it does not protect from
 
 - **Whoever controls the pages.** The code that encrypts comes from the server. Someone who can change it can capture a passphrase as it is typed. The vault protects from reading the database, not from a host who sets out to trap its users. If the client must not have to trust you, let them host the application, or ship the front end separately (a mobile application, for example).
-- **What was already read.** A former reader may have kept values, or the old key: with a copy of the database, that key still opens what was sealed before their removal.
+- **What was already read.** A former reader may have kept values, or the old key: with a copy of the database, that key still opens what was sealed before their removal. The page of the vault offers to encrypt these values again, for the copies made later.
 - **A forged text.** The vault keeps values secret, it does not prove who wrote them: a hostile server can show a reader a text the owner never wrote. The owner themselves would notice, their own keys are authenticated.
 - **What is not sealed.** Titles, dates, relations, who wrote what and who allowed whom stay visible to the server.
 - **Losing both secrets.** Without the passphrase and the recovery code, nobody can recover the data. *Start over* makes a new, empty vault.
@@ -70,6 +74,8 @@ With `api.auth`, the same calls are under `/account/vault`, with the token of a 
 | `GET /account/vault/state` | |
 | `POST /account/vault/create` | `public_key`, `private_key`, `recovery_key`, `key: {id, wrapped}` |
 | `POST /account/vault/passphrase` | `private_key`, `recovery_key` (optional) |
+| `POST /account/vault/renew` | that of `create`, and `keys: [{id, wrapped}]`: the former ones |
+| `POST /account/vault/reseal` | `values: [{id, from, to}]`, `after` → `values: [{id, value}]`, `after`, `left` |
 | `POST /account/vault/readers/look-up` | `code` → `id`, `public_key` |
 | `POST /account/vault/readers` | `code`, `keys: [{id, wrapped}]`, `proof`, `until` (`2027-01-31`, or `null`) |
 | `POST /account/vault/readers/{id}/remove` | `key: {id, wrapped}`, `readers: [{id, wrapped}]` |
@@ -77,6 +83,10 @@ With `api.auth`, the same calls are under `/account/vault`, with the token of a 
 | `POST /account/vault/reset` | `confirm: true` |
 
 Use `assets/scripts/vault/crypto.js` in your front end: an ES module without dependency that makes and reads all of these. `assets/scripts/vault.js` shows how to call it. Two rules are yours to keep: check the code against the public key before sharing (`grant()` does), and remove the people listed in `ended` with a new key (`rotate()`) before sealing anything.
+
+For a renewal, `renewVault()` makes the body of `renew`, and `reseal()` does the rest with the calls you give it. Show the recovery code, and wait until the person says it is kept, before you send `renew`. More than one key in the state means that values may still need `reseal()`.
+
+On a large table, the reseal call reads the start of every value. An index helps, on PostgreSQL: `CREATE INDEX ON note (substring(content FROM 1 FOR 40))`. On 100,000 notes, a call goes from 920 ms to 8 ms.
 
 WebCrypto only exists on HTTPS pages, and on `localhost`.
 

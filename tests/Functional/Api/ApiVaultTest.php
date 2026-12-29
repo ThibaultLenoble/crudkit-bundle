@@ -9,6 +9,7 @@ use CrudKit\Bundle\Entity\Audit\AuditEntry;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Entity\Vault\Vault;
 use CrudKit\Bundle\Entity\Vault\VaultReader;
+use CrudKit\Bundle\Tests\App\Entity\Note;
 use CrudKit\Bundle\Vault\VaultManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Uid\Uuid;
@@ -224,6 +225,148 @@ final class ApiVaultTest extends HeadlessApiTestCase
         }
     }
 
+    public function testRenewalChangesEverySecretAndEndsEveryAccess(): void
+    {
+        [$ada, $adaToken, $key] = $this->withVault();
+        [$bob, $bobToken, $bobKey] = $this->withVault();
+        // Each lets the other read
+        $this->allow($adaToken, $bob, $key);
+        $this->allow($bobToken, $ada, $bobKey);
+        $former = $this->vaultCode($ada);
+
+        $payload = ['keys' => [['id' => $key, 'wrapped' => self::pair()]]] + self::payload();
+        $this->call('POST', '/account/vault/renew', $payload, $adaToken);
+        self::assertResponseStatusCodeSame(204);
+
+        $state = $this->call('GET', '/account/vault/state', token: $adaToken);
+        self::assertIsArray($state['vault'] ?? null);
+        self::assertSame([$payload['public_key'], $payload['private_key'], $payload['recovery_key'], $payload['key']['id']], [$state['vault']['public_key'] ?? null, $state['vault']['private_key'] ?? null, $state['vault']['recovery_key'] ?? null, $state['vault']['current_key'] ?? null]);
+        self::assertSame([$payload['key'], ...$payload['keys']], $state['vault']['keys'] ?? null);
+        self::assertSame([[], [], []], [$state['readers'] ?? null, $state['ended'] ?? null, $state['owners'] ?? null]);
+        self::assertNotSame($former, $this->vaultCode($ada));
+
+        foreach ([[$ada, $bobToken], [$bob, $adaToken]] as [$owner, $token]) {
+            $this->call('GET', '/account/vault/keys/' . $owner->getId(), token: $token);
+            self::assertResponseStatusCodeSame(404);
+        }
+        // Ada could open his key: his browser is told to change it
+        self::assertSame([$ada->getId()->toRfc4122()], $this->call('GET', '/account/vault/state', token: $bobToken)['ended'] ?? null);
+        $this->call('POST', '/account/vault/readers/look-up', ['code' => $former], $bobToken);
+        self::assertResponseStatusCodeSame(422);
+    }
+
+    public function testRenewalNeedsEveryFormerKeyAndNewOnes(): void
+    {
+        [$ada, $token, $key] = $this->withVault();
+        $before = $this->call('GET', '/account/vault/state', token: $token);
+        self::assertIsArray($before['vault'] ?? null);
+        $public = $before['vault']['public_key'] ?? null;
+        $kept = [['id' => $key, 'wrapped' => self::pair()]];
+
+        $refused = [
+            'a key forgotten' => ['keys' => []] + self::payload(),
+            'a key of someone else' => ['keys' => [...$kept, ['id' => Uuid::v4()->toRfc4122(), 'wrapped' => self::pair()]]] + self::payload(),
+            'the same pair' => ['keys' => $kept, 'public_key' => $public] + self::payload(),
+            'the same key' => ['keys' => $kept, 'key' => $kept[0]] + self::payload(),
+            'a weak derivation' => ['keys' => $kept, 'private_key' => ['iterations' => 1000] + self::blob()] + self::payload(),
+            'a field too many' => ['keys' => $kept, 'user' => 'x'] + self::payload(),
+        ];
+        foreach ($refused as $case => $payload) {
+            $this->call('POST', '/account/vault/renew', $payload, $token);
+            self::assertResponseStatusCodeSame(422, $case);
+        }
+        self::assertSame($before, $this->call('GET', '/account/vault/state', token: $token));
+
+        $this->call('POST', '/account/vault/renew', ['keys' => $kept] + self::payload(), $this->logIn($this->user()));
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(1, $this->connectionCount('core_vault_key', $ada));
+    }
+
+    public function testFormerKeyStaysUntilEveryValueIsSealedAgain(): void
+    {
+        [$ada, $token, $key] = $this->withVault(['ROLE_NOTES', 'ROLE_API']);
+        [$bob, , $bobKey] = $this->withVault();
+        $mine = [];
+        foreach (range(0, 101) as $i) {
+            $mine[] = $this->note(self::sealed($ada, $key), 'Mine ' . $i);
+        }
+        $other = $this->note($foreign = self::sealed($bob, $bobKey), 'Not mine');
+        $this->entityManager()->flush();
+        $renewed = ['keys' => [['id' => $key, 'wrapped' => self::pair()]]] + self::payload();
+        $this->call('POST', '/account/vault/renew', $renewed, $token);
+        self::assertResponseStatusCodeSame(204);
+        $current = $renewed['key']['id'];
+
+        $first = $this->reseal($token);
+        self::assertCount(100, $first['values']);
+        // Cut here: nothing is lost
+        self::assertSame(2, $this->connectionCount('core_vault_key', $ada));
+
+        $seen = [];
+        $answer = $first;
+        while ([] !== $answer['values']) {
+            $values = [];
+            foreach ($answer['values'] as ['id' => $id, 'value' => $value]) {
+                $seen[] = $value;
+                $values[] = ['id' => $id, 'from' => self::header($value), 'to' => self::sealed($ada, $current)];
+            }
+            $answer = $this->reseal($token, $values, $answer['after']);
+        }
+        self::assertSame(['values' => [], 'after' => null, 'left' => 0], $answer);
+        self::assertCount(102, array_unique($seen));
+        self::assertNotContains($foreign, $seen);
+
+        $this->entityManager()->clear();
+        foreach ($mine as $id) {
+            self::assertStringStartsWith('s1.' . $ada->getId() . '.' . $current . '.', (string) $this->entityManager()->find(Note::class, $id)?->getContent());
+        }
+        self::assertSame($foreign, $this->entityManager()->find(Note::class, $other)?->getContent());
+        self::assertSame(1, $this->connectionCount('core_vault_key', $ada));
+    }
+
+    public function testResealRefusesWhatIsNotTheSameValueSealedAgain(): void
+    {
+        [$ada, $token, $key] = $this->withVault();
+        [$bob, $bobToken, $bobKey] = $this->withVault();
+        $id = $this->note($value = self::sealed($ada, $key));
+        $this->entityManager()->flush();
+        $renewed = ['keys' => [['id' => $key, 'wrapped' => self::pair()]]] + self::payload();
+        $this->call('POST', '/account/vault/renew', $renewed, $token);
+        $current = $renewed['key']['id'];
+        $reference = $this->reseal($token)['values'][0]['id'] ?? '';
+        $good = ['id' => $reference, 'from' => self::header($value), 'to' => self::sealed($ada, $current)];
+
+        $refusals = [
+            'in clear' => ['to' => 'in clear'] + $good,
+            'under the former key' => ['to' => self::sealed($ada, $key)] + $good,
+            'of someone else' => ['to' => self::sealed($bob, $bobKey)] + $good,
+            'over a value of someone else' => ['from' => self::header(self::sealed($bob, $bobKey))] + $good,
+            'over anything' => ['from' => ''] + $good,
+            'unknown column' => ['id' => 'title.' . $id] + $good,
+            'malformed id' => ['id' => strstr($reference, '.', true) . ".1' OR 1=1"] + $good,
+            'nothing' => [],
+        ];
+        foreach ($refusals as $case => $refused) {
+            $this->call('POST', '/account/vault/reseal', ['values' => [$refused], 'after' => null], $token);
+            self::assertResponseStatusCodeSame(422, $case);
+        }
+        foreach ([['values' => 'x'], ['after' => 3], ['after' => 'x'], ['values' => array_fill(0, 101, $good)]] as $malformed) {
+            $this->call('POST', '/account/vault/reseal', $malformed, $token);
+            self::assertResponseStatusCodeSame(422);
+        }
+        // Bob, with a value of his own, aimed at the item of Ada
+        $this->call('POST', '/account/vault/reseal', ['values' => [['from' => self::header($value), 'to' => self::sealed($bob, $bobKey)] + $good], 'after' => null], $bobToken);
+        self::assertResponseStatusCodeSame(422);
+        // A value that changed meanwhile is not overwritten, nor is a longer text let in
+        $this->reseal($token, [['from' => self::header(self::sealed($ada, $key))] + $good]);
+        $this->reseal($token, [['to' => $good['to'] . self::text(1000)] + $good]);
+        self::assertSame($value, $this->entityManager()->getConnection()->fetchOne('SELECT content FROM note WHERE id = ?', [$id]));
+
+        // One that does not open keeps its key, whatever the browser says
+        self::assertSame(['values' => [], 'after' => null, 'left' => 1], $this->reseal($token, [], $reference));
+        self::assertSame(2, $this->connectionCount('core_vault_key', $ada));
+    }
+
     public function testStartingOverRemovesEveryKey(): void
     {
         [$ada, $token] = $this->withVault();
@@ -250,6 +393,44 @@ final class ApiVaultTest extends HeadlessApiTestCase
         self::assertResponseStatusCodeSame(204);
 
         return [$user, $token, $payload['key']['id']];
+    }
+
+    private function allow(string $token, AbstractUser $reader, string $key): void
+    {
+        $this->call('POST', '/account/vault/readers', ['code' => $this->vaultCode($reader), 'keys' => [['id' => $key, 'wrapped' => self::text(683)]], 'proof' => self::pair()], $token);
+        self::assertResponseStatusCodeSame(204);
+    }
+
+    private function note(string $content, string $title = 'Note'): string
+    {
+        $note = new Note();
+        $note->setTitle($title);
+        $note->setContent($content);
+        $this->entityManager()->persist($note);
+
+        return $note->getId()->toRfc4122();
+    }
+
+    /**
+     * @param list<array<string, string>> $values
+     *
+     * @return array{values: list<array{id: string, value: string}>, after: string|null, left: int}
+     */
+    private function reseal(string $token, array $values = [], ?string $after = null): array
+    {
+        $answer = $this->call('POST', '/account/vault/reseal', ['values' => $values, 'after' => $after], $token);
+        self::assertResponseIsSuccessful();
+
+        /** @var array{values: list<array{id: string, value: string}>, after: string|null, left: int} $answer */
+        return $answer;
+    }
+
+    /**
+     * A sealed value up to its random vector: what names it.
+     */
+    private static function header(string $value): string
+    {
+        return substr($value, 0, (int) strrpos($value, '.') + 1);
     }
 
     private function vaultCode(AbstractUser $user): string

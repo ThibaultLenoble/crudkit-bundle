@@ -89,3 +89,80 @@ test('after a removal, the new key goes to those who remain', async () => {
     assert.notDeepEqual(raw, await vault.unwrapOwn(ada.session, ada.payload.key));
     assert.deepEqual(await vault.unwrapGranted(bob.session, readers[0]), raw);
 });
+
+/* The server of the reseal call, reduced to its rules: batches, and a key kept while it is used */
+const serverOf = (values, current, size = 2) => {
+    const stored = new Map(values.map((value, id) => [String(id), value]));
+    const former = () => [...stored].filter(([, value]) => vault.parse(value).key !== current);
+    const send = async ({ values: saved, after }) => {
+        for (const { id, from, to } of saved) {
+            if (stored.get(id).startsWith(from)) {
+                stored.set(id, to);
+            }
+        }
+        const next = former().filter(([id]) => after === null || Number(id) > Number(after)).slice(0, size);
+        return { values: next.map(([id, value]) => ({ id, value })), after: next.at(-1)?.[0] ?? null, left: former().length };
+    };
+    return { stored, send };
+};
+
+const renewed = async () => {
+    const { key } = ada.payload;
+    const raw = await vault.unwrapOwn(ada.session, key);
+    const values = await Promise.all(['one', 'two', 'three', 'four', 'five'].map((text) => vault.seal(ADA, key.id, raw, text)));
+    const renewal = await vault.renewVault(ada.session, 'another quiet lantern', [key]);
+    const own = [renewal.payload.key, ...renewal.payload.keys];
+    const raws = new Map(await Promise.all(own.map(async (one) => [one.id, await vault.unwrapOwn(renewal.session, one)])));
+    return { key, raw, values, renewal, raws, current: renewal.payload.key.id };
+};
+
+test('a renewed vault opens with nothing of the former one', async () => {
+    const { key, raw, renewal, raws, current } = await renewed();
+    const { payload } = renewal;
+
+    await assert.rejects(vault.openSecrets(payload.private_key, PASSPHRASE, ADA));
+    await assert.rejects(vault.openSecrets(payload.recovery_key, vault.normalizeCode(ada.recoveryCode), ADA));
+    await vault.openSecrets(payload.recovery_key, vault.normalizeCode(renewal.recoveryCode), ADA);
+    assert.notEqual(payload.public_key, ada.payload.public_key);
+    assert.notEqual(renewal.session.code, ada.session.code);
+    // Whoever has the former secrets opens none of the keys, new or former
+    await assert.rejects(vault.unwrapOwn(ada.session, payload.key));
+    await assert.rejects(vault.unwrapOwn(ada.session, payload.keys[0]));
+    // The former key still opens what is not sealed again yet
+    assert.deepEqual(raws.get(key.id), raw);
+    assert.notDeepEqual(raws.get(current), raw);
+});
+
+test('every value is sealed again, and the former key opens none', async () => {
+    const { raw, values, raws, current } = await renewed();
+    const { stored, send } = serverOf(values, current);
+
+    assert.equal(await vault.reseal(ADA, current, raws, send), 0);
+    const texts = await Promise.all([...stored.values()].map((value) => vault.unseal(value, raws.get(current))));
+    assert.deepEqual(texts, ['one', 'two', 'three', 'four', 'five']);
+    for (const value of stored.values()) {
+        await assert.rejects(vault.unseal(value, raw));
+    }
+});
+
+test('cut in the middle, nothing is lost and it goes on later', async () => {
+    const { values, raws, current } = await renewed();
+    const { stored, send } = serverOf(values, current);
+    let calls = 0;
+    await assert.rejects(vault.reseal(ADA, current, raws, (body) => (++calls > 2 ? Promise.reject(new Error('cut')) : send(body))));
+    const open = () => Promise.all([...stored.values()].map((value) => vault.unseal(value, raws.get(vault.parse(value).key))));
+    assert.deepEqual(await open(), ['one', 'two', 'three', 'four', 'five']);
+
+    assert.equal(await vault.reseal(ADA, current, raws, send), 0);
+    assert.deepEqual(await open(), ['one', 'two', 'three', 'four', 'five']);
+});
+
+test('a value that does not open is left as it is, and counted', async () => {
+    const { values, raws, current } = await renewed();
+    const broken = values[1].slice(0, -4) + (values[1].endsWith('AAAA') ? 'BBBB' : 'AAAA');
+    const { stored, send } = serverOf([values[0], broken, values[2]], current);
+
+    assert.equal(await vault.reseal(ADA, current, raws, send), 1);
+    assert.equal(stored.get('1'), broken);
+    assert.equal(vault.parse(stored.get('2')).key, current);
+});

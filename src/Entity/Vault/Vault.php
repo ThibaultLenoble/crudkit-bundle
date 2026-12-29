@@ -57,6 +57,21 @@ class Vault
         $this->createdAt = new \DateTimeImmutable();
     }
 
+    /**
+     * Everything new (VaultRenewal).
+     *
+     * @param array{salt: string, iterations: int, iv: string, data: string} $privateKey
+     * @param array{salt: string, iterations: int, iv: string, data: string} $recoveryKey
+     */
+    public function renew(string $publicKey, string $code, array $privateKey, array $recoveryKey, Uuid $currentKey): void
+    {
+        $this->publicKey = $publicKey;
+        $this->code = $code;
+        $this->privateKey = $privateKey;
+        $this->recoveryKey = $recoveryKey;
+        $this->currentKey = $currentKey;
+    }
+
     public function getId(): Uuid
     {
         return $this->id;

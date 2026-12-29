@@ -369,6 +369,19 @@ Décidé le 29/12/2026 : les listes ne montrent que les éléments de la personn
 - [x] 23.3 `ItemFinder` : une seule lecture des éléments pour le back-office et l'API. Le maker ne crée plus d'index inutile sur les champs cherchés.
 - Publié en 2.0.1.
 
+### Étape 24 : changer toutes les clés (branche `step-24-key-renewal`)
+
+Décidé le 29/12/2026 : pouvoir repartir de clés neuves après la compromission d'un serveur, et l'écrire dans la doc.
+
+- [x] 24.1 Coffre : « Renouveler mon coffre ». Le navigateur fait une nouvelle paire, de nouvelles clés, une nouvelle phrase et un nouveau code (`POST /account/vault/renew`, une transaction). Les anciennes clés restent, emballées par la nouvelle, le temps de rechiffrer.
+- [x] 24.2 `POST /account/vault/reseal` : le serveur liste les valeurs `#[Sealed]` encore sous une ancienne clé, le navigateur les rend rechiffrées, par lots. Une coupure ne perd rien, on reprend. Une ancienne clé n'est supprimée que lorsqu'aucune valeur ne s'en sert.
+- [x] 24.3 Les accès donnés et reçus s'arrêtent : ceux qui laissaient lire cette personne changent de clé avant d'écrire à nouveau (mécanisme des accès terminés).
+- [x] 24.4 `core:encryption:rotate-key` : rechiffre toutes les colonnes `#[Encrypted]` avec la nouvelle clé maître et recalcule les empreintes d'adresses. Reprend après une coupure, ne supprime jamais l'ancienne clé.
+- [x] 24.5 `core:user:close-sessions` : ferme toutes les sessions et tous les jetons, et peut oublier mots de passe et 2FA.
+- [x] 24.6 `docs/incident.md` : la marche à suivre, dans l'ordre. Le renouvellement des coffres vient en dernier, sur un serveur sain.
+- [x] 24.7 Audit de l'ensemble, une fois la toolbox branchée dessus : sécurité, performances, qualité (`docs/security-audit.md`).
+- Publié en 2.1.0.
+
 ### Version 2.0.0 (branche `release-2.0.0`)
 
 - [x] CHANGELOG avec les étapes de mise à jour depuis la 0.1, recette Flex sous `2.0`.

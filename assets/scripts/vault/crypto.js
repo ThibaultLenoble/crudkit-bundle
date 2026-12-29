@@ -94,10 +94,11 @@ export const createRecovery = async (secrets, user) => {
 
 export const lockWithPassphrase = (secrets, passphrase, user) => lock(secrets, normalizePassphrase(passphrase), user);
 
+const wrapOwn = async (session, id, raw) => ({ id, wrapped: pair(await encrypt(session.selfKey, raw, `key/${session.user}/${id}`)) });
+
 const newKey = async (session) => {
     const raw = random(32);
-    const id = crypto.randomUUID();
-    return { raw, key: { id, wrapped: pair(await encrypt(session.selfKey, raw, `key/${session.user}/${id}`)) } };
+    return { raw, key: await wrapOwn(session, crypto.randomUUID(), raw) };
 };
 
 /** A new vault: what to send to the server, and the recovery code to show once. */
@@ -125,6 +126,16 @@ export const createVault = async (user, passphrase) => {
 
 /** One of my own keys: wrapped by a key the server never sees, so it cannot make one up. */
 export const unwrapOwn = (session, { id, wrapped }) => decrypt(session.selfKey, unpair(wrapped), `key/${session.user}/${id}`);
+
+/**
+ * Everything new, for a vault whose secrets may be known. The former keys come along, wrapped by
+ * the new secrets, for the time it takes to seal every value again (reseal()).
+ */
+export const renewVault = async (session, passphrase, ownKeys) => {
+    const { session: renewed, recoveryCode, payload } = await createVault(session.user, passphrase);
+    const keys = await Promise.all(ownKeys.map(async (key) => wrapOwn(renewed, key.id, await unwrapOwn(session, key))));
+    return { session: renewed, recoveryCode, payload: { ...payload, keys } };
+};
 
 /** The key of someone who allowed me to read. */
 export const unwrapGranted = async (session, { wrapped }) => new Uint8Array(await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, session.privateKey, decode(wrapped)));
@@ -173,4 +184,28 @@ export const unseal = async (value, raw) => {
         throw new Error('Not a sealed value.');
     }
     return new TextDecoder().decode(await decrypt(await aesKey(raw, ['decrypt']), sealed, `value/${sealed.owner}/${sealed.key}`));
+};
+
+/**
+ * Seals again, with the current key, every value still under a former one. "send" passes a body
+ * to the reseal call of the server and gives its answer. Can be cut and started again. Returns
+ * how many values could not be opened: they stay as they are, and so do their keys.
+ */
+export const reseal = async (owner, current, raws, send, onProgress = () => {}) => {
+    let done = 0;
+    let answer = await send({ values: [], after: null });
+    while (answer.values.length > 0) {
+        const values = [];
+        for (const { id, value } of answer.values) {
+            const { key, iv } = parse(value) ?? {};
+            const text = raws.has(key) ? await unseal(value, raws.get(key)).catch(() => null) : null;
+            if (text !== null) {
+                values.push({ id, from: `s1.${owner}.${key}.${iv}.`, to: await seal(owner, current, raws.get(current), text) });
+            }
+        }
+        done += values.length;
+        onProgress(done);
+        answer = await send({ values, after: answer.after });
+    }
+    return answer.left;
 };

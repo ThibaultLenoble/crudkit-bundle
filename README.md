@@ -219,6 +219,7 @@ Other definition methods: `actions()` (enabled actions), `search()`/`searchField
 ## Going further
 
 - [Vault](docs/vault.md): end-to-end encryption, letting someone read, what it does not protect from.
+- [After an intrusion](docs/incident.md): what to do and in which order, changing every key.
 - [Encryption](docs/encryption.md): what it protects, the key, an application that already has data.
 - [Extension guide](docs/extending.md): attributes, overriding templates and services, slots, dashboard, bulk actions, filter types, permissions.
 
