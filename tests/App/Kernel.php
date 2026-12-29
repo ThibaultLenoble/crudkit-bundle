@@ -41,9 +41,14 @@ final class Kernel extends BaseKernel
         return __DIR__;
     }
 
+    /**
+     * TEST_TOKEN separates test runs made at the same time (database too: see framework.php).
+     */
     public function getCacheDir(): string
     {
-        return \dirname(__DIR__, 2) . '/var/tests/cache/' . $this->environment;
+        $token = getenv('TEST_TOKEN');
+
+        return \dirname(__DIR__, 2) . '/var/tests/cache' . (false === $token ? '' : $token) . '/' . $this->environment;
     }
 
     public function getLogDir(): string
