@@ -388,6 +388,7 @@ Demandé le 30/12/2026 : reprendre dans le back-office le mouvement de la toolbo
 
 - [x] 25.1 Tokens `--core-speed`, `--core-speed-move` et `--core-ease`, à zéro avec `prefers-reduced-motion`.
 - [x] 25.2 `components/motion.css` : appui sur les boutons, ouverture et fermeture des modales, du menu et des panneaux, sans script.
+- Publié en 2.2.0.
 
 ### Version 2.0.0 (branche `release-2.0.0`)
 
