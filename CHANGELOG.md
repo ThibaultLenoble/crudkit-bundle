@@ -4,6 +4,12 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- `crud_kit.admin.enabled`: `false` removes every route of the back-office, for an API only or a front end of your own.
+- `crud_kit.api.prefix`: the API no longer has to live under the back-office. Adapt the firewall and the `access_control` rules when you change it.
+- `crud_kit.password_reset.url`: the page of your front end that the reset and invitation e-mails link to. Required without the back-office.
+
 ## [0.1.7] - 2026-12-24
 
 ### Fixed

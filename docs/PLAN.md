@@ -290,6 +290,30 @@ Direction choisie sur les maquettes (artifact « CrudKit UI proposals », page �
 - [x] 13.3 Tests : options lues et refus sur un filtre à valeur unique, filtre du journal sur deux actions, rendu du filtre d'association (tags, recherche serveur ou dans la page, valeur unique inchangée), suivi des fichiers.
 - Publié en 0.1.5. En 0.1.6 : les rôles d'un utilisateur se choisissent en tags (`UserAccessType` sans `expanded`) ; les tests qui vérifient que `ROLE_SUPER_ADMIN` n'est pas proposé cherchent l'élément quel qu'il soit, plus seulement une case.
 
+### Étape 14 : fonctionner sans le back-office (branche `step-14-headless`)
+
+Deux usages : l'API seule (full headless), ou un front de l'application qui se sert des services du bundle. Rien ne change pour une application existante.
+
+- [x] 14.1 `crud_kit.admin.enabled` (`true` par défaut) : à `false`, aucune route du back-office n'existe (404, pas un refus). Un seul chargeur de routes (`CoreRouteLoader`) décide de ce qui est importé ; `config/routes.php` reste le point d'import de l'application.
+- [x] 14.2 `crud_kit.api.prefix` (`{route_prefix}/api` par défaut). Les réponses sous ce préfixe ne sont jamais mises en cache, comme celles du back-office.
+- [x] 14.3 `crud_kit.password_reset.url` : page du front qui reçoit le jeton (`https://app.example.com/reset?token={token}`) dans les e-mails d'invitation et de mot de passe. Obligatoire sans back-office, vérifié à la compilation.
+- [x] 14.4 Environnement de test `test_headless`, tests, doc (`docs/headless.md`), CHANGELOG.
+
+### Étape 15 : connexion et comptes par l'API (branche `step-15-api-auth`)
+
+- [ ] 15.1 2FA à la place du mot de passe : un compte avec le 2FA entre avec son e-mail et un code (application ou secours), sur le web comme par l'API. Le mot de passe seul ne suffit jamais : il mène à l'étape du code. `crud_kit.two_factor.require_password: true` exige toujours mot de passe + code. Un code seul est plus faible (6 chiffres) : 5 essais par quart d'heure et 20 par jour et par compte, un code ne sert qu'une fois, et un échec ne dit pas si le compte a le 2FA.
+- [ ] 15.2 `crud_kit.api.auth` (désactivé par défaut) : `POST /login` donne un jeton de connexion (table `core_api_token`, colonne `login`), `POST /logout` le révoque. Un changement de mot de passe révoque les jetons de connexion, pas les jetons personnels.
+- [ ] 15.3 Mot de passe oublié, et inscription (`api.auth.registration`) : l'adresse seule est demandée, le lien reçu sert à choisir le mot de passe. Même réponse que l'adresse soit connue ou non ; aucun rôle donné.
+- [ ] 15.4 Mon compte : profil, langue, mot de passe, jetons, autres sessions, 2FA. Ce qui touche à la sécurité du compte demande un jeton de connexion, pas un jeton personnel.
+- [ ] 15.5 Tests, doc, CHANGELOG (migration : colonne `login`).
+
+### Étape 16 : le back-office par l'API (branche `step-16-admin-api`)
+
+- [ ] 16.1 `crud_kit.api.admin` (désactivé par défaut) : rôles, rôles de la configuration, permissions, utilisateurs et invitations, sous la permission `core.security.manage` et avec les garde-fous de `SecurityManager` ; journal d'activité.
+- [ ] 16.2 Actions groupées des resources (`POST /{resource}/bulk`), avec le droit vérifié sur chaque élément.
+- [ ] 16.3 Ces routes dans l'OpenAPI, filtrées selon les droits. Tests, doc, CHANGELOG.
+- Hors périmètre : les widgets du tableau de bord (leurs données sont faites pour Twig), le thème et le menu (affaire du front).
+
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
 - CI sur GitLab (`.gitlab-ci.yml` qui lance `make qa` et les tests), avec un miroir GitHub pour la publication sur Packagist.
