@@ -323,16 +323,21 @@ Deux usages : l'API seule (full headless), ou un front de l'application qui se s
 
 ### Étape 18 : chiffrer les données personnelles (branche `step-18-encryption`)
 
-- But donné le 29/12/2026 : créer des applications sans pouvoir voir les données des gens ni les relier à quelqu'un. **À trancher avant de coder** : `#[Encrypted]` seul ne suffit pas, car l'application détient la clé, donc celui qui l'exploite aussi.
-- Symfony 8.2 fournit `#[Encrypted]` et `#[BlindIndexed]` (`symfony/key-management` et `symfony/doctrine-orm-key-management`, composant expérimental, hors promesse de compatibilité). Doc : https://symfony.com/doc/8.2/key_management/doctrine.html
-- Le core n'a que l'e-mail ; nom et prénom sont dans l'entité de l'application, qui pose `#[Encrypted]` elle-même.
-- L'e-mail est l'identifiant de connexion : il faut une colonne d'empreinte (`BlindIndexed`), qui porte l'unicité et sert à toutes les recherches de compte. La liste des utilisateurs perd le tri et la recherche partielle sur l'e-mail (recherche exacte seulement).
-- À vérifier : les attributs ne sont lus que dans les dossiers des services de l'application, donc sans doute pas sur `AbstractUser`. Autres copies de l'e-mail à traiter : journal d'activité (auteur, libellé, avant / après), sessions.
-- Les lignes existantes ne sont pas chiffrées par la migration : il faut une commande de reprise.
+- But : créer des applications sans pouvoir voir les données des gens ni les relier à quelqu'un. Décidé le 29/12/2026 : l'application est hébergée tantôt par un client, tantôt par nous. Client : clé et hébergement chez lui, sans accès pour nous (cette étape). Nous : chiffrement de bout en bout des données métier (étape 19), car avec la clé sur le serveur, l'hébergeur peut toujours lire.
+- [x] 18.1 Option `crud_kit.encryption`, désactivée par défaut : e-mail et secret 2FA chiffrés avec le composant KeyManagement de Symfony 8.2 (expérimental, hors promesse de compatibilité). Une empreinte à clé (`email_index`) porte l'unicité et sert à toutes les recherches de compte (`UserLookup`).
+- [x] 18.2 Copies en clair retirées : journal (auteur par identifiant, ni IP, ni libellé, ni valeur chiffrée), sessions, limiteurs, journaux de Symfony (`getUserIdentifier()` rend l'identifiant, avec ou sans l'option).
+- [x] 18.3 Liste des utilisateurs : recherche par adresse entière, plus de tri par e-mail. Une resource qui cherche, trie ou filtre une propriété chiffrée est refusée à la compilation.
+- [x] 18.4 Reprise de l'existant : `core:encryption:encrypt-existing` (utilisateurs et colonnes texte `#[Encrypted]` de l'application) et `core:audit:anonymize`.
+- [x] 18.5 `docs/encryption.md` : clé hors de l'application, migration, limites.
+- Nom et prénom sont dans l'entité de l'application, qui pose `#[Encrypted(key: 'app')]` elle-même.
 
-### Étape 19 : audit de sécurité complet (en dernier, quand tout le reste est fini)
+### Étape 19 : chiffrement de bout en bout, en option (branche `step-19-end-to-end`)
 
-- [ ] 19.1 Tout le projet : authentification, 2FA, jetons, impersonation, droits, API, formulaires, requêtes, en-têtes, e-mails, chiffrement, maker, dépendances, CI, configuration demandée à l'application. Rapport des risques classés par gravité, avec preuve et correctif.
+- À concevoir : clés par utilisateur créées dans le navigateur, clé privée enveloppée par une phrase secrète, clé de secours, le serveur ne stocke que des blocs opaques. Limites à documenter : pas de recherche côté serveur, un mot de passe oublié sans clé de secours perd les données, un code 2FA seul ne déchiffre rien, l'impersonation ne montre rien, et l'hébergeur sert le JavaScript, donc la promesse tient contre la lecture des données stockées, pas contre un hébergeur qui piégerait la page.
+
+### Étape 20 : audit de sécurité complet (en dernier, quand tout le reste est fini)
+
+- [ ] 20.1 Tout le projet : authentification, 2FA, jetons, impersonation, droits, API, formulaires, requêtes, en-têtes, e-mails, chiffrement, maker, dépendances, CI, configuration demandée à l'application. Rapport des risques classés par gravité, avec preuve et correctif.
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.

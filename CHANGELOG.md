@@ -16,9 +16,14 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 - The OpenAPI document describes the calls of the core that are enabled and that the caller may use.
 - `crud_kit.impersonation`: use the account of another user, from their page in the back-office or with `POST /impersonation/{id}` in the API. Disabled by default, given by the permission `core.user.impersonate` (super admins only at first). The application can ask for the consent of the user with `ImpersonationPolicyInterface`.
 - Activity log: `acting_as`, the account used during an impersonation; the author stays the real person. **Migration needed**: `core_audit_log.acting_as` and `core_api_token.impersonator_id`, both nullable.
+- `crud_kit.encryption`: the address and the two-factor secret of the users are encrypted in the database, and the activity log and the sessions hold no personal data. Disabled by default, built on the KeyManagement component of Symfony, which is still experimental. See [docs/encryption.md](docs/encryption.md). Commands `core:encryption:index-key`, `core:encryption:encrypt-existing` and `core:audit:anonymize`.
+- `UserLookup::byEmail()` finds a user by address, encrypted or not.
+- A resource that searches, sorts or filters an `#[Encrypted]` property fails the build. The activity log says that such a property changed, without its value.
 
 ### Changed
 
+- **Break**: `AbstractUser::getUserIdentifier()` returns the id, no longer the address, which Symfony wrote in its logs, sessions and caches. Use `getEmail()` to show the address (`app.user.email` in Twig). Login by address is unchanged.
+- **Break**: the session no longer holds the fields your application adds to the user. They are read from the database on each request, as before. Everyone is logged out once by the update.
 - The name `impersonation` is reserved: a resource can no longer be called that.
 - **Two-factor authentication: a code replaces the password.** An account that turned it on logs in with its e-mail and a code from the app (or a backup code). The password alone still never opens it: it leads to the code. Set `crud_kit.two_factor.require_password: true` to keep asking for both, as before; a code alone is a single, weaker factor.
 - Closing the other sessions of an account, or changing its password, also ends its logins through the API. Personal tokens are kept.

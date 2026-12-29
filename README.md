@@ -66,6 +66,7 @@ Every option, with its default, is listed by `bin/console config:dump-reference 
 | `api.admin` | `false` | Roles, permissions, users and activity log through the API |
 | `api.auth` | disabled | Login, password reset, registration and account through the API: see [Without the back-office](docs/headless.md) |
 | `impersonation` | disabled | Use the account of another user, from the back-office or the API: see [Impersonation](docs/extending.md#impersonation) |
+| `encryption` | disabled | Encrypt the addresses and two-factor secrets of the users, and take personal data out of the activity log and the sessions: see [Encryption](docs/encryption.md) |
 | `two_factor.require_password` | `false` | `true` asks for the password and the code. By default a code replaces the password of the accounts that turned two-factor authentication on |
 | `api.rate_limit` | `600` | API requests per minute and per user |
 | `security_headers.csp` | | Sources added to the policy, per directive |
@@ -199,10 +200,13 @@ Other definition methods: `actions()` (enabled actions), `search()`/`searchField
 | `core:user:invite EMAIL --role=ROLE_ADMIN` | Create a user without a password, and e-mail a link to choose it |
 | `core:api-token:create EMAIL --name="ERP sync" --days=90` | Create a personal API token, shown once |
 | `core:audit:purge --older-than=365` | Delete old lines of the activity log |
+| `core:audit:anonymize` | Remove the personal data from the activity log, for good |
+| `core:encryption:index-key`, `core:encryption:encrypt-existing` | See [Encryption](docs/encryption.md) |
 | `make:core:resource CLASS` | Generate a resource |
 
 ## Going further
 
+- [Encryption](docs/encryption.md): what it protects, the key, an application that already has data.
 - [Extension guide](docs/extending.md): attributes, overriding templates and services, slots, dashboard, bulk actions, filter types, permissions.
 
 ## Licence
