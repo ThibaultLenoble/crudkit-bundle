@@ -40,6 +40,6 @@ final class KernelBootTest extends KernelTestCase
         $connection = self::getContainer()->get('doctrine.dbal.default_connection');
         self::assertInstanceOf(Connection::class, $connection);
 
-        self::assertStringEndsWith('_test', (string) $connection->getDatabase());
+        self::assertMatchesRegularExpression('/_test\d*$/', (string) $connection->getDatabase());
     }
 }

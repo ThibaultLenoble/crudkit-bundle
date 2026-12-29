@@ -9,7 +9,6 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -22,7 +21,7 @@ final class UserInvitation
         private readonly PasswordResetManager $passwordResetManager,
         private readonly MailerInterface $mailer,
         private readonly TranslatorInterface $translator,
-        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly PasswordLink $link,
         #[Autowire(param: 'crud_kit.password_reset.from_email')]
         private readonly string $fromEmail,
         #[Autowire(param: 'crud_kit.password_reset.from_name')]
@@ -55,7 +54,7 @@ final class UserInvitation
             ->htmlTemplate('@CrudKit/email/invitation.html.twig')
             ->textTemplate('@CrudKit/email/invitation.txt.twig')
             ->context([
-                'url' => $this->urlGenerator->generate('core_password_reset_token', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL),
+                'url' => $this->link->create($token),
                 'days' => intdiv(PasswordResetManager::INVITATION_LIFETIME, 86400),
                 'address' => $user->getEmail(),
             ]);

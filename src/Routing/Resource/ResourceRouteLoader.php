@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
 /**
- * Routes of every resource, imported under the back-office prefix by config/routes.php. For "product":
+ * Routes of every resource, imported under their prefix by CoreRouteLoader. Pages, for "product":
  * core_product_index GET /admin/product, core_product_new GET|POST /admin/product/new,
  * core_product_show GET /admin/product/{id}, core_product_edit GET|POST /admin/product/{id}/edit,
  * core_product_delete POST /admin/product/{id}/delete.
@@ -23,6 +23,7 @@ use Symfony\Component\Routing\RouteCollection;
 final class ResourceRouteLoader extends Loader
 {
     public const string TYPE = 'crud_kit_resources';
+    public const string API_TYPE = 'crud_kit_api_resources';
 
     /**
      * Identifiers are UUIDs or integers: anything else never reaches the database.
@@ -56,8 +57,17 @@ final class ResourceRouteLoader extends Loader
 
     public function load(mixed $resource, ?string $type = null): RouteCollection
     {
+        return self::API_TYPE === $type ? $this->api() : $this->pages();
+    }
+
+    public function supports(mixed $resource, ?string $type = null): bool
+    {
+        return self::TYPE === $type || self::API_TYPE === $type;
+    }
+
+    private function pages(): RouteCollection
+    {
         $routes = new RouteCollection();
-        $hasApi = false;
         foreach ($this->registry->files() as $file) {
             $routes->addResource(new FileResource($file));
         }
@@ -88,7 +98,21 @@ final class ResourceRouteLoader extends Loader
                     methods: ['POST'],
                 ));
             }
+        }
 
+        return $routes;
+    }
+
+    private function api(): RouteCollection
+    {
+        $routes = new RouteCollection();
+        $hasApi = false;
+        foreach ($this->registry->files() as $file) {
+            $routes->addResource(new FileResource($file));
+        }
+
+        foreach ($this->registry->names() as $name) {
+            $definition = $this->registry->get($name);
             if (!$definition->hasApi()) {
                 continue;
             }
@@ -101,7 +125,7 @@ final class ResourceRouteLoader extends Loader
                 }
 
                 $route = new Route(
-                    '/api/' . $name . $suffix,
+                    '/' . $name . $suffix,
                     ['_controller' => ApiController::class . '::' . $action->value, '_core_api' => $name, '_format' => 'json'],
                     '' === $suffix ? [] : ['id' => self::ID_REQUIREMENT],
                     methods: [$method],
@@ -112,23 +136,18 @@ final class ResourceRouteLoader extends Loader
 
         if ($hasApi) {
             $routes->add('core_api_autocomplete', new Route(
-                '/api/autocomplete/{resource}/{property}',
+                '/autocomplete/{resource}/{property}',
                 ['_controller' => ApiController::class . '::autocomplete', '_core_api' => '', '_format' => 'json'],
                 ['resource' => '[a-z][a-z0-9_]{0,63}', 'property' => '[A-Za-z][A-Za-z0-9_]{0,63}'],
                 methods: ['GET'],
             ));
             $routes->add('core_api_openapi', new Route(
-                '/api/openapi.json',
+                '/openapi.json',
                 ['_controller' => ApiController::class . '::openapi', '_core_api' => '', '_format' => 'json'],
                 methods: ['GET'],
             ));
         }
 
         return $routes;
-    }
-
-    public function supports(mixed $resource, ?string $type = null): bool
-    {
-        return self::TYPE === $type;
     }
 }
