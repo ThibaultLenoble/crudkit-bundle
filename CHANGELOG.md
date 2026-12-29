@@ -4,6 +4,14 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- `--core-speed-move`: how long what moves takes (`--core-speed` is for the colours). Both are at zero with `prefers-reduced-motion`.
+
+### Changed
+
+- Softer motion in the back-office: buttons sink when pressed, and dialogs, the menu, the panel of the user and the filters fade in and out. The shared rules are in `components/motion.css`, the default of `--core-speed` and `--core-ease` changes.
+
 ## [2.1.0] - 2026-12-29
 
 ### Added

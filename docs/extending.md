@@ -55,7 +55,7 @@ The variables are those of the original template: `definition`, `page` (list), `
 
 The pages are built with Twig components that you can use in your own templates: `<twig:CrudKit:Button>`, `Card`, `Badge`, `Alert`, `Icon`, `PageHeader`, `EmptyState`, `Pagination`, `PerPage`, `SearchForm`, `DeleteButton`, `ConfirmDelete`, `Flashes`. Their parameters are at the top of each file in `templates/components/`.
 
-The style follows the brand colour (`crud_kit.brand.color`) and the light, dark or system theme. Your own CSS can use the same custom properties (`--core-primary`, `--core-surface`, `--core-space-4`…).
+The style follows the brand colour (`crud_kit.brand.color`) and the light, dark or system theme. Your own CSS can use the same custom properties (`--core-primary`, `--core-surface`, `--core-space-4`…). The motion follows `--core-speed` (colours), `--core-speed-move` (what moves) and `--core-ease`.
 
 ## Form layout
 
