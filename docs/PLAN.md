@@ -379,7 +379,7 @@ Décidé le 29/12/2026 : pouvoir repartir de clés neuves après la compromissio
 - [x] 24.4 `core:encryption:rotate-key` : rechiffre toutes les colonnes `#[Encrypted]` avec la nouvelle clé maître et recalcule les empreintes d'adresses. Reprend après une coupure, ne supprime jamais l'ancienne clé.
 - [x] 24.5 `core:user:close-sessions` : ferme toutes les sessions et tous les jetons, et peut oublier mots de passe et 2FA.
 - [x] 24.6 `docs/incident.md` : la marche à suivre, dans l'ordre. Le renouvellement des coffres vient en dernier, sur un serveur sain.
-- [ ] 24.7 Audit de l'ensemble, une fois la toolbox branchée dessus : sécurité, performances, qualité.
+- [x] 24.7 Audit de l'ensemble, une fois la toolbox branchée dessus : sécurité, performances, qualité (`docs/security-audit.md`).
 
 ### Version 2.0.0 (branche `release-2.0.0`)
 

@@ -24,6 +24,18 @@ Ce n'est pas un test d'intrusion par un tiers, et l'audit ne couvre ni l'applica
 
 Corrigé pendant l'étape 17 : `egulias/email-validator` 4.0.5 (injection SMTP, GHSA-gqww-hx7q-rvqm). La version publiée 0.1.7 du bundle permet encore de l'installer.
 
+### Étape 24 : renouvellement des clés, et la toolbox qui s'en sert
+
+Trouvé en relisant ce code avant sa publication :
+
+| Gravité | Point | Conséquence | Correction |
+|---|---|---|---|
+| Moyenne | Second navigateur ouvert pendant un renouvellement | Il gardait une session du coffre qui n'ouvrait plus la clé en cours | Il oublie sa session et demande la nouvelle phrase |
+| Basse | Longueur libre dans `POST /account/vault/reseal` | Remplacer sa propre valeur par une autre, sans passer par la validation du formulaire | Une valeur rechiffrée garde sa longueur. Le serveur ne peut pas vérifier que le texte est le même |
+| Basse | `FOR UPDATE` sous SQLite | Les commandes de chiffrement échouaient | Clause omise sous SQLite |
+
+Mesuré sur 100 000 notes (408 Mo, PostgreSQL) : un appel à `reseal` prend 920 ms sans index et 8 ms avec celui de `docs/vault.md`.
+
 ## Risques restants, à décider
 
 1. **Secret 2FA en clair dans la base : corrigé à l'étape 22.** Sans `crud_kit.encryption`, le mot de passe est désormais demandé avec le code : lire la base ne suffit plus à ouvrir un compte. Le secret y reste en clair tant que l'option est désactivée. Conseillé pour des données sensibles : `encryption` et `two_factor.require_password`.
@@ -31,6 +43,9 @@ Corrigé pendant l'étape 17 : `egulias/email-validator` 4.0.5 (injection SMTP, 
 3. **L'hébergeur sert le JavaScript du coffre.** Il ne lit pas la base, mais pourrait modifier la page pour capter la phrase secrète. Pour s'en protéger : hébergement chez le client, ou front livré séparément.
 4. **Texte forgé pour un mandataire.** Le coffre garantit la confidentialité, pas l'auteur : un serveur malveillant peut montrer à un mandataire un texte que le propriétaire n'a pas écrit. Il ne peut pas lire le vrai.
 5. **Composant expérimental.** `symfony/key-management`, utilisé par `crud_kit.encryption`, peut changer sans préavis.
+6. **Renouveler ou effacer un coffre ne redemande pas le mot de passe du compte.** Qui vole une session ouverte ne lit rien, mais peut remplacer le coffre et rendre les données illisibles. Garder des sauvegardes.
+7. **Écriture en cours pendant un renouvellement.** Une valeur validée avec l'ancienne clé, mais enregistrée après la suppression de celle-ci, serait illisible. Il faudrait qu'une requête dure plus que tout le rechiffrement : fermer les autres appareils, comme le demande la page.
+8. **Pas de quota par compte.** Une valeur scellée est limitée à 200 000 caractères et l'API à 600 requêtes par minute, mais un compte peut remplir le disque. À limiter dans l'application si l'inscription est ouverte.
 
 ## Vérifié, sans problème trouvé
 
