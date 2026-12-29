@@ -43,7 +43,7 @@ final class MakeResourceCommand extends Command
                 'name:type[:option][?], e.g. title:string:120, body:text?, category:relation:Category.name',
             )
             ->addOption('sortable', null, InputOption::VALUE_REQUIRED, 'Comma-separated sortable fields (indexed)', '')
-            ->addOption('search', null, InputOption::VALUE_REQUIRED, 'Comma-separated searchable fields (indexed)', '')
+            ->addOption('search', null, InputOption::VALUE_REQUIRED, 'Comma-separated searchable fields', '')
             ->addOption('filter', null, InputOption::VALUE_REQUIRED, 'Comma-separated filterable fields (indexed)', '')
             ->addOption('api', null, InputOption::VALUE_NONE, 'Expose the resource on the JSON API')
             ->addOption('skip', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Generators to skip, e.g. --skip=test')

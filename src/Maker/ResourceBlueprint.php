@@ -88,8 +88,8 @@ final readonly class ResourceBlueprint
     }
 
     /**
-     * Fields that get a database index: sorted, searched or filtered ones (Doctrine indexes the
-     * column of a relation itself).
+     * Fields that get a database index: sorted or filtered ones (Doctrine indexes the column of a
+     * relation itself). A plain index does not serve a search: see "Large tables" in docs/extending.md.
      *
      * @return list<string>
      */
@@ -102,6 +102,6 @@ final readonly class ResourceBlueprint
             }
         }
 
-        return array_values(array_diff(array_unique([...$this->sortable, ...$this->search, ...$this->filter]), $relations));
+        return array_values(array_diff(array_unique([...$this->sortable, ...$this->filter]), $relations));
     }
 }
