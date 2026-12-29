@@ -7,7 +7,6 @@ namespace CrudKit\Bundle\Access;
 use CrudKit\Bundle\Entity\Access\Permission;
 use CrudKit\Bundle\Entity\Access\Role;
 use CrudKit\Bundle\Entity\User\AbstractUser;
-use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Security\Resource\ResourceVoter;
 use Doctrine\ORM\AbstractQuery;
@@ -82,19 +81,6 @@ final class SecurityManager
     public function isDatabaseRole(string $code): bool
     {
         return isset($this->model->roles()[$code]);
-    }
-
-    /**
-     * The list of the accounts, for the back-office and the API.
-     */
-    public function usersList(): ResourceDefinition
-    {
-        return ResourceDefinition::create('user', $this->userClass)
-            ->listField('email', sortable: true)
-            ->listField('roles')
-            ->listField('enabled', sortable: true)
-            ->search('email')
-            ->sortBy('email');
     }
 
     public function saveRole(Role $role): void

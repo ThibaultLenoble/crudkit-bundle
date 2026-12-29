@@ -27,6 +27,7 @@ final class LoginVerifier
         private readonly EntityManagerInterface $entityManager,
         private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly TwoFactorManager $twoFactor,
+        private readonly UserLookup $lookup,
         private readonly AuditLogger $logger,
         #[Target('crud_kit_login.limiter')]
         private readonly RateLimiterFactoryInterface $limiter,
@@ -42,13 +43,12 @@ final class LoginVerifier
      */
     public function verify(string $email, #[\SensitiveParameter] string $password, #[\SensitiveParameter] string $code, string $ip): AbstractUser
     {
-        $email = mb_strtolower(trim($email));
-        $limiter = $this->limiter->create($email . '-' . $ip);
+        $limiter = $this->limiter->create($this->lookup->key($email) . '-' . $ip);
         if (!$this->ipLimiter->create($ip)->consume()->isAccepted() || !$limiter->consume()->isAccepted()) {
             throw new LoginException(LoginException::THROTTLED);
         }
 
-        $user = $this->entityManager->getRepository($this->userClass)->findOneBy(['email' => $email]);
+        $user = $this->lookup->byEmail($email);
         $user = $user instanceof AbstractUser && $user->isEnabled() ? $user : null;
 
         try {
@@ -56,7 +56,7 @@ final class LoginVerifier
         } catch (LoginException $exception) {
             // A missing code is a step of the login, not a failure
             if (LoginException::CODE_REQUIRED !== $exception->reason) {
-                $this->logger->log(new AuditRecord(AuditAction::LoginFailure, actor: $email));
+                $this->logger->log(new AuditRecord(AuditAction::LoginFailure, actor: mb_strtolower(trim($email))));
             }
 
             throw $exception;
@@ -66,7 +66,7 @@ final class LoginVerifier
         }
 
         $limiter->reset();
-        $this->logger->log(new AuditRecord(AuditAction::Login, actor: $user->getUserIdentifier()));
+        $this->logger->log(new AuditRecord(AuditAction::Login, actor: $user));
 
         return $user;
     }

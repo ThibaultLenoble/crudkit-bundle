@@ -26,6 +26,7 @@ final class PasswordResetManager
         private readonly EntityManagerInterface $entityManager,
         private readonly UserManager $userManager,
         private readonly ClockInterface $clock,
+        private readonly UserLookup $lookup,
         private readonly string $userClass,
         private readonly int $lifetime,
     ) {
@@ -36,7 +37,7 @@ final class PasswordResetManager
      */
     public function request(string $email): ?array
     {
-        $user = $this->entityManager->getRepository($this->userClass)->findOneBy(['email' => mb_strtolower(trim($email))]);
+        $user = $this->lookup->byEmail($email);
         if (!$user instanceof AbstractUser || !$user->isEnabled()) {
             return null;
         }

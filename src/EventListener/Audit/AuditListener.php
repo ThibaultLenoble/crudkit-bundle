@@ -7,6 +7,7 @@ namespace CrudKit\Bundle\EventListener\Audit;
 use CrudKit\Bundle\Audit\AuditAction;
 use CrudKit\Bundle\Audit\AuditLogger;
 use CrudKit\Bundle\Audit\AuditRecord;
+use CrudKit\Bundle\Entity\User\AbstractUser;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -14,7 +15,9 @@ use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\Events;
 use Doctrine\ORM\PersistentCollection;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Uid\AbstractUid;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
@@ -38,6 +41,8 @@ final class AuditListener implements ResetInterface
     public function __construct(
         private readonly AuditLogger $logger,
         private readonly array $audited = [],
+        #[Autowire(param: 'crud_kit.encryption.enabled')]
+        private readonly bool $opaque = false,
     ) {
     }
 
@@ -184,7 +189,8 @@ final class AuditListener implements ResetInterface
             $value instanceof \BackedEnum => $value->value,
             $value instanceof \UnitEnum => $value->name,
             \is_array($value) => array_map(fn (mixed $item): mixed => $this->value($manager, $item), \array_slice($value, 0, self::MAX_ITEMS, true)),
-            $value instanceof \Stringable => self::cut((string) $value),
+            // With encrypted users, the name of an item may be that of a person
+            $value instanceof \Stringable && (!$this->opaque || $value instanceof AbstractUid) => self::cut((string) $value),
             \is_object($value) && !$manager->getMetadataFactory()->isTransient($value::class) => '#' . ($this->id($manager, $value) ?? '?'),
             default => get_debug_type($value),
         };
@@ -209,6 +215,7 @@ final class AuditListener implements ResetInterface
     {
         return match (true) {
             $entity instanceof \Stringable => self::cut((string) $entity),
+            $entity instanceof AbstractUser => self::cut($entity->getEmail()),
             $entity instanceof UserInterface => self::cut($entity->getUserIdentifier()),
             default => null,
         };

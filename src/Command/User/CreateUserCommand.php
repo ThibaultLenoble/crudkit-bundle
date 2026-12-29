@@ -62,7 +62,7 @@ final class CreateUserCommand
             return Command::FAILURE;
         }
 
-        $io->success(\sprintf('User %s created with roles %s.', $user->getUserIdentifier(), implode(', ', $user->getRoles())));
+        $io->success(\sprintf('User %s created with roles %s.', $user->getEmail(), implode(', ', $user->getRoles())));
 
         return Command::SUCCESS;
     }

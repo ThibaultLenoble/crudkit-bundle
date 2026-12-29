@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CrudKit\Bundle\DependencyInjection\Audit;
 
 use CrudKit\Bundle\Audit\Attribute\Sensitive;
+use CrudKit\Bundle\DependencyInjection\Resource\EncryptedProperty;
 use CrudKit\Bundle\DependencyInjection\Resource\ListAttributeReader;
 use CrudKit\Bundle\Entity\Access\Permission;
 use CrudKit\Bundle\Entity\Access\Role;
@@ -18,7 +19,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 /**
  * Entities of the activity log, compiled once: those of the resources that keep audit() on,
  * the user, the roles, the permissions and the API tokens. For each one, its name in the log
- * and its #[Sensitive] properties. Runs after ResourcePass, which compiles the definitions.
+ * and its #[Sensitive] or encrypted properties. Runs after ResourcePass, which compiles the definitions.
  */
 final class AuditPass implements CompilerPassInterface
 {
@@ -59,7 +60,7 @@ final class AuditPass implements CompilerPassInterface
             ListAttributeReader::track($container, $reflection);
             $sensitive = [];
             foreach (ListAttributeReader::properties($reflection) as $property) {
-                if ([] !== $property->getAttributes(Sensitive::class)) {
+                if ([] !== $property->getAttributes(Sensitive::class) || EncryptedProperty::is($property, $container)) {
                     $sensitive[] = $property->getName();
                 }
             }

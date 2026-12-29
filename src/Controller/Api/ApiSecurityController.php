@@ -7,12 +7,12 @@ namespace CrudKit\Bundle\Controller\Api;
 use CrudKit\Bundle\Access\SecurityChangeException;
 use CrudKit\Bundle\Access\SecurityManager;
 use CrudKit\Bundle\Access\SecurityModel;
+use CrudKit\Bundle\Access\UserList;
 use CrudKit\Bundle\Api\ApiNormalizer;
 use CrudKit\Bundle\Entity\Access\Role;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Form\Access\RoleType;
 use CrudKit\Bundle\Resource\ListQuery;
-use CrudKit\Bundle\Resource\ResourceLister;
 use CrudKit\Bundle\User\InvalidUserException;
 use CrudKit\Bundle\User\UserInvitation;
 use CrudKit\Bundle\User\UserManager;
@@ -42,7 +42,7 @@ final class ApiSecurityController extends AbstractApiController
     public function __construct(
         private readonly SecurityManager $manager,
         private readonly EntityManagerInterface $entityManager,
-        private readonly ResourceLister $lister,
+        private readonly UserList $userList,
         private readonly ApiNormalizer $normalizer,
         private readonly FormFactoryInterface $formFactory,
         private readonly UserManager $users,
@@ -163,7 +163,7 @@ final class ApiSecurityController extends AbstractApiController
     {
         $this->authorize();
 
-        return $this->json($this->normalizer->page($this->lister->list($this->manager->usersList(), ListQuery::fromRequest($request))));
+        return $this->json($this->normalizer->page($this->userList->page(ListQuery::fromRequest($request))));
     }
 
     /**

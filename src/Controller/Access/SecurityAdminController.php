@@ -8,6 +8,7 @@ use CrudKit\Bundle\Access\PermissionRegistry;
 use CrudKit\Bundle\Access\SecurityChangeException;
 use CrudKit\Bundle\Access\SecurityManager;
 use CrudKit\Bundle\Access\SecurityModel;
+use CrudKit\Bundle\Access\UserList;
 use CrudKit\Bundle\Entity\Access\Role;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Form\Access\InviteUserType;
@@ -15,7 +16,6 @@ use CrudKit\Bundle\Form\Access\RoleType;
 use CrudKit\Bundle\Form\Access\UserAccessType;
 use CrudKit\Bundle\Resource\ListQuery;
 use CrudKit\Bundle\Resource\ResourceDefinition;
-use CrudKit\Bundle\Resource\ResourceLister;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Security\Resource\ResourceVoter;
 use CrudKit\Bundle\Ui\Menu\AsMenuItem;
@@ -51,7 +51,7 @@ final class SecurityAdminController extends AbstractController
         private readonly SecurityManager $manager,
         private readonly EntityManagerInterface $entityManager,
         private readonly ResourceRegistry $registry,
-        private readonly ResourceLister $lister,
+        private readonly UserList $userList,
         private readonly TokenStorageInterface $tokenStorage,
         private readonly PermissionRegistry $permissions,
         private readonly UserManager $users,
@@ -159,7 +159,7 @@ final class SecurityAdminController extends AbstractController
     public function users(Request $request): Response
     {
         return $this->render('@CrudKit/security_admin/users.html.twig', [
-            'page' => $this->lister->list($this->manager->usersList(), ListQuery::fromRequest($request)),
+            'page' => $this->userList->page(ListQuery::fromRequest($request)),
             'can_invite' => $this->invitation->isEnabled(),
         ]);
     }

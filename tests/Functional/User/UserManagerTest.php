@@ -82,7 +82,7 @@ final class UserManagerTest extends KernelTestCase
         $provider = self::getContainer()->get(UserProvider::class);
         self::assertInstanceOf(UserProvider::class, $provider);
 
-        self::assertSame('erin@example.com', $provider->loadUserByIdentifier(' ERIN@example.com')->getUserIdentifier());
+        self::assertSame('erin@example.com', $provider->loadUserByIdentifier(' ERIN@example.com')->getEmail());
     }
 
     private function manager(): UserManager

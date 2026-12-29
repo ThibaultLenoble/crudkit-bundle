@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CrudKit\Bundle\Security\User;
 
 use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\User\UserLookup;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
@@ -12,6 +13,7 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Security user provider of the core (`providers: {core: {id: CrudKit\Bundle\Security\User\UserProvider}}`).
@@ -26,13 +28,15 @@ final class UserProvider implements UserProviderInterface, PasswordUpgraderInter
      */
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
+        private readonly UserLookup $lookup,
         private readonly string $userClass,
     ) {
     }
 
     public function loadUserByIdentifier(string $identifier): AbstractUser
     {
-        $user = $this->entityManager->getRepository($this->userClass)->findOneBy(['email' => mb_strtolower(trim($identifier))]);
+        // What a person types is an address, what Symfony keeps is the id (getUserIdentifier())
+        $user = Uuid::isValid($identifier) ? $this->entityManager->find($this->userClass, $identifier) : $this->lookup->byEmail($identifier);
         if (!$user instanceof AbstractUser) {
             $exception = new UserNotFoundException();
             $exception->setUserIdentifier($identifier);
