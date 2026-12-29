@@ -19,11 +19,14 @@ use Doctrine\Persistence\ManagerRegistry;
 final class ResourceLister
 {
     private const string ID_ALIAS = '__id';
+    /** Set when the list also holds items the user only reads (ItemOwnership): 1 for their own */
+    private const string MINE_ALIAS = '__mine';
     private const array SEARCHABLE_TYPES = ['string', 'text', 'ascii_string'];
 
     public function __construct(
         private readonly ManagerRegistry $doctrine,
         private readonly FilterTypes $filterTypes,
+        private readonly ItemOwnership $ownership,
     ) {
     }
 
@@ -87,6 +90,12 @@ final class ResourceLister
         $builder = $entityManager->createQueryBuilder()
             ->from($definition->getEntityClass(), 'e')
             ->select('e.' . $metadata->getSingleIdentifierFieldName() . ' AS ' . self::ID_ALIAS);
+
+        $this->ownership->restrict($builder, 'e', $definition->getEntityClass());
+        $mine = $this->ownership->mineExpression('e', $definition->getEntityClass());
+        if (null !== $mine) {
+            $builder->addSelect($mine . ' AS ' . self::MINE_ALIAS);
+        }
 
         foreach ($definition->getListFields() as $field) {
             $builder->addSelect($this->expression($field->path, $metadata, $builder, $entityManager) . ' AS ' . $field->alias());

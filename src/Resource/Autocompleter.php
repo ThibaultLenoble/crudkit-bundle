@@ -18,6 +18,7 @@ class Autocompleter
 
     public function __construct(
         private readonly ManagerRegistry $doctrine,
+        private readonly ItemOwnership $ownership,
     ) {
     }
 
@@ -37,6 +38,7 @@ class Autocompleter
             ->orderBy('t.' . $source['label'])
             ->addOrderBy('t.' . $id)
             ->setMaxResults($limit + 1);
+        $this->ownership->restrict($builder, 't', $source['class']);
 
         $query = mb_substr(trim($query), 0, self::MAX_QUERY_LENGTH);
         if ('' !== $query) {
@@ -85,11 +87,14 @@ class Autocompleter
         }
         [$entityManager] = $this->target($source);
         try {
-            return $entityManager->find($source['class'], $id);
+            $item = $entityManager->find($source['class'], $id);
         } catch (\Throwable) {
             // An identifier that does not convert to the column type (not a UUID...)
             return null;
         }
+
+        // The item of someone else is as unknown as one that does not exist
+        return null !== $item && $this->ownership->canRead($item) ? $item : null;
     }
 
     /**

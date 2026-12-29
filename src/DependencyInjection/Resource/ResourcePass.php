@@ -6,11 +6,14 @@ namespace CrudKit\Bundle\DependencyInjection\Resource;
 
 use CrudKit\Bundle\Audit\AuditResource;
 use CrudKit\Bundle\Controller\Resource\CrudController;
+use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\Attribute\Owner;
 use CrudKit\Bundle\Resource\Bulk\BulkActionInterface;
 use CrudKit\Bundle\Resource\Field;
 use CrudKit\Bundle\Resource\Filter\FilterField;
 use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
+use CrudKit\Bundle\Resource\ItemOwnership;
 use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceInterface;
 use CrudKit\Bundle\Resource\ResourceRegistry;
@@ -52,6 +55,7 @@ final class ResourcePass implements CompilerPassInterface
 
         $definitions = [];
         $files = [];
+        $owned = [];
         foreach (array_keys($container->findTaggedServiceIds(self::TAG)) as $serviceId) {
             $class = $container->getDefinition($serviceId)->getClass() ?? $serviceId;
             $reflection = $container->getReflectionClass($class);
@@ -90,6 +94,7 @@ final class ResourcePass implements CompilerPassInterface
             }
 
             $definitions[$name] = $definition->toArray();
+            $owned += self::owned($definition, $container);
             $file = $reflection->getFileName();
             if (false !== $file) {
                 $files[] = $file;
@@ -107,6 +112,45 @@ final class ResourcePass implements CompilerPassInterface
         $container->getDefinition(ResourceRegistry::class)
             ->setArgument('$definitions', $definitions)
             ->setArgument('$files', $files);
+        if ($container->hasDefinition(ItemOwnership::class)) {
+            $container->getDefinition(ItemOwnership::class)->setArgument('$owned', $owned);
+        }
+    }
+
+    /**
+     * The #[Owner] of the entity of a resource and of those its filters and forms search in.
+     *
+     * @return array<string, string> entity class => property
+     */
+    private static function owned(ResourceDefinition $definition, ContainerBuilder $container): array
+    {
+        $classes = [
+            $definition->getEntityClass(),
+            ...array_column($definition->getAutocompletes(), 'class'),
+            ...array_map(static fn (FilterField $filter): string => $filter->option('class') ?? '', $definition->getFilters()),
+        ];
+        $owned = [];
+        foreach (array_unique($classes) as $class) {
+            $entity = '' === $class ? null : $container->getReflectionClass($class, false);
+            if (!$entity instanceof \ReflectionClass) {
+                continue;
+            }
+            foreach (ListAttributeReader::properties($entity) as $property) {
+                if ([] === $property->getAttributes(Owner::class)) {
+                    continue;
+                }
+                if (true !== ListAttributeReader::associationClass($property)?->isSubclassOf(AbstractUser::class)) {
+                    throw new InvalidArgumentException(\sprintf('%s::$%s: #[Owner] is for an association to one user.', $class, $property->getName()));
+                }
+                if (isset($owned[$class])) {
+                    throw new InvalidArgumentException(\sprintf('%s has two #[Owner].', $class));
+                }
+                $owned[$class] = $property->getName();
+            }
+            ListAttributeReader::track($container, $entity);
+        }
+
+        return $owned;
     }
 
     private function check(ResourceDefinition $definition, string $resourceClass, ContainerBuilder $container): void

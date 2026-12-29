@@ -86,6 +86,8 @@
                         {# Once for the page, not per row #}
                         {% set can = {show: core_can_any(definition, 'show'), edit: core_can_any(definition, 'edit'), delete: core_can_any(definition, 'delete')} %}
                         {% for row in page.rows %}
+                            {# False for an item of someone who only let the user read it #}
+                            {% set mine = row.__mine is not defined or row.__mine == 1 %}
                             {% block row %}
                                 <tr>
                                     {% for field in definition.listFields %}
@@ -113,10 +115,10 @@
                                                 {% if can.show %}
                                                     <a class="c-icon-button" href="{{ path(definition.routeName(Action.Show), {id: row.__id}) }}" title="{{ 'core.crud.show'|trans({}, 'CrudKit') }}"><twig:CrudKit:Icon name="eye"/><span class="visually-hidden">{{ 'core.crud.show'|trans({}, 'CrudKit') }}</span></a>
                                                 {% endif %}
-                                                {% if can.edit %}
+                                                {% if can.edit and mine %}
                                                     <a class="c-icon-button" href="{{ path(definition.routeName(Action.Edit), {id: row.__id}) }}" title="{{ 'core.crud.edit'|trans({}, 'CrudKit') }}"><twig:CrudKit:Icon name="edit"/><span class="visually-hidden">{{ 'core.crud.edit'|trans({}, 'CrudKit') }}</span></a>
                                                 {% endif %}
-                                                {% if can.delete %}
+                                                {% if can.delete and mine %}
                                                     <twig:CrudKit:ConfirmDelete action="{{ path(definition.routeName(Action.Delete), {id: row.__id}) }}" tokenId="{{ core_delete_token_id(definition, row.__id) }}"/>
                                                 {% endif %}
                                             </div>
