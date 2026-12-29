@@ -30,6 +30,15 @@ final class EncryptedFieldTest extends TestCase
         $this->compile();
     }
 
+    public function testSealedValueOfOthersCannotBeEditedInBulk(): void
+    {
+        EncryptedResource::$case = 'bulk';
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('"content" is sealed');
+
+        $this->compile();
+    }
+
     public function testShowingItIsAllowed(): void
     {
         EncryptedResource::$case = 'show';

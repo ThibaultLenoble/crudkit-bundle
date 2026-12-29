@@ -14,6 +14,7 @@ use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
 use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceInterface;
 use CrudKit\Bundle\Resource\ResourceRegistry;
+use CrudKit\Bundle\Validator\Vault\Sealed;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
@@ -163,6 +164,12 @@ final class ResourcePass implements CompilerPassInterface
         foreach ($compared as $path) {
             if (EncryptedProperty::isPath($path, $entity, $container)) {
                 throw $fail(\sprintf('"%s" is encrypted, so the database can neither search, sort nor filter it.', $path));
+            }
+        }
+
+        foreach ($definition->getBulkEditFields() as $path) {
+            if ([] !== $entity->getProperty(new Field($path)->property())->getAttributes(Sealed::class)) {
+                throw $fail(\sprintf('bulkEdit(): "%s" is sealed, only the author of each item can change it.', $path));
             }
         }
 
