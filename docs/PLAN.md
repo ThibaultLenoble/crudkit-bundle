@@ -362,6 +362,11 @@ Décidé le 29/12/2026 : les listes ne montrent que les éléments de la personn
 
 - [x] 22.1 Un code remplace le mot de passe seulement avec `crud_kit.encryption`. Sans elle, les deux sont demandés, sauf `require_password: false` écrit exprès.
 
+### Version 2.0.0 (branche `release-2.0.0`)
+
+- [x] CHANGELOG avec les étapes de mise à jour depuis la 0.1, recette Flex sous `2.0`.
+- [ ] Merge requests des étapes 14 à 22 fusionnées dans l'ordre, puis tag `v2.0.0` sur `main`.
+
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
 - CI sur GitLab (`.gitlab-ci.yml` qui lance `make qa` et les tests), avec un miroir GitHub pour la publication sur Packagist.
