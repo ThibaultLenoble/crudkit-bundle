@@ -153,9 +153,14 @@ lint:
 audit:
     {{ exec }} composer audit
 
+# Encryption of the vault, in the browser code (the CI runs it in a job of its own, with a Node image)
+[group('checks')]
+test-js:
+    {{ if env("CI", "") == "true" { "true" } else { "docker run --rm --network none -v \"$PWD\":/app:ro -w /app node:24-alpine node --test 'tests/js/*.test.mjs'" } }}
+
 # Every check, as the CI does
 [group('checks')]
-qa: lint cs phpcs rector phpstan test audit
+qa: lint cs phpcs rector phpstan test test-js audit
 
 # Rector, apply
 [group('fixes')]
