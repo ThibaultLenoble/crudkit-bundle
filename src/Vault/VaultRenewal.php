@@ -116,7 +116,8 @@ final class VaultRenewal
 
     /**
      * The value is named by its beginning, up to its random vector: nothing is written over a
-     * value that changed meanwhile, nor over one of somebody else.
+     * value that changed meanwhile, nor over one of somebody else. The same text has the same
+     * length once sealed: this call cannot be used to store something else.
      *
      * @param array<string, array{ClassMetadata<object>, string}> $fields
      */
@@ -126,7 +127,7 @@ final class VaultRenewal
         $from = \is_array($value) ? $value['from'] ?? null : null;
         $to = \is_array($value) ? $value['to'] ?? null : null;
         $sealed = SealedValue::parse($to);
-        if (!$sealed instanceof SealedValue || $sealed->owner !== $user->getId()->toRfc4122() || $sealed->key !== $current) {
+        if (!\is_string($to) || !$sealed instanceof SealedValue || $sealed->owner !== $user->getId()->toRfc4122() || $sealed->key !== $current) {
             throw new VaultException('values', 'core.vault.stale');
         }
         if (!\is_string($from) || !str_starts_with($from, self::prefix($user)) || 1 !== preg_match('/^s1\.[0-9a-f-]{36}\.[0-9a-f-]{36}\.[\w-]{16}\.$/D', $from)) {
@@ -134,11 +135,12 @@ final class VaultRenewal
         }
 
         $identifier = $metadata->getSingleIdentifierFieldName();
-        $update = 'UPDATE %s e SET e.%s = :to WHERE e.%s = :id AND SUBSTRING(e.%2$s, 1, %d) = :from';
+        $update = 'UPDATE %s e SET e.%s = :to WHERE e.%s = :id AND SUBSTRING(e.%2$s, 1, %d) = :from AND LENGTH(e.%2$s) = :length';
         $this->entityManager->createQuery(\sprintf($update, $metadata->getName(), $field, $identifier, \strlen($from)))
             ->setParameter('to', $to, Types::TEXT)
             ->setParameter('id', $id, $metadata->getTypeOfField($identifier))
             ->setParameter('from', $from)
+            ->setParameter('length', \strlen($to))
             ->execute();
     }
 

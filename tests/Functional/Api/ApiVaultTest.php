@@ -357,8 +357,9 @@ final class ApiVaultTest extends HeadlessApiTestCase
         // Bob, with a value of his own, aimed at the item of Ada
         $this->call('POST', '/account/vault/reseal', ['values' => [['from' => self::header($value), 'to' => self::sealed($bob, $bobKey)] + $good], 'after' => null], $bobToken);
         self::assertResponseStatusCodeSame(422);
-        // A value that changed meanwhile is not overwritten
+        // A value that changed meanwhile is not overwritten, nor is a longer text let in
         $this->reseal($token, [['from' => self::header(self::sealed($ada, $key))] + $good]);
+        $this->reseal($token, [['to' => $good['to'] . self::text(1000)] + $good]);
         self::assertSame($value, $this->entityManager()->getConnection()->fetchOne('SELECT content FROM note WHERE id = ?', [$id]));
 
         // One that does not open keeps its key, whatever the browser says

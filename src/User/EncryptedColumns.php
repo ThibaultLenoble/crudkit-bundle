@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CrudKit\Bundle\User;
 
 use CrudKit\Bundle\Entity\User\AbstractUser;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -72,7 +73,11 @@ final class EncryptedColumns
         do {
             // Locked: a row changed meanwhile by the application would lose that change
             $rows = $connection->transactional(function () use ($connection, $platform, $quote, $table, $id, $idType, $indexed, $metadata, $fields, $rewrite, $last, &$count): array {
-                $select = $connection->createQueryBuilder()->select($id)->from($table)->orderBy($id)->setMaxResults(self::BATCH)->forUpdate();
+                $select = $connection->createQueryBuilder()->select($id)->from($table)->orderBy($id)->setMaxResults(self::BATCH);
+                // SQLite has one writer at a time, and no such clause
+                if (!$platform instanceof SQLitePlatform) {
+                    $select->forUpdate();
+                }
                 foreach (array_keys($fields) as $field) {
                     $select->addSelect($quote->getColumnName($field, $metadata, $platform));
                 }
