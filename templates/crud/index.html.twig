@@ -91,18 +91,19 @@
                                     {% for field in definition.listFields %}
                                         {% set value = row[field.alias] %}
                                         {% set text = value|core_format %}
+                                        {% set content = core_is_sealed(value) ? include('@CrudKit/vault/_sealed.html.twig', {value: value}) : text %}
                                         <td data-label="{{ core_field_label(definition, field) }}"{% if value is same as(true) or value is same as(false) %} class="c-table__bool"{% elseif text matches '/^-?[0-9]+([.,][0-9]+)?$/' %} class="c-table__number"{% endif %}>
                                             {%- if loop.first and bulk_actions is not empty -%}
                                                 <input type="checkbox" class="c-checkbox c-checkbox--sm c-table__check" name="ids[]" value="{{ row.__id }}" form="{{ bulk_form }}" aria-label="{{ 'core.crud.bulk.select'|trans({'%item%': text}, 'CrudKit') }}">
                                             {%- endif -%}
                                             {%- if loop.first and can.show -%}
-                                                <a class="c-table__main" href="{{ path(definition.routeName(Action.Show), {id: row.__id}) }}">{{ text }}</a>
+                                                <a class="c-table__main" href="{{ path(definition.routeName(Action.Show), {id: row.__id}) }}">{{ content }}</a>
                                             {%- elseif value is same as(true) -%}
                                                 <twig:CrudKit:Badge variant="success">{{ text }}</twig:CrudKit:Badge>
                                             {%- elseif value is same as(false) -%}
                                                 <twig:CrudKit:Badge>{{ text }}</twig:CrudKit:Badge>
                                             {%- else -%}
-                                                {{ text }}
+                                                {{ content }}
                                             {%- endif -%}
                                         </td>
                                     {% endfor %}

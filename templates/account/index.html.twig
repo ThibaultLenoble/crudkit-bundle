@@ -35,6 +35,14 @@
             </section>
         {% endif %}
 
+        {% if core_vault_enabled() %}
+            <section class="c-card" id="vault">
+                <header class="c-card__header"><span class="c-tile-icon"><twig:CrudKit:Icon name="key"/></span><h2 class="c-card__title">{{ 'core.vault.title'|trans({}, 'CrudKit') }}</h2></header>
+                <p class="u-muted">{{ 'core.vault.intro'|trans({}, 'CrudKit') }}</p>
+                <div class="c-card__footer"><twig:CrudKit:Button href="{{ path('core_account_vault') }}">{{ 'core.account.two_factor_manage'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
+            </section>
+        {% endif %}
+
         <section class="c-card" id="sessions">
             <header class="c-card__header"><span class="c-tile-icon"><twig:CrudKit:Icon name="monitor"/></span><h2 class="c-card__title">{{ 'core.account.sessions'|trans({}, 'CrudKit') }}</h2></header>
             <p class="u-muted">{{ 'core.account.sessions_help'|trans({}, 'CrudKit') }}</p>

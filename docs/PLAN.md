@@ -331,9 +331,17 @@ Deux usages : l'API seule (full headless), ou un front de l'application qui se s
 - [x] 18.5 `docs/encryption.md` : clé hors de l'application, migration, limites.
 - Nom et prénom sont dans l'entité de l'application, qui pose `#[Encrypted(key: 'app')]` elle-même.
 
-### Étape 19 : chiffrement de bout en bout, en option (branche `step-19-end-to-end`)
+### Étape 19 : coffre, chiffrement de bout en bout en option (branche `step-19-end-to-end`)
 
-- À concevoir : clés par utilisateur créées dans le navigateur, clé privée enveloppée par une phrase secrète, clé de secours, le serveur ne stocke que des blocs opaques. Limites à documenter : pas de recherche côté serveur, un mot de passe oublié sans clé de secours perd les données, un code 2FA seul ne déchiffre rien, l'impersonation ne montre rien, et l'hébergeur sert le JavaScript, donc la promesse tient contre la lecture des données stockées, pas contre un hébergeur qui piégerait la page.
+Décidé le 29/12/2026 : seule la personne qui saisit lit ses données. Elle peut mandater quelqu'un pour les lire, et cela ne peut venir que d'elle.
+
+- [x] 19.1 Option `crud_kit.vault`, désactivée par défaut. Tout le chiffrement se fait dans le navigateur (WebCrypto, `assets/scripts/vault/crypto.js`, sans dépendance). Le serveur ne reçoit ni la phrase secrète, ni une clé en clair.
+- [x] 19.2 Clés : une paire RSA-OAEP par personne et une clé AES-GCM pour ses données. Ses secrets sont enveloppés par une phrase secrète (PBKDF2, 600 000 tours), différente du mot de passe, et par un code de secours affiché une fois.
+- [x] 19.3 Mandat : le mandataire donne son code (empreinte de sa clé publique), la personne le saisit, son navigateur vérifie que la clé reçue du serveur y correspond puis lui enveloppe ses clés. Lecture seule, date de fin possible. Retrait : accès supprimé et nouvelle clé pour la suite.
+- [x] 19.4 Champ `#[Sealed]` et `SealedType` : le serveur refuse un texte en clair, une valeur scellée par un autre, et une ancienne clé. Ni recherche, ni tri, ni filtre, ni valeur dans le journal.
+- [x] 19.5 Back-office (page « Mon coffre », déverrouillage, affichage) et API (`/account/vault`), fermés pendant une impersonation.
+- [x] 19.6 Tests PHP de chaque refus, tests du chiffrement avec Node, parcours complet dans un vrai navigateur. Doc `docs/vault.md`.
+- Limites à écrire : phrase et code de secours perdus, données perdues ; un mandataire a pu garder ce qu'il a lu ; l'hébergeur sert le JavaScript, donc la promesse tient contre la lecture de la base, pas contre un hébergeur qui piégerait la page.
 
 ### Étape 20 : audit de sécurité complet (en dernier, quand tout le reste est fini)
 

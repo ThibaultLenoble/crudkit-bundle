@@ -10,6 +10,8 @@ use CrudKit\Bundle\DependencyInjection\Resource\ListAttributeReader;
 use CrudKit\Bundle\Entity\Access\Permission;
 use CrudKit\Bundle\Entity\Access\Role;
 use CrudKit\Bundle\Entity\Api\ApiToken;
+use CrudKit\Bundle\Entity\Vault\Vault;
+use CrudKit\Bundle\Entity\Vault\VaultReader;
 use CrudKit\Bundle\EventListener\Audit\AuditListener;
 use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceRegistry;
@@ -23,7 +25,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  */
 final class AuditPass implements CompilerPassInterface
 {
-    private const array CORE_ENTITIES = [Role::class => 'role', Permission::class => 'permission', ApiToken::class => 'api_token'];
+    private const array CORE_ENTITIES = [Role::class => 'role', Permission::class => 'permission', ApiToken::class => 'api_token', Vault::class => 'vault', VaultReader::class => 'vault_reader'];
 
     public function process(ContainerBuilder $container): void
     {

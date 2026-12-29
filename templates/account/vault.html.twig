@@ -1,0 +1,100 @@
+{% extends '@CrudKit/layout/admin.html.twig' %}
+
+{% block title %}{{ 'core.vault.title'|trans({}, 'CrudKit') }}{% endblock %}
+
+{% macro passphrase(id, label) %}
+    <div class="c-field">
+        <label class="c-field__label" for="{{ id }}">{{ label }}</label>
+        <input class="c-input" type="password" id="{{ id }}" autocomplete="off" required>
+    </div>
+{% endmacro %}
+
+{% block content %}
+    <twig:CrudKit:PageHeader title="{{ 'core.vault.title'|trans({}, 'CrudKit') }}" subtitle="{{ 'core.vault.intro'|trans({}, 'CrudKit') }}" back="{{ path('core_account') }}" backLabel="{{ 'core.account.title'|trans({}, 'CrudKit') }}"/>
+    <noscript><twig:CrudKit:Alert type="warning">{{ 'core.vault.script'|trans({}, 'CrudKit') }}</twig:CrudKit:Alert></noscript>
+    <p class="c-vault-error" role="alert" data-core-vault-page-error hidden></p>
+
+    {# Shown once, in place of the rest: vault.js fills it #}
+    <section class="c-card c-form" data-core-vault-recovery hidden>
+        <h2 class="c-card__title">{{ 'core.vault.recovery'|trans({}, 'CrudKit') }}</h2>
+        <p>{{ 'core.vault.recovery_help'|trans({}, 'CrudKit') }}</p>
+        <p class="c-vault-code"><code data-core-vault-recovery-code></code></p>
+        <div class="c-form__actions"><twig:CrudKit:Button type="button" variant="primary" data-core-vault-recovery-saved="">{{ 'core.vault.recovery_saved'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
+    </section>
+
+    <div class="c-bento c-vault" data-core-vault-page>
+        {% if vault is null %}
+            <form class="c-card c-form" data-core-vault-form="create">
+                <h2 class="c-card__title">{{ 'core.vault.create'|trans({}, 'CrudKit') }}</h2>
+                <p class="u-muted">{{ 'core.vault.create_help'|trans({}, 'CrudKit') }}</p>
+                {{ _self.passphrase('vault-new', 'core.vault.passphrase'|trans({}, 'CrudKit')) }}
+                {{ _self.passphrase('vault-repeat', 'core.vault.repeat'|trans({}, 'CrudKit')) }}
+                <div class="c-form__actions"><twig:CrudKit:Button variant="primary">{{ 'core.vault.create'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
+            </form>
+        {% else %}
+            <section class="c-card c-form">
+                <h2 class="c-card__title">{{ 'core.vault.my_code'|trans({}, 'CrudKit') }}</h2>
+                <p class="u-muted">{{ 'core.vault.my_code_help'|trans({}, 'CrudKit') }}</p>
+                {# Read from the secrets once unlocked, not from the server #}
+                <p class="c-vault-code"><code data-core-vault-code>{{ 'core.vault.sealed'|trans({}, 'CrudKit') }}</code></p>
+                <div class="c-form__actions">
+                    <twig:CrudKit:Button type="button" data-core-vault-open="">{{ 'core.vault.unlock'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+                    <twig:CrudKit:Button type="button" data-core-vault-lock="" hidden>{{ 'core.vault.lock'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+                </div>
+            </section>
+
+            <section class="c-card c-form">
+                <h2 class="c-card__title">{{ 'core.vault.readers'|trans({}, 'CrudKit') }}</h2>
+                <p class="u-muted">{{ 'core.vault.readers_help'|trans({}, 'CrudKit') }}</p>
+                {% if readers is not empty %}
+                    <ul class="c-token-list">
+                        {% for reader in readers %}
+                            <li class="c-token-list__item">
+                                <div>
+                                    <strong>{{ reader.reader.email }}</strong>
+                                    <span class="u-muted">{{ reader.expiresAt ? 'core.vault.until_date'|trans({'%date%': reader.expiresAt|date_modify('-1 day')|core_format}, 'CrudKit') : 'core.vault.no_end'|trans({}, 'CrudKit') }}</span>
+                                </div>
+                                <twig:CrudKit:Button type="button" variant="danger" size="small" icon="trash" data-core-vault-remove="{{ reader.reader.id }}">{{ 'core.vault.remove'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                <form class="c-form" data-core-vault-form="allow">
+                    <div class="c-field">
+                        <label class="c-field__label" for="vault-code">{{ 'core.vault.reader_code'|trans({}, 'CrudKit') }}</label>
+                        <input class="c-input" id="vault-code" autocomplete="off" maxlength="60" required>
+                    </div>
+                    <div class="c-field">
+                        <label class="c-field__label" for="vault-until">{{ 'core.vault.until'|trans({}, 'CrudKit') }}</label>
+                        <input class="c-input" type="date" id="vault-until">
+                    </div>
+                    <div class="c-form__actions"><twig:CrudKit:Button variant="primary">{{ 'core.vault.allow'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
+                </form>
+            </section>
+
+            {% if owners is not empty %}
+                <section class="c-card">
+                    <h2 class="c-card__title">{{ 'core.vault.owners'|trans({}, 'CrudKit') }}</h2>
+                    <ul class="c-token-list">
+                        {% for owner in owners %}<li class="c-token-list__item"><strong>{{ owner.owner.email }}</strong></li>{% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+
+            <form class="c-card c-form" data-core-vault-form="passphrase">
+                <h2 class="c-card__title">{{ 'core.vault.change'|trans({}, 'CrudKit') }}</h2>
+                <p class="u-muted">{{ 'core.vault.change_help'|trans({}, 'CrudKit') }}</p>
+                {{ _self.passphrase('vault-current', 'core.vault.current'|trans({}, 'CrudKit')) }}
+                {{ _self.passphrase('vault-new', 'core.vault.new'|trans({}, 'CrudKit')) }}
+                {{ _self.passphrase('vault-repeat', 'core.vault.repeat'|trans({}, 'CrudKit')) }}
+                <div class="c-form__actions"><twig:CrudKit:Button>{{ 'core.vault.change'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
+            </form>
+
+            <section class="c-card c-form">
+                <h2 class="c-card__title">{{ 'core.vault.reset'|trans({}, 'CrudKit') }}</h2>
+                <p class="u-muted">{{ 'core.vault.reset_help'|trans({}, 'CrudKit') }}</p>
+                <div class="c-form__actions"><twig:CrudKit:Button type="button" variant="danger" data-core-vault-reset="">{{ 'core.vault.reset'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -28,7 +28,8 @@
             <dl class="c-details">
                 {% for field in definition.showFields %}
                     <dt>{{ core_field_label(definition, field) }}</dt>
-                    <dd>{{ core_field_value(item, field)|core_format }}</dd>
+                    {% set value = core_field_value(item, field) %}
+                    <dd>{{ core_is_sealed(value) ? include('@CrudKit/vault/_sealed.html.twig', {value: value}) : value|core_format }}</dd>
                 {% endfor %}
             </dl>
         </div>

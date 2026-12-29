@@ -32,3 +32,8 @@ qa:
     - composer install --no-interaction --no-progress --prefer-dist
   script:
     - just qa
+
+vault:
+  image: node:24-alpine
+  script:
+    - node --test 'tests/js/*.test.mjs'

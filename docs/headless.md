@@ -110,6 +110,10 @@ With `api.admin`, for whoever holds `core.security.manage` and the API role. The
 
 With `crud_kit.impersonation` and `api.auth`, `POST /impersonation/{id}` (`code`, when your policy asks for one) gives a second token, valid an hour, that acts as the user. `GET /account` then says `impersonated: true`: show it in your front end. `POST /account/logout` with that token ends the impersonation; the first token was never replaced. The rules are in [Impersonation](extending.md#impersonation).
 
+## Vault
+
+`crud_kit.vault` adds the calls of the end-to-end encryption under `/account/vault`. The encryption happens in your front end, with the module of the bundle: see [Vault](vault.md#without-the-back-office).
+
 ## Bulk actions
 
 `POST /{resource}/bulk` with `{"action": "delete", "ids": ["..."]}`. The actions are those of the list in the back-office: `delete`, `edit` with the `values` of the `bulkEdit()` fields, and your `#[AsBulkAction]`. When one item is refused or invalid, nothing changes.

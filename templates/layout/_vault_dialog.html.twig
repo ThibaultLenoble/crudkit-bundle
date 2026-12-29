@@ -1,0 +1,18 @@
+{# Asks for the passphrase of the vault: goes with _vault.html.twig, out of the content of the page #}
+{% if core_vault_enabled() and app.user and not is_granted('IS_IMPERSONATOR') %}
+    <dialog class="c-modal" id="core-vault-dialog" closedby="any" aria-labelledby="core-vault-title">
+        <form class="c-modal__panel" data-core-vault-unlock>
+            <span class="c-modal__icon" aria-hidden="true"><twig:CrudKit:Icon name="key"/></span>
+            <h2 class="c-modal__title" id="core-vault-title">{{ 'core.vault.unlock'|trans({}, 'CrudKit') }}</h2>
+            <label class="visually-hidden" for="core-vault-passphrase">{{ 'core.vault.passphrase'|trans({}, 'CrudKit') }}</label>
+            {# No name: never part of a form that is sent #}
+            <input class="c-input" type="password" id="core-vault-passphrase" autocomplete="off" placeholder="{{ 'core.vault.passphrase'|trans({}, 'CrudKit') }}" required>
+            <p class="c-vault-error" role="alert" data-core-vault-error hidden></p>
+            <div class="c-modal__actions">
+                <button type="button" class="c-button c-button--ghost" command="close" commandfor="core-vault-dialog">{{ 'core.crud.cancel'|trans({}, 'CrudKit') }}</button>
+                <twig:CrudKit:Button variant="primary">{{ 'core.vault.unlock'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+            </div>
+            <a class="u-muted" href="{{ path('core_account_vault') }}">{{ 'core.vault.forgotten'|trans({}, 'CrudKit') }}</a>
+        </form>
+    </dialog>
+{% endif %}
