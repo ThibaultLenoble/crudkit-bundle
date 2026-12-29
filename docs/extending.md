@@ -116,6 +116,31 @@ final class ReportController extends AbstractController
 
 Without `roles`, only `ROLE_SUPER_ADMIN` has the permission, until a role is given it.
 
+### Items that belong to someone
+
+Put `#[Owner]` on the association to the user, and everyone only has their own items:
+
+```php
+#[Owner]
+#[ORM\ManyToOne]
+#[ORM\JoinColumn(nullable: false)]
+private ?User $owner = null;
+```
+
+- The core sets the owner when the item is created, in the back-office and the API. Leave the property out of the form.
+- The lists, their search, filters and counts, the pages, the bulk actions, the dashboard tiles, the autocompletion and the choices of an `EntityType` only hold the items of the user. The item of someone else answers 404, like one that does not exist.
+- Roles do not change that: a super admin sees their own items only.
+- With the [vault](vault.md), the people someone lets read their data see the items too, and cannot change them. `->listField('owner')` tells them apart.
+- The activity log says who changed which item and when, without its name nor any value.
+
+The rule covers the entity of each resource, and those its filters and autocompletions search in. Three cases are yours:
+
+- **Your own queries** (a report, an export, a dashboard widget that uses the repository): inject `ItemOwnership` and call `restrict($queryBuilder, 'alias', Document::class)`, or `canRead($item)` and `canChange($item)`. Without a user, in a command or a Messenger handler, `restrict()` keeps nothing.
+- **An impersonation** shows the items of the account, though not those its user was allowed to read. Ask for the consent of the user (below), and seal what must stay unreadable.
+- **A table that already has rows** needs an owner for each before the column refuses `NULL`.
+
+This is a rule of the application: whoever reads the database still reads what is not sealed. Use the vault for that.
+
 ## Impersonation
 
 ```yaml
@@ -156,7 +181,7 @@ A voter would not do: with the default strategy of Symfony, one voter is enough 
 
 ## Vault
 
-To list the items of someone who let the user read their sealed data, ask `VaultManager::canRead($reader, $owner)` in your voter: see [Vault](vault.md).
+With `#[Owner]` (above), the people someone lets read their sealed data also see their items. Without it, ask `VaultManager::canRead($reader, $owner)` in your voter: see [Vault](vault.md).
 
 ## Menu
 

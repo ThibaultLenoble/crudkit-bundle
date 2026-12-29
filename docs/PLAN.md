@@ -346,7 +346,17 @@ Décidé le 29/12/2026 : seule la personne qui saisit lit ses données. Elle peu
 ### Étape 20 : audit de sécurité complet (en dernier, quand tout le reste est fini)
 
 - [x] 20.1 Tout le projet : authentification, 2FA, jetons, impersonation, droits, API, formulaires, requêtes, en-têtes, e-mails, chiffrement, maker, dépendances, CI, configuration demandée à l'application. Rapport des risques classés par gravité, avec preuve et correctif. Rapport : `docs/security-audit.md`.
-- [ ] 20.2 À décider : point d'extension qui limite les listes, l'API et l'autocomplétion aux éléments de la personne (risque 2 du rapport).
+- [x] 20.2 Limiter les listes aux éléments de chaque personne : étape 21.
+
+### Étape 21 : à chacun ses éléments (branche `step-21-own-items`)
+
+Décidé le 29/12/2026 : les listes ne montrent que les éléments de la personne.
+
+- [x] 21.1 `#[Owner]` sur l'association vers l'utilisateur, lu à la compilation. Le core pose le propriétaire à la création.
+- [x] 21.2 `ItemOwnership` applique la règle à toutes les lectures du core : listes, compteurs, pages, actions en masse, tableau de bord, filtres, autocomplétion, `EntityType`. Super admin compris. Sans utilisateur, rien.
+- [x] 21.3 Les personnes mandatées par le coffre lisent sans modifier. Une impersonation n'hérite pas de ces mandats.
+- [x] 21.4 Le journal d'activité ne garde ni nom ni valeur de ces éléments.
+- [x] 21.5 Tests de chaque contournement, API et back-office. Doc `docs/extending.md`.
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.
