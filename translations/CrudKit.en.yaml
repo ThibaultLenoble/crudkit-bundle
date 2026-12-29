@@ -136,7 +136,7 @@ core:
             ignore: "If you did not sign up, ignore this e-mail: the account cannot be used without a password."
     api_error:
         credentials: "Invalid credentials."
-        wrong_password: "Wrong password."
+        wrong_password: The current password is wrong.
         invalid_link: "This link is invalid or has expired."
     invitation:
         title: Invite a user

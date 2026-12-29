@@ -44,11 +44,11 @@ final class TwoFactorTest extends WebTestCase
         self::assertStringStartsWith('data:image/svg+xml;base64,', $qr);
         self::assertStringContainsString('<svg', (string) base64_decode(substr($qr, 26), true));
 
-        $this->client->submitForm('Enable', ['code' => '000000']);
+        $this->client->submitForm('Enable', ['code' => '000000', 'password' => self::PASSWORD]);
         self::assertResponseStatusCodeSame(422);
         self::assertFalse($this->reload($user)->isTotpAuthenticationEnabled());
 
-        $crawler = $this->client->submitForm('Enable', ['code' => self::code($secret)]);
+        $crawler = $this->client->submitForm('Enable', ['code' => self::code($secret), 'password' => self::PASSWORD]);
         self::assertResponseIsSuccessful();
         self::assertCount(10, $crawler->filter('[data-backup-code]'));
         self::assertTrue($this->reload($user)->isTotpAuthenticationEnabled());

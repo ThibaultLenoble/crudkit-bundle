@@ -21,11 +21,15 @@
             <img src="{{ qr_code }}" width="240" height="240" alt="{{ 'core.two_factor.qr_alt'|trans({}, 'CrudKit') }}" data-totp-qr>
             <p><a href="{{ provisioning_uri }}">{{ 'core.two_factor.open_app'|trans({}, 'CrudKit') }}</a></p>
             <p>{{ 'core.two_factor.secret'|trans({}, 'CrudKit') }} <code data-totp-secret>{{ secret }}</code></p>
-            {% if error %}<twig:CrudKit:Alert type="error">{{ 'core.two_factor.invalid_code'|trans({}, 'CrudKit') }}</twig:CrudKit:Alert>{% endif %}
+            {% if error %}<twig:CrudKit:Alert type="error">{{ error|trans({}, 'CrudKit') }}</twig:CrudKit:Alert>{% endif %}
             <form method="post" class="c-form">
                 <div class="c-field">
                     <label class="c-field__label" for="two-factor-enable-code">{{ 'core.two_factor.code'|trans({}, 'CrudKit') }}</label>
                     <input class="c-input" id="two-factor-enable-code" name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" required>
+                </div>
+                <div class="c-field">
+                    <label class="c-field__label" for="two-factor-enable-password">{{ 'core.account.current_password'|trans({}, 'CrudKit') }}</label>
+                    <input class="c-input" type="password" id="two-factor-enable-password" name="password" autocomplete="current-password" maxlength="4096" required>
                 </div>
                 <input type="hidden" name="_token" value="{{ csrf_token('core-2fa-enable') }}">
                 <div class="c-form__actions"><twig:CrudKit:Button variant="primary">{{ 'core.two_factor.enable'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>

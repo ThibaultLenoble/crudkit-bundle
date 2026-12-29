@@ -10,10 +10,10 @@ use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
 
 /**
- * The current password is asked first: an open session alone cannot change it.
+ * The current password is asked first: an open session alone cannot change it. AccountController
+ * checks it, with a limit on the attempts (IdentityCheck).
  *
  * @extends AbstractType<array{current: string, password: string}>
  */
@@ -24,7 +24,6 @@ final class ChangePasswordType extends AbstractType
         $builder
             ->add('current', PasswordType::class, [
                 'label' => 'core.account.current_password',
-                'constraints' => [new UserPassword(message: 'core.account.wrong_password')],
                 'attr' => ['autocomplete' => 'current-password', 'maxlength' => 4096],
             ])
             ->add('password', RepeatedType::class, [

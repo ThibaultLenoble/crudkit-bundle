@@ -9,17 +9,20 @@ use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\EventListener\User\UserLocaleSubscriber;
 use CrudKit\Bundle\Form\User\AccountPreferencesType;
 use CrudKit\Bundle\Form\User\ChangePasswordType;
+use CrudKit\Bundle\User\IdentityCheck;
 use CrudKit\Bundle\User\UserManager;
 use CrudKit\Bundle\Vault\VaultManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The account of the logged-in user: interface language, password, two-factor authentication.
@@ -34,6 +37,8 @@ final class AccountController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly UserManager $userManager,
         private readonly ApiTokenManager $tokens,
+        private readonly IdentityCheck $identity,
+        private readonly TranslatorInterface $translator,
         private readonly FormFactoryInterface $formFactory,
         #[Autowire(param: 'kernel.enabled_locales')]
         private readonly array $enabledLocales,
@@ -72,6 +77,17 @@ final class AccountController extends AbstractController
         }
 
         $password->handleRequest($request);
+        if ($password->isSubmitted() && 0 === \count($password->getErrors())) {
+            $current = $password->get('current')->getData();
+            $error = match ($this->identity->password($user, \is_string($current) ? $current : '')) {
+                true => null,
+                false => 'core.api_error.wrong_password',
+                null => 'core.login.error.throttled',
+            };
+            if (null !== $error) {
+                $password->get('current')->addError(new FormError($this->translator->trans($error, [], 'CrudKit')));
+            }
+        }
         if ($password->isSubmitted() && $password->isValid()) {
             $plain = $password->get('password')->getData();
             if (\is_string($plain)) {
