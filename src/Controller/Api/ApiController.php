@@ -11,14 +11,13 @@ use CrudKit\Bundle\Resource\Action;
 use CrudKit\Bundle\Resource\Autocompleter;
 use CrudKit\Bundle\Resource\AutocompleteSources;
 use CrudKit\Bundle\Resource\Bulk\BulkActions;
+use CrudKit\Bundle\Resource\ItemFinder;
 use CrudKit\Bundle\Resource\ItemOwnership;
 use CrudKit\Bundle\Resource\ListQuery;
 use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceLister;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Resource\ResourceSubject;
-use CrudKit\Bundle\Routing\Resource\ResourceRouteLoader;
-use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -45,6 +44,7 @@ final class ApiController extends AbstractApiController
         private readonly AutocompleteSources $autocompleteSources,
         private readonly Autocompleter $autocompleter,
         private readonly ItemOwnership $ownership,
+        private readonly ItemFinder $finder,
     ) {
     }
 
@@ -150,7 +150,7 @@ final class ApiController extends AbstractApiController
         $data = self::payload($request);
         $name = self::text($data, 'action');
         $bulk = $definition->getBulkActions()[$name] ?? throw new BadRequestHttpException('Unknown bulk action.');
-        $items = $this->findMany($definition, self::texts($data, 'ids') ?? []);
+        $items = $this->finder->findMany($definition, self::texts($data, 'ids') ?? []);
         // Before "no item": the answer must not depend on what exists
         $this->denyAccessUnlessGranted($bulk['requires']->attribute(), ResourceSubject::anyItem($definition));
         foreach ($items as $item) {
@@ -202,36 +202,6 @@ final class ApiController extends AbstractApiController
         return null;
     }
 
-    /**
-     * Items in one query. Unknown identifiers are left out (deleted meanwhile).
-     *
-     * @param list<string> $ids
-     *
-     * @return list<object>
-     */
-    private function findMany(ResourceDefinition $definition, array $ids): array
-    {
-        if (\count($ids) > ResourceDefinition::MAX_PER_PAGE) {
-            throw new BadRequestHttpException(\sprintf('At most %d items at once.', ResourceDefinition::MAX_PER_PAGE));
-        }
-        if (!array_all($ids, static fn (string $id): bool => 1 === preg_match('/^(?:' . ResourceRouteLoader::ID_REQUIREMENT . ')$/', $id))) {
-            throw new BadRequestHttpException('Malformed identifier.');
-        }
-        if ([] === $ids) {
-            return [];
-        }
-
-        $entityManager = $this->entityManager($definition);
-        $field = $entityManager->getClassMetadata($definition->getEntityClass())->getSingleIdentifierFieldName();
-        try {
-            $items = $entityManager->getRepository($definition->getEntityClass())->findBy([$field => array_values(array_unique($ids))]);
-        } catch (ConversionException $e) {
-            throw new BadRequestHttpException('Malformed identifier.', previous: $e);
-        }
-
-        return array_values(array_filter($items, $this->ownership->canRead(...)));
-    }
-
     private function definition(Request $request): ResourceDefinition
     {
         $this->guard();
@@ -275,17 +245,7 @@ final class ApiController extends AbstractApiController
 
     private function find(ResourceDefinition $definition, string $id): object
     {
-        try {
-            $item = $this->entityManager($definition)->find($definition->getEntityClass(), $id);
-        } catch (ConversionException) {
-            $item = null;
-        }
-
-        if (null === $item || !$this->ownership->canRead($item)) {
-            throw new NotFoundHttpException();
-        }
-
-        return $item;
+        return $this->finder->find($definition, $id) ?? throw new NotFoundHttpException();
     }
 
     private function identifier(EntityManagerInterface $entityManager, object $item): string
