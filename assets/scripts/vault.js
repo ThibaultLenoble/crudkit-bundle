@@ -98,11 +98,23 @@ const run = async () => {
         element.hidden = false;
     };
 
+    /** Renewed or started over in another browser: the keys kept here open nothing any more */
+    const stillMine = async () => {
+        const { vault: mine } = await state();
+        const current = mine?.keys.find((key) => key.id === mine.current_key);
+        return current !== undefined && vault.unwrapOwn(session, current).then(() => true, () => false);
+    };
+
     /* Values and fields of the page */
     const reveal = async () => {
         const values = [...document.querySelectorAll('[data-core-sealed]:not([data-open])')];
         const fields = [...document.querySelectorAll('[data-core-sealed-field]')];
-        root.hidden = session !== null || (values.length === 0 && fields.length === 0);
+        const something = values.length > 0 || fields.length > 0;
+        if (session && something && !await stillMine()) {
+            await forget();
+            session = null;
+        }
+        root.hidden = session !== null || !something;
         if (!session) {
             return;
         }
