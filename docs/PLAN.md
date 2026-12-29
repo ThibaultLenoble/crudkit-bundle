@@ -301,11 +301,11 @@ Deux usages : l'API seule (full headless), ou un front de l'application qui se s
 
 ### Étape 15 : connexion et comptes par l'API (branche `step-15-api-auth`)
 
-- [ ] 15.1 2FA à la place du mot de passe : un compte avec le 2FA entre avec son e-mail et un code (application ou secours), sur le web comme par l'API. Le mot de passe seul ne suffit jamais : il mène à l'étape du code. `crud_kit.two_factor.require_password: true` exige toujours mot de passe + code. Un code seul est plus faible (6 chiffres) : 5 essais par quart d'heure et 20 par jour et par compte, un code ne sert qu'une fois, et un échec ne dit pas si le compte a le 2FA.
-- [ ] 15.2 `crud_kit.api.auth` (désactivé par défaut) : `POST /login` donne un jeton de connexion (table `core_api_token`, colonne `login`), `POST /logout` le révoque. Un changement de mot de passe révoque les jetons de connexion, pas les jetons personnels.
-- [ ] 15.3 Mot de passe oublié, et inscription (`api.auth.registration`) : l'adresse seule est demandée, le lien reçu sert à choisir le mot de passe. Même réponse que l'adresse soit connue ou non ; aucun rôle donné.
-- [ ] 15.4 Mon compte : profil, langue, mot de passe, jetons, autres sessions, 2FA. Ce qui touche à la sécurité du compte demande un jeton de connexion, pas un jeton personnel.
-- [ ] 15.5 Tests, doc, CHANGELOG (migration : colonne `login`).
+- [x] 15.1 2FA à la place du mot de passe : un compte avec le 2FA entre avec son e-mail et un code (application ou secours), sur le web comme par l'API. Le mot de passe seul ne suffit jamais : il mène à l'étape du code. `crud_kit.two_factor.require_password: true` exige toujours mot de passe + code. Un code seul est plus faible (6 chiffres) : 5 essais par quart d'heure et 20 par jour et par compte, un code ne sert qu'une fois, et un échec ne dit pas si le compte a le 2FA.
+- [x] 15.2 `crud_kit.api.auth` (désactivé par défaut) : `POST /login` donne un jeton de connexion (table `core_api_token`, colonne `login`), `POST /account/logout` le révoque. Un changement de mot de passe révoque les jetons de connexion, pas les jetons personnels.
+- [x] 15.3 Mot de passe oublié, et inscription (`api.auth.registration`) : l'adresse seule est demandée, le lien reçu sert à choisir le mot de passe. Même réponse que l'adresse soit connue ou non ; aucun rôle donné.
+- [x] 15.4 Mon compte : profil, langue, mot de passe, jetons, autres sessions, 2FA. Ce qui touche à la sécurité du compte demande un jeton de connexion, pas un jeton personnel.
+- [x] 15.5 Tests, doc, CHANGELOG (migration : colonne `login`).
 
 ### Étape 16 : le back-office par l'API (branche `step-16-admin-api`)
 

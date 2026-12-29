@@ -6,8 +6,11 @@ namespace CrudKit\Bundle\Api;
 
 use CrudKit\Bundle\Entity\Api\ApiToken;
 use CrudKit\Bundle\Entity\User\AbstractUser;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Uid\Uuid;
 
 final class ApiTokenManager
@@ -18,22 +21,53 @@ final class ApiTokenManager
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
+        #[Autowire(param: 'crud_kit.api.auth.token_lifetime')]
+        private readonly int $loginLifetime,
     ) {
     }
 
     /**
      * @return array{ApiToken, string} the stored token and its plain value, to show once
      */
-    public function create(AbstractUser $user, string $name, ?\DateTimeImmutable $expiresAt = null): array
+    public function create(AbstractUser $user, string $name, ?\DateTimeImmutable $expiresAt = null, bool $login = false): array
     {
         // A recognisable prefix lets secret scanners spot leaked tokens
         $plain = self::PREFIX . rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-        $token = new ApiToken($user, mb_substr($name, 0, 100), self::hash($plain), $expiresAt);
+        $token = new ApiToken($user, mb_substr($name, 0, 100), self::hash($plain), $expiresAt, $login);
 
         $this->entityManager->persist($token);
         $this->entityManager->flush();
 
         return [$token, $plain];
+    }
+
+    /**
+     * Token of a login: as a session, it ends with a change of password (UserManager).
+     *
+     * @return array{ApiToken, string} the stored token and its plain value
+     */
+    public function createLogin(AbstractUser $user, string $name): array
+    {
+        // Nothing else removes the tokens that expired
+        $this->entityManager->createQuery('DELETE ' . ApiToken::class . ' t WHERE t.user = :user AND t.login = true AND t.expiresAt < :now')
+            ->setParameter('user', $user->getId(), UuidType::NAME)
+            ->setParameter('now', $this->clock->now(), Types::DATETIME_IMMUTABLE)
+            ->execute();
+
+        return $this->create($user, $name, $this->clock->now()->modify(\sprintf('+%d seconds', $this->loginLifetime)), true);
+    }
+
+    /**
+     * Ends the logins of the user through the API, but the current one.
+     */
+    public function revokeLogins(AbstractUser $user, ?ApiToken $current = null): void
+    {
+        foreach ($this->entityManager->getRepository(ApiToken::class)->findBy(['user' => $user, 'login' => true]) as $token) {
+            if ($token !== $current) {
+                $this->entityManager->remove($token);
+            }
+        }
+        $this->entityManager->flush();
     }
 
     public function find(#[\SensitiveParameter] string $plain): ?ApiToken

@@ -7,6 +7,8 @@ namespace CrudKit\Bundle\Tests\Functional\User;
 use CrudKit\Bundle\Entity\Audit\AuditEntry;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Tests\Functional\TestHelpers;
+use CrudKit\Bundle\User\LoginException;
+use CrudKit\Bundle\User\LoginVerifier;
 use CrudKit\Bundle\User\UserManager;
 use OTPHP\TOTP;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -100,6 +102,112 @@ final class TwoFactorTest extends WebTestCase
 
         $this->client->request('GET', '/admin/');
         self::assertResponseRedirects('http://localhost/admin/2fa');
+    }
+
+    public function testCodeAloneReplacesThePassword(): void
+    {
+        $secret = $this->enrolledUser('alone@example.com')[0];
+
+        $this->submitPassword('alone@example.com', self::code($secret));
+        self::assertResponseRedirects('http://localhost/admin/');
+
+        $this->client->request('GET', '/admin/');
+        self::assertResponseIsSuccessful();
+        self::assertSame([['login', 'alone@example.com']], $this->logins());
+    }
+
+    public function testCodeOfTheAppIsAcceptedOnce(): void
+    {
+        $secret = $this->enrolledUser('replay@example.com')[0];
+        $code = self::code($secret);
+        $this->submitPassword('replay@example.com', $code);
+        self::assertResponseRedirects('http://localhost/admin/');
+
+        $this->client->getCookieJar()->clear();
+        $this->submitPassword('replay@example.com', $code);
+
+        self::assertResponseRedirects('http://localhost/admin/login');
+    }
+
+    public function testBackupCodeAloneWorksOnlyOnce(): void
+    {
+        $codes = $this->enrolledUser('spare@example.com')[1];
+        $this->submitPassword('spare@example.com', $codes[0] ?? '');
+        self::assertResponseRedirects('http://localhost/admin/');
+
+        $this->client->getCookieJar()->clear();
+        $this->submitPassword('spare@example.com', $codes[0] ?? '');
+
+        self::assertResponseRedirects('http://localhost/admin/login');
+    }
+
+    public function testACodeDoesNotReplaceAnOutdatedPasswordHash(): void
+    {
+        [$secret, , $user] = $this->enrolledUser('legacy@example.com');
+        // A hash weaker than the current settings: rehashed at the next login with the password
+        $legacy = password_hash(self::PASSWORD, \PASSWORD_BCRYPT, ['cost' => 5]);
+        $user->setPassword($legacy);
+        $this->entityManager()->flush();
+
+        $this->submitPassword('legacy@example.com', self::code($secret));
+
+        self::assertResponseRedirects('http://localhost/admin/');
+        self::assertSame($legacy, $this->reload($user)->getPassword());
+    }
+
+    public function testCodesAloneAreThrottledButThePasswordStillWorks(): void
+    {
+        $secret = $this->enrolledUser('guess@example.com')[0];
+        for ($i = 0; $i < 5; ++$i) {
+            // One client each: the limit of the account is what stops them
+            $this->submitPassword('guess@example.com', '000000', '10.0.0.' . $i);
+        }
+
+        $this->submitPassword('guess@example.com', self::code($secret), '10.0.1.1');
+        self::assertResponseRedirects('http://localhost/admin/login');
+
+        $this->submitPassword('guess@example.com', self::PASSWORD, '10.0.1.2');
+        $this->submitCode(self::code($secret));
+        $this->client->request('GET', '/admin/');
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testCodeOfADisabledAccountIsRefused(): void
+    {
+        [$secret, , $user] = $this->enrolledUser('closed@example.com');
+        $user->setEnabled(false);
+        $this->entityManager()->flush();
+
+        $this->submitPassword('closed@example.com', self::code($secret));
+
+        self::assertResponseRedirects('http://localhost/admin/login');
+    }
+
+    public function testRequirePasswordRefusesTheCodeAlone(): void
+    {
+        self::ensureKernelShutdown();
+        $this->client = self::createClient(['environment' => 'test_require_password']);
+        $this->client->disableReboot();
+        $secret = $this->enrolledUser('both@example.com')[0];
+
+        $this->client->request('GET', '/admin/login');
+        self::assertSelectorTextSame('label[for=login-password]', 'Password');
+        $this->submitPassword('both@example.com', self::code($secret));
+        self::assertResponseRedirects('http://localhost/admin/login');
+
+        $verifier = self::getContainer()->get(LoginVerifier::class);
+        self::assertInstanceOf(LoginVerifier::class, $verifier);
+        try {
+            $verifier->verify('both@example.com', '', self::code($secret), '10.1.0.1');
+            self::fail('The API must refuse the code alone too.');
+        } catch (LoginException $exception) {
+            self::assertSame(LoginException::INVALID, $exception->reason);
+        }
+
+        $this->submitPassword('both@example.com');
+        $this->submitCode(self::code($secret));
+        $this->client->request('GET', '/admin/');
+        self::assertResponseIsSuccessful();
     }
 
     public function testLoginIsLoggedOnceTheCodeIsAccepted(): void
@@ -197,10 +305,10 @@ final class TwoFactorTest extends WebTestCase
         self::assertResponseRedirects('http://localhost/admin/');
     }
 
-    private function submitPassword(string $email): void
+    private function submitPassword(string $email, string $password = self::PASSWORD, string $ip = '127.0.0.1'): void
     {
         $this->client->request('GET', '/admin/login');
-        $this->client->submitForm('Log in', ['_username' => $email, '_password' => self::PASSWORD]);
+        $this->client->submitForm('Log in', ['_username' => $email, '_password' => $password], serverParameters: ['REMOTE_ADDR' => $ip]);
     }
 
     private function submitCode(string $code): void

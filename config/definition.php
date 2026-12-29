@@ -103,6 +103,10 @@ return static function (DefinitionConfigurator $definition): void {
                 ->canBeEnabled()
                 ->children()
                     ->scalarNode('issuer')->info('Name shown in the authentication app.')->defaultValue('Back-office')->end()
+                    ->booleanNode('require_password')
+                        ->info('Ask for the password and the code. By default the code replaces the password of the accounts that turned two-factor authentication on.')
+                        ->defaultFalse()
+                    ->end()
                 ->end()
             ->end()
             ->arrayNode('api')
@@ -123,6 +127,21 @@ return static function (DefinitionConfigurator $definition): void {
                         ->validate()
                             ->ifTrue(static fn (mixed $role): bool => !is_string($role) || 1 !== preg_match('/^ROLE_[A-Z0-9_]+$/', $role))
                             ->thenInvalid('The API role must look like ROLE_SOMETHING.')
+                        ->end()
+                    ->end()
+                    ->arrayNode('auth')
+                        ->info('Login, password reset and account of the users through the API, for a front end without the back-office.')
+                        ->canBeEnabled()
+                        ->children()
+                            ->integerNode('token_lifetime')
+                                ->info('Validity of the token given at login, in seconds.')
+                                ->defaultValue(604_800)
+                                ->min(300)
+                            ->end()
+                            ->booleanNode('registration')
+                                ->info('Let anyone create an account, without any role. Needs password_reset: the password is chosen from the e-mail.')
+                                ->defaultFalse()
+                            ->end()
                         ->end()
                     ->end()
                     ->integerNode('rate_limit')
@@ -178,6 +197,15 @@ return static function (DefinitionConfigurator $definition): void {
             // The same prefix would mix the pages and the API of a resource
             ->ifTrue(static fn (array $config): bool => is_array($config['api'] ?? null) && ($config['api']['prefix'] ?? null) === ($config['route_prefix'] ?? '/admin'))
             ->thenInvalid('api.prefix and route_prefix must differ.')
+        ->end()
+        ->validate()
+            ->ifTrue(static function (array $config): bool {
+                $auth = is_array($config['api'] ?? null) && is_array($config['api']['auth'] ?? null) ? $config['api']['auth'] : [];
+                $reset = is_array($config['password_reset'] ?? null) ? $config['password_reset'] : [];
+
+                return true === ($auth['registration'] ?? false) && (true !== ($auth['enabled'] ?? false) || true !== ($reset['enabled'] ?? false));
+            })
+            ->thenInvalid('api.auth.registration needs api.auth and password_reset enabled.')
         ->end()
         ->validate()
             ->ifTrue(static function (array $config): bool {

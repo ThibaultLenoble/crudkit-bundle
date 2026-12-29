@@ -122,6 +122,7 @@ final class AccountController extends AbstractController
 
         $user->renewSessionStamp();
         $this->entityManager->flush();
+        $this->tokens->revokeLogins($user);
         $this->addFlash('success', 'core.account.sessions_closed');
 
         return $this->redirectToRoute('core_account', status: Response::HTTP_SEE_OTHER);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\User;
 
+use CrudKit\Bundle\Entity\Api\ApiToken;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -72,6 +73,10 @@ class UserManager
         $this->setPassword($user, $plainPassword);
         // A pending reset link must not work once the password changed
         $user->clearPasswordReset();
+        // Sessions end by themselves (AbstractUser::isEqualTo()), the logins through the API here
+        foreach ($this->entityManager->getRepository(ApiToken::class)->findBy(['user' => $user, 'login' => true]) as $token) {
+            $this->entityManager->remove($token);
+        }
         $this->entityManager->flush();
     }
 

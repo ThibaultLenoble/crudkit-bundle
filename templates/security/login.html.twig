@@ -13,7 +13,7 @@
             <input class="c-input" type="email" id="login-email" name="_username" value="{{ last_email }}" autocomplete="username" maxlength="180" required autofocus>
         </div>
         <div class="c-field">
-            <label class="c-field__label" for="login-password">{{ 'core.login.password'|trans({}, 'CrudKit') }}</label>
+            <label class="c-field__label" for="login-password">{{ (accepts_code|default(false) ? 'core.login.password_or_code' : 'core.login.password')|trans({}, 'CrudKit') }}</label>
             <input class="c-input" type="password" id="login-password" name="_password" autocomplete="current-password" maxlength="4096" required>
         </div>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">

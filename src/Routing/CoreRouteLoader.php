@@ -28,6 +28,8 @@ final class CoreRouteLoader extends Loader
         private readonly string $adminPrefix,
         #[Autowire(param: 'crud_kit.api.prefix')]
         private readonly string $apiPrefix,
+        #[Autowire(param: 'crud_kit.api.auth.enabled')]
+        private readonly bool $apiAuth,
     ) {
         parent::__construct();
     }
@@ -40,9 +42,15 @@ final class CoreRouteLoader extends Loader
             'crud_kit.admin.enabled' => $this->admin,
             'crud_kit.route_prefix' => $this->adminPrefix,
             'crud_kit.api.prefix' => $this->apiPrefix,
+            'crud_kit.api.auth.enabled' => $this->apiAuth,
         ]));
 
         // The API first: under the back-office prefix, its paths win over those of the pages
+        if ($this->apiAuth) {
+            foreach (['ApiAuthController', 'ApiAccountController'] as $controller) {
+                $routes->addCollection($this->routes(__DIR__ . '/../Controller/Api/' . $controller . '.php', 'attribute', $this->apiPrefix));
+            }
+        }
         $routes->addCollection($this->routes('.', ResourceRouteLoader::API_TYPE, $this->apiPrefix));
         if ($this->admin) {
             $routes->addCollection($this->routes(\dirname(__DIR__, 2) . '/config/routes/admin.php', 'php', $this->adminPrefix));
