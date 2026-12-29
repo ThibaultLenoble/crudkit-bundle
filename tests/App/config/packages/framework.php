@@ -46,7 +46,7 @@ return static function (ContainerConfigurator $container): void {
     $container->extension('doctrine', [
         'dbal' => [
             'url' => '%env(resolve:DATABASE_URL)%',
-            'dbname_suffix' => '_test',
+            'dbname_suffix' => '_test%env(default::TEST_TOKEN)%',
         ],
         'orm' => [
             'mappings' => [
@@ -60,10 +60,13 @@ return static function (ContainerConfigurator $container): void {
         ],
     ]);
 
+    // The test_headless environment has no back-office: the API alone, under /api
+    $headless = 'test_headless' === $container->env();
     $container->extension('crud_kit', [
+        'admin' => ['enabled' => !$headless],
         'user_class' => User::class,
-        'password_reset' => ['from_email' => 'no-reply@example.com'],
-        'api' => ['rate_limit' => 30],
+        'password_reset' => ['from_email' => 'no-reply@example.com', 'url' => $headless ? 'https://app.example.com/reset?token={token}' : null],
+        'api' => ['rate_limit' => 30, 'prefix' => $headless ? '/api' : null],
         'two_factor' => ['issuer' => 'Core tests'],
         // The test_no_menu_tiles environment checks the dashboard without the menu tiles
         'dashboard' => ['menu_tiles' => 'test_no_menu_tiles' !== $container->env()],
@@ -82,34 +85,36 @@ return static function (ContainerConfigurator $container): void {
         'providers' => ['core' => ['id' => UserProvider::class]],
         'firewalls' => [
             'api' => [
-                'pattern' => '^/admin/api/',
+                'pattern' => $headless ? '^/api/' : '^/admin/api/',
                 'stateless' => true,
                 'provider' => 'core',
                 'user_checker' => UserChecker::class,
                 'access_token' => ['token_handler' => ApiTokenHandler::class],
             ],
-            'main' => [
-                'lazy' => true,
-                'provider' => 'core',
-                'user_checker' => UserChecker::class,
-                'form_login' => [
-                    'login_path' => 'core_login',
-                    'check_path' => 'core_login',
-                    'default_target_path' => 'core_home',
-                    'enable_csrf' => true,
-                    'username_parameter' => '_username',
-                    'password_parameter' => '_password',
+            ...$headless ? [] : [
+                'main' => [
+                    'lazy' => true,
+                    'provider' => 'core',
+                    'user_checker' => UserChecker::class,
+                    'form_login' => [
+                        'login_path' => 'core_login',
+                        'check_path' => 'core_login',
+                        'default_target_path' => 'core_home',
+                        'enable_csrf' => true,
+                        'username_parameter' => '_username',
+                        'password_parameter' => '_password',
+                    ],
+                    'login_throttling' => ['max_attempts' => 5, 'interval' => '15 minutes', 'cache_pool' => 'test.login_throttling_cache'],
+                    'logout' => ['path' => 'core_logout', 'target' => 'core_login', 'enable_csrf' => true],
+                    'two_factor' => ['auth_form_path' => 'core_2fa_login', 'check_path' => 'core_2fa_check', 'enable_csrf' => true],
                 ],
-                'login_throttling' => ['max_attempts' => 5, 'interval' => '15 minutes', 'cache_pool' => 'test.login_throttling_cache'],
-                'logout' => ['path' => 'core_logout', 'target' => 'core_login', 'enable_csrf' => true],
-                'two_factor' => ['auth_form_path' => 'core_2fa_login', 'check_path' => 'core_2fa_check', 'enable_csrf' => true],
             ],
         ],
         'role_hierarchy' => [
             'ROLE_ADMIN' => ['ROLE_EDITOR'],
             'ROLE_SUPER_ADMIN' => ['ROLE_ADMIN'],
         ],
-        'access_control' => [
+        'access_control' => $headless ? [['path' => '^/api/', 'roles' => 'ROLE_API']] : [
             ['path' => '^/admin/(login$|password/)', 'roles' => 'PUBLIC_ACCESS'],
             // Between the password and the code: only the two-factor form
             ['path' => '^/admin/2fa', 'roles' => 'IS_AUTHENTICATED_2FA_IN_PROGRESS'],

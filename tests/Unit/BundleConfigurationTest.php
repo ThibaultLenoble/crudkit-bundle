@@ -50,6 +50,35 @@ final class BundleConfigurationTest extends TestCase
         $this->load(['route_prefix' => $prefix]);
     }
 
+    public function testApiPrefixFollowsTheRoutePrefixUnlessSet(): void
+    {
+        self::assertSame('/bo/api', $this->load(['route_prefix' => '/bo'])->getParameter('crud_kit.api.prefix'));
+        self::assertSame('/api', $this->load(['api' => ['prefix' => '/api']])->getParameter('crud_kit.api.prefix'));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function invalidHeadlessOptions(): iterable
+    {
+        yield 'API prefix' => [['api' => ['prefix' => 'https://evil.example']], 'API prefix'];
+        yield 'same prefixes' => [['api' => ['prefix' => '/admin']], 'must differ'];
+        yield 'e-mails to a missing page' => [['admin' => false, 'password_reset' => ['from_email' => 'a@example.com']], 'password_reset.url'];
+        yield 'link without the token' => [['password_reset' => ['from_email' => 'a@example.com', 'url' => 'https://app.example.com']], '{token}'];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('invalidHeadlessOptions')]
+    public function testInvalidHeadlessOptionsAreRejected(array $config, string $message): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage($message);
+
+        $this->load($config);
+    }
+
     public function testCspSourcesReachThePolicy(): void
     {
         $csp = ['style-src' => ['https://fonts.example'], 'font-src' => ['https://fonts.example']];

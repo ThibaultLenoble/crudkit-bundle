@@ -28,6 +28,10 @@ return static function (DefinitionConfigurator $definition): void {
                     ->thenInvalid('The route prefix must look like "/admin" (lowercase segments, no trailing slash), %s given.')
                 ->end()
             ->end()
+            ->arrayNode('admin')
+                ->info('The back-office pages. Disabled: none of their routes exist, for an API only or a front end of your own.')
+                ->canBeDisabled()
+            ->end()
             ->arrayNode('password_reset')
                 ->info('"Forgot your password?" by e-mail. Needs symfony/mailer configured.')
                 ->canBeEnabled()
@@ -37,6 +41,14 @@ return static function (DefinitionConfigurator $definition): void {
                         ->defaultNull()
                     ->end()
                     ->scalarNode('from_name')->defaultValue('Back-office')->end()
+                    ->scalarNode('url')
+                        ->info('Page of your front end the e-mails link to, e.g. "https://app.example.com/reset?token={token}". That of the back-office by default.')
+                        ->defaultNull()
+                        ->validate()
+                            ->ifTrue(static fn (mixed $url): bool => null !== $url && (!is_string($url) || !str_contains($url, '{token}')))
+                            ->thenInvalid('password_reset.url must contain "{token}", %s given.')
+                        ->end()
+                    ->end()
                     ->integerNode('lifetime')
                         ->info('Validity of a reset link, in seconds.')
                         ->defaultValue(3600)
@@ -97,6 +109,14 @@ return static function (DefinitionConfigurator $definition): void {
                 ->info('JSON API of the resources declared with ->api().')
                 ->addDefaultsIfNotSet()
                 ->children()
+                    ->scalarNode('prefix')
+                        ->info('URL prefix of the API, e.g. "/api". "/api" under route_prefix by default.')
+                        ->defaultNull()
+                        ->validate()
+                            ->ifTrue(static fn (mixed $prefix): bool => null !== $prefix && (!is_string($prefix) || 1 !== preg_match('#^(/[a-z0-9][a-z0-9_-]*)+$#', $prefix)))
+                            ->thenInvalid('The API prefix must look like "/api" (lowercase segments, no trailing slash), %s given.')
+                        ->end()
+                    ->end()
                     ->scalarNode('role')
                         ->info('Role needed for any API call, the OpenAPI document included, on top of the role of each action.')
                         ->defaultValue('ROLE_API')
@@ -153,5 +173,19 @@ return static function (DefinitionConfigurator $definition): void {
                     ->end()
                 ->end()
             ->end()
+        ->end()
+        ->validate()
+            // The same prefix would mix the pages and the API of a resource
+            ->ifTrue(static fn (array $config): bool => is_array($config['api'] ?? null) && ($config['api']['prefix'] ?? null) === ($config['route_prefix'] ?? '/admin'))
+            ->thenInvalid('api.prefix and route_prefix must differ.')
+        ->end()
+        ->validate()
+            ->ifTrue(static function (array $config): bool {
+                $admin = is_array($config['admin'] ?? null) ? $config['admin'] : [];
+                $reset = is_array($config['password_reset'] ?? null) ? $config['password_reset'] : [];
+
+                return false === ($admin['enabled'] ?? true) && true === ($reset['enabled'] ?? false) && null === ($reset['url'] ?? null);
+            })
+            ->thenInvalid('Without the back-office, password_reset.url must be the page of your front end that receives the token.')
         ->end();
 };

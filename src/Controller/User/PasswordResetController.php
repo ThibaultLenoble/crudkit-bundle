@@ -7,19 +7,13 @@ namespace CrudKit\Bundle\Controller\User;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Form\User\ForgotPasswordType;
 use CrudKit\Bundle\Form\User\ResetPasswordType;
+use CrudKit\Bundle\User\PasswordResetMailer;
 use CrudKit\Bundle\User\PasswordResetManager;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Address;
-use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * "Forgot your password?" flow. The answer never tells whether an account exists, both the
@@ -31,16 +25,7 @@ final class PasswordResetController extends AbstractController
 
     public function __construct(
         private readonly PasswordResetManager $passwordResetManager,
-        private readonly MailerInterface $mailer,
-        private readonly TranslatorInterface $translator,
-        #[Target('crud_kit_password_reset_email.limiter')]
-        private readonly RateLimiterFactoryInterface $emailLimiter,
-        #[Target('crud_kit_password_reset_ip.limiter')]
-        private readonly RateLimiterFactoryInterface $ipLimiter,
-        #[Autowire(param: 'crud_kit.password_reset.from_email')]
-        private readonly string $fromEmail,
-        #[Autowire(param: 'crud_kit.password_reset.from_name')]
-        private readonly string $fromName,
+        private readonly PasswordResetMailer $resetMailer,
         #[Autowire(param: 'crud_kit.password_reset.enabled')]
         private readonly bool $enabled,
     ) {
@@ -54,8 +39,8 @@ final class PasswordResetController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $email = $form->get('email')->getData();
-            if (\is_string($email)) {
-                $this->sendLink($email, (string) $request->getClientIp());
+            if (\is_string($email) && $this->resetMailer->allows($email, (string) $request->getClientIp())) {
+                $this->resetMailer->send($email);
             }
 
             // Same answer for every address, known or not, throttled or not
@@ -106,38 +91,6 @@ final class PasswordResetController extends AbstractController
         }
 
         return $this->render('@CrudKit/password/reset.html.twig', ['form' => $form], $form->isSubmitted() ? new Response(status: 422) : null);
-    }
-
-    private function sendLink(string $email, string $ip): void
-    {
-        $byEmail = $this->emailLimiter->create(mb_strtolower(trim($email)))->consume();
-        $byIp = $this->ipLimiter->create($ip)->consume();
-        if (!$byEmail->isAccepted() || !$byIp->isAccepted()) {
-            return;
-        }
-
-        $result = $this->passwordResetManager->request($email);
-        if (null === $result) {
-            return;
-        }
-
-        [$user, $token] = $result;
-        $locale = $user->getLocale();
-        $message = new TemplatedEmail()
-            ->from(new Address($this->fromEmail, $this->fromName))
-            ->to($user->getEmail())
-            ->subject($this->translator->trans('core.password.email.subject', [], 'CrudKit', $locale))
-            ->htmlTemplate('@CrudKit/email/password_reset.html.twig')
-            ->textTemplate('@CrudKit/email/password_reset.txt.twig')
-            ->context([
-                'url' => $this->generateUrl('core_password_reset_token', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL),
-                'minutes' => intdiv($this->passwordResetManager->lifetime(), 60),
-            ]);
-        if (null !== $locale) {
-            $message->locale($locale);
-        }
-
-        $this->mailer->send($message);
     }
 
     private function assertEnabled(): void

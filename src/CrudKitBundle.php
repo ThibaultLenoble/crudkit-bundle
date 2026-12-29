@@ -174,8 +174,11 @@ final class CrudKitBundle extends AbstractBundle
             ->set('crud_kit.route_prefix', self::string($config, 'route_prefix'))
             ->set('crud_kit.user_class', self::string($config, 'user_class'));
 
+        $container->parameters()->set('crud_kit.admin.enabled', false !== (self::array($config, 'admin')['enabled'] ?? null));
+
         $reset = self::array($config, 'password_reset');
         $container->parameters()
+            ->set('crud_kit.password_reset.url', \is_string($reset['url'] ?? null) ? $reset['url'] : null)
             ->set('crud_kit.password_reset.enabled', true === ($reset['enabled'] ?? null))
             ->set('crud_kit.password_reset.from_email', \is_string($reset['from_email'] ?? null) ? $reset['from_email'] : '')
             ->set('crud_kit.password_reset.from_name', \is_string($reset['from_name'] ?? null) ? $reset['from_name'] : '')
@@ -192,6 +195,7 @@ final class CrudKitBundle extends AbstractBundle
         $container->parameters()->set('crud_kit.dashboard.menu_tiles', false !== ($dashboard['menu_tiles'] ?? null));
 
         $api = self::array($config, 'api');
+        $container->parameters()->set('crud_kit.api.prefix', \is_string($api['prefix'] ?? null) ? $api['prefix'] : self::string($config, 'route_prefix') . '/api');
         $container->parameters()->set('crud_kit.api.role', \is_string($api['role'] ?? null) ? $api['role'] : 'ROLE_API');
 
         $twoFactor = self::array($config, 'two_factor');

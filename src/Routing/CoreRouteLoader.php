@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CrudKit\Bundle\Routing;
+
+use CrudKit\Bundle\Routing\Resource\ResourceRouteLoader;
+use Symfony\Component\Config\Loader\Loader;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Config\ContainerParametersResource;
+use Symfony\Component\Routing\RouteCollection;
+
+/**
+ * Every route of the core, as the configuration asks: the back-office under crud_kit.route_prefix
+ * unless crud_kit.admin is disabled, the API under crud_kit.api.prefix. What is disabled has no
+ * route at all, so nothing is left to protect.
+ */
+#[AutoconfigureTag('routing.loader')]
+final class CoreRouteLoader extends Loader
+{
+    public const string TYPE = 'crud_kit';
+
+    public function __construct(
+        #[Autowire(param: 'crud_kit.admin.enabled')]
+        private readonly bool $admin,
+        #[Autowire(param: 'crud_kit.route_prefix')]
+        private readonly string $adminPrefix,
+        #[Autowire(param: 'crud_kit.api.prefix')]
+        private readonly string $apiPrefix,
+    ) {
+        parent::__construct();
+    }
+
+    public function load(mixed $resource, ?string $type = null): RouteCollection
+    {
+        $routes = new RouteCollection();
+        // In debug, a change of the configuration rebuilds the routes
+        $routes->addResource(new ContainerParametersResource([
+            'crud_kit.admin.enabled' => $this->admin,
+            'crud_kit.route_prefix' => $this->adminPrefix,
+            'crud_kit.api.prefix' => $this->apiPrefix,
+        ]));
+
+        // The API first: under the back-office prefix, its paths win over those of the pages
+        $routes->addCollection($this->routes('.', ResourceRouteLoader::API_TYPE, $this->apiPrefix));
+        if ($this->admin) {
+            $routes->addCollection($this->routes(\dirname(__DIR__, 2) . '/config/routes/admin.php', 'php', $this->adminPrefix));
+            $routes->addCollection($this->routes('.', ResourceRouteLoader::TYPE, $this->adminPrefix));
+        }
+
+        return $routes;
+    }
+
+    public function supports(mixed $resource, ?string $type = null): bool
+    {
+        return self::TYPE === $type;
+    }
+
+    private function routes(string $resource, string $type, string $prefix): RouteCollection
+    {
+        $routes = $this->import($resource, $type);
+        if (!$routes instanceof RouteCollection) {
+            throw new \LogicException(\sprintf('No route in "%s".', $resource));
+        }
+        $routes->addPrefix($prefix);
+
+        return $routes;
+    }
+}
