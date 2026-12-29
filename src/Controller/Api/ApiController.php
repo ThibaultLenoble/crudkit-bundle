@@ -11,6 +11,7 @@ use CrudKit\Bundle\Resource\Action;
 use CrudKit\Bundle\Resource\Autocompleter;
 use CrudKit\Bundle\Resource\AutocompleteSources;
 use CrudKit\Bundle\Resource\Bulk\BulkActions;
+use CrudKit\Bundle\Resource\ItemOwnership;
 use CrudKit\Bundle\Resource\ListQuery;
 use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceLister;
@@ -43,6 +44,7 @@ final class ApiController extends AbstractApiController
         private readonly OpenApiFactory $openApi,
         private readonly AutocompleteSources $autocompleteSources,
         private readonly Autocompleter $autocompleter,
+        private readonly ItemOwnership $ownership,
     ) {
     }
 
@@ -92,6 +94,7 @@ final class ApiController extends AbstractApiController
 
         $class = $definition->getEntityClass();
         $item = new $class();
+        $this->ownership->assign($item);
         $form = $this->submit($definition, $item, self::payload($request), true);
         if (!$form->isValid()) {
             return self::violations($form);
@@ -221,10 +224,12 @@ final class ApiController extends AbstractApiController
         $entityManager = $this->entityManager($definition);
         $field = $entityManager->getClassMetadata($definition->getEntityClass())->getSingleIdentifierFieldName();
         try {
-            return array_values($entityManager->getRepository($definition->getEntityClass())->findBy([$field => array_values(array_unique($ids))]));
+            $items = $entityManager->getRepository($definition->getEntityClass())->findBy([$field => array_values(array_unique($ids))]);
         } catch (ConversionException $e) {
             throw new BadRequestHttpException('Malformed identifier.', previous: $e);
         }
+
+        return array_values(array_filter($items, $this->ownership->canRead(...)));
     }
 
     private function definition(Request $request): ResourceDefinition
@@ -276,7 +281,11 @@ final class ApiController extends AbstractApiController
             $item = null;
         }
 
-        return $item ?? throw new NotFoundHttpException();
+        if (null === $item || !$this->ownership->canRead($item)) {
+            throw new NotFoundHttpException();
+        }
+
+        return $item;
     }
 
     private function identifier(EntityManagerInterface $entityManager, object $item): string

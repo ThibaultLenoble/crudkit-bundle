@@ -19,6 +19,7 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 - `crud_kit.encryption`: the address and the two-factor secret of the users are encrypted in the database, and the activity log and the sessions hold no personal data. Disabled by default, built on the KeyManagement component of Symfony, which is still experimental. See [docs/encryption.md](docs/encryption.md). Commands `core:encryption:index-key`, `core:encryption:encrypt-existing` and `core:audit:anonymize`.
 - `UserLookup::byEmail()` finds a user by address, encrypted or not.
 - `crud_kit.vault`: end-to-end encryption. A `#[Sealed]` property (form field `SealedType`) is encrypted in the browser of its author; only they, and the people they allow with a reader code, can read it. In the back-office and the API. Disabled by default. **Migration needed**: tables `core_vault`, `core_vault_reader` and `core_vault_key`. See [docs/vault.md](docs/vault.md), limits included.
+- `#[Owner]`, on the association of an entity to a user: each person only sees and changes their own items, in the lists, the pages, the API, the autocompletion and the choices of the forms, whatever their role. Those they let read their vault see them too, in reading only. The activity log keeps no name nor value of these items.
 - A resource that searches, sorts or filters an `#[Encrypted]` or `#[Sealed]` property fails the build. The activity log says that such a property changed, without its value.
 
 ### Changed
@@ -47,6 +48,7 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ### Fixed
 
+- Activity log: a `#[Sensitive]` to-many association is masked. The names of its items were written.
 - A call to the API no longer opens a session for a user who chose a language.
 
 ## [0.1.7] - 2026-12-24

@@ -49,7 +49,7 @@ A reader reads everything the owner sealed, changes none of it, and cannot pass 
 
 Removing a reader closes their access at once and changes the key for what is written next. When an end date passes, the server closes the access, and the browser of the owner changes the key before it seals anything new.
 
-The vault decides who can *read a value*. Which items someone can *list* is still the job of your voters: `VaultManager::canRead($reader, $owner)` tells them whether the owner allowed it.
+The vault decides who can *read a value*. Which items someone can *list* is another matter: with [`#[Owner]`](extending.md#items-that-belong-to-someone) on the entity, each person only has their items, and those of the people who let them read. Without it, whoever may list the resource sees every item, sealed values apart.
 
 ## What it does not protect from
 

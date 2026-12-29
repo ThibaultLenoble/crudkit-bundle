@@ -27,7 +27,7 @@ Corrigé pendant l'étape 17 : `egulias/email-validator` 4.0.5 (injection SMTP, 
 ## Risques restants, à décider
 
 1. **Secret 2FA en clair dans la base (haute, configuration par défaut).** Un code remplace le mot de passe : qui lit la base, ou une sauvegarde, calcule les codes et ouvre ces comptes. Activer `crud_kit.encryption`, ou `two_factor.require_password`. Conseillé : les deux pour des données sensibles.
-2. **Une liste montre tous les éléments (haute pour une application où chacun a ses données).** Les droits portent sur la ressource, et un voter de l'application filtre chaque élément ouvert, mais ni la liste, ni sa recherche, ni ses compteurs, ni l'autocomplétion, ni l'API ne se limitent aux éléments de la personne. Le coffre cache les valeurs scellées, pas les titres, les dates ni l'existence des éléments. Il manque un point d'extension qui filtre la requête.
+2. **Une liste montre tous les éléments : corrigé à l'étape 21, à activer par entité.** `#[Owner]` limite chaque personne à ses éléments, super admin compris (`docs/extending.md`). Sans cet attribut, qui peut lister la ressource voit tout. Une impersonation montre encore les éléments non scellés du compte : exiger le consentement de la personne.
 3. **L'hébergeur sert le JavaScript du coffre.** Il ne lit pas la base, mais pourrait modifier la page pour capter la phrase secrète. Pour s'en protéger : hébergement chez le client, ou front livré séparément.
 4. **Texte forgé pour un mandataire.** Le coffre garantit la confidentialité, pas l'auteur : un serveur malveillant peut montrer à un mandataire un texte que le propriétaire n'a pas écrit. Il ne peut pas lire le vrai.
 5. **Composant expérimental.** `symfony/key-management`, utilisé par `crud_kit.encryption`, peut changer sans préavis.

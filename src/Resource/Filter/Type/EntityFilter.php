@@ -7,6 +7,7 @@ namespace CrudKit\Bundle\Resource\Filter\Type;
 use CrudKit\Bundle\Resource\Filter\AsFilterType;
 use CrudKit\Bundle\Resource\Filter\FilterField;
 use CrudKit\Bundle\Resource\Filter\FilterTypeInterface;
+use CrudKit\Bundle\Resource\ItemOwnership;
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
@@ -29,6 +30,7 @@ final class EntityFilter implements FilterTypeInterface
     public function __construct(
         private readonly ManagerRegistry $doctrine,
         private readonly PropertyAccessorInterface $propertyAccessor,
+        private readonly ItemOwnership $ownership,
     ) {
     }
 
@@ -53,7 +55,9 @@ final class EntityFilter implements FilterTypeInterface
             return null;
         }
 
-        return [] === $items ? null : array_values($items);
+        $items = array_values(array_filter($items, $this->ownership->canRead(...)));
+
+        return [] === $items ? null : $items;
     }
 
     public function apply(QueryBuilder $builder, FilterField $filter, string $expression, mixed $value, string $parameter): void
@@ -78,6 +82,7 @@ final class EntityFilter implements FilterTypeInterface
         [$entityManager, $class] = $this->target($filter);
         $label = $filter->option('label');
         $builder = $entityManager->createQueryBuilder()->select('t')->from($class, 't')->setMaxResults(self::MAX_CHOICES);
+        $this->ownership->restrict($builder, 't', $class);
         if (null !== $label) {
             $builder->orderBy('t.' . $label);
         }

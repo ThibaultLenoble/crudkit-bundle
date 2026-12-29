@@ -27,7 +27,7 @@ final class ApiNormalizer
         $items = [];
         foreach ($page->rows as $row) {
             $item = ['id' => $this->value($row['__id'] ?? null)];
-            unset($row['__id']);
+            unset($row['__id'], $row['__mine']);
             foreach ($row as $key => $value) {
                 $item[$key] = $this->value($value);
             }

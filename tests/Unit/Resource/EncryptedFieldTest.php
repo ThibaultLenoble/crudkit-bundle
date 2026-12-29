@@ -9,6 +9,7 @@ use CrudKit\Bundle\DependencyInjection\Resource\ResourcePass;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use CrudKit\Bundle\Tests\App\Entity\User;
 use CrudKit\Bundle\Tests\Unit\Resource\Fixture\EncryptedResource;
+use CrudKit\Bundle\Tests\Unit\Resource\Fixture\WrongOwnerResource;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -37,6 +38,17 @@ final class EncryptedFieldTest extends TestCase
         $this->expectExceptionMessage('"content" is sealed');
 
         $this->compile();
+    }
+
+    public function testOwnerThatIsNotAUserFailsTheBuild(): void
+    {
+        $container = new ContainerBuilder();
+        $container->register(ResourceRegistry::class);
+        $container->register(WrongOwnerResource::class)->addTag(ResourcePass::TAG);
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('#[Owner] is for an association to one user');
+
+        new ResourcePass()->process($container);
     }
 
     public function testShowingItIsAllowed(): void

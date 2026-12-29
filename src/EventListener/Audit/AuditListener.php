@@ -8,6 +8,7 @@ use CrudKit\Bundle\Audit\AuditAction;
 use CrudKit\Bundle\Audit\AuditLogger;
 use CrudKit\Bundle\Audit\AuditRecord;
 use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\Resource\ItemOwnership;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -40,6 +41,7 @@ final class AuditListener implements ResetInterface
      */
     public function __construct(
         private readonly AuditLogger $logger,
+        private readonly ItemOwnership $ownership,
         private readonly array $audited = [],
         #[Autowire(param: 'crud_kit.encryption.enabled')]
         private readonly bool $opaque = false,
@@ -170,7 +172,9 @@ final class AuditListener implements ResetInterface
         }
 
         $changes = $record->changes ?? [];
-        $changes[$collection->getMapping()->fieldName] = [
+        $field = $collection->getMapping()->fieldName;
+        $sensitive = $this->audited[$manager->getClassMetadata($owner::class)->getName()]['sensitive'] ?? [];
+        $changes[$field] = \in_array($field, $sensitive, true) ? ['masked' => true] : [
             'added' => array_values(array_map(fn (mixed $item): mixed => $this->value($manager, $item), \array_slice($added, 0, self::MAX_ITEMS))),
             'removed' => array_values(array_map(fn (mixed $item): mixed => $this->value($manager, $item), \array_slice($removed, 0, self::MAX_ITEMS))),
         ];
@@ -188,6 +192,8 @@ final class AuditListener implements ResetInterface
             $value instanceof \DateTimeInterface => $value->format('Y-m-d H:i:s'),
             $value instanceof \BackedEnum => $value->value,
             $value instanceof \UnitEnum => $value->name,
+            // The name of an item someone keeps for themselves
+            \is_object($value) && $this->ownership->isOwned($value::class) => '#' . ($this->id($manager, $value) ?? '?'),
             \is_array($value) => array_map(fn (mixed $item): mixed => $this->value($manager, $item), \array_slice($value, 0, self::MAX_ITEMS, true)),
             // With encrypted users, the name of an item may be that of a person
             $value instanceof \Stringable && (!$this->opaque || $value instanceof AbstractUid) => self::cut((string) $value),
@@ -214,6 +220,7 @@ final class AuditListener implements ResetInterface
     private function label(object $entity): ?string
     {
         return match (true) {
+            $this->ownership->isOwned($entity::class) => null,
             $entity instanceof \Stringable => self::cut((string) $entity),
             $entity instanceof AbstractUser => self::cut($entity->getEmail()),
             $entity instanceof UserInterface => self::cut($entity->getUserIdentifier()),

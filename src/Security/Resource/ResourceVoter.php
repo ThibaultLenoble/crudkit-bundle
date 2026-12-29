@@ -6,6 +6,7 @@ namespace CrudKit\Bundle\Security\Resource;
 
 use CrudKit\Bundle\Access\SecurityModel;
 use CrudKit\Bundle\Resource\Action;
+use CrudKit\Bundle\Resource\ItemOwnership;
 use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceSubject;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -16,10 +17,11 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 /**
  * Grants a resource action to users holding one of its roles (role hierarchy included), when
  * the action is enabled. The roles are those set in the back-office for "<resource>.<action>",
- * or the role of the definition when none was set. ROLE_SUPER_ADMIN is always granted.
+ * or the role of the definition when none was set. ROLE_SUPER_ADMIN is always granted, except
+ * on the items of someone else when the entity has an #[Owner].
  * Everything else is denied: no rule, no access.
  *
- * Finer rules (ownership, state of the item...) go in an application voter on the same
+ * Finer rules (state of the item...) go in an application voter on the same
  * attributes, with the "unanimous" strategy or by decorating this voter.
  *
  * @extends Voter<string, ResourceSubject>
@@ -29,6 +31,7 @@ final class ResourceVoter extends Voter
     public function __construct(
         private readonly AccessDecisionManagerInterface $accessDecisionManager,
         private readonly SecurityModel $model,
+        private readonly ItemOwnership $ownership,
     ) {
     }
 
@@ -50,6 +53,11 @@ final class ResourceVoter extends Voter
         }
 
         if (null !== $subject->item && !$subject->item instanceof ($subject->definition->getEntityClass())) {
+            return false;
+        }
+
+        // #[Owner] comes before every role, the super admin included
+        if (null !== $subject->item && !(Action::Show === $action ? $this->ownership->canRead($subject->item, $token) : $this->ownership->canChange($subject->item, $token))) {
             return false;
         }
 

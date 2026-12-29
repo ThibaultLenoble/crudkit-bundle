@@ -13,6 +13,7 @@ use CrudKit\Bundle\Entity\Api\ApiToken;
 use CrudKit\Bundle\Entity\Vault\Vault;
 use CrudKit\Bundle\Entity\Vault\VaultReader;
 use CrudKit\Bundle\EventListener\Audit\AuditListener;
+use CrudKit\Bundle\Resource\ItemOwnership;
 use CrudKit\Bundle\Resource\ResourceDefinition;
 use CrudKit\Bundle\Resource\ResourceRegistry;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -53,6 +54,8 @@ final class AuditPass implements CompilerPassInterface
             $entities[$class] ??= $name;
         }
 
+        // What someone keeps for themselves is not told by the log: an item with an owner is wholly sensitive
+        $owned = $container->hasDefinition(ItemOwnership::class) ? $container->getDefinition(ItemOwnership::class)->getArguments()['$owned'] ?? [] : [];
         $audited = [];
         foreach ($entities as $class => $name) {
             $reflection = $container->getReflectionClass($class);
@@ -60,9 +63,10 @@ final class AuditPass implements CompilerPassInterface
                 continue;
             }
             ListAttributeReader::track($container, $reflection);
+            $private = \is_array($owned) && isset($owned[$reflection->getName()]);
             $sensitive = [];
             foreach (ListAttributeReader::properties($reflection) as $property) {
-                if ([] !== $property->getAttributes(Sensitive::class) || EncryptedProperty::is($property, $container)) {
+                if ($private || [] !== $property->getAttributes(Sensitive::class) || EncryptedProperty::is($property, $container)) {
                     $sensitive[] = $property->getName();
                 }
             }

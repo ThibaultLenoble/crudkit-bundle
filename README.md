@@ -213,7 +213,7 @@ Other definition methods: `actions()` (enabled actions), `search()`/`searchField
 - Turn `encryption` on, or set `two_factor.require_password`: the two-factor secrets are in clear in the database otherwise, and a code opens the account.
 - With several servers, share `cache.app` and `lock` between them (Redis, say): the attempts are counted there.
 - Keep `APP_SECRET` and the master key out of the repository, and `APP_DEBUG` off.
-- A list shows every item of the resource to whoever may list it. When people must only see their own, do not give them that list: write your own page or API call.
+- A list shows every item of the resource to whoever may list it. When people must only see their own, put `#[Owner]` on the entity: see [Items that belong to someone](docs/extending.md#items-that-belong-to-someone).
 - Run `composer audit` regularly.
 
 ## Going further

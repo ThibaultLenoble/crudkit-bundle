@@ -6,6 +6,7 @@ namespace CrudKit\Bundle\Controller\Resource;
 
 use CrudKit\Bundle\Resource\Action;
 use CrudKit\Bundle\Resource\Bulk\BulkActions;
+use CrudKit\Bundle\Resource\ItemOwnership;
 use CrudKit\Bundle\Resource\ListQuery;
 use CrudKit\Bundle\Resource\ListState;
 use CrudKit\Bundle\Resource\ResourceDefinition;
@@ -45,6 +46,7 @@ class CrudController extends AbstractController
             ...parent::getSubscribedServices(),
             ResourceRegistry::class,
             ResourceLister::class,
+            ItemOwnership::class,
             'doctrine' => ManagerRegistry::class,
             ListState::class,
             BulkActions::class,
@@ -88,6 +90,7 @@ class CrudController extends AbstractController
         $this->denyAccessUnlessGranted(Action::New->attribute(), new ResourceSubject($definition));
 
         $item = $this->createItem($definition);
+        $this->service(ItemOwnership::class)->assign($item);
         $form = $this->buildForm($definition, $item);
         $form->handleRequest($request);
 
@@ -309,7 +312,7 @@ class CrudController extends AbstractController
     }
 
     /**
-     * @throws NotFoundHttpException for an unknown or malformed identifier
+     * @throws NotFoundHttpException for an unknown or malformed identifier, or the item of someone else
      */
     protected function find(ResourceDefinition $definition, string $id): object
     {
@@ -319,7 +322,11 @@ class CrudController extends AbstractController
             $item = null;
         }
 
-        return $item ?? throw $this->createNotFoundException();
+        if (null === $item || !$this->service(ItemOwnership::class)->canRead($item)) {
+            throw $this->createNotFoundException();
+        }
+
+        return $item;
     }
 
     /**
@@ -349,10 +356,12 @@ class CrudController extends AbstractController
         $field = $entityManager->getClassMetadata($definition->getEntityClass())->getSingleIdentifierFieldName();
 
         try {
-            return array_values($entityManager->getRepository($definition->getEntityClass())->findBy([$field => array_values(array_unique($ids))]));
+            $items = $entityManager->getRepository($definition->getEntityClass())->findBy([$field => array_values(array_unique($ids))]);
         } catch (ConversionException $e) {
             throw new BadRequestHttpException('Malformed identifier.', previous: $e);
         }
+
+        return array_values(array_filter($items, $this->service(ItemOwnership::class)->canRead(...)));
     }
 
     protected function entityManager(ResourceDefinition $definition): EntityManagerInterface
