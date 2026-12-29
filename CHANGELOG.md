@@ -1,8 +1,18 @@
 # Changelog
 
-Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a minor version may break compatibility: each break is listed here.
+Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org/). Before 2.0, a minor version could break compatibility: each break is listed here.
 
 ## [Unreleased]
+
+## [2.0.0] - 2026-12-29
+
+Update from 0.1 in this order:
+
+1. Set `framework.router.default_uri`, or `framework.trusted_hosts`: no reset or invitation e-mail leaves without one of them.
+2. Replace `getUserIdentifier()` with `getEmail()` wherever you show the address, and pass the token of the actor to `SecurityManager::saveRole()` and `deleteRole()`.
+3. Generate the migration, read it, run it: new tables `core_vault`, `core_vault_reader` and `core_vault_key`, new columns in `core_api_token`, `core_audit_log` and the table of the users.
+4. Everyone logs in once more. Whoever has two-factor authentication should turn it off and on, for longer backup codes.
+5. Go through [Before going live](README.md#before-going-live).
 
 ### Added
 
@@ -124,7 +134,8 @@ First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
 - **Security headers**: strict CSP with nonces, secure cookies and the usual headers.
 - **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
 
-[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.7...HEAD
+[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.7...v2.0.0
 [0.1.7]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.4...v0.1.5

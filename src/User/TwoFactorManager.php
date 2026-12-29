@@ -196,7 +196,7 @@ final class TwoFactorManager
     }
 
     /**
-     * 6 digits, or a backup code (of 10 characters before 0.2): anything else is a password, and costs no attempt.
+     * 6 digits, or a backup code (of 10 characters before 2.0): anything else is a password, and costs no attempt.
      */
     private static function looksLikeACode(#[\SensitiveParameter] string $code): bool
     {
