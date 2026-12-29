@@ -345,7 +345,8 @@ Décidé le 29/12/2026 : seule la personne qui saisit lit ses données. Elle peu
 
 ### Étape 20 : audit de sécurité complet (en dernier, quand tout le reste est fini)
 
-- [ ] 20.1 Tout le projet : authentification, 2FA, jetons, impersonation, droits, API, formulaires, requêtes, en-têtes, e-mails, chiffrement, maker, dépendances, CI, configuration demandée à l'application. Rapport des risques classés par gravité, avec preuve et correctif.
+- [x] 20.1 Tout le projet : authentification, 2FA, jetons, impersonation, droits, API, formulaires, requêtes, en-têtes, e-mails, chiffrement, maker, dépendances, CI, configuration demandée à l'application. Rapport des risques classés par gravité, avec preuve et correctif. Rapport : `docs/security-audit.md`.
+- [ ] 20.2 À décider : point d'extension qui limite les listes, l'API et l'autocomplétion aux éléments de la personne (risque 2 du rapport).
 
 ## Dépôt, CI et langues
 - Dépôt `git@gitlab.com:modules9222652/core.git` (vide pour l'instant, accessible via `glab`) : `git init`, remote `origin`, branche `main`, puis une branche par étape avec une merge request.

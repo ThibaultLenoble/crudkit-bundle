@@ -33,6 +33,16 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ### Security
 
+- Password reset links no longer take their host from the request: a forged `Host` header sent the token to someone else's site. **Break**: set `framework.router.default_uri` (the Symfony recipe does, with `DEFAULT_URI`) or `framework.trusted_hosts`, or no reset or invitation e-mail leaves.
+- Turning two-factor authentication on in the back-office asks for the password. An open session was enough to take the account over.
+- A role that includes `ROLE_SUPER_ADMIN` is given, edited and deleted by a super admin only. **Break**: `SecurityManager::saveRole()` and `deleteRole()` take the token of the actor.
+- Only a super admin gives the permission `core.user.impersonate`.
+- The current password and the code that turns two-factor authentication off are limited to 5 attempts in 15 minutes in the back-office, as in the API.
+- Password reset and registration e-mails leave after the response: its delay told which addresses have an account.
+- Roles and permissions are read again from the database at least every minute, for applications on several servers.
+- A two-factor code is accepted once at the second step too. Changing two-factor authentication ends the logins of the API.
+- Backup codes have 16 characters. The former ones still work: turn two-factor authentication off and on to replace them.
+- Limits by client count an IPv6 /64 network as one. A failed login whose identifier is not an address is logged without it.
 - `egulias/email-validator` 4.0.7 at least: 4.0.5 and older allow SMTP command injection through a crafted address (GHSA-gqww-hx7q-rvqm) and slow validation of long ones (GHSA-8fc8-4g95-gg3h).
 
 ### Fixed

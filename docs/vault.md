@@ -19,7 +19,7 @@ crud_kit:
     vault: true
 ```
 
-Generate a migration: `core_vault`, `core_vault_reader` and `core_vault_key` are new (they exist, empty, when the option is off).
+A `#[Sealed]` property cannot be in `bulkEdit()`. Generate a migration: `core_vault`, `core_vault_reader` and `core_vault_key` are new (they exist, empty, when the option is off).
 
 Mark the property, and use `SealedType` in its form:
 
@@ -55,6 +55,7 @@ The vault decides who can *read a value*. Which items someone can *list* is stil
 
 - **Whoever controls the pages.** The code that encrypts comes from the server. Someone who can change it can capture a passphrase as it is typed. The vault protects from reading the database, not from a host who sets out to trap its users. If the client must not have to trust you, let them host the application, or ship the front end separately (a mobile application, for example).
 - **What was already read.** A former reader may have kept values, or the old key: with a copy of the database, that key still opens what was sealed before their removal.
+- **A forged text.** The vault keeps values secret, it does not prove who wrote them: a hostile server can show a reader a text the owner never wrote. The owner themselves would notice, their own keys are authenticated.
 - **What is not sealed.** Titles, dates, relations, who wrote what and who allowed whom stay visible to the server.
 - **Losing both secrets.** Without the passphrase and the recovery code, nobody can recover the data. *Start over* makes a new, empty vault.
 - **A weak passphrase.** Someone with the database can try passphrases offline. The browser asks for 14 characters or more; the server cannot check.
