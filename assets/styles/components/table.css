@@ -57,7 +57,6 @@
         color: var(--core-text-muted);
         cursor: pointer;
         list-style: none;
-        transition: background var(--core-speed), color var(--core-speed);
     }
     button.c-icon-button { background: transparent; font: inherit; cursor: pointer; }
     .c-icon-button::-webkit-details-marker { display: none; }
@@ -184,7 +183,6 @@
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         text-decoration: none;
-        transition: background var(--core-speed), color var(--core-speed);
     }
     a.c-pagination__link:hover { border-color: var(--core-primary-light); color: var(--core-primary); }
     .c-pagination__link.is-active { border-color: transparent; background: var(--core-primary); color: var(--core-on-primary); font-weight: 800; }

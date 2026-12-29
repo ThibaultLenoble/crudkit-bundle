@@ -24,7 +24,7 @@ final class LayoutExtension
         'components/icon', 'components/button', 'components/badge', 'components/card', 'components/page-header',
         'components/flash', 'components/menu', 'components/sidebar', 'components/table', 'components/filters',
         'components/combo', 'components/details',
-        'components/form', 'components/modal', 'components/empty', 'components/codes', 'components/vault', 'components/api',
+        'components/form', 'components/modal', 'components/empty', 'components/codes', 'components/vault', 'components/api', 'components/motion',
         'utilities',
     ];
 

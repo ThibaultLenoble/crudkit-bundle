@@ -15,11 +15,11 @@
     .c-card--flush { padding: 0; overflow: hidden; }
 
     /* Whole card is the link (the first link stretches over it) */
-    .c-card--link { transition: border-color var(--core-speed), translate var(--core-speed) var(--core-ease), box-shadow var(--core-speed); }
+    .c-card--link { transition: border-color var(--core-speed), background-color var(--core-speed), scale var(--core-speed-move) var(--core-ease), translate var(--core-speed-move) var(--core-ease), box-shadow var(--core-speed); }
     .c-card--link:hover { translate: 0 -3px; box-shadow: var(--core-shadow-lg); border-color: color-mix(in oklab, var(--_ink, var(--core-primary)) 30%, transparent); }
     .c-card--link a { color: inherit; text-decoration: none; }
     .c-card--link a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-    .c-card--link .c-card__go { margin-inline-start: auto; color: var(--core-text-muted); transition: translate var(--core-speed) var(--core-ease), color var(--core-speed); }
+    .c-card--link .c-card__go { margin-inline-start: auto; color: var(--core-text-muted); transition: translate var(--core-speed-move) var(--core-ease), color var(--core-speed); }
     .c-card--link:hover .c-card__go { translate: 3px 0; color: var(--_ink, var(--core-primary)); }
 
     .c-bento {

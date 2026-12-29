@@ -382,6 +382,14 @@ Décidé le 29/12/2026 : pouvoir repartir de clés neuves après la compromissio
 - [x] 24.7 Audit de l'ensemble, une fois la toolbox branchée dessus : sécurité, performances, qualité (`docs/security-audit.md`).
 - Publié en 2.1.0.
 
+### Étape 25 : animations plus douces (branche `step-25-motion`)
+
+Demandé le 30/12/2026 : reprendre dans le back-office le mouvement de la toolbox.
+
+- [x] 25.1 Tokens `--core-speed`, `--core-speed-move` et `--core-ease`, à zéro avec `prefers-reduced-motion`.
+- [x] 25.2 `components/motion.css` : appui sur les boutons, ouverture et fermeture des modales, du menu et des panneaux, sans script.
+- Publié en 2.2.0.
+
 ### Version 2.0.0 (branche `release-2.0.0`)
 
 - [x] CHANGELOG avec les étapes de mise à jour depuis la 0.1, recette Flex sous `2.0`.

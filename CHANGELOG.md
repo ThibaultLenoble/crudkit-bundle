@@ -4,6 +4,16 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-30
+
+### Added
+
+- `--core-speed-move`: how long what moves takes (`--core-speed` is for the colours). Both are at zero with `prefers-reduced-motion`.
+
+### Changed
+
+- Softer motion in the back-office: buttons sink when pressed, and dialogs, the menu, the panel of the user and the filters fade in and out. The shared rules are in `components/motion.css`, the default of `--core-speed` and `--core-ease` changes.
+
 ## [2.1.0] - 2026-12-29
 
 ### Added
@@ -154,7 +164,8 @@ First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
 - **Security headers**: strict CSP with nonces, secure cookies and the usual headers.
 - **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
 
-[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.7...v2.0.0

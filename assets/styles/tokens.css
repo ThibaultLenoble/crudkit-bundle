@@ -91,14 +91,16 @@
         --core-column-width: 16.5rem;
         --core-mobilebar-height: 0px; /* the phone menu is a floating button, not a bar */
         --core-tap: 2.75rem; /* minimum touch target */
-        --core-speed: .18s;
-        --core-ease: cubic-bezier(.2, .8, .2, 1);
+        /* Motion: colours, then what moves. It leaves fast and settles slowly, without a bounce */
+        --core-speed: .25s;
+        --core-speed-move: .45s;
+        --core-ease: cubic-bezier(.22, 1, .36, 1);
     }
 
     :root[data-theme="light"] { color-scheme: light; }
     :root[data-theme="dark"] { color-scheme: dark; }
 
     @media (prefers-reduced-motion: reduce) {
-        :root { --core-speed: 0s; }
+        :root { --core-speed: 0s; --core-speed-move: 0s; }
     }
 }

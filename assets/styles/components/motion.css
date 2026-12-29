@@ -1,0 +1,70 @@
+/*
+ * Motion shared by the components: what is pressed, what opens and closes. Soft, without a
+ * bounce, and without a script. The durations and the curve are tokens (--core-speed,
+ * --core-speed-move, --core-ease), at zero for whoever asked their device for less motion.
+ * Loaded last of the components: its transitions win over theirs.
+ */
+@layer components {
+    /* Pressed: down quickly, back slowly. The wider it is, the less it shrinks */
+    .c-button, .c-icon-button, .c-pill, .c-menu__link, .c-filters__more-item, .c-pagination__link, .c-theme button, .c-user, .c-rail__tile, .l-nav-button {
+        transition: scale var(--core-speed-move) var(--core-ease), background-color var(--core-speed), border-color var(--core-speed), color var(--core-speed), box-shadow var(--core-speed);
+        -webkit-tap-highlight-color: transparent;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        :is(.c-button, .c-pill, .c-theme button):active:not(:disabled) { scale: .97; transition-duration: .15s; }
+        :is(.c-menu__link, .c-filters__more-item, .c-card--link):active { scale: .985; transition-duration: .15s; }
+        :is(.c-icon-button, a.c-pagination__link, .c-user, .l-nav-button):active:not(:disabled),
+        .c-rail__group:active .c-rail__tile { scale: .92; transition-duration: .15s; }
+        :is(.c-check input, .c-checkbox):active:not(:disabled) { scale: .88; transition-duration: .15s; }
+    }
+
+    /*
+     * Dialogs and popovers. They come in slowly and leave quickly, so that nobody waits for
+     * them: --_away is where they come from and go back to.
+     */
+    .c-modal, .c-menu__column, .c-user__panel, .c-filters__panel, .c-filters__more {
+        --_away: 0 -.5rem;
+        transition-property: opacity, translate, overlay, display;
+        transition-duration: var(--core-speed);
+        transition-timing-function: var(--core-ease);
+        transition-behavior: allow-discrete;
+    }
+    .c-modal { --_away: 0 1.25rem; }
+    .c-menu__column { --_away: -1rem 0; }
+    .c-user__panel { --_away: 0 .5rem; }
+    .c-modal[open], :is(.c-menu__column, .c-user__panel, .c-filters__panel, .c-filters__more):popover-open { transition-duration: var(--core-speed-move); }
+    .c-modal:not([open]), :is(.c-menu__column, .c-user__panel, .c-filters__panel, .c-filters__more):not(:popover-open) {
+        opacity: 0;
+        translate: var(--_away);
+        /* On its way out, it no longer takes the clicks */
+        pointer-events: none;
+    }
+    @starting-style {
+        .c-modal[open], :is(.c-menu__column, .c-user__panel, .c-filters__panel, .c-filters__more):popover-open { opacity: 0; translate: var(--_away); }
+    }
+
+    :is(.c-modal, .c-filters__panel, .c-filters__more)::backdrop {
+        transition: opacity var(--core-speed), overlay var(--core-speed) allow-discrete, display var(--core-speed) allow-discrete;
+    }
+    .c-modal:not([open])::backdrop, :is(.c-filters__panel, .c-filters__more):not(:popover-open)::backdrop { opacity: 0; pointer-events: none; }
+    @starting-style {
+        .c-modal[open]::backdrop, :is(.c-filters__panel, .c-filters__more):popover-open::backdrop { opacity: 0; }
+    }
+
+    /* Phones: the filters are a sheet that slides from the bottom of the screen */
+    @media (max-width: 47.99rem) {
+        .c-filters__panel, .c-filters__more { --_away: 0 100%; }
+        :is(.c-filters__panel, .c-filters__more):not(:popover-open) { opacity: 1; }
+        @starting-style { :is(.c-filters__panel, .c-filters__more):popover-open { opacity: 1; } }
+    }
+
+    /* What appears in the page */
+    @media (prefers-reduced-motion: no-preference) {
+        .c-flash { animation: core-drop-in var(--core-speed-move) var(--core-ease); }
+        .c-bulk { animation: core-drop-in var(--core-speed-move) var(--core-ease); }
+        .c-combo__list { animation: core-appear var(--core-speed) ease-out; }
+        .c-operation[open] > .c-operation__body { animation: core-appear var(--core-speed-move) ease-out; }
+    }
+    @keyframes core-drop-in { from { opacity: 0; translate: 0 -.75rem; } }
+    @keyframes core-appear { from { opacity: 0; } }
+}

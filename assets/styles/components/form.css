@@ -130,7 +130,7 @@
         border-radius: .35rem;
         background: var(--core-surface) center / .8rem no-repeat;
         cursor: pointer;
-        transition: background-color var(--core-speed), border-color var(--core-speed), box-shadow var(--core-speed);
+        transition: background-color var(--core-speed), border-color var(--core-speed), box-shadow var(--core-speed), scale var(--core-speed-move) var(--core-ease);
     }
     .c-check input[type="radio"] { border-radius: 50%; }
     :is(.c-check input, .c-checkbox):hover { border-color: var(--core-primary); }
@@ -184,7 +184,7 @@
         border-radius: 50%;
         background: #fff;
         box-shadow: 0 1px 3px rgb(15 18 34 / .25);
-        transition: translate var(--core-speed) var(--core-ease);
+        transition: translate var(--core-speed-move) var(--core-ease);
     }
     .c-switch input:checked { background: var(--core-primary); }
     .c-switch input:checked::before { translate: 1.1rem 0; }
