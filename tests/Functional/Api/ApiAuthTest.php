@@ -143,6 +143,17 @@ final class ApiAuthTest extends HeadlessApiTestCase
         self::assertNull(self::getMailerMessage());
     }
 
+    public function testOverlongAddressIsRefusedBeforeItIsParsed(): void
+    {
+        $email = 'a@' . str_repeat('é', 5000) . '.example';
+
+        $this->call('POST', '/account/register', ['email' => $email]);
+        self::assertResponseStatusCodeSame(422);
+        $this->call('POST', '/password/forgot', ['email' => $email]);
+        self::assertResponseStatusCodeSame(202);
+        self::assertNull(self::getMailerMessage());
+    }
+
     public function testForgottenPasswordAnswersTheSameForAnyAddress(): void
     {
         $this->call('POST', '/password/forgot', ['email' => 'nobody@example.com']);

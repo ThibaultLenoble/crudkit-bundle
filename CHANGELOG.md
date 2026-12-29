@@ -25,6 +25,10 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 - API: a field that holds a list (a JSON column) is returned as is. It was `null`.
 
+### Security
+
+- `egulias/email-validator` 4.0.7 at least: 4.0.5 and older allow SMTP command injection through a crafted address (GHSA-gqww-hx7q-rvqm) and slow validation of long ones (GHSA-8fc8-4g95-gg3h).
+
 ### Fixed
 
 - A call to the API no longer opens a session for a user who chose a language.

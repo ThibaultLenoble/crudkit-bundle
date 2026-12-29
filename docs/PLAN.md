@@ -323,6 +323,7 @@ Deux usages : l'API seule (full headless), ou un front de l'application qui se s
 
 ### Étape 18 : chiffrer les données personnelles (branche `step-18-encryption`)
 
+- But donné le 29/12/2026 : créer des applications sans pouvoir voir les données des gens ni les relier à quelqu'un. **À trancher avant de coder** : `#[Encrypted]` seul ne suffit pas, car l'application détient la clé, donc celui qui l'exploite aussi.
 - Symfony 8.2 fournit `#[Encrypted]` et `#[BlindIndexed]` (`symfony/key-management` et `symfony/doctrine-orm-key-management`, composant expérimental, hors promesse de compatibilité). Doc : https://symfony.com/doc/8.2/key_management/doctrine.html
 - Le core n'a que l'e-mail ; nom et prénom sont dans l'entité de l'application, qui pose `#[Encrypted]` elle-même.
 - L'e-mail est l'identifiant de connexion : il faut une colonne d'empreinte (`BlindIndexed`), qui porte l'unicité et sert à toutes les recherches de compte. La liste des utilisateurs perd le tri et la recherche partielle sur l'e-mail (recherche exacte seulement).

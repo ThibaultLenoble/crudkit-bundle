@@ -12,7 +12,7 @@
         "doctrine/doctrine-bundle": "^3.0",
         "doctrine/orm": "^3.8",
         "doctrine/persistence": "^4.2",
-        "egulias/email-validator": "^4.0",
+        "egulias/email-validator": "^4.0.7",
         "psr/clock": "^1.0",
         "psr/container": "^2.0",
         "scheb/2fa-backup-code": "^8.11",
