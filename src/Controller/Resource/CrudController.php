@@ -357,8 +357,8 @@ class CrudController extends AbstractController
 
         try {
             $items = $entityManager->getRepository($definition->getEntityClass())->findBy([$field => array_values(array_unique($ids))]);
-        } catch (ConversionException) {
-            throw new BadRequestHttpException('Malformed identifier.');
+        } catch (ConversionException $e) {
+            throw new BadRequestHttpException('Malformed identifier.', previous: $e);
         }
 
         return array_values(array_filter($items, $this->service(ItemOwnership::class)->canRead(...)));
