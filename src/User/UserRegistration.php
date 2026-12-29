@@ -6,7 +6,6 @@ namespace CrudKit\Bundle\User;
 
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Sign-up of a visitor: an account without any role, opened by the link sent to its address. The
@@ -15,16 +14,12 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 final class UserRegistration
 {
-    /**
-     * @param class-string<AbstractUser> $userClass
-     */
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly UserManager $users,
         private readonly UserInvitation $invitation,
         private readonly PasswordResetMailer $resetMailer,
-        #[Autowire(param: 'crud_kit.user_class')]
-        private readonly string $userClass,
+        private readonly UserLookup $lookup,
     ) {
     }
 
@@ -33,7 +28,7 @@ final class UserRegistration
      */
     public function register(string $email, ?string $locale, string $ip): void
     {
-        $known = null !== $this->entityManager->getRepository($this->userClass)->findOneBy(['email' => mb_strtolower(trim($email))]);
+        $known = $this->lookup->byEmail($email) instanceof AbstractUser;
         $user = $known ? null : $this->users->prepare($email, [], $locale);
         if (!$this->resetMailer->allows($email, $ip)) {
             return;

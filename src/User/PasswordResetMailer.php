@@ -21,6 +21,7 @@ final class PasswordResetMailer
     public function __construct(
         private readonly PasswordResetManager $passwordResetManager,
         private readonly PasswordLink $link,
+        private readonly UserLookup $lookup,
         private readonly MailerInterface $mailer,
         private readonly TranslatorInterface $translator,
         #[Target('crud_kit_password_reset_email.limiter')]
@@ -39,7 +40,7 @@ final class PasswordResetMailer
      */
     public function allows(string $email, string $ip): bool
     {
-        $byEmail = $this->emailLimiter->create(mb_strtolower(trim($email)))->consume();
+        $byEmail = $this->emailLimiter->create($this->lookup->key($email))->consume();
         $byIp = $this->ipLimiter->create($ip)->consume();
 
         return $byEmail->isAccepted() && $byIp->isAccepted();

@@ -71,7 +71,15 @@
         "roave/security-advisories": "dev-latest",
         "squizlabs/php_codesniffer": "^4.0",
         "symfony/browser-kit": "^8.2",
-        "symfony/css-selector": "^8.2"
+        "symfony/css-selector": "^8.2",
+        "symfony/doctrine-dbal-key-management": "^8.2",
+        "symfony/doctrine-orm-key-management": "^8.2",
+        "symfony/key-management": "^8.2"
+    },
+    "suggest": {
+        "symfony/doctrine-dbal-key-management": "Needed by crud_kit.encryption",
+        "symfony/doctrine-orm-key-management": "Needed by crud_kit.encryption",
+        "symfony/key-management": "Needed by crud_kit.encryption"
     },
     "autoload": {
         "psr-4": {

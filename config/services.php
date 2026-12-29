@@ -19,6 +19,7 @@ return static function (ContainerConfigurator $container): void {
         ->exclude([
             '../src/CrudKitBundle.php',
             '../src/Entity/',
+            '../src/Validator/User/UniqueEmail.php',
             '../src/Audit/{AuditAction,AuditRecord}.php',
             '../src/Audit/Attribute/',
             '../src/User/{InvalidUserException,LoginException}.php',

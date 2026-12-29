@@ -151,6 +151,21 @@ final class ResourcePass implements CompilerPassInterface
             }
         }
 
+        $compared = [
+            ...$definition->getSearchFields(),
+            ...$definition->getSortablePaths(),
+            ...null !== $definition->getSortField() ? [$definition->getSortField()] : [],
+            ...array_map(static fn (FilterField $filter): string => $filter->path, $definition->getFilters()),
+        ];
+        foreach ($definition->getAutocompletes() as $property => $autocomplete) {
+            $compared[] = $property . '.' . $autocomplete['label'];
+        }
+        foreach ($compared as $path) {
+            if (EncryptedProperty::isPath($path, $entity, $container)) {
+                throw $fail(\sprintf('"%s" is encrypted, so the database can neither search, sort nor filter it.', $path));
+            }
+        }
+
         foreach ($definition->getBulkActions() as $name => $bulk) {
             if (!$definition->hasAction($bulk['requires'])) {
                 throw $fail(\sprintf('bulk action "%s" requires the "%s" action, which the resource does not have.', $name, $bulk['requires']->value));

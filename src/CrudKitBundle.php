@@ -16,6 +16,7 @@ use CrudKit\Bundle\DependencyInjection\Ui\MenuPass;
 use CrudKit\Bundle\DependencyInjection\Ui\SlotPass;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\EventListener\Http\SecurityHeadersSubscriber;
+use CrudKit\Bundle\EventListener\User\EncryptedUserListener;
 use CrudKit\Bundle\Resource\Bulk\AsBulkAction;
 use CrudKit\Bundle\Resource\Bulk\BulkActionInterface;
 use CrudKit\Bundle\Resource\Filter\AsFilterType;
@@ -81,17 +82,30 @@ final class CrudKitBundle extends AbstractBundle
 
         // API tokens point to AbstractUser: resolved to the application user class
         $userClass = null;
+        $encryption = [];
         $apiRateLimit = 600;
         foreach ($builder->getExtensionConfig($this->extensionAlias) as $raw) {
             if (!\is_array($raw)) {
                 continue;
             }
             $userClass = \is_string($raw['user_class'] ?? null) ? $raw['user_class'] : $userClass;
+            if (isset($raw['encryption'])) {
+                $encryption = [...$encryption, ...\is_array($raw['encryption']) ? ['enabled' => true, ...$raw['encryption']] : ['enabled' => $raw['encryption']]];
+            }
             $api = $raw['api'] ?? null;
             $apiRateLimit = \is_array($api) && \is_int($api['rate_limit'] ?? null) ? $api['rate_limit'] : $apiRateLimit;
         }
         if (null !== $userClass) {
             $builder->prependExtensionConfig('doctrine', ['orm' => ['resolve_target_entities' => [AbstractUser::class => $userClass]]]);
+        }
+
+        if (true === ($encryption['enabled'] ?? null)) {
+            if (!$builder->hasExtension('key_management')) {
+                throw new \LogicException('crud_kit.encryption needs the KeyManagementBundle: composer require symfony/key-management symfony/doctrine-dbal-key-management symfony/doctrine-orm-key-management.');
+            }
+            $builder->prependExtensionConfig('key_management', ['doctrine_dbal' => ['types' => [
+                EncryptedUserListener::TYPE => ['type' => 'string', 'key' => \is_string($encryption['key'] ?? null) ? $encryption['key'] : 'app'],
+            ]]]);
         }
 
         $builder->prependExtensionConfig('twig', ['form_themes' => ['@CrudKit/form/layout.html.twig']]);
@@ -220,6 +234,12 @@ final class CrudKitBundle extends AbstractBundle
         $container->parameters()
             ->set('crud_kit.impersonation.enabled', true === ($impersonation['enabled'] ?? null))
             ->set('crud_kit.impersonation.redirect_path', \is_string($impersonation['redirect_path'] ?? null) ? $impersonation['redirect_path'] : null);
+
+        $encryption = self::array($config, 'encryption');
+        $container->parameters()
+            ->set('crud_kit.encryption.enabled', true === ($encryption['enabled'] ?? null))
+            ->set('crud_kit.encryption.key', \is_string($encryption['key'] ?? null) ? $encryption['key'] : 'app')
+            ->set('crud_kit.encryption.index_key', \is_string($encryption['index_key'] ?? null) ? $encryption['index_key'] : '');
 
         $twoFactor = self::array($config, 'two_factor');
         $container->parameters()

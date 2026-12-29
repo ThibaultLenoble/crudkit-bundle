@@ -150,7 +150,7 @@ final class ListAttributeReader
     /**
      * Properties of the class and of its parents (a mapped superclass may declare them).
      *
-     * @param \ReflectionClass<object> $class
+     * @param \ReflectionClass<*> $class
      *
      * @return list<\ReflectionProperty>
      */
@@ -223,7 +223,7 @@ final class ListAttributeReader
      *
      * @return \ReflectionClass<object>|null
      */
-    private static function associationClass(\ReflectionProperty $property): ?\ReflectionClass
+    public static function associationClass(\ReflectionProperty $property): ?\ReflectionClass
     {
         $mapping = $property->getAttributes(ManyToOne::class)[0] ?? $property->getAttributes(OneToOne::class)[0] ?? null;
         if (null === $mapping) {

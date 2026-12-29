@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace CrudKit\Bundle\Audit;
 
 use CrudKit\Bundle\Entity\Audit\AuditEntry;
+use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\User\EmailIndex;
+use CrudKit\Bundle\User\UserLookup;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -12,6 +15,7 @@ use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -40,6 +44,8 @@ final class AuditLogger
         private readonly EntityManagerInterface $entityManager,
         private readonly TokenStorageInterface $tokenStorage,
         private readonly RequestStack $requestStack,
+        private readonly EmailIndex $index,
+        private readonly UserLookup $lookup,
     ) {
     }
 
@@ -59,9 +65,11 @@ final class AuditLogger
 
         $token = $this->tokenStorage->getToken();
         // The author is the real person, even in the account of someone else
-        $actingAs = $token instanceof SwitchUserToken ? $token->getUserIdentifier() : null;
-        $actor = ($token instanceof SwitchUserToken ? $token->getOriginalToken() : $token)?->getUserIdentifier();
-        $ip = $this->requestStack->getMainRequest()?->getClientIp();
+        $actingAs = $token instanceof SwitchUserToken ? $this->identity($token->getUser()) : null;
+        $actor = $this->identity(($token instanceof SwitchUserToken ? $token->getOriginalToken() : $token)?->getUser());
+        // With encrypted users, a line must not lead to a person without the key
+        $opaque = $this->index->isEnabled();
+        $ip = $opaque ? null : $this->requestStack->getMainRequest()?->getClientIp();
         $now = new \DateTimeImmutable();
 
         foreach (array_chunk($records, self::CHUNK) as $chunk) {
@@ -73,11 +81,11 @@ final class AuditLogger
                     Uuid::v7(),
                     $now,
                     $record->action->value,
-                    self::cut($record->actor ?? $actor, AuditEntry::ACTOR_LENGTH),
+                    self::cut(null === $record->actor ? $actor : $this->identity($record->actor), AuditEntry::ACTOR_LENGTH),
                     null === $record->actor ? self::cut($actingAs, AuditEntry::ACTOR_LENGTH) : null,
                     $record->entityType,
                     self::cut($record->entityId, 64),
-                    self::cut($record->entityLabel, AuditEntry::LABEL_LENGTH),
+                    $opaque ? null : self::cut($record->entityLabel, AuditEntry::LABEL_LENGTH),
                     $record->changes,
                     $ip,
                 );
@@ -85,6 +93,23 @@ final class AuditLogger
             }
             $connection->executeStatement($head . implode(', ', array_fill(0, \count($chunk), $row)), $params, $types);
         }
+    }
+
+    /**
+     * The address of the person, or their id with encrypted users: an address typed at a failed
+     * login then becomes the id of its account, or nothing.
+     */
+    private function identity(UserInterface|string|null $actor): ?string
+    {
+        if ($this->index->isEnabled() && \is_string($actor)) {
+            $actor = '' === $actor ? null : $this->lookup->byEmail($actor);
+        }
+
+        return match (true) {
+            $actor instanceof AbstractUser => $this->index->isEnabled() ? $actor->getId()->toRfc4122() : $actor->getEmail(),
+            $actor instanceof UserInterface => $actor->getUserIdentifier(),
+            default => $actor,
+        };
     }
 
     private static function cut(?string $value, int $length): ?string

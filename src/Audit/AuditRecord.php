@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Audit;
 
+use CrudKit\Bundle\Entity\User\AbstractUser;
+
 /**
  * A line to write in the activity log. The author, when not given, is the current user.
  */
@@ -18,7 +20,8 @@ final readonly class AuditRecord
         public ?string $entityId = null,
         public ?string $entityLabel = null,
         public ?array $changes = null,
-        public ?string $actor = null,
+        /** The user, or the address typed at a failed login */
+        public AbstractUser|string|null $actor = null,
     ) {
     }
 }

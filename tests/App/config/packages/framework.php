@@ -62,7 +62,12 @@ return static function (ContainerConfigurator $container): void {
 
     // The test_headless environment has no back-office: the API alone, under /api
     $headless = 'test_headless' === $container->env();
+    $encryption = 'test_encryption' === $container->env();
+    // The User entity encrypts a column of its own, with or without crud_kit.encryption. A
+    // tests-only master key: a real one is outside the application (docs/encryption.md)
+    $container->extension('key_management', ['clients' => 'sodium://default?keys[app]=dGVzdHMtb25seS1tYXN0ZXIta2V5LTMyLWJ5dGVzISE']);
     $container->extension('crud_kit', [
+        ...$encryption ? ['encryption' => ['index_key' => 'AfFwDMWUkHmL+u1UBMwmPrTVjwpEB2T+HNs/AttS7vx65CeFYwbpPpiEcD0zGjfSqUB98VroI4ngY89jqhZ66MA+RusIg2gXyg==']] : [],
         'admin' => ['enabled' => !$headless],
         'user_class' => User::class,
         'password_reset' => ['from_email' => 'no-reply@example.com', 'url' => $headless ? 'https://app.example.com/reset?token={token}' : null],
@@ -74,10 +79,11 @@ return static function (ContainerConfigurator $container): void {
     ]);
 
     // Each test runs in a transaction rolled back at its end: isolated and fast
+    // The static caches are shared by the environments, and this one has other column types
     $container->extension('dama_doctrine_test', [
         'enable_static_connection' => true,
-        'enable_static_meta_data_cache' => true,
-        'enable_static_query_cache' => true,
+        'enable_static_meta_data_cache' => !$encryption,
+        'enable_static_query_cache' => !$encryption,
     ]);
 
     $container->extension('security', [

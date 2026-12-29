@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CrudKit\Bundle\Entity\User;
 
 use CrudKit\Bundle\Audit\Attribute\Sensitive;
+use CrudKit\Bundle\Validator\User\UniqueEmail;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Scheb\TwoFactorBundle\Model\BackupCodeInterface;
@@ -12,7 +13,6 @@ use Scheb\TwoFactorBundle\Model\Totp\TotpConfiguration;
 use Scheb\TwoFactorBundle\Model\Totp\TotpConfigurationInterface;
 use Scheb\TwoFactorBundle\Model\Totp\TwoFactorInterface as TotpTwoFactorInterface;
 use Symfony\Bridge\Doctrine\Types\UuidType;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -27,7 +27,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  * still ordered in time, so the primary key index stays compact.
  */
 #[ORM\MappedSuperclass]
-#[UniqueEntity(fields: ['email'], message: 'core.user.email.taken')]
+#[UniqueEmail]
 abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface, TotpTwoFactorInterface, BackupCodeInterface
 {
     public const string ROLE_PATTERN = '/^ROLE_[A-Z0-9_]+$/';
@@ -41,6 +41,12 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     #[Assert\Email(mode: Assert\Email::VALIDATION_MODE_STRICT)]
     #[Assert\Length(max: 180)]
     private string $email = '';
+
+    /**
+     * Keyed hash of the address, a column only when addresses are encrypted (EncryptedUserListener).
+     */
+    #[Sensitive]
+    private ?string $emailIndex = null;
 
     /**
      * @var list<string>
@@ -120,18 +126,35 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
      */
     public function setEmail(string $email): static
     {
-        $this->email = mb_strtolower(trim($email));
+        $email = mb_strtolower(trim($email));
+        if ('' !== $this->email && $email !== $this->email) {
+            // The sessions do not hold the address: the stamp ends them (isEqualTo())
+            $this->renewSessionStamp();
+        }
+        $this->email = $email;
 
         return $this;
     }
 
+    /**
+     * @internal called by EncryptedUserListener
+     *
+     * @return bool whether it changed
+     */
+    public function indexEmail(string $index): bool
+    {
+        $changed = $index !== $this->emailIndex;
+        $this->emailIndex = $index;
+
+        return $changed;
+    }
+
+    /**
+     * The id, not the address: Symfony writes it in its logs, the sessions and the caches.
+     */
     public function getUserIdentifier(): string
     {
-        if ('' === $this->email) {
-            throw new \LogicException('A user without e-mail has no identifier.');
-        }
-
-        return $this->email;
+        return $this->id->toRfc4122();
     }
 
     /**
@@ -265,13 +288,18 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
     }
 
     /**
-     * The session keeps a checksum of the password hash, never the hash itself.
+     * The session keeps what isEqualTo() compares, and no personal data: neither the address nor
+     * the fields of the application, since the user is reloaded on each request. It holds a
+     * checksum of the password hash, never the hash itself.
      *
      * @return array<mixed>
      */
     public function __serialize(): array
     {
-        $data = (array) $this;
+        $prefix = "\0" . self::class . "\0";
+        $data = array_filter((array) $this, static fn (string $property): bool => str_starts_with($property, $prefix), \ARRAY_FILTER_USE_KEY);
+        $data[$prefix . 'email'] = '';
+        $data[$prefix . 'emailIndex'] = null;
         $data["\0" . self::class . "\0password"] = hash('crc32c', $this->password);
         $data["\0" . self::class . "\0passwordResetHash"] = null;
         // Only whether two-factor authentication is on: the secret and codes stay in the database
@@ -306,7 +334,6 @@ abstract class AbstractUser implements UserInterface, PasswordAuthenticatedUserI
         sort($sessionRoles);
 
         return $user->id->equals($this->id)
-            && $user->email === $this->email
             && $user->enabled && $this->enabled
             && $sessionRoles === $roles
             && $user->isTotpAuthenticationEnabled() === $this->isTotpAuthenticationEnabled()

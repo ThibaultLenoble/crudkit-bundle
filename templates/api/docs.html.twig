@@ -28,7 +28,7 @@
             <p class="c-api__text">{{ 'core.api.auth_text'|trans({}, 'CrudKit') }}</p>
             <pre class="c-code"><code>Authorization: Bearer &lt;token&gt;</code></pre>
             <p class="c-api__text">{{ 'core.api.token_text'|trans({}, 'CrudKit') }}</p>
-            <pre class="c-code"><code>php bin/console core:api-token:create {{ app.user.userIdentifier }} --name="ERP sync" --days=90</code></pre>
+            <pre class="c-code"><code>php bin/console core:api-token:create {{ app.user.email }} --name="ERP sync" --days=90</code></pre>
         </section>
     {% endblock %}
 

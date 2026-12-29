@@ -7,9 +7,11 @@ namespace CrudKit\Bundle\EventListener\Audit;
 use CrudKit\Bundle\Audit\AuditAction;
 use CrudKit\Bundle\Audit\AuditLogger;
 use CrudKit\Bundle\Audit\AuditRecord;
+use CrudKit\Bundle\Entity\User\AbstractUser;
 use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
 use Symfony\Component\Security\Http\Authenticator\InteractiveAuthenticatorInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
@@ -37,7 +39,7 @@ final class LoginAuditSubscriber
             return;
         }
 
-        $this->logger->log(new AuditRecord(AuditAction::Login, actor: $event->getUser()->getUserIdentifier()));
+        $this->logger->log(new AuditRecord(AuditAction::Login, actor: self::person($event->getUser())));
     }
 
     #[AsEventListener]
@@ -52,12 +54,17 @@ final class LoginAuditSubscriber
         $passport = $event->getPassport();
         $badge = $passport instanceof Passport && $passport->hasBadge(UserBadge::class) ? $passport->getBadge(UserBadge::class) : null;
         $identifier = match (true) {
-            $token instanceof TwoFactorTokenInterface => $token->getUserIdentifier(),
+            $token instanceof TwoFactorTokenInterface => self::person($token->getUser()),
             $badge instanceof UserBadge => $badge->getUserIdentifier(),
             default => null,
         };
 
         $this->logger->log(new AuditRecord(AuditAction::LoginFailure, actor: $identifier ?? ''));
+    }
+
+    private static function person(?UserInterface $user): AbstractUser|string|null
+    {
+        return $user instanceof AbstractUser ? $user : $user?->getUserIdentifier();
     }
 
     private static function isInteractive(AuthenticatorInterface $authenticator): bool

@@ -244,7 +244,7 @@ The types `text`, `choice`, `boolean`, `number_range`, `date_range` and `entity`
 
 ## Activity log
 
-Resources are logged unless declared `->audit(false)`. So are users, roles, permissions and API tokens. Mark the properties that must never be logged with `#[Sensitive]`: the change is recorded, the value is not. During an impersonation, the author is the real person and `actingAs` the account they were using.
+Resources are logged unless declared `->audit(false)`. So are users, roles, permissions and API tokens. Mark the properties that must never be logged with `#[Sensitive]`: the change is recorded, the value is not. The same goes for `#[Encrypted]` ones. During an impersonation, the author is the real person and `actingAs` the account they were using.
 
 ## Maker
 

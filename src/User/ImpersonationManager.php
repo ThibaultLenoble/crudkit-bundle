@@ -88,6 +88,6 @@ final class ImpersonationManager
 
     private function log(AuditAction $action, AbstractUser $actor, AbstractUser $target): void
     {
-        $this->logger->log(new AuditRecord($action, 'user', $target->getId()->toRfc4122(), $target->getEmail(), actor: $actor->getUserIdentifier()));
+        $this->logger->log(new AuditRecord($action, 'user', $target->getId()->toRfc4122(), $target->getEmail(), actor: $actor));
     }
 }
