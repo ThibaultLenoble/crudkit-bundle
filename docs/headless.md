@@ -60,7 +60,7 @@ With `api.auth`. Bodies are JSON objects, errors are RFC 9457 problem details, a
 | `POST /password/forgot` | `email` | 202, whether the account exists or not |
 | `POST /password/reset` | `token` (from the e-mail), `password` | 204 |
 | `POST /account/register` | `email`, `locale` | 202, whether the address is taken or not |
-| `GET /account` | | `id`, `email`, `locale`, `roles`, `two_factor`, `backup_codes_left` |
+| `GET /account` | | `id`, `email`, `locale`, `roles`, `two_factor`, `impersonated`, `backup_codes_left` |
 | `PATCH /account` | `locale` | The account |
 | `POST /account/password` | `current`, `password` | A new `token`: every other login ends |
 | `POST /account/logout` | | 204 |
@@ -105,6 +105,10 @@ With `api.admin`, for whoever holds `core.security.manage` and the API role. The
 | `GET /audit_log`, `GET /audit_log/{id}` | Needs `audit_log.index` and `audit_log.show` |
 
 `permissions` replaces the whole list; a field left out keeps its value.
+
+## Impersonation
+
+With `crud_kit.impersonation` and `api.auth`, `POST /impersonation/{id}` (`code`, when your policy asks for one) gives a second token, valid an hour, that acts as the user. `GET /account` then says `impersonated: true`: show it in your front end. `POST /account/logout` with that token ends the impersonation; the first token was never replaced. The rules are in [Impersonation](extending.md#impersonation).
 
 ## Bulk actions
 

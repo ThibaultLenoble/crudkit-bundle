@@ -14,9 +14,12 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 - `crud_kit.api.admin`: roles, permissions, users, invitations and activity log through the API, for whoever holds `core.security.manage`. Disabled by default.
 - Bulk actions through the API, `POST /{resource}/bulk`, for the resources with an API that have some. The right is checked on every item.
 - The OpenAPI document describes the calls of the core that are enabled and that the caller may use.
+- `crud_kit.impersonation`: use the account of another user, from their page in the back-office or with `POST /impersonation/{id}` in the API. Disabled by default, given by the permission `core.user.impersonate` (super admins only at first). The application can ask for the consent of the user with `ImpersonationPolicyInterface`.
+- Activity log: `acting_as`, the account used during an impersonation; the author stays the real person. **Migration needed**: `core_audit_log.acting_as` and `core_api_token.impersonator_id`, both nullable.
 
 ### Changed
 
+- The name `impersonation` is reserved: a resource can no longer be called that.
 - **Two-factor authentication: a code replaces the password.** An account that turned it on logs in with its e-mail and a code from the app (or a backup code). The password alone still never opens it: it leads to the code. Set `crud_kit.two_factor.require_password: true` to keep asking for both, as before; a code alone is a single, weaker factor.
 - Closing the other sessions of an account, or changing its password, also ends its logins through the API. Personal tokens are kept.
 

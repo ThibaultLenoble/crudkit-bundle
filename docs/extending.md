@@ -116,6 +116,44 @@ final class ReportController extends AbstractController
 
 Without `roles`, only `ROLE_SUPER_ADMIN` has the permission, until a role is given it.
 
+## Impersonation
+
+```yaml
+crud_kit:
+    impersonation:
+        enabled: true
+        redirect_path: /        # page opened as the user, the back-office by default
+```
+
+Whoever holds `core.user.impersonate` (super admins, until a role is given it) gets a button on the page of a user. A banner stays on every page of the back-office, with the way back. Include `@CrudKit/layout/_impersonation.html.twig` in your own layout to show it on your pages too. Add the `access_control` rule of the README, so that an account without access to the back-office can still be left.
+
+The core always refuses a disabled account, someone who manages security, and a user with a role the impersonator lacks. It checks this again on each request. The password, the two-factor authentication, the tokens and the sessions of the account are out of reach, and the activity log keeps both names.
+
+To ask for the consent of the user, replace the policy. It has the last word, but cannot allow what the core refuses:
+
+```php
+#[AsAlias(ImpersonationPolicyInterface::class)]
+final class ConsentPolicy implements ImpersonationPolicyInterface
+{
+    public function __construct(private readonly SupportCodes $codes)
+    {
+    }
+
+    public function needsCode(): bool
+    {
+        return true;   // shows the field in the back-office
+    }
+
+    public function allows(AbstractUser $actor, AbstractUser $target, #[\SensitiveParameter] string $code): bool
+    {
+        // Your service: a random code the user creates from their account, stored hashed, valid a few minutes, forgotten once used
+        return $this->codes->consume($target, $code);
+    }
+}
+```
+
+A voter would not do: with the default strategy of Symfony, one voter is enough to grant, so another one cannot refuse.
+
 ## Menu
 
 Resources appear in the menu through `->menu(group, order, icon)`. Another page gets an entry with an attribute on its action:
@@ -206,7 +244,7 @@ The types `text`, `choice`, `boolean`, `number_range`, `date_range` and `entity`
 
 ## Activity log
 
-Resources are logged unless declared `->audit(false)`. So are users, roles, permissions and API tokens. Mark the properties that must never be logged with `#[Sensitive]`: the change is recorded, the value is not.
+Resources are logged unless declared `->audit(false)`. So are users, roles, permissions and API tokens. Mark the properties that must never be logged with `#[Sensitive]`: the change is recorded, the value is not. During an impersonation, the author is the real person and `actingAs` the account they were using.
 
 ## Maker
 
