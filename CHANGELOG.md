@@ -27,7 +27,7 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 - **Break**: `AbstractUser::getUserIdentifier()` returns the id, no longer the address, which Symfony wrote in its logs, sessions and caches. Use `getEmail()` to show the address (`app.user.email` in Twig). Login by address is unchanged.
 - **Break**: the session no longer holds the fields your application adds to the user. They are read from the database on each request, as before. Everyone is logged out once by the update.
 - The name `impersonation` is reserved: a resource can no longer be called that.
-- **Two-factor authentication: a code replaces the password.** An account that turned it on logs in with its e-mail and a code from the app (or a backup code). The password alone still never opens it: it leads to the code. Set `crud_kit.two_factor.require_password: true` to keep asking for both, as before; a code alone is a single, weaker factor.
+- **Two-factor authentication: with `crud_kit.encryption`, a code replaces the password.** An account that turned it on logs in with its e-mail and a code from the app (or a backup code). The password alone still never opens it: it leads to the code. Set `crud_kit.two_factor.require_password: true` to keep asking for both; a code alone is a single, weaker factor. Without `encryption` both are asked, as before: the secrets are in clear in the database, and whoever reads it could compute the codes. `false` accepts that risk.
 - Closing the other sessions of an account, or changing its password, also ends its logins through the API. Personal tokens are kept.
 
 - API: a field that holds a list (a JSON column) is returned as is. It was `null`.
