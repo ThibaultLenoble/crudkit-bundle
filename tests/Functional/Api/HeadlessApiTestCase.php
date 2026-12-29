@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Tests\Functional\Api;
 
+use CrudKit\Bundle\Access\SecurityModel;
 use CrudKit\Bundle\Entity\User\AbstractUser;
 use CrudKit\Bundle\Tests\Functional\TestHelpers;
 use CrudKit\Bundle\User\UserManager;
@@ -30,6 +31,10 @@ abstract class HeadlessApiTestCase extends WebTestCase
     {
         $this->client = self::createClient(['environment' => 'test_headless']);
         $this->client->disableReboot();
+        // Rolled back with the database, but not in the cache
+        $model = self::getContainer()->get(SecurityModel::class);
+        self::assertInstanceOf(SecurityModel::class, $model);
+        $model->invalidate();
         $this->ip = \sprintf('10.%d.%d.%d', random_int(0, 255), random_int(0, 255), random_int(1, 254));
     }
 

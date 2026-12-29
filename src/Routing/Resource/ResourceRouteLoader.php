@@ -132,6 +132,14 @@ final class ResourceRouteLoader extends Loader
                 );
                 $routes->add($definition->apiRouteName($action), $route);
             }
+
+            if ([] !== $definition->getBulkActions()) {
+                $routes->add($definition->apiBulkRouteName(), new Route(
+                    '/' . $name . '/bulk',
+                    ['_controller' => ApiController::class . '::bulk', '_core_api' => $name, '_format' => 'json'],
+                    methods: ['POST'],
+                ));
+            }
         }
 
         if ($hasApi) {

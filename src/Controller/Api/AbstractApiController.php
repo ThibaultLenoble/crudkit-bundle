@@ -133,7 +133,9 @@ abstract class AbstractApiController extends AbstractController
     }
 
     /**
-     * @param FormInterface<mixed> $form
+     * @template T
+     *
+     * @param FormInterface<T> $form
      */
     protected static function violations(FormInterface $form): JsonResponse
     {
@@ -150,6 +152,38 @@ abstract class AbstractApiController extends AbstractController
     protected static function violation(string $field, string $message): JsonResponse
     {
         return ApiExceptionSubscriber::problem(Response::HTTP_UNPROCESSABLE_ENTITY, extra: ['violations' => [['field' => $field, 'message' => $message]]]);
+    }
+
+    /**
+     * Refuses the fields a call does not take, null when there are none.
+     *
+     * @param array<mixed> $data
+     */
+    protected static function unexpected(array $data, string ...$allowed): ?JsonResponse
+    {
+        $field = array_key_first(array_diff_key($data, array_flip($allowed)));
+
+        return null === $field ? null : self::violation((string) $field, 'This field was not expected.');
+    }
+
+    /**
+     * A list of texts of the body, null when missing.
+     *
+     * @param array<mixed> $data
+     *
+     * @return list<string>|null
+     */
+    protected static function texts(array $data, string $key): ?array
+    {
+        if (!\array_key_exists($key, $data)) {
+            return null;
+        }
+        $value = $data[$key];
+        if (!\is_array($value) || !array_is_list($value) || !array_all($value, static fn (mixed $text): bool => \is_string($text))) {
+            throw new BadRequestHttpException(\sprintf('"%s" must be a list of strings.', $key));
+        }
+
+        return array_values(array_filter($value, \is_string(...)));
     }
 
     protected static function invalidUser(InvalidUserException $exception, string $field): JsonResponse

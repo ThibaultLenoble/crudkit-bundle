@@ -478,6 +478,11 @@ final class ResourceDefinition
         return 'core_' . $this->name . '_bulk';
     }
 
+    public function apiBulkRouteName(): string
+    {
+        return 'core_api_' . $this->name . '_bulk';
+    }
+
     /**
      * Creations, changes and deletions of the items go to the activity log (the default).
      * audit(false) leaves them out, for a resource written too often to keep a trace of.

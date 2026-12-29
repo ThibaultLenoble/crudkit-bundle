@@ -34,6 +34,8 @@ final class AuditResource implements ResourceInterface
             ->showField('entityType')
             ->showField('entityId')
             ->showField('entityLabel')
+            // Its own table in the page, plain JSON in the API
+            ->showField('changes')
             ->sortBy('occurredAt', 'desc')
             ->perPage(25)
             ->template(Action::Show, '@CrudKit/audit/show.html.twig')

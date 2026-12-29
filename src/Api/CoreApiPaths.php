@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CrudKit\Bundle\Api;
+
+use CrudKit\Bundle\Access\SecurityModel;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+
+/**
+ * OpenAPI paths of the core calls that are enabled: login and account (crud_kit.api.auth), roles
+ * and users (crud_kit.api.admin) for whoever may manage them.
+ */
+final class CoreApiPaths
+{
+    /** Method, path, summary, fields of the body, status, fields of the answer (null: no body) */
+    private const array AUTH = [
+        ['post', '/login', 'Log in with a password, a two-factor code, or both', ['email', 'password', 'code'], 200, ['token', 'expires_at']],
+        ['post', '/password/forgot', 'Send a password reset link', ['email'], 202, null],
+        ['post', '/password/reset', 'Choose a password with the token of an e-mail', ['token', 'password'], 204, null],
+        ['get', '/account', 'Read my account', [], 200, ['id', 'email', 'locale', 'roles', 'two_factor', 'backup_codes_left']],
+        ['patch', '/account', 'Change my language', ['locale'], 200, ['id', 'email', 'locale', 'roles', 'two_factor', 'backup_codes_left']],
+        ['post', '/account/password', 'Change my password; ends every login', ['current', 'password'], 200, ['token', 'expires_at']],
+        ['post', '/account/logout', 'Log out', [], 204, null],
+        ['post', '/account/sessions/close-others', 'End my other logins', [], 204, null],
+        ['get', '/account/tokens', 'List my tokens', [], 200, ['items']],
+        ['delete', '/account/tokens/{id}', 'Revoke one of my tokens', [], 204, null],
+    ];
+
+    private const array REGISTRATION = [['post', '/account/register', 'Create an account', ['email', 'locale'], 202, null]];
+
+    private const array TWO_FACTOR = [
+        ['post', '/account/two-factor/start', 'Get a secret for an authentication app', ['password'], 200, ['secret', 'provisioning_uri', 'qr_code']],
+        ['post', '/account/two-factor/enable', 'Turn two-factor authentication on', ['code'], 200, ['backup_codes']],
+        ['post', '/account/two-factor/disable', 'Turn two-factor authentication off', ['code'], 204, null],
+    ];
+
+    private const array ADMIN = [
+        ['get', '/security/permissions', 'List the permissions and the roles that hold them', [], 200, ['items']],
+        ['get', '/security/roles', 'List the roles', [], 200, ['items']],
+        ['post', '/security/roles', 'Create a role', ['code', 'label', 'parents', 'permissions'], 201, self::ROLE],
+        ['get', '/security/roles/{id}', 'Read a role', [], 200, self::ROLE],
+        ['patch', '/security/roles/{id}', 'Update a role (by code for a role of the configuration: permissions only)', ['label', 'parents', 'permissions'], 200, self::ROLE],
+        ['delete', '/security/roles/{id}', 'Delete a role', [], 204, null],
+        ['get', '/security/users', 'List the users', [], 200, ['items', 'total', 'page', 'perPage', 'pageCount']],
+        ['post', '/security/users', 'Invite a user', ['email', 'roles'], 201, self::USER],
+        ['get', '/security/users/{id}', 'Read a user', [], 200, self::USER],
+        ['patch', '/security/users/{id}', 'Change the roles or the status of a user', ['roles', 'enabled'], 200, self::USER],
+    ];
+
+    private const array ROLE = ['id', 'code', 'label', 'parents', 'permissions'];
+    private const array USER = ['id', 'email', 'roles', 'enabled', 'locale', 'two_factor', 'created_at'];
+
+    /** Fields that are not a plain string */
+    private const array TYPES = [
+        'roles' => ['type' => 'array', 'items' => ['type' => 'string']],
+        'parents' => ['type' => ['array', 'null'], 'items' => ['type' => 'string']],
+        'permissions' => ['type' => 'array', 'items' => ['type' => 'string']],
+        'backup_codes' => ['type' => 'array', 'items' => ['type' => 'string']],
+        'items' => ['type' => 'array', 'items' => ['type' => 'object']],
+        'enabled' => ['type' => 'boolean'],
+        'two_factor' => ['type' => 'boolean'],
+        'backup_codes_left' => ['type' => 'integer'],
+        'total' => ['type' => 'integer'],
+        'page' => ['type' => 'integer'],
+        'perPage' => ['type' => 'integer'],
+        'pageCount' => ['type' => 'integer'],
+        'locale' => ['type' => ['string', 'null']],
+        'expires_at' => ['type' => 'string', 'format' => 'date-time'],
+        'created_at' => ['type' => 'string', 'format' => 'date-time'],
+    ];
+
+    /** Open to anonymous clients */
+    private const array ANONYMOUS = ['/login', '/password/forgot', '/password/reset', '/account/register'];
+
+    public function __construct(
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
+        #[Autowire(param: 'crud_kit.api.prefix')]
+        private readonly string $prefix,
+        #[Autowire(param: 'crud_kit.api.auth.enabled')]
+        private readonly bool $auth,
+        #[Autowire(param: 'crud_kit.api.auth.registration')]
+        private readonly bool $registration,
+        #[Autowire(param: 'crud_kit.two_factor.enabled')]
+        private readonly bool $twoFactor,
+        #[Autowire(param: 'crud_kit.api.admin')]
+        private readonly bool $admin,
+    ) {
+    }
+
+    /**
+     * @return array<string, array<string, array<string, mixed>>>
+     */
+    public function create(): array
+    {
+        $operations = [
+            ...$this->auth ? self::AUTH : [],
+            ...$this->auth && $this->registration ? self::REGISTRATION : [],
+            ...$this->auth && $this->twoFactor ? self::TWO_FACTOR : [],
+            ...$this->admin && $this->authorizationChecker->isGranted(SecurityModel::MANAGE) ? self::ADMIN : [],
+        ];
+
+        $paths = [];
+        foreach ($operations as [$method, $path, $summary, $body, $status, $answer]) {
+            $paths[$this->prefix . $path][$method] = self::operation($path, $summary, $body, $status, $answer);
+        }
+
+        return $paths;
+    }
+
+    /**
+     * @param list<string>      $body
+     * @param list<string>|null $answer
+     *
+     * @return array<string, mixed>
+     */
+    private static function operation(string $path, string $summary, array $body, int $status, ?array $answer): array
+    {
+        $problem = ['content' => ['application/problem+json' => ['schema' => ['$ref' => '#/components/schemas/Problem']]]];
+        $operation = ['tags' => [str_starts_with($path, '/security') ? 'security' : 'account'], 'summary' => $summary];
+        if (\in_array($path, self::ANONYMOUS, true)) {
+            $operation['security'] = [];
+        }
+        if (str_contains($path, '{id}')) {
+            $operation['parameters'] = [['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string']]];
+        }
+        if ([] !== $body) {
+            $operation['requestBody'] = ['required' => true, 'content' => ['application/json' => ['schema' => self::schema($body)]]];
+        }
+        $operation['responses'] = [
+            (string) $status => ['description' => 'Done'] + (null === $answer ? [] : ['content' => ['application/json' => ['schema' => self::schema($answer)]]]),
+            '401' => ['description' => 'Missing or invalid credentials'] + $problem,
+            '422' => ['description' => 'Invalid'] + $problem,
+            '429' => ['description' => 'Too many requests'] + $problem,
+        ];
+
+        return $operation;
+    }
+
+    /**
+     * @param list<string> $fields
+     *
+     * @return array<string, mixed>
+     */
+    private static function schema(array $fields): array
+    {
+        $properties = [];
+        foreach ($fields as $field) {
+            $properties[$field] = self::TYPES[$field] ?? ['type' => 'string'];
+        }
+
+        return ['type' => 'object', 'properties' => $properties];
+    }
+}

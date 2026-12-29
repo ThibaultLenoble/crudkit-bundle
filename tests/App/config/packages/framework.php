@@ -66,7 +66,7 @@ return static function (ContainerConfigurator $container): void {
         'admin' => ['enabled' => !$headless],
         'user_class' => User::class,
         'password_reset' => ['from_email' => 'no-reply@example.com', 'url' => $headless ? 'https://app.example.com/reset?token={token}' : null],
-        'api' => ['rate_limit' => 30, 'prefix' => $headless ? '/api' : null, 'auth' => ['enabled' => $headless, 'registration' => $headless]],
+        'api' => ['rate_limit' => 30, 'prefix' => $headless ? '/api' : null, 'admin' => $headless, 'auth' => ['enabled' => $headless, 'registration' => $headless]],
         'two_factor' => ['issuer' => 'Core tests', 'require_password' => 'test_require_password' === $container->env()],
         // The test_no_menu_tiles environment checks the dashboard without the menu tiles
         'dashboard' => ['menu_tiles' => 'test_no_menu_tiles' !== $container->env()],

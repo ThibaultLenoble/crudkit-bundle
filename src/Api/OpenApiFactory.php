@@ -40,6 +40,7 @@ final class OpenApiFactory
         'date_immutable' => ['type' => 'string', 'format' => 'date'],
         'date' => ['type' => 'string', 'format' => 'date'],
         'uuid' => ['type' => 'string', 'format' => 'uuid'],
+        'json' => ['type' => ['array', 'object', 'null']],
     ];
 
     private const array PROBLEM = ['$ref' => '#/components/schemas/Problem'];
@@ -52,6 +53,7 @@ final class OpenApiFactory
         private readonly FormFactoryInterface $formFactory,
         private readonly FilterTypes $filterTypes,
         private readonly AutocompleteSources $autocompleteSources,
+        private readonly CoreApiPaths $corePaths,
     ) {
     }
 
@@ -102,6 +104,11 @@ final class OpenApiFactory
                 $paths[$path][$operation['method']] = $operation['spec'];
             }
 
+            $bulk = $this->bulk($definition);
+            if (null !== $bulk) {
+                $paths[$this->urlGenerator->generate($definition->apiBulkRouteName())]['post'] = $bulk;
+            }
+
             // Searchable associations: for whoever may list, create or edit the resource
             if ($this->autocompleteSources->mayUse($definition)) {
                 foreach (array_keys($definition->getAutocompletes()) as $property) {
@@ -114,10 +121,57 @@ final class OpenApiFactory
             'openapi' => '3.1.0',
             'info' => ['title' => 'API', 'version' => '1'],
             'security' => [['bearer' => []]],
-            'paths' => $paths,
+            'paths' => [...$paths, ...$this->corePaths->create()],
             'components' => [
                 'securitySchemes' => ['bearer' => ['type' => 'http', 'scheme' => 'bearer']],
                 'schemas' => $schemas,
+            ],
+        ];
+    }
+
+    /**
+     * The bulk actions the caller may run, null for none.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function bulk(ResourceDefinition $definition): ?array
+    {
+        $names = [];
+        foreach ($definition->getBulkActions() as $name => $bulk) {
+            if ($this->authorizationChecker->isGranted($bulk['requires']->attribute(), ResourceSubject::anyItem($definition))) {
+                $names[] = $name;
+            }
+        }
+        if ([] === $names) {
+            return null;
+        }
+
+        $properties = [
+            'action' => ['type' => 'string', 'enum' => $names],
+            'ids' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => ResourceDefinition::MAX_PER_PAGE],
+        ];
+        if (\in_array('edit', $names, true)) {
+            $metadata = $this->metadata($definition);
+            $values = [];
+            foreach ($definition->getBulkEditFields() as $field) {
+                $values[$field] = self::type($metadata, $field);
+            }
+            $properties['values'] = ['type' => 'object', 'description' => 'Fields to change, for "edit"', 'properties' => $values, 'additionalProperties' => false];
+        }
+        $problem = ['content' => ['application/problem+json' => ['schema' => self::PROBLEM]]];
+
+        return [
+            'tags' => [$definition->getName()],
+            'summary' => 'Run an action on many ' . $definition->getName() . ' items, all or none',
+            'requestBody' => ['required' => true, 'content' => ['application/json' => ['schema' => [
+                'type' => 'object',
+                'properties' => $properties,
+                'required' => ['action', 'ids'],
+            ]]]],
+            'responses' => [
+                '200' => ['description' => 'Done', 'content' => ['application/json' => ['schema' => ['type' => 'object', 'properties' => ['count' => ['type' => 'integer']]]]]],
+                '403' => ['description' => 'Forbidden for one of the items'] + $problem,
+                '422' => ['description' => 'Invalid'] + $problem,
             ],
         ];
     }

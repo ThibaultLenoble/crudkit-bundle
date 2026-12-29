@@ -70,10 +70,8 @@ final class ApiAccountController extends AbstractApiController
     {
         $user = $this->user();
         $data = self::payload($request);
-        foreach (array_keys($data) as $field) {
-            if ('locale' !== $field) {
-                return self::violation((string) $field, 'This field was not expected.');
-            }
+        if (($unexpected = self::unexpected($data, 'locale')) instanceof JsonResponse) {
+            return $unexpected;
         }
         if (\array_key_exists('locale', $data)) {
             $locale = null === $data['locale'] ? null : self::text($data, 'locale');

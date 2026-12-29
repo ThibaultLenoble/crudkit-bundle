@@ -206,6 +206,8 @@ final class CrudKitBundle extends AbstractBundle
         $container->parameters()->set('crud_kit.api.prefix', \is_string($api['prefix'] ?? null) ? $api['prefix'] : self::string($config, 'route_prefix') . '/api');
         $container->parameters()->set('crud_kit.api.role', \is_string($api['role'] ?? null) ? $api['role'] : 'ROLE_API');
 
+        $container->parameters()->set('crud_kit.api.admin', true === ($api['admin'] ?? null));
+
         $auth = self::array($api, 'auth');
         $container->parameters()
             ->set('crud_kit.api.auth.enabled', true === ($auth['enabled'] ?? null))

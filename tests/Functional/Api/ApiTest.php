@@ -100,7 +100,7 @@ final class ApiTest extends WebTestCase
         self::assertSame('3.1.0', $this->field($admin, 'openapi'));
         $paths = $this->field($admin, 'paths');
         self::assertIsArray($paths);
-        self::assertSame(['/admin/api/product', '/admin/api/product/{id}', '/admin/api/autocomplete/product/category'], array_keys($paths));
+        self::assertSame(['/admin/api/product', '/admin/api/product/{id}', '/admin/api/product/bulk', '/admin/api/autocomplete/product/category'], array_keys($paths));
         $item = $this->field($paths, '/admin/api/product/{id}');
         self::assertIsArray($item);
         // Deleting a product needs ROLE_SUPER_ADMIN: not described to an admin
