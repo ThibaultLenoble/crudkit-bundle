@@ -248,7 +248,8 @@ final class CrudKitBundle extends AbstractBundle
 
         $twoFactor = self::array($config, 'two_factor');
         $container->parameters()
-            ->set('crud_kit.two_factor.require_password', true === ($twoFactor['require_password'] ?? null))
+            // Without encryption, whoever reads the database can compute the codes: not enough alone
+            ->set('crud_kit.two_factor.require_password', (bool) ($twoFactor['require_password'] ?? true !== ($encryption['enabled'] ?? null)))
             ->set('crud_kit.two_factor.enabled', true === ($twoFactor['enabled'] ?? null))
             ->set('crud_kit.two_factor.issuer', \is_string($twoFactor['issuer'] ?? null) ? $twoFactor['issuer'] : 'Back-office');
 
