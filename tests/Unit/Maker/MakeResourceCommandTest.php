@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrudKit\Bundle\Tests\Unit\Maker;
 
+use CrudKit\Bundle\Form\Resource\AutocompleteType;
 use CrudKit\Bundle\Maker\Generator\DefinitionGenerator;
 use CrudKit\Bundle\Maker\Generator\EntityGenerator;
 use CrudKit\Bundle\Maker\Generator\FormGenerator;
@@ -11,6 +12,8 @@ use CrudKit\Bundle\Maker\Generator\TestGenerator;
 use CrudKit\Bundle\Maker\Generator\TranslationGenerator;
 use CrudKit\Bundle\Maker\MakeResourceCommand;
 use CrudKit\Bundle\Maker\SkeletonRenderer;
+use CrudKit\Bundle\Resource\Attribute\Filter;
+use CrudKit\Bundle\Resource\Attribute\Sortable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
@@ -76,7 +79,7 @@ final class MakeResourceCommandTest extends TestCase
         self::assertStringContainsString("->add('name', TextType::class, ['empty_data' => ''])", $form);
         // Short fields share a line on wide screens
         self::assertStringContainsString("->add('category', AutocompleteType::class, ['width' => 'half'])", $form);
-        self::assertStringContainsString('use CrudKit\\Bundle\\Form\\Resource\\AutocompleteType;', $form);
+        self::assertStringContainsString('use ' . AutocompleteType::class . ';', $form);
         self::assertStringNotContainsString("'id'", $form);
     }
 
@@ -87,7 +90,7 @@ final class MakeResourceCommandTest extends TestCase
 
         self::assertMatchesRegularExpression("/#\\[Sortable\\(default: 'asc'\\)\\]\\s+#\\[Searchable\\]\\s+private string \\\$name/", $entity);
         self::assertMatchesRegularExpression('/#\\[Sortable\\]\\s+#\\[Filter\\]\\s+private \\?string \\$price/', $entity);
-        self::assertStringContainsString('use CrudKit\\Bundle\\Resource\\Attribute\\Sortable;', $entity);
+        self::assertStringContainsString('use ' . Sortable::class . ';', $entity);
         self::assertStringContainsString("#[ORM\\Index(fields: ['price'])]", $entity);
     }
 
@@ -109,7 +112,7 @@ final class MakeResourceCommandTest extends TestCase
         $entity = $this->read('src/Entity/Note.php');
 
         self::assertMatchesRegularExpression('/#\\[Autocomplete\\(label: \'name\'\\)\\]\\s+private \\?Category \\$category/', $entity);
-        self::assertStringNotContainsString('use CrudKit\\Bundle\\Resource\\Attribute\\Filter;', $entity);
+        self::assertStringNotContainsString('use ' . Filter::class . ';', $entity);
     }
 
     public function testDefinitionListsTheFieldsAndExposesTheApi(): void
