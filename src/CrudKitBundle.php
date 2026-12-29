@@ -123,6 +123,8 @@ final class CrudKitBundle extends AbstractBundle
                 // Login through the API, as login_throttling does for the form
                 'crud_kit_login' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes'],
                 'crud_kit_login_ip' => ['policy' => 'fixed_window', 'limit' => 25, 'interval' => '15 minutes'],
+                // A policy may ask for a code given by the user
+                'crud_kit_impersonation' => ['policy' => 'fixed_window', 'limit' => 10, 'interval' => '15 minutes'],
                 // Search as one types: a few requests per field, many fields a day
                 'crud_kit_autocomplete' => ['policy' => 'sliding_window', 'limit' => 120, 'interval' => '1 minute'],
                 // Password reset requests: per address (no mail bombing of one inbox) and per client IP
@@ -213,6 +215,11 @@ final class CrudKitBundle extends AbstractBundle
             ->set('crud_kit.api.auth.enabled', true === ($auth['enabled'] ?? null))
             ->set('crud_kit.api.auth.registration', true === ($auth['registration'] ?? null))
             ->set('crud_kit.api.auth.token_lifetime', \is_int($auth['token_lifetime'] ?? null) ? $auth['token_lifetime'] : 604_800);
+
+        $impersonation = self::array($config, 'impersonation');
+        $container->parameters()
+            ->set('crud_kit.impersonation.enabled', true === ($impersonation['enabled'] ?? null))
+            ->set('crud_kit.impersonation.redirect_path', \is_string($impersonation['redirect_path'] ?? null) ? $impersonation['redirect_path'] : null);
 
         $twoFactor = self::array($config, 'two_factor');
         $container->parameters()

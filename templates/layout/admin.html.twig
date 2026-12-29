@@ -24,6 +24,7 @@
             {% endblock %}
         </aside>
         <main class="l-main" id="core-content">
+            {{ include('@CrudKit/layout/_impersonation.html.twig') }}
             <twig:CrudKit:Flashes/>
             {% block content %}{% endblock %}
         </main>

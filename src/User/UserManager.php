@@ -74,7 +74,8 @@ class UserManager
         // A pending reset link must not work once the password changed
         $user->clearPasswordReset();
         // Sessions end by themselves (AbstractUser::isEqualTo()), the logins through the API here
-        foreach ($this->entityManager->getRepository(ApiToken::class)->findBy(['user' => $user, 'login' => true]) as $token) {
+        $tokens = $this->entityManager->getRepository(ApiToken::class);
+        foreach ([...$tokens->findBy(['user' => $user, 'login' => true]), ...$tokens->findBy(['impersonator' => $user])] as $token) {
             $this->entityManager->remove($token);
         }
         $this->entityManager->flush();

@@ -67,6 +67,7 @@ return static function (ContainerConfigurator $container): void {
         'user_class' => User::class,
         'password_reset' => ['from_email' => 'no-reply@example.com', 'url' => $headless ? 'https://app.example.com/reset?token={token}' : null],
         'api' => ['rate_limit' => 30, 'prefix' => $headless ? '/api' : null, 'admin' => $headless, 'auth' => ['enabled' => $headless, 'registration' => $headless]],
+        'impersonation' => ['enabled' => $headless || 'test_impersonation' === $container->env()],
         'two_factor' => ['issuer' => 'Core tests', 'require_password' => 'test_require_password' === $container->env()],
         // The test_no_menu_tiles environment checks the dashboard without the menu tiles
         'dashboard' => ['menu_tiles' => 'test_no_menu_tiles' !== $container->env()],
@@ -114,10 +115,12 @@ return static function (ContainerConfigurator $container): void {
             'ROLE_ADMIN' => ['ROLE_EDITOR'],
             'ROLE_SUPER_ADMIN' => ['ROLE_ADMIN'],
         ],
+        // README: the way back stays open to an account that may not enter the back-office
         'access_control' => $headless ? [
             ['path' => '^/api/(login$|password/|account/register$)', 'roles' => 'PUBLIC_ACCESS'],
             ['path' => '^/api/', 'roles' => 'ROLE_USER'],
         ] : [
+            ['path' => '^/admin/impersonation/exit$', 'roles' => 'IS_IMPERSONATOR'],
             ['path' => '^/admin/(login$|password/)', 'roles' => 'PUBLIC_ACCESS'],
             // Between the password and the code: only the two-factor form
             ['path' => '^/admin/2fa', 'roles' => 'IS_AUTHENTICATED_2FA_IN_PROGRESS'],

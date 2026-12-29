@@ -7,6 +7,7 @@ namespace CrudKit\Bundle\Controller\Api;
 use CrudKit\Bundle\Api\ApiTokenManager;
 use CrudKit\Bundle\Entity\Api\ApiToken;
 use CrudKit\Bundle\Entity\User\AbstractUser;
+use CrudKit\Bundle\User\ImpersonationManager;
 use CrudKit\Bundle\User\InvalidUserException;
 use CrudKit\Bundle\User\TwoFactorManager;
 use CrudKit\Bundle\User\UserManager;
@@ -22,6 +23,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Http\AccessToken\HeaderAccessTokenExtractor;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -110,9 +113,13 @@ final class ApiAccountController extends AbstractApiController
     }
 
     #[Route('/logout', name: '_logout', methods: ['POST'])]
-    public function logout(Request $request): Response
+    public function logout(Request $request, ImpersonationManager $impersonation, TokenStorageInterface $tokenStorage): Response
     {
         $this->user();
+        $token = $tokenStorage->getToken();
+        if ($token instanceof SwitchUserToken) {
+            $impersonation->stop($token);
+        }
         $this->tokens->revoke($this->loginToken($request));
 
         return new Response(status: Response::HTTP_NO_CONTENT);
@@ -136,6 +143,7 @@ final class ApiAccountController extends AbstractApiController
             'id' => $token->getId()->toRfc4122(),
             'name' => $token->getName(),
             'login' => $token->isLogin(),
+            'impersonation' => $token->getImpersonator() instanceof AbstractUser,
             'created_at' => $token->getCreatedAt()->format(\DATE_ATOM),
             'expires_at' => $token->getExpiresAt()?->format(\DATE_ATOM),
         ], $this->tokens->forUser($this->user()))]);
@@ -221,6 +229,7 @@ final class ApiAccountController extends AbstractApiController
             'locale' => $user->getLocale(),
             'roles' => $user->getRoles(),
             'two_factor' => $user->isTotpAuthenticationEnabled(),
+            'impersonated' => $this->isGranted('IS_IMPERSONATOR'),
             'backup_codes_left' => $user->countBackupCodes(),
         ]);
     }

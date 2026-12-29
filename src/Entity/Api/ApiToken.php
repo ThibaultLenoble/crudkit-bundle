@@ -40,6 +40,10 @@ class ApiToken
         /** Given by a login through the API, not created as a personal token */
         #[ORM\Column(options: ['default' => false])]
         private bool $login = false,
+        /** Who uses the account of the user with this token, during an impersonation */
+        #[ORM\ManyToOne(targetEntity: AbstractUser::class)]
+        #[ORM\JoinColumn(onDelete: 'CASCADE')]
+        private ?AbstractUser $impersonator = null,
     ) {
         $this->id = Uuid::v7();
         $this->createdAt = new \DateTimeImmutable();
@@ -68,6 +72,11 @@ class ApiToken
     public function getExpiresAt(): ?\DateTimeImmutable
     {
         return $this->expiresAt;
+    }
+
+    public function getImpersonator(): ?AbstractUser
+    {
+        return $this->impersonator;
     }
 
     public function isLogin(): bool

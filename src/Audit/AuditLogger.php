@@ -11,6 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -27,6 +28,7 @@ final class AuditLogger
         'occurredAt' => Types::DATETIME_IMMUTABLE,
         'action' => ParameterType::STRING,
         'actor' => ParameterType::STRING,
+        'actingAs' => ParameterType::STRING,
         'entityType' => ParameterType::STRING,
         'entityId' => ParameterType::STRING,
         'entityLabel' => ParameterType::STRING,
@@ -55,7 +57,10 @@ final class AuditLogger
         $head = 'INSERT INTO ' . $quote->getTableName($metadata, $platform) . ' (' . implode(', ', $columns) . ') VALUES ';
         $row = '(' . implode(', ', array_fill(0, \count(self::COLUMNS), '?')) . ')';
 
-        $actor = $this->tokenStorage->getToken()?->getUserIdentifier();
+        $token = $this->tokenStorage->getToken();
+        // The author is the real person, even in the account of someone else
+        $actingAs = $token instanceof SwitchUserToken ? $token->getUserIdentifier() : null;
+        $actor = ($token instanceof SwitchUserToken ? $token->getOriginalToken() : $token)?->getUserIdentifier();
         $ip = $this->requestStack->getMainRequest()?->getClientIp();
         $now = new \DateTimeImmutable();
 
@@ -69,6 +74,7 @@ final class AuditLogger
                     $now,
                     $record->action->value,
                     self::cut($record->actor ?? $actor, AuditEntry::ACTOR_LENGTH),
+                    null === $record->actor ? self::cut($actingAs, AuditEntry::ACTOR_LENGTH) : null,
                     $record->entityType,
                     self::cut($record->entityId, 64),
                     self::cut($record->entityLabel, AuditEntry::LABEL_LENGTH),

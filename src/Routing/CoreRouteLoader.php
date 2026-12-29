@@ -32,6 +32,8 @@ final class CoreRouteLoader extends Loader
         private readonly bool $apiAuth,
         #[Autowire(param: 'crud_kit.api.admin')]
         private readonly bool $apiAdmin,
+        #[Autowire(param: 'crud_kit.impersonation.enabled')]
+        private readonly bool $impersonation,
     ) {
         parent::__construct();
     }
@@ -46,15 +48,19 @@ final class CoreRouteLoader extends Loader
             'crud_kit.api.prefix' => $this->apiPrefix,
             'crud_kit.api.auth.enabled' => $this->apiAuth,
             'crud_kit.api.admin' => $this->apiAdmin,
+            'crud_kit.impersonation.enabled' => $this->impersonation,
         ]));
 
         // The API first: under the back-office prefix, its paths win over those of the pages
-        $controllers = [...$this->apiAuth ? ['ApiAuthController', 'ApiAccountController'] : [], ...$this->apiAdmin ? ['ApiSecurityController'] : []];
+        $controllers = [...$this->apiAuth ? ['ApiAuthController', 'ApiAccountController'] : [], ...$this->apiAdmin ? ['ApiSecurityController'] : [], ...$this->apiAuth && $this->impersonation ? ['ApiImpersonationController'] : []];
         foreach ($controllers as $controller) {
             $routes->addCollection($this->routes(__DIR__ . '/../Controller/Api/' . $controller . '.php', 'attribute', $this->apiPrefix));
         }
         $routes->addCollection($this->routes('.', ResourceRouteLoader::API_TYPE, $this->apiPrefix));
         if ($this->admin) {
+            if ($this->impersonation) {
+                $routes->addCollection($this->routes(__DIR__ . '/../Controller/Access/ImpersonationController.php', 'attribute', $this->adminPrefix));
+            }
             $routes->addCollection($this->routes(\dirname(__DIR__, 2) . '/config/routes/admin.php', 'php', $this->adminPrefix));
             $routes->addCollection($this->routes('.', ResourceRouteLoader::TYPE, $this->adminPrefix));
         }

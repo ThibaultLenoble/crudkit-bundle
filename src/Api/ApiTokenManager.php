@@ -16,6 +16,7 @@ use Symfony\Component\Uid\Uuid;
 final class ApiTokenManager
 {
     public const string PREFIX = 'core_';
+    private const int IMPERSONATION_LIFETIME = 3600;
     private const string TOKEN_PATTERN = '/^core_[A-Za-z0-9_-]{43}$/';
 
     public function __construct(
@@ -29,11 +30,11 @@ final class ApiTokenManager
     /**
      * @return array{ApiToken, string} the stored token and its plain value, to show once
      */
-    public function create(AbstractUser $user, string $name, ?\DateTimeImmutable $expiresAt = null, bool $login = false): array
+    public function create(AbstractUser $user, string $name, ?\DateTimeImmutable $expiresAt = null, bool $login = false, ?AbstractUser $impersonator = null): array
     {
         // A recognisable prefix lets secret scanners spot leaked tokens
         $plain = self::PREFIX . rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-        $token = new ApiToken($user, mb_substr($name, 0, 100), self::hash($plain), $expiresAt, $login);
+        $token = new ApiToken($user, mb_substr($name, 0, 100), self::hash($plain), $expiresAt, $login, $impersonator);
 
         $this->entityManager->persist($token);
         $this->entityManager->flush();
@@ -58,11 +59,24 @@ final class ApiTokenManager
     }
 
     /**
+     * Token for someone to use the account of the user: short, and checked on each call
+     * (ImpersonationManager::isAllowed()).
+     *
+     * @return array{ApiToken, string} the stored token and its plain value
+     */
+    public function createImpersonation(AbstractUser $user, AbstractUser $impersonator): array
+    {
+        return $this->create($user, 'Impersonation', $this->clock->now()->modify('+' . self::IMPERSONATION_LIFETIME . ' seconds'), true, $impersonator);
+    }
+
+    /**
      * Ends the logins of the user through the API, but the current one.
      */
     public function revokeLogins(AbstractUser $user, ?ApiToken $current = null): void
     {
-        foreach ($this->entityManager->getRepository(ApiToken::class)->findBy(['user' => $user, 'login' => true]) as $token) {
+        $repository = $this->entityManager->getRepository(ApiToken::class);
+        // Those opened in the account of someone else too
+        foreach ([...$repository->findBy(['user' => $user, 'login' => true]), ...$repository->findBy(['impersonator' => $user])] as $token) {
             if ($token !== $current) {
                 $this->entityManager->remove($token);
             }

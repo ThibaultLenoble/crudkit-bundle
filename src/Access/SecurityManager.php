@@ -281,6 +281,14 @@ final class SecurityManager
     }
 
     /**
+     * Whether the user may manage security, as a super admin or through a role.
+     */
+    public function isManager(AbstractUser $user): bool
+    {
+        return array_any($user->getRoles(), $this->managesSecurity(...));
+    }
+
+    /**
      * Whether holding this role opens the management of security.
      */
     private function managesSecurity(string $role): bool

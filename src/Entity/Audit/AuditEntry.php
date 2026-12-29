@@ -49,6 +49,10 @@ class AuditEntry implements \Stringable
     #[Filter]
     private ?string $actor = null;
 
+    /** The account the author was using, during an impersonation */
+    #[ORM\Column(length: self::ACTOR_LENGTH, nullable: true)]
+    private ?string $actingAs = null;
+
     /** Resource name of the item ("product"), or the entity name for the core ones ("role") */
     #[ORM\Column(length: 60, nullable: true)]
     #[Filter]
@@ -94,6 +98,11 @@ class AuditEntry implements \Stringable
     public function getActor(): ?string
     {
         return $this->actor;
+    }
+
+    public function getActingAs(): ?string
+    {
+        return $this->actingAs;
     }
 
     public function getEntityType(): ?string

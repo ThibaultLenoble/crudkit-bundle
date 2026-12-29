@@ -15,6 +15,9 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
  */
 final class ApiTokenHandler implements AccessTokenHandlerInterface
 {
+    /** Attribute of the user badge: who uses the account, null for its owner */
+    public const string IMPERSONATOR = 'crud_kit_impersonator';
+
     public function __construct(
         private readonly ApiTokenManager $tokens,
     ) {
@@ -25,6 +28,6 @@ final class ApiTokenHandler implements AccessTokenHandlerInterface
         $token = $this->tokens->find($accessToken) ?? throw new BadCredentialsException('Invalid access token.');
         $user = $token->getUser();
 
-        return new UserBadge($user->getUserIdentifier(), static fn (): AbstractUser => $user);
+        return new UserBadge($user->getUserIdentifier(), static fn (): AbstractUser => $user, [self::IMPERSONATOR => $token->getImpersonator()]);
     }
 }
