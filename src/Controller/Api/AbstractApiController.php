@@ -88,8 +88,8 @@ abstract class AbstractApiController extends AbstractController
 
         try {
             $data = json_decode($request->getContent(), true, self::MAX_JSON_DEPTH, \JSON_THROW_ON_ERROR | \JSON_BIGINT_AS_STRING);
-        } catch (\JsonException) {
-            throw new BadRequestHttpException('Malformed JSON.');
+        } catch (\JsonException $e) {
+            throw new BadRequestHttpException('Malformed JSON.', previous: $e);
         }
         if (!\is_array($data) || array_is_list($data) && [] !== $data) {
             throw new BadRequestHttpException('Send a JSON object.');
