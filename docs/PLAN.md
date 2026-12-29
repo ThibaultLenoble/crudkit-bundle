@@ -367,6 +367,7 @@ Décidé le 29/12/2026 : les listes ne montrent que les éléments de la personn
 - [x] 23.1 Mesures sur 200 000 lignes : 2 à 5 requêtes et moins de 25 ms par page, hors recherche (0,4 s sans index adapté) et pages très lointaines (0,3 s). Doc « Large tables ».
 - [x] 23.2 `QueryBudgetTest` : nombre maximum de requêtes par page, back-office et API.
 - [x] 23.3 `ItemFinder` : une seule lecture des éléments pour le back-office et l'API. Le maker ne crée plus d'index inutile sur les champs cherchés.
+- Publié en 2.0.1.
 
 ### Version 2.0.0 (branche `release-2.0.0`)
 

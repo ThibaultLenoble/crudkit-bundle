@@ -4,6 +4,8 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-29
+
 ### Changed
 
 - `make:core:resource` no longer indexes the searched fields: a plain index does not serve a search. See "Large tables" in the extension guide for the ones that do.
@@ -138,7 +140,8 @@ First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
 - **Security headers**: strict CSP with nonces, secure cookies and the usual headers.
 - **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
 
-[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.7...v2.0.0
 [0.1.7]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v0.1.5...v0.1.6
