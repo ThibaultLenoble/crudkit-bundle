@@ -83,6 +83,7 @@ core:
         bar: "This page holds encrypted data."
         unlock: "Unlock my vault"
         lock: "Lock"
+        lock_mine: "Lock my vault"
         forgotten: "Passphrase forgotten?"
         passphrase: "Passphrase"
         repeat: "The same again"

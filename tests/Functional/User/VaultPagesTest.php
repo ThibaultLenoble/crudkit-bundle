@@ -63,6 +63,18 @@ final class VaultPagesTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
+    public function testTheMenuOffersToLockTheVaultAndToLogOut(): void
+    {
+        $client = $this->client();
+        $client->loginUser($this->account(['ROLE_ADMIN']));
+
+        $client->request('GET', '/admin/');
+
+        // Hidden until vault.js finds the vault unlocked
+        self::assertSelectorTextSame('#core-account button.c-menu__link--warning[data-core-vault-lock][hidden]', 'Lock my vault');
+        self::assertSelectorTextSame('#core-account a.c-menu__link--danger[href*="/logout"]', 'Log out');
+    }
+
     public function testNothingExistsUnlessEnabled(): void
     {
         $client = $this->client('test_no_menu_tiles');
@@ -74,6 +86,7 @@ final class VaultPagesTest extends WebTestCase
         }
         $client->request('GET', '/admin/account');
         self::assertSelectorNotExists('[data-core-vault], #vault');
+        self::assertSelectorNotExists('[data-core-vault-lock]');
     }
 
     private function client(string $environment = 'test'): KernelBrowser

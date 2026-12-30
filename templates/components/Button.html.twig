@@ -1,6 +1,7 @@
 {#
  # <twig:CrudKit:Button variant="primary" icon="plus" href="{{ path(...) }}">New</twig:CrudKit:Button>
- # variant: primary, secondary, danger, ghost. Without href: a <button> (type "submit" by default).
+ # variant: primary, secondary, ghost, or what the action does (button.css): danger, warning,
+ # success, info. Without href: a <button> (type "submit" by default).
  #}
 {% props variant = 'secondary', href = null, type = 'submit', icon = null, size = null %}
 {% set classes = 'c-button c-button--' ~ variant ~ (size ? ' c-button--' ~ size : '') %}

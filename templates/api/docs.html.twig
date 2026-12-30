@@ -14,7 +14,7 @@
     {% block page_header %}
         <twig:CrudKit:PageHeader title="{{ 'core.api.title'|trans({}, 'CrudKit') }}" subtitle="{{ 'core.api.intro'|trans({}, 'CrudKit') }}">
             <twig:block name="actions">
-                <twig:CrudKit:Button icon="code" href="{{ path('core_api_docs_json') }}">{{ 'core.api.download'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+                <twig:CrudKit:Button variant="info" icon="code" href="{{ path('core_api_docs_json') }}">{{ 'core.api.download'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
             </twig:block>
         </twig:CrudKit:PageHeader>
     {% endblock %}

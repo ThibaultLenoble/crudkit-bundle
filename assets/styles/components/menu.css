@@ -79,4 +79,9 @@
         color: var(--core-primary-ink);
         font-weight: 700;
     }
+    /* An entry that does something: tones of button.css */
+    button.c-menu__link { inline-size: 100%; border: 0; background: none; font-family: inherit; text-align: start; cursor: pointer; }
+    .c-menu__link:is(.c-menu__link--danger, .c-menu__link--warning, .c-menu__link--success, .c-menu__link--info) { background: var(--_tone-soft); color: var(--_tone); font-weight: 600; }
+    .c-menu__link:is(.c-menu__link--danger, .c-menu__link--warning, .c-menu__link--success, .c-menu__link--info) .c-icon { color: currentColor; }
+    .c-menu__link:is(.c-menu__link--danger, .c-menu__link--warning, .c-menu__link--success, .c-menu__link--info):hover { background: color-mix(in oklab, var(--_tone) 14%, var(--_tone-soft)); color: var(--_tone); }
 }

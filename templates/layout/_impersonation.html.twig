@@ -8,7 +8,7 @@
         <span>{{ 'core.impersonation.banner'|trans({'%email%': app.user.email}, 'CrudKit') }}</span>
         <form method="post" action="{{ path('core_impersonation_exit') }}">
             <input type="hidden" name="_token" value="{{ csrf_token('core-impersonate-exit') }}">
-            <twig:CrudKit:Button size="sm">{{ 'core.impersonation.exit'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+            <twig:CrudKit:Button variant="warning" size="small">{{ 'core.impersonation.exit'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
         </form>
     </div>
 {% endif %}

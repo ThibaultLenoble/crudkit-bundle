@@ -1,6 +1,6 @@
 {#
- # Bottom of the rail: the avatar opens a panel (popover) with the account, the theme and the
- # logout. The slot "layout.sidebar.bottom" adds to the panel.
+ # Bottom of the rail: the avatar opens a panel (popover) with the account, the theme, the
+ # vault to lock and the logout. The slot "layout.sidebar.bottom" adds to the panel.
  #}
 {% if app.user %}
     <button type="button" class="c-user" popovertarget="core-account" title="{{ app.user.email }}">
@@ -14,7 +14,13 @@
         </a>
         {{ include('@CrudKit/layout/_theme.html.twig') }}
         {{ core_slot('layout.sidebar.bottom') }}
-        <a class="c-menu__link" href="{{ logout_path() }}">
+        {% if core_vault_enabled() and not is_granted('IS_IMPERSONATOR') %}
+            {# Shown by vault.js while the vault is unlocked #}
+            <button type="button" class="c-menu__link c-menu__link--warning" data-core-vault-lock hidden>
+                <twig:CrudKit:Icon name="lock"/><span class="c-menu__label">{{ 'core.vault.lock_mine'|trans({}, 'CrudKit') }}</span>
+            </button>
+        {% endif %}
+        <a class="c-menu__link c-menu__link--danger" href="{{ logout_path() }}">
             <twig:CrudKit:Icon name="logout"/><span class="c-menu__label">{{ 'core.logout'|trans({}, 'CrudKit') }}</span>
         </a>
     </div>
