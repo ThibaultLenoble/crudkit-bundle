@@ -18,7 +18,7 @@
         {% endif %}
         <div class="c-form__actions">
             <twig:CrudKit:Button variant="primary">{{ 'core.two_factor.verify'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
-            <twig:CrudKit:Button variant="ghost" href="{{ logoutPath }}">{{ 'core.logout'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+            <twig:CrudKit:Button variant="danger" icon="logout" href="{{ logoutPath }}">{{ 'core.logout'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
         </div>
     </form>
 {% endblock %}

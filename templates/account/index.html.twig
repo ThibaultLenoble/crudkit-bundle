@@ -31,7 +31,7 @@
                 {% else %}
                     <twig:CrudKit:Badge>{{ 'core.account.two_factor_off'|trans({}, 'CrudKit') }}</twig:CrudKit:Badge>
                 {% endif %}
-                <div class="c-card__footer"><twig:CrudKit:Button href="{{ path('core_account_two_factor') }}">{{ 'core.account.two_factor_manage'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
+                <div class="c-card__footer"><twig:CrudKit:Button variant="info" href="{{ path('core_account_two_factor') }}">{{ 'core.account.two_factor_manage'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
             </section>
         {% endif %}
 
@@ -39,7 +39,7 @@
             <section class="c-card" id="vault">
                 <header class="c-card__header"><span class="c-tile-icon"><twig:CrudKit:Icon name="key"/></span><h2 class="c-card__title">{{ 'core.vault.title'|trans({}, 'CrudKit') }}</h2></header>
                 <p class="u-muted">{{ 'core.vault.intro'|trans({}, 'CrudKit') }}</p>
-                <div class="c-card__footer"><twig:CrudKit:Button href="{{ path('core_account_vault') }}">{{ 'core.account.two_factor_manage'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
+                <div class="c-card__footer"><twig:CrudKit:Button variant="info" href="{{ path('core_account_vault') }}">{{ 'core.account.two_factor_manage'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
             </section>
         {% endif %}
 
@@ -48,7 +48,7 @@
             <p class="u-muted">{{ 'core.account.sessions_help'|trans({}, 'CrudKit') }}</p>
             <form method="post" action="{{ path('core_account_sessions_close') }}" class="c-card__footer">
                 <input type="hidden" name="_token" value="{{ csrf_token('core-sessions-close') }}">
-                <twig:CrudKit:Button icon="logout">{{ 'core.account.sessions_close'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+                <twig:CrudKit:Button variant="danger" icon="logout">{{ 'core.account.sessions_close'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
             </form>
         </section>
 

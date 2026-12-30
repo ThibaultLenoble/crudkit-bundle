@@ -15,6 +15,6 @@
          data-crypto="{{ asset('crud_kit/scripts/vault/crypto.js') }}" data-messages="{{ messages|json_encode }}">
         <twig:CrudKit:Icon name="key"/>
         <span>{{ 'core.vault.bar'|trans({}, 'CrudKit') }}</span>
-        <twig:CrudKit:Button type="button" size="small" data-core-vault-open="">{{ 'core.vault.unlock'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+        <twig:CrudKit:Button type="button" variant="success" size="small" icon="unlock" data-core-vault-open="">{{ 'core.vault.unlock'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
     </div>
 {% endif %}

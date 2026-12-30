@@ -116,7 +116,7 @@
                                                     <a class="c-icon-button" href="{{ path(definition.routeName(Action.Show), {id: row.__id}) }}" title="{{ 'core.crud.show'|trans({}, 'CrudKit') }}"><twig:CrudKit:Icon name="eye"/><span class="visually-hidden">{{ 'core.crud.show'|trans({}, 'CrudKit') }}</span></a>
                                                 {% endif %}
                                                 {% if can.edit and mine %}
-                                                    <a class="c-icon-button" href="{{ path(definition.routeName(Action.Edit), {id: row.__id}) }}" title="{{ 'core.crud.edit'|trans({}, 'CrudKit') }}"><twig:CrudKit:Icon name="edit"/><span class="visually-hidden">{{ 'core.crud.edit'|trans({}, 'CrudKit') }}</span></a>
+                                                    <a class="c-icon-button c-icon-button--info" href="{{ path(definition.routeName(Action.Edit), {id: row.__id}) }}" title="{{ 'core.crud.edit'|trans({}, 'CrudKit') }}"><twig:CrudKit:Icon name="edit"/><span class="visually-hidden">{{ 'core.crud.edit'|trans({}, 'CrudKit') }}</span></a>
                                                 {% endif %}
                                                 {% if can.delete and mine %}
                                                     <twig:CrudKit:ConfirmDelete action="{{ path(definition.routeName(Action.Delete), {id: row.__id}) }}" tokenId="{{ core_delete_token_id(definition, row.__id) }}"/>

@@ -31,7 +31,7 @@
                             <td data-label="{{ 'core.security.user.email'|trans({}, 'CrudKit') }}">{{ row.email }}</td>
                             <td data-label="{{ 'core.security.user.roles'|trans({}, 'CrudKit') }}">{% if row.roles is iterable %}{% for role in row.roles %}<twig:CrudKit:Badge variant="primary">{{ role }}</twig:CrudKit:Badge> {% endfor %}{% endif %}</td>
                             <td data-label="{{ 'core.security.user.enabled'|trans({}, 'CrudKit') }}">{{ row.enabled|core_format }}</td>
-                            <td class="c-table__actions"><twig:CrudKit:Button size="small" icon="edit" href="{{ path('core_security_user_edit', {id: row.__id}) }}">{{ 'core.crud.edit'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></td>
+                            <td class="c-table__actions"><twig:CrudKit:Button variant="info" size="small" icon="edit" href="{{ path('core_security_user_edit', {id: row.__id}) }}">{{ 'core.crud.edit'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></td>
                         </tr>
                     {% else %}
                         <tr><td class="c-table__empty" colspan="4"><twig:CrudKit:EmptyState/></td></tr>

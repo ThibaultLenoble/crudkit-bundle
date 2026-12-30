@@ -23,7 +23,7 @@
                 </div>
             {% endif %}
             <input type="hidden" name="_token" value="{{ csrf_token('core-impersonate-' ~ user.id) }}">
-            <div class="c-form__actions"><twig:CrudKit:Button>{{ 'core.impersonation.start'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
+            <div class="c-form__actions"><twig:CrudKit:Button variant="warning">{{ 'core.impersonation.start'|trans({}, 'CrudKit') }}</twig:CrudKit:Button></div>
         </form>
     {% endif %}
 {% endblock %}

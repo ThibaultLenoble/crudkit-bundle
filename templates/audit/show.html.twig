@@ -8,7 +8,7 @@
     <twig:CrudKit:PageHeader title="{{ core_resource_label(definition) }}" back="{{ core_list_url(definition) }}">
         <twig:block name="actions">
             {% if item_url %}
-                <twig:CrudKit:Button icon="eye" href="{{ item_url }}">{{ 'core.audit.see_item'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+                <twig:CrudKit:Button variant="info" icon="eye" href="{{ item_url }}">{{ 'core.audit.see_item'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
             {% endif %}
         </twig:block>
     </twig:CrudKit:PageHeader>

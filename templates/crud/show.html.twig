@@ -12,7 +12,7 @@
         {# Rendered out of the component: a block inside a component cannot be overridden #}
         {% set item_actions %}{% block item_actions %}
             {% if core_can(definition, 'edit', item) %}
-                <twig:CrudKit:Button icon="edit" href="{{ path(definition.routeName(Action.Edit), {id: id}) }}">{{ 'core.crud.edit'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
+                <twig:CrudKit:Button variant="info" icon="edit" href="{{ path(definition.routeName(Action.Edit), {id: id}) }}">{{ 'core.crud.edit'|trans({}, 'CrudKit') }}</twig:CrudKit:Button>
             {% endif %}
             {% if core_can(definition, 'delete', item) %}
                 <twig:CrudKit:ConfirmDelete variant="button" action="{{ path(definition.routeName(Action.Delete), {id: id}) }}" tokenId="{{ core_delete_token_id(definition, id) }}"/>

@@ -390,6 +390,14 @@ Demandé le 30/12/2026 : reprendre dans le back-office le mouvement de la toolbo
 - [x] 25.2 `components/motion.css` : appui sur les boutons, ouverture et fermeture des modales, du menu et des panneaux, sans script.
 - Publié en 2.2.0.
 
+### Étape 26 : couleurs des actions (branche `step-26-action-colours`)
+
+Demandé le 30/12/2026 : un fond coloré sur les boutons d'action, cohérent partout.
+
+- [x] 26.1 Quatre tons partagés par les boutons, les actions de ligne et les entrées de menu : rouge (supprime, met fin à la session), ambre (ferme, demande de l'attention), vert (ouvre), bleu doux (modifie, consulte). Texte coloré au repos, fond au survol. Contraste d'au moins 5,5 dans les deux thèmes.
+- [x] 26.2 « Verrouiller mon coffre » dans le menu de la personne, quand il est ouvert.
+- Publié en 2.3.0.
+
 ### Version 2.0.0 (branche `release-2.0.0`)
 
 - [x] CHANGELOG avec les étapes de mise à jour depuis la 0.1, recette Flex sous `2.0`.

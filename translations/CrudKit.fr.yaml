@@ -83,6 +83,7 @@ core:
         bar: "Cette page contient des données chiffrées."
         unlock: "Déverrouiller mon coffre"
         lock: "Verrouiller"
+        lock_mine: "Verrouiller mon coffre"
         forgotten: "Phrase secrète oubliée ?"
         passphrase: "Phrase secrète"
         repeat: "La même encore une fois"

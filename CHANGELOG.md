@@ -4,6 +4,17 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-30
+
+### Added
+
+- Tones that say what an action does, the same on a button (`<twig:CrudKit:Button variant="…">`), a row action (`c-icon-button--…`) and an entry of a menu (`c-menu__link--…`): `danger` deletes or ends the session, `warning` closes or asks for attention, `success` opens, `info` edits or goes to see. The text has the colour at rest, the background under the mouse, the finger or the keyboard.
+- *Lock my vault* in the menu of the user, while the vault is unlocked. Icons `lock` and `unlock`.
+
+### Changed
+
+- The actions of the back-office use these tones: log out, lock and unlock the vault, end an impersonation, edit, manage. `danger` has no background at rest any more.
+
 ## [2.2.0] - 2026-12-30
 
 ### Added
@@ -165,6 +176,7 @@ First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
 - **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
 
 [Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.2.0...HEAD
+[2.3.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.0.0...v2.0.1
