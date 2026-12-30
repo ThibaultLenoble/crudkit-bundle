@@ -175,7 +175,7 @@ First public version. Requires PHP 8.5, Symfony 8.2 and Doctrine ORM 3.
 - **Security headers**: strict CSP with nonces, secure cookies and the usual headers.
 - **Symfony Flex recipe** in `recipe/`, to submit to symfony/recipes-contrib.
 
-[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.3.0...HEAD
 [2.3.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/ThibaultLenoble/crudkit-bundle/compare/v2.0.1...v2.1.0
