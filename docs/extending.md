@@ -55,6 +55,8 @@ The variables are those of the original template: `definition`, `page` (list), `
 
 The pages are built with Twig components that you can use in your own templates: `<twig:CrudKit:Button>`, `Card`, `Badge`, `Alert`, `Icon`, `PageHeader`, `EmptyState`, `Pagination`, `PerPage`, `SearchForm`, `DeleteButton`, `ConfirmDelete`, `Flashes`. Their parameters are at the top of each file in `templates/components/`.
 
+The colour of an action says what it does: `danger` deletes or ends the session, `warning` closes or asks for attention, `success` opens or allows, `info` edits or goes to see. `primary` is for the main action of the page, `ghost` to cancel. Use the same name everywhere: `<twig:CrudKit:Button variant="warning">`, `class="c-icon-button c-icon-button--warning"` in a row, `class="c-menu__link c-menu__link--warning"` in a menu. The colours come from the tokens `--core-danger`, `--core-danger-soft`, and so on.
+
 The style follows the brand colour (`crud_kit.brand.color`) and the light, dark or system theme. Your own CSS can use the same custom properties (`--core-primary`, `--core-surface`, `--core-space-4`…). The motion follows `--core-speed` (colours), `--core-speed-move` (what moves) and `--core-ease`.
 
 ## Form layout

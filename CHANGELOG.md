@@ -4,6 +4,15 @@ Every notable change of `crudkit/crudkit-bundle`. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Tones that say what an action does, the same on a button (`<twig:CrudKit:Button variant="…">`), a row action (`c-icon-button--…`) and an entry of a menu (`c-menu__link--…`): `danger` deletes or ends the session, `warning` closes or asks for attention, `success` opens, `info` edits or goes to see. Each has its own background, in both themes.
+- *Lock my vault* in the menu of the user, while the vault is unlocked. Icons `lock` and `unlock`.
+
+### Changed
+
+- The actions of the back-office use these tones: log out, lock and unlock the vault, end an impersonation, edit, manage. The background of `danger` is stronger and has no border.
+
 ## [2.2.0] - 2026-12-30
 
 ### Added
