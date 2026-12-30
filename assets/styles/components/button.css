@@ -7,6 +7,7 @@
  *   --warning  closes, leaves, or asks for attention
  *   --success  opens, allows
  *   --info     edits, or goes to see
+ * The text says it at rest; the background joins under the mouse, the finger or the keyboard.
  */
 @layer components {
     :is(.c-button--danger, .c-icon-button--danger, .c-menu__link--danger) { --_tone: var(--core-danger); --_tone-soft: var(--core-danger-soft); }
@@ -48,8 +49,8 @@
     }
     .c-button--primary:hover { --_bg: var(--core-primary-strong); }
 
-    :is(.c-button--danger, .c-button--warning, .c-button--success, .c-button--info) { --_fg: var(--_tone); --_border: transparent; --_bg: var(--_tone-soft); --_shadow: none; }
-    :is(.c-button--danger, .c-button--warning, .c-button--success, .c-button--info):hover { --_bg: color-mix(in oklab, var(--_tone) 14%, var(--_tone-soft)); }
+    :is(.c-button--danger, .c-button--warning, .c-button--success, .c-button--info) { --_fg: var(--_tone); }
+    :is(.c-button--danger, .c-button--warning, .c-button--success, .c-button--info):is(:hover, :focus-visible, :active) { --_bg: var(--_tone-soft); --_border: transparent; }
 
     .c-button--ghost { --_bg: transparent; --_border: transparent; --_shadow: none; --_fg: var(--core-text-muted); }
     .c-button--ghost:hover { --_bg: var(--core-surface-2); --_fg: var(--core-text); }

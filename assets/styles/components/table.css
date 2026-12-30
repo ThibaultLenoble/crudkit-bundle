@@ -63,8 +63,8 @@
     .c-icon-button .c-icon { inline-size: .95rem; block-size: .95rem; }
     .c-icon-button:hover { border-color: var(--core-border-strong); background: var(--core-surface); color: var(--core-text); }
     /* Tones: button.css */
-    .c-icon-button:is(.c-icon-button--danger, .c-icon-button--warning, .c-icon-button--success, .c-icon-button--info) { border-color: transparent; background: var(--_tone-soft); color: var(--_tone); }
-    .c-icon-button:is(.c-icon-button--danger, .c-icon-button--warning, .c-icon-button--success, .c-icon-button--info):hover { background: color-mix(in oklab, var(--_tone) 14%, var(--_tone-soft)); }
+    .c-icon-button:is(.c-icon-button--danger, .c-icon-button--warning, .c-icon-button--success, .c-icon-button--info) { color: var(--_tone); }
+    .c-icon-button:is(.c-icon-button--danger, .c-icon-button--warning, .c-icon-button--success, .c-icon-button--info):is(:hover, :focus-visible, :active) { border-color: transparent; background: var(--_tone-soft); color: var(--_tone); }
 
     /* Two-click delete: the confirmation opens under the trash button */
 
