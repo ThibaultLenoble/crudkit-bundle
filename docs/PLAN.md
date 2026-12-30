@@ -396,6 +396,7 @@ Demandé le 30/12/2026 : un fond coloré sur les boutons d'action, cohérent par
 
 - [x] 26.1 Quatre tons partagés par les boutons, les actions de ligne et les entrées de menu : rouge (supprime, met fin à la session), ambre (ferme, demande de l'attention), vert (ouvre), bleu doux (modifie, consulte). Texte coloré au repos, fond au survol. Contraste d'au moins 5,5 dans les deux thèmes.
 - [x] 26.2 « Verrouiller mon coffre » dans le menu de la personne, quand il est ouvert.
+- Publié en 2.3.0.
 
 ### Version 2.0.0 (branche `release-2.0.0`)
 
